@@ -1,0 +1,49 @@
+{
+  "artifact_status": "c5_wi2_input_provenance_addendum",
+  "credit_emitted": false,
+  "external_input_transition": {
+    "agent_treatment": "do not overwrite, revert, or reclassify; current committed bytes are c5 scoped input provenance",
+    "classification": "user_controlled_input_provenance",
+    "commit": "ded4b63b318d93944a3a06319ae6879c07291dd8",
+    "commit_subject": "v29: unfreeze the migration ladder with a sparse G2 registry profile",
+    "commit_time": "2026-12-18T01:17:01+08:00",
+    "observed_current_file_sha256": {
+      "v29/README.md": "3f81430fe814e10dbab464c891c74291b04b10146715eb7fde9881be74bc5f90",
+      "v29/migrations.py": "d7822cfbf9a9b6673ac483f645d1222dddfa3ad414445f5f2e7701c62dc6e9fe"
+    },
+    "observed_intermediate_facts": [
+      "the first c5 packaging attempt failed closed with stale_input_bundle/c5 input bundle mutation after v29/migrations.py and v29/README.md changed during execution",
+      "partial outputs from that failed attempt were removed by the packaging rollback path; no failed-attempt evidence object was represented as successful",
+      "the successful second packaging attempt started after the user-controlled bytes were present and verified the input bundle unchanged before/after evidence generation"
+    ]
+  },
+  "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+  "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+  "input_mutation_control": {
+    "first_attempt_result": "fail_closed_no_successful_packaging",
+    "further_mutation_rule": "any further scoped input mutation requires fail-closed stopping or a new ordered revision; it must not be hidden in this r1 evidence",
+    "post_write_recheck_unchanged": true,
+    "successful_attempt_mutation_check": "unchanged_before_after"
+  },
+  "limitations": [
+    "this addendum records input provenance and concurrency facts only",
+    "it does not mutate or replace the primary c5 input inventory, input bundle, negative matrix, ordinary/static evidence, implementation freeze, or packaging manifest",
+    "it does not close README row 10, vector universe/partition, receipt payload, or coverage payload contracts"
+  ],
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final migration execution evidence"
+  ],
+  "non_hermetic_input_limitation": "the c5 scoped digest binds repository-relative bytes exactly, but the worktree was concurrently advanced by user-controlled commit activity outside the agent process; host tools, uv environment, PostgreSQL binaries, and user commit timing remain outside hermetic input closure",
+  "primary_packaging_manifest": "v29/validation/candidate/c5-wi2-evidence-packaging-manifest.c5-r1.json",
+  "readme_row_10_state": "continued_not_closed",
+  "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+  "static_validation_regression_note": "the packaged c5 test_fv2_validation command exited 1 because the immutable c1 evidence-index skeleton records older current README bytes while the user-controlled README input advanced; this failure is preserved as honest evidence rather than rewritten",
+  "v": 1,
+  "validator_implementation_digest": "57a9f31c2347795e299e23bf98b78ab356dabea346a4181ddf9c18107cd52179",
+  "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+}

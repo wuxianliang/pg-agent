@@ -1,0 +1,1009 @@
+{
+  "$defs": {
+    "case_outcome": {
+      "additionalProperties": false,
+      "properties": {
+        "applied_versions": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "applied_versions_state": {
+          "enum": [
+            "returned_nonempty",
+            "returned_empty",
+            "not_available_error",
+            "not_invoked"
+          ]
+        },
+        "case_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "cleanup": {
+          "$ref": "#/$defs/cleanup"
+        },
+        "deliberate_fixture_writes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "diagnostics": {
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          },
+          "type": "array"
+        },
+        "expected": {
+          "type": "string"
+        },
+        "expected_refusal": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "fixture_baseline": {
+          "$ref": "#/$defs/state_snapshot"
+        },
+        "fixture_construction": {
+          "type": "string"
+        },
+        "fixture_setup_error_class": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "fixture_setup_state": {
+          "enum": [
+            "not_applicable",
+            "required",
+            "success",
+            "error"
+          ]
+        },
+        "invocation_state": {
+          "enum": [
+            "invoked",
+            "not_invoked_fixture_setup_error",
+            "not_invoked_harness_error"
+          ]
+        },
+        "lifecycle": {
+          "additionalProperties": false,
+          "properties": {
+            "connection_close_state": {
+              "enum": [
+                "not_opened",
+                "closed",
+                "error"
+              ]
+            },
+            "connection_owner_contract": {
+              "const": "harness_bare_connection_close_in_finally"
+            },
+            "created": {
+              "type": "boolean"
+            },
+            "destroyed": {
+              "type": "boolean"
+            },
+            "nested_psycopg2_transaction_context": {
+              "const": false
+            },
+            "started_target_confirmed": {
+              "type": "boolean"
+            },
+            "stopped": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "created",
+            "started_target_confirmed",
+            "stopped",
+            "destroyed",
+            "connection_owner_contract",
+            "nested_psycopg2_transaction_context",
+            "connection_close_state"
+          ],
+          "type": "object"
+        },
+        "migration_phase": {
+          "enum": [
+            "preconnection",
+            "fixture_setup",
+            "apply",
+            "replay",
+            "connection_close",
+            "cleanup"
+          ]
+        },
+        "observed_detail_class": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "observed_outcome": {
+          "enum": [
+            "success",
+            "refused",
+            "error",
+            "not_invoked"
+          ]
+        },
+        "observed_refusal": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "operation": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "operation_classification": {
+          "enum": [
+            "operation_success",
+            "expected_refusal",
+            "unexpected_pass",
+            "operation_error",
+            "fixture_setup_error",
+            "harness_error"
+          ]
+        },
+        "pass": {
+          "type": "boolean"
+        },
+        "state_after": {
+          "$ref": "#/$defs/state_snapshot"
+        },
+        "state_before": {
+          "$ref": "#/$defs/state_snapshot"
+        },
+        "type": {
+          "enum": [
+            "positive",
+            "negative"
+          ]
+        },
+        "unintended_durable_write": {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "count": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "measurement_baseline": {
+                      "const": "fixture_baseline"
+                    },
+                    "state": {
+                      "const": "measured"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "count": {
+                      "const": null
+                    },
+                    "measurement_baseline": {
+                      "enum": [
+                        "fixture_baseline",
+                        "not_applicable_positive_apply",
+                        "not_available"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "not_measured",
+                        "unknown"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "count": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "measurement_baseline": {
+              "enum": [
+                "fixture_baseline",
+                "not_applicable_positive_apply",
+                "not_available"
+              ]
+            },
+            "measurement_method": {
+              "type": "string"
+            },
+            "state": {
+              "enum": [
+                "measured",
+                "not_measured",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "count",
+            "measurement_method",
+            "measurement_baseline"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "case_id",
+        "type",
+        "operation",
+        "expected",
+        "expected_refusal",
+        "fixture_setup_state",
+        "fixture_setup_error_class",
+        "invocation_state",
+        "migration_phase",
+        "observed_outcome",
+        "observed_refusal",
+        "observed_detail_class",
+        "applied_versions",
+        "applied_versions_state",
+        "operation_classification",
+        "pass",
+        "deliberate_fixture_writes",
+        "fixture_construction",
+        "state_before",
+        "fixture_baseline",
+        "state_after",
+        "unintended_durable_write",
+        "diagnostics",
+        "lifecycle",
+        "cleanup"
+      ],
+      "type": "object"
+    },
+    "cleanup": {
+      "additionalProperties": false,
+      "properties": {
+        "close_error_class": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "close_state": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "destroy_error_class": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "destroy_state": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "destroyed": {
+          "type": "boolean"
+        },
+        "pg_ctl_returncode": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "postgres_log": {
+          "additionalProperties": false,
+          "properties": {
+            "byte_length": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "mode": {
+              "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+            }
+          },
+          "required": [
+            "state",
+            "sha256",
+            "byte_length",
+            "mode"
+          ],
+          "type": "object"
+        },
+        "postmaster_pid_absent": {
+          "type": "boolean"
+        },
+        "root_removed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pg_ctl_returncode",
+        "postmaster_pid_absent",
+        "root_removed",
+        "destroyed",
+        "close_state",
+        "close_error_class",
+        "destroy_state",
+        "destroy_error_class",
+        "postgres_log"
+      ],
+      "type": "object"
+    },
+    "diagnostic": {
+      "additionalProperties": false,
+      "properties": {
+        "error_first_line": {
+          "type": "string"
+        },
+        "exception_class": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "migration_version": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "phase": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "sqlstate": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "statement_ordinal": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "transaction_status_at_catch": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        }
+      },
+      "required": [
+        "exception_class",
+        "sqlstate",
+        "phase",
+        "migration_version",
+        "statement_ordinal",
+        "error_first_line",
+        "transaction_status_at_catch"
+      ],
+      "type": "object"
+    },
+    "output_digest": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sha256": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+        },
+        "text_status": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        }
+      },
+      "required": [
+        "sha256",
+        "byte_length",
+        "text_status"
+      ],
+      "type": "object"
+    },
+    "state_snapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ledger": {
+          "type": "array"
+        },
+        "objects": {
+          "type": "object"
+        },
+        "state": {
+          "enum": [
+            "measured",
+            "not_measured"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "digest",
+        "ledger",
+        "objects"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://pg-agent.local/v29/validation/fv2-final-migration-revalidation-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_status": {
+      "const": "machine_packaged_final_migration_revalidation_evidence"
+    },
+    "canonical_result": {
+      "properties": {
+        "case_results": {
+          "maxItems": 7,
+          "minItems": 7,
+          "type": "array"
+        },
+        "overall": {
+          "enum": [
+            "pass",
+            "not_proven",
+            "not_attempted"
+          ]
+        },
+        "result_kind": {
+          "const": "migration_revalidation"
+        },
+        "run_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "runner_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "v",
+        "result_kind",
+        "runner_id",
+        "run_id",
+        "case_results",
+        "overall"
+      ],
+      "type": "object"
+    },
+    "canonical_result_digest": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+    },
+    "cleanup": {
+      "additionalProperties": false,
+      "properties": {
+        "clusters_created": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "clusters_destroyed": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "per_case_cleanup_balanced": {
+          "type": "boolean"
+        },
+        "pre_existing_scratch_preserved": {
+          "type": "boolean"
+        },
+        "scratch_lifecycle_balanced": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "clusters_created",
+        "clusters_destroyed",
+        "scratch_lifecycle_balanced",
+        "pre_existing_scratch_preserved",
+        "per_case_cleanup_balanced"
+      ],
+      "type": "object"
+    },
+    "command": {
+      "additionalProperties": false,
+      "properties": {
+        "argv": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/argv"
+        },
+        "cwd": {
+          "const": "repository-root"
+        },
+        "environment_prefix": {
+          "additionalProperties": false,
+          "properties": {
+            "PYTHONDONTWRITEBYTECODE": {
+              "const": "1"
+            }
+          },
+          "required": [
+            "PYTHONDONTWRITEBYTECODE"
+          ],
+          "type": "object"
+        },
+        "exit_code": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "shell": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "stderr": {
+          "$ref": "#/$defs/output_digest"
+        },
+        "stdout": {
+          "$ref": "#/$defs/output_digest"
+        },
+        "timeout_seconds": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "shell",
+        "argv",
+        "cwd",
+        "environment_prefix",
+        "timeout_seconds",
+        "exit_code",
+        "stdout",
+        "stderr"
+      ],
+      "type": "object"
+    },
+    "credit": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/credit"
+    },
+    "credit_emitted": {
+      "const": false
+    },
+    "domain": {
+      "const": "v29.foundation-v2.final-migration-revalidation.v1"
+    },
+    "environment_scrub_proof": {
+      "additionalProperties": false,
+      "properties": {
+        "enforcement_state": {
+          "enum": [
+            "enforced",
+            "violated",
+            "not_enforced"
+          ]
+        },
+        "forbidden_class_counts": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "forbidden_surviving_class_counts": {
+          "type": "object"
+        },
+        "forbidden_surviving_count": {
+          "const": 0
+        },
+        "input_key_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "key_names_copied": {
+          "const": false
+        },
+        "key_values_copied": {
+          "const": false
+        },
+        "policy_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+        },
+        "policy_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "proof_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+        },
+        "proof_digest_basis": {
+          "type": "string"
+        },
+        "removed_forbidden_key_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "removed_key_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "removed_not_allowlisted_key_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "retained_key_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "v": {
+          "const": 1
+        }
+      },
+      "required": [
+        "policy_id",
+        "policy_digest",
+        "enforcement_state",
+        "input_key_count",
+        "retained_key_count",
+        "removed_key_count",
+        "removed_forbidden_key_count",
+        "removed_not_allowlisted_key_count",
+        "forbidden_class_counts",
+        "forbidden_surviving_count",
+        "forbidden_surviving_class_counts",
+        "key_values_copied",
+        "key_names_copied",
+        "proof_digest",
+        "v",
+        "proof_digest_basis"
+      ],
+      "type": "object"
+    },
+    "evidence_class": {
+      "const": "mechanism_evidence"
+    },
+    "evidence_digest": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+    },
+    "evidence_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "exact_case_outcomes": {
+      "items": {
+        "$ref": "#/$defs/case_outcome"
+      },
+      "maxItems": 7,
+      "minItems": 7,
+      "type": "array"
+    },
+    "fixture_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "case_count": {
+          "const": 7
+        },
+        "central_catalog_mutation": {
+          "const": false
+        },
+        "digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "fixture_manifest_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        }
+      },
+      "required": [
+        "fixture_manifest_id",
+        "digest",
+        "case_count",
+        "central_catalog_mutation"
+      ],
+      "type": "object"
+    },
+    "harness_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "const": "v29/tests/fv2_final_migration_revalidation_harness.py"
+        },
+        "runner_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "sha256": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "source_digest_basis": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+              },
+              "sha256": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "runner_id",
+        "source_digest_basis"
+      ],
+      "type": "object"
+    },
+    "input_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "input_bundle_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "input_bundle_rule_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "mutation_state": {
+          "enum": [
+            "unchanged_before_after",
+            "mutated_during_run",
+            "not_recomputed"
+          ]
+        },
+        "post_run_input_bundle_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "post_run_worktree_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "scope_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "validator_implementation_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "worktree_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        }
+      },
+      "required": [
+        "scope_id",
+        "input_bundle_rule_id",
+        "worktree_digest",
+        "input_bundle_digest",
+        "validator_implementation_digest",
+        "post_run_worktree_digest",
+        "post_run_input_bundle_digest",
+        "mutation_state"
+      ],
+      "type": "object"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "non_claims": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 5,
+      "type": "array"
+    },
+    "outcome": {
+      "additionalProperties": false,
+      "properties": {
+        "case_count": {
+          "const": 7
+        },
+        "negative_pass_count": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_proven_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "overall": {
+          "enum": [
+            "pass",
+            "not_proven",
+            "not_attempted"
+          ]
+        },
+        "positive_pass_count": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "pass",
+            "not_proven",
+            "not_attempted"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "overall",
+        "case_count",
+        "positive_pass_count",
+        "negative_pass_count",
+        "not_proven_reasons"
+      ],
+      "type": "object"
+    },
+    "postgresql_toolchain": {
+      "additionalProperties": false,
+      "properties": {
+        "binary_digests": {
+          "additionalProperties": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+          },
+          "type": "object"
+        },
+        "copy_verification_state": {
+          "enum": [
+            "verified",
+            "not_verified",
+            "not_applicable"
+          ]
+        },
+        "installation_mode": {
+          "enum": [
+            "copied_tree_verified",
+            "original_digest_bound",
+            "unavailable"
+          ]
+        },
+        "runtime_linkage_state": {
+          "enum": [
+            "version_probe_passed",
+            "not_proven",
+            "not_applicable"
+          ]
+        }
+      },
+      "required": [
+        "installation_mode",
+        "binary_digests",
+        "copy_verification_state",
+        "runtime_linkage_state"
+      ],
+      "type": "object"
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "raw_evidence_reference": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "mode": {
+          "pattern": "^0o[0-7]{3}$",
+          "type": "string"
+        },
+        "private_path_copied": {
+          "const": false
+        },
+        "retention_state": {
+          "enum": [
+            "retained_mode_0600",
+            "missing",
+            "not_captured"
+          ]
+        }
+      },
+      "required": [
+        "digest",
+        "byte_length",
+        "mode",
+        "retention_state",
+        "private_path_copied"
+      ],
+      "type": "object"
+    },
+    "run": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt_count": {
+          "const": 1
+        },
+        "retry_of_run_id": {
+          "type": "null"
+        },
+        "run_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "started_state": {
+          "enum": [
+            "started",
+            "not_attempted"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "attempt_count",
+        "retry_of_run_id",
+        "started_state"
+      ],
+      "type": "object"
+    },
+    "schema_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "binding_state": {
+          "const": "dedicated_final_migration_revalidation_schema"
+        },
+        "schema_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "schema_id": {
+          "const": "v29-fv2-final-migration-revalidation-v1"
+        },
+        "schema_path": {
+          "const": "v29/validation/schemas/fv2-final-migration-revalidation-v1.schema.json"
+        }
+      },
+      "required": [
+        "schema_id",
+        "schema_path",
+        "schema_digest",
+        "binding_state"
+      ],
+      "type": "object"
+    },
+    "schema_id": {
+      "const": "v29-fv2-final-migration-revalidation-v1"
+    },
+    "v": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "evidence_id",
+    "artifact_status",
+    "evidence_class",
+    "credit",
+    "credit_emitted",
+    "schema_binding",
+    "run",
+    "command",
+    "input_binding",
+    "harness_identity",
+    "fixture_identity",
+    "postgresql_toolchain",
+    "environment_scrub_proof",
+    "canonical_result",
+    "canonical_result_digest",
+    "exact_case_outcomes",
+    "cleanup",
+    "outcome",
+    "raw_evidence_reference",
+    "limitations",
+    "non_claims",
+    "evidence_digest"
+  ],
+  "title": "final migration mechanism revalidation evidence",
+  "type": "object"
+}

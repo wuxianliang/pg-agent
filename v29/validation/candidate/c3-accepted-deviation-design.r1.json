@@ -1,0 +1,112 @@
+{
+  "artifact_status": "wi1_accepted_deviation_design_non_evidence",
+  "credit_emitted": false,
+  "date": "2026-12-17",
+  "decision": {
+    "accepted_deviation_set_id": "fv2-c3-accepted-deviations-empty-r1",
+    "accepted_deviations": [],
+    "decision_state": "explicit_empty_set_not_silent_inheritance",
+    "rationale": "no inherited G1/G1-R deviation is accepted as a foundation-v2 candidate deviation; each relevant gap must either be closed by c3 design/evidence, be preserved as historical-only/out-of-scope, or remain blocking/not_proven"
+  },
+  "historical_deviation_inventory": [
+    {
+      "c3_disposition": "not_accepted_historical_limitation",
+      "deviation_id": "D2",
+      "historical_state": "inherited open",
+      "rationale": "G1 closed-vector execution covered only 5 rows while 43 rows remained not_run; this historical coverage limitation does not transfer into foundation-v2 credit"
+    },
+    {
+      "c3_disposition": "not_accepted_out_of_scope_or_future_gate",
+      "deviation_id": "D4",
+      "historical_state": "inherited open",
+      "rationale": "V25 vendored per-file digest closure remains open and G1-R does not vendor; this is not accepted as a foundation-v2 correctness deviation"
+    },
+    {
+      "c3_disposition": "not_accepted_out_of_scope_or_future_gate",
+      "deviation_id": "D5",
+      "historical_state": "inherited open",
+      "rationale": "the reference-asset working-tree/vendor decision remains open; it is future/provenance scope, not an accepted foundation-v2 correctness deviation"
+    },
+    {
+      "c3_disposition": "not_accepted_out_of_scope_or_future_gate",
+      "deviation_id": "D6",
+      "historical_state": "inherited open",
+      "rationale": "JS/TS zero-import remains unresolved for later gate/runtime scope; it is not accepted or hidden in foundation-v2 input closure"
+    },
+    {
+      "c3_disposition": "not_accepted_process_limitation",
+      "deviation_id": "D7",
+      "historical_state": "inherited open",
+      "rationale": "committed-branch non-theorem status remains a repository/process limitation; c3 uses exact scoped bytes instead of claiming branch or commit closure"
+    },
+    {
+      "c3_disposition": "not_accepted_out_of_scope_or_future_gate",
+      "deviation_id": "D8",
+      "historical_state": "inherited open",
+      "rationale": "platform/UID/trusted-root selection remains a later-scope decision and is not accepted as a foundation-v2 deviation"
+    },
+    {
+      "c3_disposition": "close_or_block_not_accept",
+      "deviation_id": "D9",
+      "historical_state": "inherited open",
+      "rationale": "the existing receipt/coverage framework is not full gate JSON Schema closure; c3 signoff/supersession/lineage schema work must be implemented or final acceptance remains blocked"
+    },
+    {
+      "c3_disposition": "close_or_block_not_accept",
+      "deviation_id": "D10",
+      "historical_state": "inherited open",
+      "rationale": "runtime execution coverage remains open_reduced historically; final-candidate migration revalidation must close the required mechanism slice or final acceptance remains blocked"
+    },
+    {
+      "c3_disposition": "not_accepted_design_only",
+      "deviation_id": "G1R-DEV-01",
+      "historical_state": "open_owner_signoff",
+      "rationale": "WI1 creates no owner signoff artifact and no approval state; absence remains a final signoff boundary"
+    },
+    {
+      "c3_disposition": "not_applicable_historical_record",
+      "deviation_id": "G1R-DEV-02",
+      "historical_state": "recorded",
+      "rationale": "recorded historical correction remains provenance only"
+    },
+    {
+      "c3_disposition": "not_applicable_historical_record",
+      "deviation_id": "G1R-DEV-03",
+      "historical_state": "corrected",
+      "rationale": "corrected historical issue remains provenance only"
+    },
+    {
+      "c3_disposition": "excluded_future_scope_not_deviation",
+      "deviation_id": "G1R-DEV-04",
+      "historical_state": "open",
+      "rationale": "schema_v2/version-7 absence is an explicit exclusion/evidence requirement, not an accepted foundation-v2 deviation"
+    },
+    {
+      "c3_disposition": "close_or_block_not_accept",
+      "deviation_id": "G1R-DEV-05",
+      "historical_state": "open",
+      "rationale": "G1 5/8/35 reuse is forbidden; because no authoritative c3 vector partition/payload freeze exists in WI1, this remains a blocking missing item rather than an accepted deviation"
+    },
+    {
+      "c3_disposition": "in_scope_shape_not_deviation",
+      "deviation_id": "G1R-DEV-06",
+      "historical_state": "open",
+      "rationale": "Cordis Protocols are deliberately type skeletons under the scope matrix; absence of business implementation is an exclusion, not accepted behavior deviation"
+    },
+    {
+      "c3_disposition": "in_scope_shape_not_deviation",
+      "deviation_id": "G1R-DEV-07",
+      "historical_state": "open",
+      "rationale": "session structural profile intentionally checks inert runtime files; it must not be represented as runtime business proof"
+    }
+  ],
+  "packaging_rules": [
+    "g1r_mechanism_acceptance accepted_deviations must be an empty array/set for c3 unless a future explicit design decision adds an item",
+    "silent inheritance of any historical deviation is forbidden",
+    "an open relevant deviation is represented as unresolved/blocking or not_proven, not as accepted",
+    "excluded future-scope facts are represented as exclusions with evidence, not deviations",
+    "environment/host/toolchain facts are explicit limitations because they are outside repository-relative input scope, not accepted correctness deviations"
+  ],
+  "schema_id": "v29-fv2-c3-accepted-deviation-design-r1",
+  "v": 1
+}

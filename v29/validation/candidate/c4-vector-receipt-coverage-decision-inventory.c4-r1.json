@@ -1,0 +1,109 @@
+{
+  "artifact_format": "v29-fv2-c4-vector-receipt-coverage-decision-inventory-r1",
+  "artifact_id": "c4-vector-receipt-coverage-decision-inventory.c4-r1",
+  "artifact_revision": "c4-r1",
+  "artifact_status": "decision_inventory_only_missing_contracts_not_proven",
+  "boundary_compliance": {
+    "credit_emitted": false,
+    "git_operation_performed": false,
+    "historical_artifact_mutated": false,
+    "implementation_schema_validator_test_sql_edited_in_wi1": false,
+    "migration_revalidation_executed_in_wi1": false,
+    "offline_only": true
+  },
+  "constraints": {
+    "credit_emitted": false,
+    "do_not_treat_g1r_history_as_final_contract": true,
+    "do_not_use_g1_counts_as_contract": true,
+    "keep_readme_drift_visible_as_provenance": true
+  },
+  "created_in_work_item": "c4-wi1",
+  "credit_emitted": false,
+  "decisions": [
+    {
+      "exact_user_input_needed": "Provide or approve the exact list/rule of foundation-v2 validation and evidence rows in scope, including stable row identifiers and which rows are candidate-input, historical-only, excluded future scope, or non-credit informational.",
+      "id": "VEC-001",
+      "must_not_infer": true,
+      "repo_evidence_assessment": "No authoritative final foundation-v2 vector universe was found in the inspected c3 closure/design artifacts. c3 explicitly left it unfrozen.",
+      "status": "missing",
+      "topic": "foundation-v2 vector universe"
+    },
+    {
+      "exact_user_input_needed": "Provide or approve the partition enum, row assignment rule, duplicate/exclusion handling, and whether migration mechanism rows are required for final foundation-v2 credit.",
+      "id": "VEC-002",
+      "repo_evidence_assessment": "No authoritative rule partitions rows into credit-bearing candidate input, historical-only evidence, prerequisite/static evidence, migration mechanism evidence, and excluded future scope.",
+      "status": "missing",
+      "topic": "vector partition rule"
+    },
+    {
+      "exact_user_input_needed": "Provide or approve required receipt fields, row keys, status enum, closure arithmetic, digest/provenance binding, anti-credit-transfer rules, and treatment of not_proven/missing/excluded rows.",
+      "id": "VEC-003",
+      "repo_evidence_assessment": "The artifact-schema design has an envelope/extension point but deliberately does not freeze payload details. No exact receipt payload contract is authoritative.",
+      "status": "missing",
+      "topic": "receipt payload contract"
+    },
+    {
+      "exact_user_input_needed": "Provide or approve exact coverage fields, row-level evidence reference shape, full scope-matrix integration rules, exclusion states, unresolved-item representation, and closure arithmetic.",
+      "id": "VEC-004",
+      "repo_evidence_assessment": "c3 scope-matrix coverage exists as reconciliation evidence, but no authoritative final coverage payload contract with row-level evidence references and cross-field closure rules was established.",
+      "status": "missing",
+      "topic": "coverage payload contract"
+    },
+    {
+      "exact_user_input_needed": "Confirm the authoritative artifact-class enum and forbidden substitution matrix, including whether c4 migration mechanism evidence must be a dedicated schema/field rather than a standalone companion.",
+      "id": "VEC-005",
+      "repo_evidence_assessment": "The repo has separate static validation, ordinary regression, migration mechanism, packaging manifest, evidence index, and scope-matrix artifacts, and c3 validation enforces some misuse classes. However the authoritative final credit-bearing separation contract remains unfrozen.",
+      "status": "partially_proven_not_final_contract",
+      "topic": "validation separation"
+    },
+    {
+      "exact_user_input_needed": "Approve the c4 migration execution evidence field set, especially safe diagnostics, environment proof, toolchain identity, raw private retention, exit semantics, and write-count measurement.",
+      "id": "VEC-006",
+      "repo_evidence_assessment": "c3 evidence contains useful run/input/cleanup/case fields, but the APPLY failure showed missing diagnostics and schema inconsistency. No authoritative final execution-evidence requirement set exists.",
+      "status": "partially_proven_not_final_contract",
+      "topic": "execution evidence requirements"
+    },
+    {
+      "exact_user_input_needed": "Identify the authoritative README row-10 evidence requirement and state whether the current README digest/content, the historical digest/content, or a new README revision is the intended evidence input. If a new revision is required, provide or approve its exact correction scope.",
+      "id": "VEC-007",
+      "repo_evidence_assessment": "README digest drift is visible in repo design provenance: old C0 input-bundle digest 2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c and current locally verified digest 61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2 are both recorded. WI1 found no authoritative input establishing which README content/digest discharges the README-specific row-10 evidence requirement.",
+      "status": "continued_not_closed",
+      "topic": "README row-10 evidence gap"
+    },
+    {
+      "id": "VEC-008",
+      "repo_evidence_assessment": "c3-vector-partition-state.c3-r2.json is useful provenance but does not itself freeze the final foundation-v2 vector partition or receipt/coverage payload.",
+      "status": "not_authoritative_provenance_only",
+      "topic": "c3 vector partition state"
+    },
+    {
+      "id": "VEC-009",
+      "repo_evidence_assessment": "c3-scope-matrix-coverage-final.c3-r2.json may be prerequisite reconciliation evidence, but it does not close missing vector/receipt/coverage payload decisions and does not convert migration not_proven rows into pass.",
+      "status": "prerequisite_evidence_not_final_contract",
+      "topic": "c3 scope matrix coverage final"
+    }
+  ],
+  "do_not_infer_from": [
+    {
+      "artifact_class": "G1 vector runner/evidence",
+      "reason": "historical input/evidence only; not an authoritative foundation-v2 final vector universe or credit-bearing partition rule"
+    },
+    {
+      "artifact_class": "G1-R structural evidence",
+      "reason": "historical structural evidence only; cannot define final c4 receipt or coverage payload contract"
+    },
+    {
+      "artifact_class": "G1 counts such as 5/8/35",
+      "reason": "historical counts are not a foundation-v2 vector universe, partition rule, receipt schema, or coverage schema"
+    }
+  ],
+  "purpose": "Inventory authoritative foundation-v2 vector, receipt, coverage, validation-separation, execution-evidence, and README row-10 decisions without inventing contracts from G1/G1-R historical artifacts.",
+  "required_user_input_summary": [
+    "Exact foundation-v2 vector universe and row identifiers.",
+    "Exact vector partition enum/rule and credit-bearing row assignments.",
+    "Exact receipt payload schema/contract and closure arithmetic.",
+    "Exact coverage payload schema/contract and row-level evidence reference rules.",
+    "Authoritative validation-separation matrix and execution-evidence requirements for c4 migration mechanism evidence.",
+    "Authoritative README row-10 evidence input and digest/content disposition."
+  ]
+}

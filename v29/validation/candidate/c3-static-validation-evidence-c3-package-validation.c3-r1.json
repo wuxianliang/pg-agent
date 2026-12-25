@@ -1,0 +1,95 @@
+{
+  "artifact_status": "c3_machine_packaged_static_validation_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "-m",
+        "v29.validation.fv2_validator",
+        "validate-c3-package"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-c3-package"
+    },
+    "evidence_class": "static_validation",
+    "evidence_id": "c3-static-validation-c3-package-validation",
+    "exit_code": 1,
+    "input_bundle_digest": "5c7afaa6b62bedf20509acf53b82df03656a30a8813cd5c6217b89fa348b69a9",
+    "mutation_check": "before_after_passed",
+    "result_classification": "nonzero_exit",
+    "result_domain": "v29.foundation-v2.static-validation-result.v1",
+    "runner_id": "fv2-c3-package-validation",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_core.py",
+        "sha256": "015ac72d93cfed41a9697ccb9882113216b0260c06842195872e197ec5f90e4f"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_validator.py",
+        "sha256": "188a576b54df51d31c4b12556b84f25895c9c86c2edbcb668a392cdbd51784de"
+      }
+    ],
+    "scoped_worktree_digest": "e27df782b89b0f30dde28ac93974758d30468351436215e9a7020f17eff56324",
+    "stderr": {
+      "byte_length": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 168,
+      "sha256": "e346b3f2341d8d47d2c54eec59414f2b1c74e29310b6464bd00c357c425e1f1c",
+      "text": "{\"checked_artifacts\":16,\"credit_emitted\":false,\"errors\":[{\"code\":\"missing_file\",\"path\":\"v29/validation/candidate/c3-packaging-manifest.c3-wi2-r1.json\"}],\"valid\":false}\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "3a7b59441b1af13d7ef3ddc5c0c7866319471eaa6994373ef4635db0dec54fb5"
+  },
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public"
+  ],
+  "evidence_class": "static_validation",
+  "evidence_id": "c3-static-validation-c3-package-validation",
+  "input_binding": {
+    "input_bundle_digest": "5c7afaa6b62bedf20509acf53b82df03656a30a8813cd5c6217b89fa348b69a9",
+    "input_bundle_rule_id": "fv2-input-bundle-c3-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "5c7afaa6b62bedf20509acf53b82df03656a30a8813cd5c6217b89fa348b69a9",
+    "post_run_worktree_digest": "e27df782b89b0f30dde28ac93974758d30468351436215e9a7020f17eff56324",
+    "scope_id": "fv2-candidate-worktree-scope-c3-r1",
+    "worktree_digest": "e27df782b89b0f30dde28ac93974758d30468351436215e9a7020f17eff56324"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}

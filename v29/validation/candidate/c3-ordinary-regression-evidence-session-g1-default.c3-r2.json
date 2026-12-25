@@ -1,0 +1,93 @@
+{
+  "artifact_status": "c3_machine_packaged_ordinary_regression_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "v29/tests/test_session.py"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py"
+    },
+    "evidence_class": "current_regression",
+    "evidence_id": "c3-ordinary-regression-session-g1-default",
+    "exit_code": 0,
+    "input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "result_domain": "v29.foundation-v2.ordinary-regression-result.v1",
+    "runner_id": "c3-ordinary-session-g1-default",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/runtime/session.py",
+        "sha256": "62ace80d5d00ff358a97404f02da164216d289021ca1c8084c920aa568e8cadc"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/tests/test_session.py",
+        "sha256": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320"
+      }
+    ],
+    "scoped_worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+    "stderr": {
+      "byte_length": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 72,
+      "sha256": "703ec7e292b60cc4bb0e9c4c04c9822ece761811d9537b0bff2f64be8f96b173",
+      "text": "[passed] v29 session g1 checks; cases=66; gateless=true; vectors_pass=0\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "40d29e63d969a8f089ad5ce3b05ed48f4b7e4e46dd7d2596c47f09cf939cfabe"
+  },
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public"
+  ],
+  "evidence_class": "current_regression",
+  "evidence_id": "c3-ordinary-regression-session-g1-default",
+  "input_binding": {
+    "input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "input_bundle_rule_id": "fv2-input-bundle-c3-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "post_run_worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+    "scope_id": "fv2-candidate-worktree-scope-c3-r1",
+    "worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}

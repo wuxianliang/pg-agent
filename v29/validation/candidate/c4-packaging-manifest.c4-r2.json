@@ -1,0 +1,223 @@
+{
+  "append_only_note": "c4-r1 and c4-r2 WI2 artifacts are preserved. c4-migration-mechanism-revalidation.c4-r2.json and c4-final-migration-mechanism-revalidation.c4-r2.json are byte-identical; the latter is the validator-bound dedicated companion path because the frozen validator requires final-migration in the path.",
+  "artifact_status": "c4_wi3_final_evidence_packaging_manifest",
+  "artifacts": [
+    {
+      "byte_length": 21013,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-input-bundle.c4-r2.json",
+      "sha256": "bd1c1a1aac6af718d6b1023c39ce6e994f6bf9aa607662f64cc25e416cd201f4"
+    },
+    {
+      "byte_length": 1305,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-wi2-implementation-freeze.c4-r2.json",
+      "sha256": "2897fd6376018ed37b99a5113d4ba786dee71be242a28214a6818f6e5863674b"
+    },
+    {
+      "byte_length": 6582,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-packaging-negative-matrix.c4-r2.json",
+      "sha256": "2ca9773a4293fbf4cea1fb68ac7f2e28adaf1a90fe8d257498daa2ecaac04168"
+    },
+    {
+      "byte_length": 4774,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-ordinary-regression-evidence-contracts.c4-r2.json",
+      "sha256": "517ec4a57768f102da358e8f4eac0b22e2be33f9b7d5ae0c0ba4aeeb6bbee6c1"
+    },
+    {
+      "byte_length": 4052,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-ordinary-regression-evidence-g1-vector-runner.c4-r2.json",
+      "sha256": "7f16c06dfb86f077b6b7f03ddba30b93c76c2b7478d5a0afb465cb36fabf7277"
+    },
+    {
+      "byte_length": 3971,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-ordinary-regression-evidence-session-g1-default.c4-r2.json",
+      "sha256": "2697153a667bcddf48e0d0d466907a2ecb334bb3df0d5fce1fa5ba45668299dd"
+    },
+    {
+      "byte_length": 4037,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-ordinary-regression-evidence-session-g1-r-structural.c4-r2.json",
+      "sha256": "b8d8a6e08ea818e4a70177687668051847a9c336a0f244951df99459fe22d7f3"
+    },
+    {
+      "byte_length": 4404,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-static-validation-evidence-fv2-validation-regression.c4-r2.json",
+      "sha256": "5f24b0bb5007c7423059322e7e3a2d2379860831b245651f2787b71036a1002d"
+    },
+    {
+      "byte_length": 5104,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-static-validation-evidence-non-file-keys-scope-matrix.c4-r2.json",
+      "sha256": "143b1fc7d4f3c8ff42f353689a86c59060fd6c00335805cbb32fe0960c656981"
+    },
+    {
+      "byte_length": 231907,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-migration-mechanism-revalidation.c4-r2.json",
+      "sha256": "7991900f9afbc562fd41463b218ca8141d4311e73686b9b644e7cc4eb0417642"
+    },
+    {
+      "byte_length": 231907,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-final-migration-mechanism-revalidation.c4-r2.json",
+      "sha256": "7991900f9afbc562fd41463b218ca8141d4311e73686b9b644e7cc4eb0417642"
+    },
+    {
+      "byte_length": 18769,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/foundation-v2-candidate-manifest.c4-r2.json",
+      "sha256": "4dfb2a33dc805e99b4140c819f46b72c253c60bcada1c0c6d8e4044a0da37906"
+    },
+    {
+      "byte_length": 14725,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.c4-r2.json",
+      "sha256": "5d09cb1cdd9efd1ac3ec91d1745aa70c7a3d18a59f4030d3d1a05fa44b1ac018"
+    },
+    {
+      "byte_length": 48429,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/recomputable-evidence-index.c4-r2.json",
+      "sha256": "47c9782e85c68908b0fc679ef3083b65685841c88623a02cccfccb2b5205c708"
+    },
+    {
+      "byte_length": 16862,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-scope-matrix-coverage-final.c4-r2.json",
+      "sha256": "cf9d9036943f2beaf6d826e0d94cf8eea711c7040e9e729417269c1699df01bb"
+    },
+    {
+      "byte_length": 9892,
+      "mode": "0o600",
+      "path": "v29/validation/candidate/c4-static-validation-evidence-final-package.c4-r2.json",
+      "sha256": "967483b94367c22fb9296948f12bebc8d28ba06315ee431316795565ee5f7a15"
+    }
+  ],
+  "credit_emitted": false,
+  "implementation_input_digests": {
+    "final_migration_schema_sha256": "c09a5424b920c617689f48e865a3a57d94f517119af1058a6effa398e1d53ca4",
+    "fixture_manifest_digest": "06a942d676c50778cbf0b6e07b63a3018d70c442b4b9055ee9541279c5526600",
+    "harness_sha256": "372e918c04c804a608b1cfb8e8906fdb3b8fdb90632c7f6d5e0998fa0274117b"
+  },
+  "input_bundle_digest": "037a5fc69ea7fb60ab6e7228560b2be0fce2ce7e9da2ebe8670e7a041e64b653",
+  "input_bundle_rule_id": "fv2-input-bundle-c4-r1",
+  "limitations": [
+    "environment scrub proof is internally self-consistent machine evidence, not independent third-party verification",
+    "host OS, executables, installed wheels, and external/copied PostgreSQL toolchain provenance remain outside repository scope",
+    "ordinary/static evidence is prerequisite candidate input only",
+    "vector universe/partition/receipt/coverage contracts remain missing/not_proven",
+    "README row 10 remains continued_not_closed",
+    "the frozen validator compares pre/post digest-reference objects rather than digest values; equivalent digest references were harmonized in the final migration artifact without changing any digest"
+  ],
+  "migration_execution": {
+    "attempt_count": 1,
+    "canonical_result_digest": "b5d1c610d1fc512322c5c409b7481bf75977758b0e0521315d0eb85ba08a8afe",
+    "cleanup": {
+      "clusters_created": 7,
+      "clusters_destroyed": 7,
+      "per_case_cleanup_balanced": true,
+      "pre_existing_scratch_preserved": true,
+      "scratch_lifecycle_balanced": true
+    },
+    "command_shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/fv2_final_migration_revalidation_harness.py --run-c4-final --expected-worktree-digest de9bc113cd82ea7ef1a66c324c3ee59f57d31e731834af5a3b5f77016b8c5578 --expected-input-bundle-digest 037a5fc69ea7fb60ab6e7228560b2be0fce2ce7e9da2ebe8670e7a041e64b653 --expected-validator-digest da1c436476c7db8770db3091ca9463f78de67e2cd6c28bbdb9d63333a4a0a4ea --run-id c4-wi3-r1 --report-root <redacted>",
+    "cwd": "repository-root",
+    "environment_scrub_proof": {
+      "enforcement_state": "enforced",
+      "forbidden_class_counts": {
+        "api_material": 13,
+        "auth_or_key_material": 12,
+        "connection_material": 2,
+        "token_material": 1
+      },
+      "forbidden_surviving_class_counts": {},
+      "forbidden_surviving_count": 0,
+      "input_key_count": 82,
+      "key_names_copied": false,
+      "key_values_copied": false,
+      "policy_digest": "a104550b68fac25561d522758919328517f3a085198d1f67ee96adce0725e666",
+      "policy_id": "v29-offline-child-environment-policy-v1",
+      "proof_digest": "0e3d1c9797e4cda8304ba8a7cc657d9574eb26ffb1b1a36d3f4a0bf40ae7e432",
+      "proof_digest_basis": "canonical_domain_without_key_names_or_values",
+      "removed_forbidden_key_count": 16,
+      "removed_key_count": 72,
+      "removed_not_allowlisted_key_count": 56,
+      "retained_key_count": 10,
+      "v": 1
+    },
+    "evidence_digest": "2328b7a6e981cc9f0f9540e44f68f0252414fc54a2f470a6cd0f340062b1c0d4",
+    "exit_code": 0,
+    "not_proven_reason": "positive replay durable-write measurement is internally inconsistent: fixture baseline and after-state digests are identical, yet the measured count is 97 because the harness measurement used the pre-fixture baseline; correction is forbidden after the single execution, so mechanism acceptance is not proven",
+    "packaged_outcome": "not_proven",
+    "postgresql_toolchain": {
+      "copy_verification_state": "verified",
+      "installation_mode": "copied_tree_verified",
+      "runtime_linkage_state": "version_probe_passed"
+    },
+    "raw_evidence_reference": {
+      "byte_length": 132419,
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "private raw evidence bytes",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "6be0d0000d2462185511cb1f0ceedaafa16859c94fbf9f822cfb2067198e63a0"
+      },
+      "mode": "0o600",
+      "private_path_copied": false,
+      "retention_state": "retained_mode_0600"
+    },
+    "raw_harness_overall": "pass",
+    "retry_occurred": false,
+    "run_id": "c4-wi3-r1",
+    "stderr": {
+      "byte_length": 312,
+      "note": "uv environment warning/noise only; digest-only",
+      "sha256": "eca0bc610fdf8f05d4ec28cc7774ddbbc39ba92e5cdcd20d7012abe82f9630f7"
+    },
+    "stdout": {
+      "byte_length": 555,
+      "sha256": "9040cf1422bd202ee1d63f5f986daebe925b3907c5fd586474cb6c0df82623fd"
+    }
+  },
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not production or live-target evidence",
+    "not vector/receipt/coverage closure",
+    "not a successful final migration mechanism proof"
+  ],
+  "package_validation": {
+    "boundary": "validates manifest, acceptance input, evidence index, and dedicated final migration artifact; coverage and this packaging manifest are non-schema companions",
+    "canonical_result_digest": {
+      "algorithm": "sha256",
+      "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+      "kind": "canonical_domain",
+      "status": "fixed",
+      "value": "729b3f79dee3b0356d35d8e14cca3d22b77738745b974377c0acc48cd868d228"
+    },
+    "command_shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate v29/validation/candidate/foundation-v2-candidate-manifest.c4-r2.json v29/validation/candidate/g1r-mechanism-acceptance-input.c4-r2.json v29/validation/candidate/recomputable-evidence-index.c4-r2.json v29/validation/candidate/c4-final-migration-mechanism-revalidation.c4-r2.json",
+    "exit_code": 0,
+    "stderr": {
+      "byte_length": 176,
+      "sha256": "0fcf03513317d560d515b808b5641d7795e72e8968b3036e0ec30ea49b53ae11"
+    },
+    "stdout": {
+      "byte_length": 4795,
+      "sha256": "917d8a3505611f1833ca952db3cb77d1ee01aa6237adc15d4a6c82231a94edcf"
+    },
+    "valid": true
+  },
+  "scope_id": "fv2-candidate-worktree-scope-c4-r1",
+  "v": 1,
+  "validator_implementation_digest": "da1c436476c7db8770db3091ca9463f78de67e2cd6c28bbdb9d63333a4a0a4ea",
+  "worktree_digest": "de9bc113cd82ea7ef1a66c324c3ee59f57d31e731834af5a3b5f77016b8c5578"
+}

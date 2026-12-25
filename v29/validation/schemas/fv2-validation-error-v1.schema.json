@@ -1,0 +1,76 @@
+{
+  "$id": "https://pg-agent.local/v29/validation/fv2-validation-error-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Structured errors are terminal for the artifact being validated: validation fails closed, no partial credit is emitted, and downstream signoff input generation must stop or mark the input not_proven. All `https://pg-agent.local/...` `$id` values are non-resolvable opaque identifiers: validators must construct an explicit local in-memory schema registry/mapping for exactly the repository schema files, must never perform remote `$id` resolution or network access, and must fail closed when a reference is absent from that local registry.",
+  "properties": {
+    "actual": {},
+    "artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_key": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "artifact_key"
+      ],
+      "type": "object"
+    },
+    "code": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/error_code"
+    },
+    "credit_emitted": {
+      "const": false
+    },
+    "domain": {
+      "const": "v29.foundation-v2.validation-error.v1"
+    },
+    "error_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "expected": {},
+    "message": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "remediation": {
+      "type": "string"
+    },
+    "schema_id": {
+      "const": "v29-fv2-validation-error-v1"
+    },
+    "v": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "error_id",
+    "artifact",
+    "code",
+    "expected",
+    "actual",
+    "message",
+    "credit_emitted"
+  ],
+  "title": "foundation-v2 structured validation error",
+  "type": "object"
+}

@@ -1,0 +1,120 @@
+{
+  "artifact_status": "c4_wi2_evidence_packaging_manifest",
+  "credit_emitted": false,
+  "final_migration_revalidation_execution": "not_attempted_wi3_only",
+  "implementation_freeze": {
+    "path": "v29/validation/candidate/c4-wi2-implementation-freeze.c4-r1.json",
+    "sha256": "14a009c40423cf6811a1051dff7620580c1ba7d6f2c2932a40c9f707a31f743b"
+  },
+  "input_bundle": {
+    "path": "v29/validation/candidate/c4-input-bundle.c4-r1.json",
+    "sha256": "8deaca695ffc259d7766829d675dc9cae66baf99c9e46c46f718233995ec7f91"
+  },
+  "input_bundle_digest": "7fd139f27ac7379bd2e36f8f1666bc977667f17f6617cf2fdccfae7a6e62799d",
+  "input_bundle_rule_id": "fv2-input-bundle-c4-r1",
+  "limitations": [
+    "host executables and external pgembed PostgreSQL tree are outside repository scoped bytes",
+    "stderr remains digest-only environment noise",
+    "ordinary/static evidence does not prove final migration mechanism"
+  ],
+  "negative_matrix": {
+    "all_ok": true,
+    "case_count": 26,
+    "path": "v29/validation/candidate/c4-packaging-negative-matrix.c4-r1.json",
+    "sha256": "25b766e7939eae3534bdebb8ce34f110ccb7f945a407ca129cd1619b86a7179b"
+  },
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ],
+  "ordinary_regression": {
+    "contracts": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "512d792963e65146d356ea05589d71c37f235620e19df5cb1d9a3948e22f0e04"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py",
+      "exit_code": 0,
+      "path": "v29/validation/candidate/c4-ordinary-regression-evidence-contracts.c4-r1.json",
+      "sha256": "54a66b88222b83adf0ac36919758ca97bc5b131990ba2184d6710eabbaf40c75"
+    },
+    "g1-vector-runner": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "a1297a965aaa4c6a5132cf976e5d1eeb6fb2f6e574f6aecaed86646224553513"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_g1_vector_runner.py",
+      "exit_code": 0,
+      "path": "v29/validation/candidate/c4-ordinary-regression-evidence-g1-vector-runner.c4-r1.json",
+      "sha256": "16dfaab99f77382cba61bd7c5a6f32452fe8ae4ada2bac376429e18db061b438"
+    },
+    "session-g1-default": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "08673d8575abeffa1527139dc13f1c06d76e969b6dfec631f71581bc90925654"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py",
+      "exit_code": 0,
+      "path": "v29/validation/candidate/c4-ordinary-regression-evidence-session-g1-default.c4-r1.json",
+      "sha256": "dfcaeec3723c8b7f465f0b1220d1801b8778b3b1c59df79d6ac6eb7bfa95398a"
+    },
+    "session-g1-r-structural": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "c13f4642a384e749250afebacffb7b72a497ad5e30470af37351b786b1af576d"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py --profile g1-r",
+      "exit_code": 0,
+      "path": "v29/validation/candidate/c4-ordinary-regression-evidence-session-g1-r-structural.c4-r1.json",
+      "sha256": "7bb92a82ded6cc64b15e4e7f44f3ab994b971080be39ba31a835fc7a469814db"
+    }
+  },
+  "scope_id": "fv2-candidate-worktree-scope-c4-r1",
+  "static_validation": {
+    "static-fv2-validation": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "2028c554100a9067b7e0b2f1efecee5cd5bfd8faf514ce66b4f48ae93d9543ce"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_fv2_validation.py",
+      "exit_code": 0,
+      "path": "v29/validation/candidate/c4-static-validation-evidence-fv2-validation-regression.c4-r1.json",
+      "sha256": "5e23e8d8e881b9da232f1be4440dd6eb782f25f818051a5d4f891a04520ba5ce"
+    },
+    "static-non-file": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "fec107cba3d5042cc094e2cb348a196f29a981eed6c6775009baabd52ae02a42"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator check-non-file-keys",
+      "exit_code": 0,
+      "path": "v29/validation/candidate/c4-static-validation-evidence-non-file-keys-scope-matrix.c4-r1.json",
+      "sha256": "cbe5ee4b19a8f7c61bdbc0aea7bf48c614511437092a76d3d434d03bf1df34be"
+    }
+  },
+  "v": 1,
+  "validator_implementation_digest": "87406f79d954af9335022f5538d748562275ed7c272de6906b46f6237b4bc431",
+  "worktree_digest": "2b3cb76fb5e48ae0f427ceaae29cd59f39d510b846b33eb59975ee39743bece7"
+}

@@ -1,0 +1,405 @@
+{
+  "artifact_format": "v29-fv2-c4-wi1-correction-design-r1",
+  "artifact_id": "c4-wi1-correction-design.c4-r2",
+  "artifact_revision": "c4-r2",
+  "artifact_status": "design_inventory_only_not_execution_evidence",
+  "based_on_revision": {
+    "artifact_id": "c4-wi1-correction-design.c4-r1",
+    "artifact_revision": "c4-r1",
+    "relationship": "append-only correction revision; r1 remains immutable historical provenance and is not overwritten",
+    "sha256": "5030909d8b286d013c16f12aecb4e8d24b98698250085fad5be41e5314fcc010"
+  },
+  "boundary_compliance": {
+    "credit_emitted": false,
+    "git_operation_performed": false,
+    "historical_artifact_overwritten_deleted_or_mutated": false,
+    "implementation_schema_validator_test_sql_edited_in_wi1": false,
+    "migration_revalidation_executed_in_wi1": false,
+    "network_or_provider_used": false,
+    "offline_only": true,
+    "signoff_gate_or_authorization_claimed": false
+  },
+  "correction_inventory": [
+    {
+      "correction": "Define one exact per-case result schema. On every success, refusal, setup failure, and exception path emit applied_versions as a list when invocation occurred, or an explicit schema-defined not_invoked state outside the list field; never omit the key or emit null/non-list.",
+      "id": "C4-CORR-001",
+      "layer": "harness_result_contract",
+      "priority": "blocking",
+      "proof": "schema validation plus negative fixture rows for missing, null, scalar, object, and non-canonical list values",
+      "root_causes": [
+        "RC-APPLIED-VERSIONS-004"
+      ]
+    },
+    {
+      "correction": "Capture safe structured diagnostics for every exception: Python exception class, SQLSTATE when present, migration version if known, phase, step ordinal or statement ordinal when derivable, and a redacted first-line error class. Retain the PostgreSQL log as private raw evidence before destruction; publish only digest, byte length, mode, and retention facts.",
+      "id": "C4-CORR-002",
+      "layer": "harness_exception_diagnostics",
+      "priority": "blocking",
+      "proof": "a forced-error synthetic negative test demonstrates fields present and public redaction",
+      "root_causes": [
+        "RC-APPLY-001",
+        "RC-EVIDENCE-005"
+      ]
+    },
+    {
+      "correction": "Separate fixture_setup_error, operation_error, expected_refusal, unexpected_pass, and harness_error states. Do not count a fixture construction failure as a negative-control pass or as evidence about the operation under test.",
+      "id": "C4-CORR-003",
+      "layer": "case_semantics",
+      "priority": "blocking",
+      "proof": "case matrix unit tests inject setup failure and verify classification",
+      "root_causes": [
+        "RC-REPLAY-002",
+        "RC-NEGATIVE-003"
+      ]
+    },
+    {
+      "correction": "Remove the dead helper or make it the single live enforcement path. Before any child process, database command, or connection, enforce an explicit child-environment allowlist and deny sensitive classes including PG*, secret/token/key/password/auth classes. Fail closed if forbidden keys survive. Record only counts, classes, booleans, and digests; never key values.",
+      "id": "C4-CORR-004",
+      "layer": "environment_scrub",
+      "priority": "blocking",
+      "proof": "harness self-test seeds harmless dummy forbidden names in a controlled subprocess environment and verifies removal plus proof output without copying values",
+      "root_causes": [
+        "RC-ENV-006"
+      ]
+    },
+    {
+      "correction": "Bind the PostgreSQL toolchain by digest and record whether execution uses the original digest-bound installation or a copied tree. Treat copied-tree execution as the secondary APPLY suspect after the nested transaction-context lifecycle. If copying remains required, verify completeness and runtime linkage assumptions before migration execution; otherwise use the digest-bound original installation consistent with the historical passing path. Do not mutate migration SQL merely to compensate for an unproven environment failure.",
+      "id": "C4-CORR-005",
+      "layer": "execution_environment_identity",
+      "priority": "blocking",
+      "proof": "input identity includes binary/library digests, installation mode, Python and psycopg2 versions, and post-run recomputation",
+      "root_causes": [
+        "RC-APPLY-001"
+      ]
+    },
+    {
+      "correction": "Replace synthetic failure-derived write counts with measured durable-write counts or explicit not_measured/unknown. Pair this with before/after object, ledger, marker, and catalog digests.",
+      "id": "C4-CORR-006",
+      "layer": "write_measurement",
+      "priority": "required",
+      "proof": "validator rejects nonzero synthetic counts lacking measurement evidence",
+      "root_causes": [
+        "RC-WRITE-COUNT-007"
+      ]
+    },
+    {
+      "correction": "Packaging must fail closed on schema-inconsistent canonical results instead of using .get normalization. It must preserve key-presence distinctions or reject the artifact before packaging.",
+      "id": "C4-CORR-007",
+      "layer": "packaging",
+      "priority": "blocking",
+      "proof": "negative packaging fixtures cover absent, null, scalar, object, and non-canonical applied_versions",
+      "root_causes": [
+        "RC-APPLIED-VERSIONS-004",
+        "RC-PACKAGE-008"
+      ]
+    },
+    {
+      "correction": "Add a dedicated final migration revalidation field or companion schema with exact run, input binding, case outcomes, diagnostics, cleanup, evidence, and non-credit fields. Do not reuse historical mig_dryrun.",
+      "id": "C4-CORR-008",
+      "layer": "schema",
+      "priority": "blocking",
+      "proof": "schema validation accepts the c4 shape and rejects c3 workaround shape when presented as final acceptance evidence",
+      "root_causes": [
+        "RC-PACKAGE-008"
+      ]
+    },
+    {
+      "correction": "Extend the negative packaging matrix with migration-specific cases: final migration evidence in mig_dryrun, missing schema binding, malformed applied_versions, cleanup imbalance, not_proven represented as pass, run-id reuse, unscrubbed environment, stale c3 digest reused as c4 identity, and key-presence normalization.",
+      "id": "C4-CORR-009",
+      "layer": "validation_matrix",
+      "priority": "blocking",
+      "proof": "each new negative case has a fixture and expected refusal class",
+      "root_causes": [
+        "RC-VALIDATION-009"
+      ]
+    },
+    {
+      "correction": "Define exact exit-code semantics: zero only when harness mechanics completed, with outcome carried in data; nonzero for harness/launcher/schema/environment precondition failure. Packaging must never convert nonzero or incomplete evidence into pass and must preserve exit code in the evidence artifact.",
+      "id": "C4-CORR-010",
+      "layer": "exit_and_outcome_semantics",
+      "priority": "required",
+      "proof": "validator matrix covers zero/pass, zero/not_proven, nonzero harness failure, and missing exit artifact",
+      "root_causes": [
+        "RC-EVIDENCE-005"
+      ]
+    },
+    {
+      "correction": "Use a private raw evidence bundle with mode 0600 for detailed diagnostics and a public digest-only machine artifact. Define redaction before execution, not after manual editing.",
+      "id": "C4-CORR-011",
+      "layer": "raw_private_evidence",
+      "priority": "required",
+      "proof": "static scan/tests demonstrate no absolute private paths, DSNs, hosts, ports, secrets, prompt/content/reasoning, or business values in public output",
+      "root_causes": [
+        "RC-EVIDENCE-005"
+      ]
+    },
+    {
+      "correction": "Define and enforce a single owner for psycopg2 transaction context and close lifecycle. Do not nest an outer `with cluster.connect()` around migration operations whose implementation enters `with connection:` internally. Prefer a bare connection opened once by the harness, passed explicitly to migration functions, and closed in finally; alternatively freeze a different single-owner contract and prove it with forced-error tests.",
+      "id": "C4-CORR-012",
+      "layer": "connection_transaction_lifecycle",
+      "priority": "blocking",
+      "proof": "static validation detects forbidden nested-context shape, and a synthetic forced-error harness test records transaction state, rollback/commit boundaries, and clean connection close without hiding the original exception",
+      "root_causes": [
+        "RC-APPLY-001"
+      ]
+    }
+  ],
+  "corrects_revision": {
+    "artifact_revision": "c4-r1",
+    "corrected_defects": [
+      "replaced the nonexistent legacy migration implementation path with scoped path v29/migrations.py",
+      "replaced incorrect migration implementation digest with verified scoped digest",
+      "replaced incorrect frozen c3 harness sha256 with verified digest",
+      "strengthened APPLY root-cause inventory with nested transaction-context primary harness suspect and copied pginstall secondary suspect"
+    ],
+    "supersession_artifact_or_index_entry_created": false
+  },
+  "created_in_work_item": "c4-wi1",
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "immutable_evidence_basis": [
+    {
+      "artifact_class": "c3 final migration mechanism evidence",
+      "path": "v29/validation/candidate/c3-migration-mechanism-revalidation.c3-r2.json",
+      "sha256": "c4a6983f82d3e700de9a97bd8577a3dc4ffc4c78990bf212e0361c4ec82e3eae",
+      "use": "primary public digest-preserving execution result"
+    },
+    {
+      "artifact_class": "c3 packaging negative matrix",
+      "path": "v29/validation/candidate/c3-packaging-negative-matrix.c3-r2.json",
+      "sha256": "078331653f0cb26457ac74a99d11756e333e194c5ace673236a1c716b820e9c7",
+      "use": "validator coverage inventory"
+    },
+    {
+      "artifact_class": "c3 input bundle",
+      "path": "v29/validation/candidate/c3-input-bundle.c3-r2.json",
+      "sha256": "2fb520b7d22261a8d2709f43c1fa168f5a9eeef26a9ac452b5a7ec5e6660d790",
+      "use": "frozen tracked input identity"
+    },
+    {
+      "artifact_class": "frozen c3 harness source",
+      "path": "v29/tests/fv2_final_migration_revalidation_harness.py",
+      "sha256": "2474c5aca5863c93f5fe2c6cfbefbafe43b50ef94140aea55f50a8b92365ae1f",
+      "use": "harness defect analysis"
+    },
+    {
+      "artifact_class": "migration implementation source",
+      "path": "v29/migrations.py",
+      "sha256": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607",
+      "use": "static implementation comparison only"
+    }
+  ],
+  "not_root_caused_actions": [
+    "No migration SQL mutation is justified by the preserved c3 evidence.",
+    "No migration implementation semantic mutation is justified until c4 captures exact diagnostics.",
+    "No positive APPLY/REPLAY pass claim, negative-control pass claim, credit, gate, authorization, or signoff can be inferred from c3."
+  ],
+  "private_evidence_reference_policy": {
+    "private_raw_evidence_inspected": true,
+    "public_copying_performed": false,
+    "raw_private_artifact_digest_available_in_c3_public_evidence": true,
+    "reference_form": "artifact class, digest, counts, timestamps only where already public-safe; no absolute path, DSN, host, port, secret, prompt, content, reasoning, or business value copied"
+  },
+  "purpose": "Root-cause diagnosis and correction design for c3 final migration mechanism revalidation. This artifact is append-only design evidence; it does not execute migration revalidation, modify implementation, validate any live target, or emit credit. This c4-r2 revision corrects provenance defects in c4-r1 while preserving c4-r1 byte-identical as immutable evidence.",
+  "root_cause_findings": [
+    {
+      "case_id": "MIG-C3-POS-APPLY",
+      "confirmed_facts": [
+        "The positive APPLY invocation ended as observed_outcome=error, observed_refusal=unrelated_error, observed_detail_class=ProgrammingError.",
+        "The ledger state digest and empty ledger version list were identical before and after the invocation; the c3 artifact therefore supports failure before the first durable migration-step commit.",
+        "The c3 harness caught the exception and preserved only its Python exception class, not the SQLSTATE, safe error text, failing migration version, statement ordinal, or phase.",
+        "The PostgreSQL server log was not retained before scratch destruction. Because neither structured diagnostics nor the server log was preserved, the exact SQLSTATE and exact failing statement are unrecoverable from c3 evidence.",
+        "The strongest harness-side suspect is the nested psycopg2 transaction-context lifecycle: the c3 harness used `with cluster.connect()` around migration operations while `_apply_one_step` itself uses `with connection:`. Proven historical retry paths used a bare/explicitly managed connection lifecycle. This is a high-priority static control-flow suspect, not a proven exact trigger.",
+        "A secondary harness-side suspect is the migration-layer copied pginstall tree used by ScratchCluster, because the historical passing path used the digest-bound original toolchain path rather than that copied-tree execution mode.",
+        "The same tracked migration implementation had historical retry-1 evidence with positive APPLY and REPLAY passing; WI1 therefore does not root-cause a migration SQL or implementation defect from the preserved evidence."
+      ],
+      "evidence_refs": [
+        {
+          "fields": [
+            "canonical_result.case_results[case_id=MIG-C3-POS-APPLY]",
+            "outcome.exact_case_outcomes",
+            "limitations"
+          ],
+          "path": "v29/validation/candidate/c3-migration-mechanism-revalidation.c3-r2.json"
+        },
+        {
+          "line_classes": [
+            "run_case outer cluster.connect transaction context",
+            "_invoke_apply catch-all",
+            "_state_snapshot before/after comparison",
+            "run_case exception return"
+          ],
+          "path": "v29/tests/fv2_final_migration_revalidation_harness.py"
+        },
+        {
+          "line_classes": [
+            "ScratchCluster copied-installation construction",
+            "_apply_one_step inner connection transaction context",
+            "_scrubbed_environment",
+            "_apply_registered_steps"
+          ],
+          "path": "v29/migrations.py"
+        }
+      ],
+      "id": "RC-APPLY-001",
+      "not_proven": [
+        "exact SQLSTATE, because structured exception diagnostics were not retained",
+        "exact failing SQL statement or ordinal, because statement coordinates and the PostgreSQL log were not retained",
+        "whether nested transaction-context lifecycle directly triggered ProgrammingError",
+        "whether copied-installation layout or environment inheritance directly triggered ProgrammingError"
+      ],
+      "root_cause_assessment": "The evidence-supported root-cause class remains a c3 harness execution/evidence-control failure. The exact database error is not proven and is unrecoverable because structured diagnostics and the PostgreSQL log were not retained. The strongest harness-side suspect is nested psycopg2 transaction-context lifecycle versus proven bare-connection paths; copied pginstall execution is the secondary suspect. WI1 does not root-cause any migration SQL or implementation defect and must not use this failure alone as justification for SQL mutation.",
+      "secondary_harness_side_suspect": "copied pginstall tree execution mode in ScratchCluster",
+      "status": "confirmed_causal_class_exact_database_error_not_proven",
+      "strongest_harness_side_suspect": "nested psycopg2 transaction-context lifecycle: outer `with cluster.connect()` plus inner `with connection:` in `_apply_one_step`, unlike proven bare-connection paths"
+    },
+    {
+      "case_id": "MIG-C3-POS-REPLAY",
+      "confirmed_facts": [
+        "The replay case first performs a full initial APPLY before attempting replay.",
+        "The initial APPLY failed for the same reason class as RC-APPLY-001.",
+        "The harness converts that initial-apply failure into MigrationConfigurationError before the replay invocation is reached."
+      ],
+      "evidence_refs": [
+        {
+          "line_classes": [
+            "positive replay setup block",
+            "MigrationConfigurationError raise before replay invocation"
+          ],
+          "path": "v29/tests/fv2_final_migration_revalidation_harness.py"
+        }
+      ],
+      "id": "RC-REPLAY-002",
+      "root_cause_assessment": "The positive REPLAY failure is a dependent setup cascade, not evidence about replay behavior. The harness conflates fixture/setup failure with the operation under test.",
+      "status": "confirmed_setup_cascade_not_independent_replay_result"
+    },
+    {
+      "case_ids": [
+        "MIG-C3-NEG-LEDGER-TAMPER",
+        "MIG-C3-NEG-PARTIAL-STATE",
+        "MIG-C3-NEG-LEDGER-MISMATCH",
+        "MIG-C3-NEG-MARKER-WITHOUT-OBJECTS"
+      ],
+      "confirmed_facts": [
+        "Four negative fixtures first require successful application of migration version 1.",
+        "Because version-1 application failed, fixture construction raised MigrationConfigurationError before the intended corruption or refusal check could run.",
+        "Only the missing-dependency case passed because it does not depend on that successful version-1 fixture."
+      ],
+      "evidence_refs": [
+        {
+          "fields": [
+            "outcome.exact_case_outcomes"
+          ],
+          "path": "v29/validation/candidate/c3-migration-mechanism-revalidation.c3-r2.json"
+        },
+        {
+          "line_classes": [
+            "_prepare_negative_fixture version-1 setup",
+            "negative case dispatch"
+          ],
+          "path": "v29/tests/fv2_final_migration_revalidation_harness.py"
+        }
+      ],
+      "id": "RC-NEGATIVE-003",
+      "root_cause_assessment": "The 1/5 negative pass count is dominated by the positive APPLY failure and by a case-design failure to distinguish fixture setup failure from a negative-case security/integrity refusal. These four rows are not valid evidence that their intended negative controls work.",
+      "status": "confirmed_setup_cascade_for_four_fixture_dependent_negative_cases"
+    },
+    {
+      "case_ids": [
+        "all execution-error rows including MIG-C3-NEG-MARKER-WITHOUT-OBJECTS"
+      ],
+      "confirmed_facts": [
+        "The frozen harness success paths return applied_versions as a list, but the catch-all exception return omits the applied_versions key entirely.",
+        "The private canonical result therefore preserves key absence, not a list, for exception rows.",
+        "The c3 packaging helper reads row.get(\"applied_versions\") and emits JSON null in public exact_case_outcomes, normalizing key absence into an explicit null.",
+        "The c3 limitation text that singles out only the final marker-without-objects row is overnarrow: every execution-error row in exact_case_outcomes has applied_versions=null, while every such row in the canonical result lacks the key."
+      ],
+      "evidence_refs": [
+        {
+          "fields": [
+            "canonical_result.case_results",
+            "outcome.exact_case_outcomes",
+            "limitations[applied_versions]"
+          ],
+          "path": "v29/validation/candidate/c3-migration-mechanism-revalidation.c3-r2.json"
+        }
+      ],
+      "id": "RC-APPLIED-VERSIONS-004",
+      "required_correction": "The next harness must emit a schema-valid value on every path, and the packaging validator must reject missing, null, or non-list values before packaging rather than normalizing them.",
+      "root_cause_assessment": "Both defects are present: harness result construction is schema-inconsistent, and packaging normalization hides the difference between absent and null instead of failing closed.",
+      "status": "confirmed_both_harness_omission_and_packaging_normalization"
+    },
+    {
+      "confirmed_facts": [
+        "The harness does not preserve safe exception detail, SQLSTATE, failing statement coordinates, migration phase, or server log material.",
+        "The disposable cluster is destroyed before such diagnostics can be copied even into private mode-0600 raw evidence.",
+        "The c3 public artifact honestly reports not_proven, but cannot support exact corrective targeting.",
+        "Because both structured diagnostics and the PostgreSQL log were absent, exact SQLSTATE/statement evidence is unrecoverable; later static analysis cannot reconstruct those facts."
+      ],
+      "id": "RC-EVIDENCE-005",
+      "root_cause_assessment": "Evidence capture is itself defective. A future frozen harness must capture enough redacted, schema-bound diagnostics to make either pass or failure actionable without exposing secrets, paths, connection values, or business data.",
+      "status": "confirmed_execution_evidence_capture_defect"
+    },
+    {
+      "confirmed_facts": [
+        "The frozen c3 harness contains a scrub_environment helper that is never invoked by harness code.",
+        "WI3 externally scrubbed sensitive parent keys before exec, but that external action is not an enforceable harness contract and is not reproducible by the harness alone.",
+        "The migration layer uses a denylist-style child environment scrub rather than a harness-proven allowlist contract, and c3 evidence records only booleans/counts."
+      ],
+      "explicit_correction": "Do not carry forward a dead-code scrub helper in the next frozen harness revision. Either implement a single live scrub path enforced before any child process or database connection, or remove the helper and make the launcher contract enforce the same proof externally.",
+      "id": "RC-ENV-006",
+      "root_cause_assessment": "The scrub helper is dead code and the scrubbing claim is not proven by the frozen harness. The next harness or launcher contract must itself enforce scrubbing, fail closed on violation, and emit public-safe proof.",
+      "status": "confirmed_environment_scrub_contract_defect"
+    },
+    {
+      "confirmed_facts": [
+        "For positive APPLY the harness sets unintended_durable_write_count to 1 solely because the case did not pass.",
+        "Observed before/after ledger and object digests were unchanged, so the artifact does not measure an actual durable write.",
+        "The count is synthetic failure accounting, not a measured write count."
+      ],
+      "id": "RC-WRITE-COUNT-007",
+      "root_cause_assessment": "unintended_durable_write_count must be a measured integer or explicit unknown/not_measured state; failure alone must not be encoded as a write count.",
+      "status": "confirmed_measurement_semantics_defect"
+    },
+    {
+      "confirmed_facts": [
+        "The existing acceptance schema has only the historical mig_dryrun field and no dedicated final-candidate migration revalidation representation.",
+        "c3 used a standalone machine artifact plus evidence-index entry as a packaging workaround.",
+        "The packaging helper preserved the anomalous result but did not validate schema consistency before digesting it."
+      ],
+      "id": "RC-PACKAGE-008",
+      "root_cause_assessment": "c4 needs a dedicated schema or companion artifact contract and fail-closed packaging validation. The workaround must remain visible as c3 provenance, not be treated as a valid final contract.",
+      "status": "confirmed_schema_and_packaging_gap"
+    },
+    {
+      "confirmed_facts": [
+        "The c3 negative matrix already covers several packaging misuse classes, including historical-as-final, mislabeled ordinary regression evidence, placeholder digest, and nonzero-exit static-success misuse.",
+        "It does not cover all c4 migration-specific negative classes required by the orchestration plan."
+      ],
+      "id": "RC-VALIDATION-009",
+      "root_cause_assessment": "c4 validation must extend the matrix without weakening existing rows; existing passing rows are prerequisite evidence but do not prove the missing migration-specific cases.",
+      "status": "confirmed_validation_matrix_incomplete_for_c4"
+    }
+  ],
+  "wi2_blockers_and_user_inputs": [
+    {
+      "id": "WI2-INPUT-001",
+      "needed_input": "Choose or approve the frozen execution-environment rule: original digest-bound PostgreSQL installation versus verified copied tree, including whether copied-tree completeness verification is part of the harness contract.",
+      "status": "requires_user_input"
+    },
+    {
+      "id": "WI2-INPUT-002",
+      "needed_input": "Approve the exact public-safe diagnostic field set for SQLSTATE/phase/statement coordinates and confirm that synthetic scratch error material may be retained in private raw evidence.",
+      "status": "requires_user_input"
+    },
+    {
+      "id": "WI2-INPUT-003",
+      "needed_input": "Provide or approve the authoritative c4 migration evidence schema location/name before implementation so packaging does not invent another workaround.",
+      "status": "requires_user_input"
+    }
+  ]
+}

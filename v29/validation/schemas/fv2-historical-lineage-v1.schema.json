@@ -1,0 +1,115 @@
+{
+  "$id": "https://pg-agent.local/v29/validation/fv2-historical-lineage-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Derived canonical representation of the historical foundation-v1 exact-scope lineage. This is not an original foundation-v1 machine manifest and emits no credit. The opaque $id is never remotely resolved.",
+  "properties": {
+    "baseline_id": {
+      "const": "v29-foundation-baseline-v1"
+    },
+    "credit": {
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "const": "none"
+        },
+        "meaning": {
+          "type": "string"
+        },
+        "scope": {
+          "const": "none"
+        },
+        "transferable_to_g2_plus": {
+          "const": false
+        }
+      },
+      "required": [
+        "class",
+        "meaning",
+        "scope",
+        "transferable_to_g2_plus"
+      ],
+      "type": "object"
+    },
+    "credit_emitted": {
+      "const": false
+    },
+    "domain": {
+      "const": "v29.foundation-v2.historical-lineage.v1"
+    },
+    "limitations": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 4,
+      "type": "array"
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "representation_kind": {
+      "const": "derived_historical_lineage_not_original_machine_manifest"
+    },
+    "schema_id": {
+      "const": "v29-foundation-v2-historical-lineage-v1"
+    },
+    "source_facts": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_id": {
+          "const": "v29-foundation-baseline-v1"
+        },
+        "final_v2_coverage_sha256": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+        },
+        "final_v2_receipt_sha256": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+        },
+        "historical_exact_candidate_commit": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/git_object_id"
+        },
+        "owner_signoff_document_path": {
+          "const": "docs/reviews/v29-g0-signoff-package.md"
+        },
+        "owner_signoff_document_sha256": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+        },
+        "signed_scope_summary": {
+          "type": "string"
+        },
+        "vector_execution_sha256": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/sha256_hex"
+        }
+      },
+      "required": [
+        "baseline_id",
+        "final_v2_coverage_sha256",
+        "final_v2_receipt_sha256",
+        "historical_exact_candidate_commit",
+        "owner_signoff_document_path",
+        "owner_signoff_document_sha256",
+        "signed_scope_summary",
+        "vector_execution_sha256"
+      ],
+      "type": "object"
+    },
+    "v": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "baseline_id",
+    "representation_kind",
+    "source_facts",
+    "credit",
+    "limitations",
+    "credit_emitted"
+  ],
+  "title": "derived foundation-v1 historical lineage representation",
+  "type": "object"
+}

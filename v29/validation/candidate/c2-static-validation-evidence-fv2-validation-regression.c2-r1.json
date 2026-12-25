@@ -1,0 +1,109 @@
+{
+  "artifact_status": "c2_machine_packaged_execution_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "v29/tests/test_fv2_validation.py"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_fv2_validation.py"
+    },
+    "exit_code": 0,
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "runner_id": "fv2-validation-regression",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/tests/test_fv2_validation.py",
+        "sha256": "f9865098be57eabcaba8d75f63c32d4c0315c8b293e70a8002a69c723e95530d",
+        "wi1_recorded_sha256": "d17d3d2c15afa78146db81b47869623f696993df4c300507841b62565ab1338d",
+        "wi1_recorded_state": "superseded_by_current_scoped_bytes"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/artifact_keys.py",
+        "sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d",
+        "wi1_recorded_sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_core.py",
+        "sha256": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35",
+        "wi1_recorded_sha256": "0f18402d1c8761d6df68fd62f443bcc274feebd4e6aded35c9823599211d42a8",
+        "wi1_recorded_state": "superseded_by_current_scoped_bytes"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_validator.py",
+        "sha256": "d0f3651c31e3673d421d48616a28862697eeb6a31edcec9936e2d180e090dc70",
+        "wi1_recorded_sha256": "a232ffba83fc61a917fb89ce964643051becc1d317cae4e9b199a51fc3567412",
+        "wi1_recorded_state": "superseded_by_current_scoped_bytes"
+      }
+    ],
+    "scoped_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "stderr": {
+      "byte_length": 312,
+      "sha256": "eca0bc610fdf8f05d4ec28cc7774ddbbc39ba92e5cdcd20d7012abe82f9630f7",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 70,
+      "sha256": "b09858e0f4a5ad8bbda6714655c5b8e187306ada44d1206c2cf2fcc6421bba48",
+      "text": "[passed] v29 fv2 offline validation checks; cases=528; vectors_pass=0\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical ordinary-regression result digest under v29.foundation-v2.ordinary-regression-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "7406ef12b483804d2a34bdbd7f42351490ab2bdcd9f0c8776e55a04f0872883f"
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external editable pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "ordinary disposable-scratch regression evidence is not B2/MIG-DRYRUN retry evidence and not final-candidate migration mechanism revalidation"
+  ],
+  "evidence_class": "static_validation",
+  "evidence_id": "c2-regression-fv2-validation-regression",
+  "input_binding": {
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "input_bundle_rule_id": "fv2-input-bundle-c2-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "post_run_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "scope_id": "fv2-candidate-worktree-scope-c2-r1",
+    "worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ],
+  "runner_inventory": {
+    "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+    "sha256": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a"
+  },
+  "runner_limitations": "cases count is versioned by source and currently reported as 509 in C-1; recompute at execution time; does not execute migration mechanism validation"
+}

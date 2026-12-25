@@ -1,0 +1,176 @@
+{
+  "artifact_format": "v29-fv2-c5-vector-receipt-coverage-decision-inventory-r1",
+  "artifact_id": "c5-vector-receipt-coverage-decision-inventory.c5-r1",
+  "artifact_revision": "c5-r1",
+  "artifact_status": "decision_inventory_only_missing_contracts_not_proven",
+  "boundary_compliance": {
+    "c5_implementation_freeze_claimed": false,
+    "credit_emitted": false,
+    "git_operation_performed": false,
+    "historical_artifact_overwritten_deleted_or_mutated": false,
+    "implementation_schema_validator_test_sql_readme_or_existing_artifact_edited_in_wi1": false,
+    "migration_revalidation_executed_in_wi1": false,
+    "migration_run_artifact_created_in_wi1": false,
+    "network_or_provider_used": false,
+    "offline_only": true,
+    "scope_or_input_bundle_recomputed_in_wi1": false,
+    "signoff_gate_or_authorization_claimed": false
+  },
+  "c5_identity_design_reference": {
+    "input_bundle_digest": null,
+    "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+    "note": "c5 identifiers are design/precondition references only. WI1 did not recompute the scoped worktree or input bundle and does not claim a c5 implementation freeze.",
+    "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+    "status": "design_reference_only_not_computed_not_frozen",
+    "validator_implementation_digest": null,
+    "worktree_digest": null
+  },
+  "constraints": {
+    "credit_emitted": false,
+    "do_not_treat_g1r_history_as_final_contract": true,
+    "do_not_use_c4_raw_pass_as_final_contract": true,
+    "do_not_use_g1_counts_as_contract": true,
+    "keep_readme_drift_visible_as_provenance": true
+  },
+  "created_in_work_item": "c5-wi1",
+  "credit_emitted": false,
+  "decisions": [
+    {
+      "decision": "explicitly_continue_missing",
+      "exact_user_input_needed": "Provide the exact list/rule of foundation-v2 validation and evidence rows in scope, including stable row identifiers and which rows are candidate-input, historical-only, excluded future scope, or non-credit informational.",
+      "id": "VEC-C5-001",
+      "must_not_infer": true,
+      "repo_evidence_assessment": "No authoritative final foundation-v2 vector universe was supplied in C-4 or the C-5 orchestration plan. c3/c4 explicitly left it unfrozen.",
+      "status": "continued_missing",
+      "topic": "foundation-v2 vector universe"
+    },
+    {
+      "decision": "explicitly_continue_missing",
+      "exact_user_input_needed": "Provide the partition enum, row assignment rule, duplicate/exclusion handling, and whether migration mechanism rows are required for final foundation-v2 credit.",
+      "id": "VEC-C5-002",
+      "repo_evidence_assessment": "No authoritative rule partitions rows into credit-bearing candidate input, historical-only evidence, prerequisite/static evidence, migration mechanism evidence, and excluded future scope.",
+      "status": "continued_missing",
+      "topic": "vector partition rule"
+    },
+    {
+      "decision": "explicitly_continue_missing",
+      "exact_user_input_needed": "Provide required receipt fields, row keys, status enum, closure arithmetic, digest/provenance binding, anti-credit-transfer rules, and treatment of not_proven/missing/excluded rows.",
+      "id": "VEC-C5-003",
+      "repo_evidence_assessment": "The schema family has an envelope/extension point but no authoritative exact receipt payload contract, closure arithmetic, or row-key semantics.",
+      "status": "continued_missing",
+      "topic": "receipt payload contract"
+    },
+    {
+      "decision": "explicitly_continue_missing",
+      "exact_user_input_needed": "Provide exact coverage fields, row-level evidence reference shape, full scope-matrix integration rules, exclusion states, unresolved-item representation, and closure arithmetic.",
+      "id": "VEC-C5-004",
+      "repo_evidence_assessment": "c3/c4 scope-matrix coverage is useful reconciliation evidence but not an authoritative final coverage payload contract with row-level evidence references and cross-field closure rules.",
+      "status": "continued_missing",
+      "topic": "coverage payload contract"
+    },
+    {
+      "decision": "continue_partial_correction_local_separation_only",
+      "exact_user_input_needed": "Confirm the authoritative artifact-class enum and forbidden substitution matrix, including exact final-migration companion binding rules beyond the c5 correction-local canonical path.",
+      "id": "VEC-C5-005",
+      "repo_evidence_assessment": "The repository separates static validation, ordinary regression, migration mechanism evidence, packaging manifests, evidence indexes, and scope-matrix artifacts, and c4 already rejects some misuse classes. The final credit-bearing validation-separation matrix remains unfrozen.",
+      "status": "partially_proven_not_final_contract",
+      "topic": "validation separation rules"
+    },
+    {
+      "decision": "continue_partial_correction_local_requirements_only",
+      "exact_user_input_needed": "Approve the final execution evidence field set, especially safe diagnostics, environment proof/witness, toolchain identity, raw private retention, exit semantics, write-count measurement, and canonical artifact binding.",
+      "id": "VEC-C5-006",
+      "repo_evidence_assessment": "c4 evidence contains useful run/input/cleanup/case/diagnostic/environment fields, and c5 WI1 adds correction-local requirements for measurement and canonical path. No authoritative final execution-evidence requirement set for credit-bearing foundation-v2 acceptance exists.",
+      "status": "partially_proven_not_final_contract",
+      "topic": "execution evidence requirements"
+    },
+    {
+      "decision": "explicitly_continue_not_closed_in_c5_wi1",
+      "exact_user_input_needed": "Identify the authoritative README row-10 evidence requirement and whether the current README content, historical content, or a new README revision is the intended input. If closure is attempted, approve row-specific static evidence scope.",
+      "id": "VEC-C5-007",
+      "repo_evidence_assessment": "README row 10 is a row-specific static evidence gap. Current README sha256 61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2 is bound/visible in c4 provenance and old C0 digest 2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c2bef1c7ddb87cf507853df remains stale provenance. Documentation bytes alone do not prove non-signoff/non-gate/non-executable semantics.",
+      "status": "continued_not_closed",
+      "topic": "README row-10 evidence gap"
+    },
+    {
+      "decision": "do_not_use_as_final_contract",
+      "id": "VEC-C5-008",
+      "repo_evidence_assessment": "c3-vector-partition-state artifacts are provenance only and do not freeze the final foundation-v2 vector partition or receipt/coverage payload.",
+      "status": "not_authoritative_provenance_only",
+      "topic": "c3 vector partition state"
+    },
+    {
+      "decision": "use_only_as_reconciliation_provenance",
+      "id": "VEC-C5-009",
+      "repo_evidence_assessment": "c4-scope-matrix-coverage-final.c4-r2.json is useful provenance and reconciliation evidence, but it does not close vector/receipt/coverage decisions or convert migration not_proven rows into pass.",
+      "status": "prerequisite_evidence_not_final_contract",
+      "topic": "c4 scope matrix coverage final"
+    },
+    {
+      "decision": "do_not_claim_independent_verification_without_new_contract",
+      "exact_user_input_needed": "If stronger assurance is required, provide the exact reviewer-controlled offline capture contract, including safe fields, timing, identity, digests, and limitations.",
+      "id": "VEC-C5-010",
+      "repo_evidence_assessment": "Existing environment scrub proof is internally self-consistent machine evidence emitted by the implementation/harness path. A reviewer-controlled offline capture is feasible only as a new explicitly specified artifact and remains non-hermetic same-host evidence; no such authoritative contract currently exists.",
+      "status": "continued_limitation",
+      "topic": "environment witness"
+    }
+  ],
+  "do_not_infer_from": [
+    {
+      "artifact_class": "G1 vector runner/evidence",
+      "reason": "historical input/evidence only; not an authoritative foundation-v2 final vector universe or credit-bearing partition rule"
+    },
+    {
+      "artifact_class": "G1-R structural evidence",
+      "reason": "historical structural evidence only; cannot define final c5 receipt or coverage payload contract"
+    },
+    {
+      "artifact_class": "G1 counts such as 5/8/35",
+      "reason": "historical counts are not a foundation-v2 vector universe, partition rule, receipt schema, or coverage schema"
+    },
+    {
+      "artifact_class": "c4 raw migration harness pass",
+      "reason": "the c4 packaged outcome is not_proven; even a future raw pass would be candidate mechanism evidence only, not vector/receipt/coverage contract evidence"
+    }
+  ],
+  "environment_witness_feasibility": {
+    "decision": "continued_limitation_unless_exact_contract_supplied",
+    "independent_third_party_verification_possible_from_existing_materials": false,
+    "limitations": [
+      "same-host capture is not independent third-party verification",
+      "host OS, executables, installed wheels, and PostgreSQL toolchain provenance remain non-hermetic",
+      "capture must copy only public-safe counts/states/digests and never key names or values"
+    ],
+    "offline_reviewer_controlled_capture_feasible_in_principle": true
+  },
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not production authorization",
+    "not final migration mechanism execution evidence",
+    "not a c5 implementation freeze"
+  ],
+  "purpose": "Inventory authoritative foundation-v2 vector, receipt, coverage, validation-separation, execution-evidence, README row-10, and environment-witness decisions without inventing contracts from G1/G1-R or c4 raw migration output.",
+  "readme_row_10_detail": {
+    "closure_actions_required_if_attempted_in_wi2": [
+      "bind exact current README bytes",
+      "preserve old digest drift as stale provenance",
+      "produce row-specific static machine evidence of documentation-only/non-credit semantics"
+    ],
+    "current_readme_sha256": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2",
+    "decision": "continued_not_closed",
+    "old_c0_input_digest_stale_provenance": "2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c2bef1c7ddb87cf507853df"
+  },
+  "required_user_input_summary": [
+    "Exact foundation-v2 vector universe and row identifiers.",
+    "Exact vector partition enum/rule and credit-bearing row assignments.",
+    "Exact receipt payload schema/contract and closure arithmetic.",
+    "Exact coverage payload schema/contract and row-level evidence reference rules.",
+    "Authoritative validation-separation matrix and execution-evidence requirements for final credit-bearing evidence.",
+    "Authoritative README row-10 evidence input and digest/content disposition.",
+    "Optional reviewer-controlled environment witness capture contract if stronger assurance is required."
+  ]
+}

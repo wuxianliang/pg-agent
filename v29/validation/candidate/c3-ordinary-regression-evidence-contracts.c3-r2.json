@@ -1,0 +1,88 @@
+{
+  "artifact_status": "c3_machine_packaged_ordinary_regression_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "v29/tests/test_contracts.py"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py"
+    },
+    "evidence_class": "current_regression",
+    "evidence_id": "c3-ordinary-regression-contracts",
+    "exit_code": 0,
+    "input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "result_domain": "v29.foundation-v2.ordinary-regression-result.v1",
+    "runner_id": "c3-ordinary-contracts",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/tests/test_contracts.py",
+        "sha256": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa"
+      }
+    ],
+    "scoped_worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+    "stderr": {
+      "byte_length": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 692,
+      "sha256": "5da6feb3a14e1c0d3ccca87fd70cc567dda11ffccdd27e49ebc7fa2f393dd0ca",
+      "text": "[passed] v29 contract schema static checks; cases=341; coverage_rows=48; partition=5/8/35; vectors_pass=0\nstatic_preflight=pass\nfreeze=pass artifacts=25 companions=3 validator_runs=1\nreference_shape=pass files=6 functions=34 public=32 helpers=2 search_paths=34\nexecutable_equivalence=pass steps=5 entries=682 by_step=1:76,2:272,3:227,4:60,5:47 schemas=4 roles=11 tables=38 indexes=47 constraints=365 inserts=1 owners=72 grants=64 revokes=46 functions=34\npolicy=pass stubs=34 dollar_quotes=34 step5_tables=4 step6_buffers=0 forbidden_steps=5\nhygiene=pass path_steps=5 digest_steps=5 secret_documents=5 single_loader_hits=1 vectors_pass=0\nmigration_accept=pass_green exit_code=0 vectors_pass=5\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "b7467a9eb27c961ff62d4347dada02cb9931061fbea735bd344e89184224160d"
+  },
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "disposable_scratch_only",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public"
+  ],
+  "evidence_class": "current_regression",
+  "evidence_id": "c3-ordinary-regression-contracts",
+  "input_binding": {
+    "input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "input_bundle_rule_id": "fv2-input-bundle-c3-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "post_run_worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+    "scope_id": "fv2-candidate-worktree-scope-c3-r1",
+    "worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}

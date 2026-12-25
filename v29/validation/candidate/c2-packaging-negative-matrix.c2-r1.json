@@ -1,0 +1,449 @@
+{
+  "artifact_status": "c2_packaging_validator_negative_matrix_evidence",
+  "canonical_result": {
+    "all_cases_ok": true,
+    "cases": [
+      {
+        "case_id": "scoped-ordering-invariance",
+        "details": {
+          "digest": "e2fbc720ccc12d95f79ea89d588f5ec48a003c61a0bec1a8a2eeece91cacc34c"
+        },
+        "expected": "input allowlist ordering is canonicalized before digesting",
+        "observed": "invariant hold",
+        "ok": true
+      },
+      {
+        "case_id": "scoped-content-mutation-invalidates-binding",
+        "details": {
+          "after": "c728dbc0b2034d3994c84fc0c98df8fb5cf65d4bd05af409d052db7f3da5d481",
+          "before": "e2fbc720ccc12d95f79ea89d588f5ec48a003c61a0bec1a8a2eeece91cacc34c"
+        },
+        "expected": "content mutation changes the digest and stale binding verification fails closed",
+        "observed": "mutation rejected as input_mutation",
+        "ok": true
+      },
+      {
+        "case_id": "scoped-missing-input-fail-closed",
+        "details": {},
+        "expected": "missing required input is a hard failure",
+        "observed": "rejected as missing_input",
+        "ok": true
+      },
+      {
+        "case_id": "scoped-excluded-generated-scratch-private-input-fail-closed",
+        "details": {
+          "excluded_fixture_0": "excluded_input",
+          "excluded_fixture_1": "excluded_input",
+          "excluded_fixture_2": "excluded_input",
+          "excluded_fixture_3": "excluded_input",
+          "excluded_fixture_4": "excluded_input"
+        },
+        "expected": "orchestration, scratch, private, generated, and cache paths are rejected even if selected",
+        "observed": "all rejected",
+        "ok": true
+      },
+      {
+        "case_id": "scoped-path-escape-and-duplicate-fail-closed",
+        "details": {
+          "../outside": "path_escape",
+          "/absolute": "invalid_posix_path",
+          "a/../b": "path_escape",
+          "a//b": "invalid_posix_path",
+          "a\\b": "invalid_posix_path",
+          "duplicate:a.txt": "duplicate_path"
+        },
+        "expected": "path escapes, absolute/normalization-invalid paths, and duplicate logical paths are rejected",
+        "observed": "all rejected",
+        "ok": true
+      },
+      {
+        "case_id": "scoped-symlink-fail-closed",
+        "details": {},
+        "expected": "symlinked input files are rejected without following",
+        "observed": "rejected as symlink_input",
+        "ok": true
+      },
+      {
+        "case_id": "domain-substitution-fail-closed",
+        "details": {},
+        "expected": "scoped-worktree and input-bundle domain constants cannot be substituted",
+        "observed": "substituted domains differ",
+        "ok": true
+      },
+      {
+        "case_id": "input-bundle-ordering-invariance",
+        "details": {},
+        "expected": "logical input rows are canonically sorted before digesting",
+        "observed": "invariant hold",
+        "ok": true
+      },
+      {
+        "case_id": "input-bundle-missing-scoped-entry-fail-closed",
+        "details": {},
+        "expected": "missing scoped-worktree input is a hard failure",
+        "observed": "rejected as scoped_worktree_entry_count",
+        "ok": true
+      },
+      {
+        "case_id": "input-bundle-duplicate-input-id-fail-closed",
+        "details": {},
+        "expected": "duplicate logical input IDs are rejected",
+        "observed": "rejected as duplicate_input_id",
+        "ok": true
+      },
+      {
+        "case_id": "input-bundle-placeholder-as-real-fail-closed",
+        "details": {},
+        "expected": "placeholder/missing/stale statuses are forbidden in the input-bundle identity",
+        "observed": "rejected as forbidden_input_digest_status",
+        "ok": true
+      },
+      {
+        "case_id": "validator-placeholder-as-real-digest-fail-closed",
+        "details": {
+          "error_codes": [
+            "placeholder_in_evidence"
+          ]
+        },
+        "expected": "placeholder_non_evidence cannot appear as a real digest in a candidate input artifact",
+        "observed": "placeholder_in_evidence",
+        "ok": true
+      },
+      {
+        "case_id": "artifact-evidence-digest-swapping-fail-closed",
+        "details": {
+          "failure_cases": [
+            "digest_mismatch"
+          ]
+        },
+        "expected": "an evidence digest placed in the artifact digest position fails independent artifact recomputation",
+        "observed": "digest_mismatch",
+        "ok": true
+      },
+      {
+        "case_id": "embedded-missing-key-fail-closed",
+        "details": {
+          "failure_cases": [
+            "mismatched_step_marker",
+            "registry_step_missing"
+          ]
+        },
+        "expected": "embedded-step negative case registry_step_missing fails closed",
+        "observed": "registry_step_missing",
+        "ok": true
+      },
+      {
+        "case_id": "embedded-digest-mismatch-fail-closed",
+        "details": {
+          "failure_cases": [
+            "digest_mismatch",
+            "registry_step_replaced",
+            "registry_step_replaced"
+          ]
+        },
+        "expected": "embedded-step negative case digest_mismatch fails closed",
+        "observed": "digest_mismatch",
+        "ok": true
+      },
+      {
+        "case_id": "embedded-ordinary-file-sha256-substituted-fail-closed",
+        "details": {
+          "failure_cases": [
+            "ordinary_file_sha256_substituted"
+          ]
+        },
+        "expected": "embedded-step negative case ordinary_file_sha256_substituted fails closed",
+        "observed": "ordinary_file_sha256_substituted",
+        "ok": true
+      },
+      {
+        "case_id": "embedded-registry-step-missing-fail-closed",
+        "details": {
+          "failure_cases": [
+            "registry_step_missing"
+          ]
+        },
+        "expected": "embedded-step negative case registry_step_missing fails closed",
+        "observed": "registry_step_missing",
+        "ok": true
+      },
+      {
+        "case_id": "embedded-registry-step-replaced-fail-closed",
+        "details": {
+          "failure_cases": [
+            "registry_step_replaced"
+          ]
+        },
+        "expected": "embedded-step negative case registry_step_replaced fails closed",
+        "observed": "registry_step_replaced",
+        "ok": true
+      },
+      {
+        "case_id": "embedded-uppercase-digest-fail-closed",
+        "details": {
+          "failure_cases": [
+            "malformed_digest"
+          ]
+        },
+        "expected": "embedded-step negative case malformed_digest fails closed",
+        "observed": "malformed_digest",
+        "ok": true
+      },
+      {
+        "case_id": "embedded-nonhex-digest-fail-closed",
+        "details": {
+          "failure_cases": [
+            "malformed_digest"
+          ]
+        },
+        "expected": "embedded-step negative case malformed_digest fails closed",
+        "observed": "malformed_digest",
+        "ok": true
+      },
+      {
+        "case_id": "section10-begin-marker-missing-fail-closed",
+        "details": {
+          "failure_cases": [
+            "begin_marker_missing"
+          ]
+        },
+        "expected": "section10 negative case begin_marker_missing fails closed",
+        "observed": "begin_marker_missing",
+        "ok": true
+      },
+      {
+        "case_id": "section10-end-marker-missing-fail-closed",
+        "details": {
+          "failure_cases": [
+            "end_marker_missing"
+          ]
+        },
+        "expected": "section10 negative case end_marker_missing fails closed",
+        "observed": "end_marker_missing",
+        "ok": true
+      },
+      {
+        "case_id": "section10-duplicate-markers-fail-closed",
+        "details": {
+          "failure_cases": [
+            "duplicate_markers"
+          ]
+        },
+        "expected": "section10 negative case duplicate_markers fails closed",
+        "observed": "duplicate_markers",
+        "ok": true
+      },
+      {
+        "case_id": "section10-end-marker-precedes-begin-fail-closed",
+        "details": {
+          "failure_cases": [
+            "end_marker_precedes_begin"
+          ]
+        },
+        "expected": "section10 negative case end_marker_precedes_begin fails closed",
+        "observed": "end_marker_precedes_begin",
+        "ok": true
+      },
+      {
+        "case_id": "section10-empty-body-fail-closed",
+        "details": {
+          "failure_cases": [
+            "empty_body"
+          ]
+        },
+        "expected": "section10 negative case empty_body fails closed",
+        "observed": "empty_body",
+        "ok": true
+      },
+      {
+        "case_id": "section10-marker-digest-mismatch-fail-closed",
+        "details": {
+          "failure_cases": [
+            "marker_digest_mismatch"
+          ]
+        },
+        "expected": "section10 negative case marker_digest_mismatch fails closed",
+        "observed": "marker_digest_mismatch",
+        "ok": true
+      },
+      {
+        "case_id": "section10-whole-file-digest-substituted-fail-closed",
+        "details": {
+          "failure_cases": [
+            "whole_file_digest_substituted"
+          ]
+        },
+        "expected": "section10 negative case whole_file_digest_substituted fails closed",
+        "observed": "whole_file_digest_substituted",
+        "ok": true
+      },
+      {
+        "case_id": "section10-key-read-as-ordinary-file-fail-closed",
+        "details": {
+          "failure_cases": [
+            "key_read_as_file"
+          ]
+        },
+        "expected": "section10 negative case key_read_as_file fails closed",
+        "observed": "key_read_as_file",
+        "ok": true
+      },
+      {
+        "case_id": "unknown-and-duplicate-non-file-keys-fail-closed",
+        "details": {
+          "duplicate_error_codes": [
+            "schema_shape_invalid"
+          ],
+          "unknown_error_codes": [
+            "schema_shape_invalid"
+          ]
+        },
+        "expected": "unknown or duplicate non-file artifact keys are rejected for the specific closed-set reason",
+        "observed": "both rejected",
+        "ok": true
+      },
+      {
+        "case_id": "wrong-candidate-binding-fail-closed",
+        "details": {
+          "failures": [
+            {
+              "case": "wrong_candidate_binding",
+              "code": "stale_input_bundle",
+              "message": "execution evidence is bound to a different input-bundle digest"
+            }
+          ]
+        },
+        "expected": "execution evidence bound to a stale or wrong input bundle is rejected",
+        "observed": "wrong_candidate_binding",
+        "ok": true
+      },
+      {
+        "case_id": "nonzero-exit-represented-as-success-fail-closed",
+        "details": {
+          "failures": [
+            {
+              "case": "nonzero_exit_as_success",
+              "code": "schema_shape_invalid",
+              "message": "a nonzero exit cannot be represented as successful evidence"
+            }
+          ]
+        },
+        "expected": "a nonzero process exit cannot be represented as a successful regression result",
+        "observed": "nonzero_exit_as_success",
+        "ok": true
+      },
+      {
+        "case_id": "historical-evidence-as-current-fail-closed",
+        "details": {
+          "error_codes": [
+            "schema_shape_invalid"
+          ]
+        },
+        "expected": "fixed historical evidence cannot be relabeled as current regression evidence",
+        "observed": "schema_shape_invalid",
+        "ok": true
+      }
+    ],
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "matrix_id": "fv2-packaging-validator-negative-matrix-c2-r1",
+    "migration_mechanism_negative_state": "not_proven_final_candidate_revalidation_required",
+    "non_file_key_closure": {
+      "docs/reviews/v29-g1-conformance.md#section10-schema-text": {
+        "closed": true,
+        "required_matrix_case_ids": [
+          "section10-begin-marker-missing-fail-closed",
+          "section10-duplicate-markers-fail-closed",
+          "section10-empty-body-fail-closed",
+          "section10-end-marker-missing-fail-closed",
+          "section10-end-marker-precedes-begin-fail-closed",
+          "section10-key-read-as-ordinary-file-fail-closed",
+          "section10-marker-digest-mismatch-fail-closed",
+          "section10-whole-file-digest-substituted-fail-closed"
+        ]
+      },
+      "v29/migrations.py#0005_runtime_projection": {
+        "closed": true,
+        "required_matrix_case_ids": [
+          "embedded-digest-mismatch-fail-closed",
+          "embedded-missing-key-fail-closed",
+          "embedded-nonhex-digest-fail-closed",
+          "embedded-ordinary-file-sha256-substituted-fail-closed",
+          "embedded-registry-step-missing-fail-closed",
+          "embedded-registry-step-replaced-fail-closed",
+          "embedded-uppercase-digest-fail-closed"
+        ]
+      }
+    },
+    "scoped_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "v": 1,
+    "validator_implementation_digest": "d667bbb08226985c50cd833dc9116929e04efc90f496ebcb22de1b20f16298ba",
+    "validator_implementation_entries": [
+      {
+        "path": "v29/validation/__init__.py",
+        "sha256": "e0476a0906187a11357f15a9486ebf78dc1e3e905da436b9e2d6ae29ef9bb312"
+      },
+      {
+        "path": "v29/validation/artifact_keys.py",
+        "sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d"
+      },
+      {
+        "path": "v29/validation/fv2_core.py",
+        "sha256": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35"
+      },
+      {
+        "path": "v29/validation/fv2_validator.py",
+        "sha256": "d0f3651c31e3673d421d48616a28862697eeb6a31edcec9936e2d180e090dc70"
+      },
+      {
+        "path": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+        "sha256": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05"
+      },
+      {
+        "path": "v29/validation/schemas/fv2-common-v1.schema.json",
+        "sha256": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54"
+      },
+      {
+        "path": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+        "sha256": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97"
+      },
+      {
+        "path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+        "sha256": "90bde3d12d4f97548b4c6bee6fca43b7912ec67206552f025b6ea55b90f145d3"
+      },
+      {
+        "path": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+        "sha256": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed"
+      },
+      {
+        "path": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+        "sha256": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6"
+      }
+    ]
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "packaging/validator negative-matrix digest under v29.foundation-v2.packaging-negative-matrix.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "4f284acc457a045cc35919ac76ddb1c39f7984dc2e8dea28b090cd0da86e446f"
+  },
+  "credit_emitted": false,
+  "evidence_id": "c2-packaging-validator-negative-matrix",
+  "input_binding": {
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "input_bundle_rule_id": "fv2-input-bundle-c2-r1",
+    "scope_id": "fv2-candidate-worktree-scope-c2-r1",
+    "worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4"
+  },
+  "limitations": [
+    "packaging/validator negatives only; migration mechanism negatives requiring final-candidate revalidation remain not_proven"
+  ],
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}

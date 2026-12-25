@@ -1,0 +1,378 @@
+{
+  "aggregate_reason": "final migration revalidation is not_attempted and the vector partition/receipt/coverage payload remains missing; ordinary/static rows are prerequisite evidence only",
+  "aggregate_state": "not_proven",
+  "artifact_status": "c3_machine_packaged_scope_matrix_coverage_non_evidence",
+  "canonical_scope_matrix": {
+    "canonical_section_digest": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460",
+    "file_digest_note": "file digest differs from decision-recorded snapshot because governance prose was added outside the canonical section; the canonical section digest remains controlling",
+    "file_sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9",
+    "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md"
+  },
+  "classification_counts": {
+    "already_covered_by_ordinary_regression_rows": 7,
+    "final_candidate_revalidation_required": 3,
+    "historical_only": 2,
+    "needs_new_rows_or_evidence": 5
+  },
+  "coverage_map_id": "c3-scope-matrix-coverage-map-r2",
+  "credit_emitted": false,
+  "rows": [
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "closure_state": "not_attempted_final_migration_revalidation_required",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [],
+      "matrix_inclusion": "include",
+      "object": "数据驱动 migration catalog / registry",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 1
+    },
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "closure_state": "not_attempted_final_migration_revalidation_required",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [],
+      "matrix_inclusion": "include",
+      "object": "稀疏 ledger / dependency topology",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 2
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "missing_vector_partition_and_payload_not_proven",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "401c67e908fefcf43b38b919ca2750026c803159e4d34f9ef27017b1190640ca",
+          "evidence_id": "c3-static-validation-fv2-validation-regression",
+          "path": "v29/validation/candidate/c3-static-validation-evidence-fv2-validation-regression.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "include",
+      "object": "receipt/coverage/profile/evidence separation",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 3
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_evidence_bound_prerequisite_only",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "b7467a9eb27c961ff62d4347dada02cb9931061fbea735bd344e89184224160d",
+          "evidence_id": "c3-ordinary-regression-contracts",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-contracts.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "include",
+      "object": "versioned stub policy",
+      "ordinary_static_prerequisite_evidence_bound": true,
+      "proof_state": "prerequisite_evidence_bound_not_credit",
+      "row_number": 4
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_evidence_bound_prerequisite_only",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "b7467a9eb27c961ff62d4347dada02cb9931061fbea735bd344e89184224160d",
+          "evidence_id": "c3-ordinary-regression-contracts",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-contracts.c3-r2.json"
+        },
+        {
+          "canonical_result_digest": "96efb9b5adc22119bb02b1cba06c391a4603a70b79adb607466af28379833cd3",
+          "evidence_id": "c3-ordinary-regression-g1-vector-runner",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-g1-vector-runner.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "include",
+      "object": "frozen runner registry",
+      "ordinary_static_prerequisite_evidence_bound": true,
+      "proof_state": "prerequisite_evidence_bound_not_credit",
+      "row_number": 5
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_evidence_bound_prerequisite_only",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "40d29e63d969a8f089ad5ce3b05ed48f4b7e4e46dd7d2596c47f09cf939cfabe",
+          "evidence_id": "c3-ordinary-regression-session-g1-default",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-default.c3-r2.json"
+        },
+        {
+          "canonical_result_digest": "5477df4c7321a79c256eaaa0afbed0d6b813f472b2087eb0f0a10580a5f5ad52",
+          "evidence_id": "c3-ordinary-regression-session-g1-r-structural",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-r-structural.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "include",
+      "object": "session G1/G1-R test profile",
+      "ordinary_static_prerequisite_evidence_bound": true,
+      "proof_state": "prerequisite_evidence_bound_not_credit",
+      "row_number": 6
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_evidence_bound_prerequisite_only",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "b7467a9eb27c961ff62d4347dada02cb9931061fbea735bd344e89184224160d",
+          "evidence_id": "c3-ordinary-regression-contracts",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-contracts.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "include",
+      "object": "contract / companion validator regression tests",
+      "ordinary_static_prerequisite_evidence_bound": true,
+      "proof_state": "prerequisite_evidence_bound_not_credit",
+      "row_number": 7
+    },
+    {
+      "c3_classification": "historical_only",
+      "closure_state": "current_rerun_bound_historical_regression_credit_none",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "96efb9b5adc22119bb02b1cba06c391a4603a70b79adb607466af28379833cd3",
+          "evidence_id": "c3-ordinary-regression-g1-vector-runner",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-g1-vector-runner.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "include",
+      "object": "G1 vector runner regression gate",
+      "ordinary_static_prerequisite_evidence_bound": true,
+      "proof_state": "prerequisite_evidence_bound_not_credit",
+      "row_number": 8
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_evidence_bound_prerequisite_only",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "40d29e63d969a8f089ad5ce3b05ed48f4b7e4e46dd7d2596c47f09cf939cfabe",
+          "evidence_id": "c3-ordinary-regression-session-g1-default",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-default.c3-r2.json"
+        },
+        {
+          "canonical_result_digest": "5477df4c7321a79c256eaaa0afbed0d6b813f472b2087eb0f0a10580a5f5ad52",
+          "evidence_id": "c3-ordinary-regression-session-g1-r-structural",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-r-structural.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "include",
+      "object": "Cordis 四 Protocols",
+      "ordinary_static_prerequisite_evidence_bound": true,
+      "proof_state": "prerequisite_evidence_bound_not_credit",
+      "row_number": 9
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "missing_readme_specific_static_evidence_not_proven",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [],
+      "matrix_inclusion": "include",
+      "object": "README",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 10
+    },
+    {
+      "c3_classification": "historical_only",
+      "closure_state": "historical_only_fixed_input_provenance_credit_none",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [],
+      "matrix_inclusion": "include",
+      "object": "G1-R review artifacts",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 11
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "excluded_boundary_static_evidence_only_not_credit",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "401c67e908fefcf43b38b919ca2750026c803159e4d34f9ef27017b1190640ca",
+          "evidence_id": "c3-static-validation-fv2-validation-regression",
+          "path": "v29/validation/candidate/c3-static-validation-evidence-fv2-validation-regression.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "exclude",
+      "object": "schema_v2.sql",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 12
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "excluded_boundary_evidence_only_not_credit",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "40d29e63d969a8f089ad5ce3b05ed48f4b7e4e46dd7d2596c47f09cf939cfabe",
+          "evidence_id": "c3-ordinary-regression-session-g1-default",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-default.c3-r2.json"
+        },
+        {
+          "canonical_result_digest": "5477df4c7321a79c256eaaa0afbed0d6b813f472b2087eb0f0a10580a5f5ad52",
+          "evidence_id": "c3-ordinary-regression-session-g1-r-structural",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-r-structural.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "exclude",
+      "object": "G2 business implementation",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 13
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "excluded_boundary_ordinary_evidence_only_no_modification_permission",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "b7467a9eb27c961ff62d4347dada02cb9931061fbea735bd344e89184224160d",
+          "evidence_id": "c3-ordinary-regression-contracts",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-contracts.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "exclude modification",
+      "object": "已签 schema/contract business semantics",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 14
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "excluded_boundary_ordinary_evidence_only_no_modification_permission",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "40d29e63d969a8f089ad5ce3b05ed48f4b7e4e46dd7d2596c47f09cf939cfabe",
+          "evidence_id": "c3-ordinary-regression-session-g1-default",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-default.c3-r2.json"
+        },
+        {
+          "canonical_result_digest": "5477df4c7321a79c256eaaa0afbed0d6b813f472b2087eb0f0a10580a5f5ad52",
+          "evidence_id": "c3-ordinary-regression-session-g1-r-structural",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-r-structural.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "exclude",
+      "object": "runtime business implementation",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 15
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "excluded_boundary_static_evidence_only_not_credit",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [
+        {
+          "canonical_result_digest": "401c67e908fefcf43b38b919ca2750026c803159e4d34f9ef27017b1190640ca",
+          "evidence_id": "c3-static-validation-fv2-validation-regression",
+          "path": "v29/validation/candidate/c3-static-validation-evidence-fv2-validation-regression.c3-r2.json"
+        },
+        {
+          "canonical_result_digest": "b7467a9eb27c961ff62d4347dada02cb9931061fbea735bd344e89184224160d",
+          "evidence_id": "c3-ordinary-regression-contracts",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-contracts.c3-r2.json"
+        }
+      ],
+      "matrix_inclusion": "exclude",
+      "object": "Wasm artifact / executor",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 16
+    },
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "closure_state": "not_attempted_final_migration_revalidation_required_boundary_only",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_refs": [],
+      "matrix_inclusion": "exclude",
+      "object": "production/manual target modification",
+      "ordinary_static_prerequisite_evidence_bound": false,
+      "proof_state": "not_proven",
+      "row_number": 17
+    }
+  ]
+}

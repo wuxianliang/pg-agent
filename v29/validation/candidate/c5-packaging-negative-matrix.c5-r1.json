@@ -1,0 +1,475 @@
+{
+  "all_ok": true,
+  "case_count": 55,
+  "cases": [
+    {
+      "case_id": "c5-final-positive-schema-fixture",
+      "expected": "valid synthetic schema fixture",
+      "observed": [],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-c3-scope-as-current",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-c3-digest-as-current",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-run-id-reuse",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-stale-validator-binding",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-unscrubbed-as-scrubbed",
+      "expected": "environment_scrub_violation",
+      "observed": [
+        "environment_scrub_violation",
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-scrub-proof-tampered",
+      "expected": "environment_scrub_violation",
+      "observed": [
+        "environment_scrub_violation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-applied-versions-missing",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-applied-versions-null",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-applied-versions-non-list",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-cleanup-imbalance-as-balanced",
+      "expected": "cleanup_misrepresentation",
+      "observed": [
+        "cleanup_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-nonzero-exit-as-success",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-not-proven-as-pass",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-historical-retry-as-final",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-placeholder-as-real-digest",
+      "expected": "placeholder_in_evidence",
+      "observed": [
+        "placeholder_in_evidence"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-wrong-harness-digest",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        "wrong_candidate_binding"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-setup-cascade-as-independent",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-positive-apply-write-count-synthesized",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-replay-measured-from-prefixture-before",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-replay-measured-wrong-not-available-baseline",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-fixture-setup-writes-miscounted",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-fixture-after-digest-changed-count-zero",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-positive-replay-measurement-missing",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-measured-null-count",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-not-measured-nonnull-count",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-measurement-baseline-missing",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-digest-reference-detail-object-difference-accepted",
+      "expected": "equal fixed digest values accepted despite whole-object metadata difference",
+      "observed": [],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-prepost-worktree-value-mismatch",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-prepost-input-bundle-value-mismatch",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-malformed-input-digest",
+      "expected": "digest_mismatch",
+      "observed": [
+        "digest_mismatch"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-input-digest-wrong-kind",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-mutation-state-inconsistent",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "outcome_misrepresentation",
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-c4-scope-as-current",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-c4-input-digest-as-current",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-c4-run-id-reuse",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-c4-validator-digest-as-current",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-schema-digest-wrong",
+      "expected": "wrong_schema",
+      "observed": [
+        "wrong_schema"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-schema-path-wrong",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-schema-binding-missing",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-evidence-id-c4-substituted",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-final-c5-run-id-wrong-prefix",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-packaging-inconsistent-measurement-forces-not-proven",
+      "expected": "packaged outcome not_proven with explicit write-measurement reason and validator acceptance",
+      "observed": {
+        "reasons": [
+          "write measurement missing, wrong-baseline, or digest/count-inconsistent"
+        ],
+        "state": "not_proven",
+        "validation": []
+      },
+      "ok": true
+    },
+    {
+      "case_id": "c5-ordinary-positive-assessment",
+      "expected": "no assessment failures",
+      "observed": [],
+      "ok": true
+    },
+    {
+      "case_id": "c5-ordinary-wrong-candidate-binding",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        {
+          "case": "wrong_candidate_binding",
+          "code": "stale_input_bundle",
+          "message": "evidence is bound to a stale or wrong c5 input identity"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-migration-evidence-mislabeled-ordinary",
+      "expected": "migration_evidence_mislabeled",
+      "observed": [
+        {
+          "case": "evidence_domain_mismatch",
+          "code": "wrong_domain",
+          "message": "evidence canonical result domain does not match its evidence class/id"
+        },
+        {
+          "case": "migration_evidence_mislabeled",
+          "code": "schema_shape_invalid",
+          "message": "final migration revalidation evidence is mislabeled as static or ordinary regression evidence"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-ordinary-nonzero-exit-as-success",
+      "expected": "nonzero_exit_as_success",
+      "observed": [
+        {
+          "case": "nonzero_exit_as_success",
+          "code": "schema_shape_invalid",
+          "message": "a nonzero exit cannot be represented as successful evidence"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-environment-live-scrub-proof",
+      "expected": "shared policy removes forbidden classes and emits valid public proof",
+      "observed": {
+        "counts": {
+          "api_material": 1,
+          "auth_or_key_material": 1,
+          "postgresql_connection": 1
+        },
+        "proof_valid": true
+      },
+      "ok": true
+    },
+    {
+      "case_id": "c5-harness-single-owner-connection-static",
+      "expected": "no harness nested psycopg2 transaction-context lifecycle",
+      "observed": {
+        "migration_internal_step_transaction_context_present": true,
+        "with_cluster_connect_lines": 0
+      },
+      "ok": true
+    },
+    {
+      "case_id": "c5-toolchain-copied-verification-static",
+      "expected": "copied toolchain verification implementation present",
+      "observed": "present",
+      "ok": true
+    },
+    {
+      "case_id": "c5-acceptance-final-in-mig-dryrun",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        "missing_digest_reference",
+        "wrong_candidate_binding"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-acceptance-missing-final-schema-binding",
+      "expected": "missing companion binding rejected",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-acceptance-canonical-final-path-binding",
+      "expected": "canonical c5 final path has no final-binding/path/schema errors",
+      "observed": [],
+      "ok": true
+    },
+    {
+      "case_id": "c5-acceptance-noncanonical-duplicate-final-path",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        "wrong_candidate_binding"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-acceptance-wrong-final-schema-digest",
+      "expected": "wrong_schema",
+      "observed": [
+        "wrong_schema"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-acceptance-existing-duplicate-path-ambiguous",
+      "expected": "wrong_candidate_binding for existing forbidden duplicate",
+      "observed": [
+        "missing_digest_reference",
+        "wrong_candidate_binding",
+        "wrong_schema"
+      ],
+      "ok": true
+    }
+  ],
+  "credit_emitted": false,
+  "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+  "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+  "matrix_id": "c5-wi2-packaging-negative-matrix",
+  "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+  "v": 1,
+  "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+}

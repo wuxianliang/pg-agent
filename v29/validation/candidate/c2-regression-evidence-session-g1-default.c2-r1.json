@@ -1,0 +1,123 @@
+{
+  "artifact_status": "c2_machine_packaged_execution_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "v29/tests/test_session.py"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py"
+    },
+    "exit_code": 0,
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "runner_id": "session-g1-default",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/tests/test_session.py",
+        "sha256": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320",
+        "wi1_recorded_sha256": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/runtime/__init__.py",
+        "sha256": "b8f93ce3fd418dc04e9a6d050e1901255936902761cf6f6c856dd8244828d6cb",
+        "wi1_recorded_sha256": "b8f93ce3fd418dc04e9a6d050e1901255936902761cf6f6c856dd8244828d6cb",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/runtime/gateway.py",
+        "sha256": "291290d8b1b63e047c293158ce9a058a100fe3aac60c2d47b986bbbedc37d6b5",
+        "wi1_recorded_sha256": "291290d8b1b63e047c293158ce9a058a100fe3aac60c2d47b986bbbedc37d6b5",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/runtime/session.py",
+        "sha256": "62ace80d5d00ff358a97404f02da164216d289021ca1c8084c920aa568e8cadc",
+        "wi1_recorded_sha256": "62ace80d5d00ff358a97404f02da164216d289021ca1c8084c920aa568e8cadc",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/runtime/worker.py",
+        "sha256": "7dbb1924449ba7ef7faa95add7d1a335ad78549665e1458383c7111a8873f4ac",
+        "wi1_recorded_sha256": "7dbb1924449ba7ef7faa95add7d1a335ad78549665e1458383c7111a8873f4ac",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/cordis/ports.py",
+        "sha256": "7e8ca6810322d642081ab1c14c8978a33b48a505632ae075d7197a470b091b0a",
+        "wi1_recorded_sha256": "7e8ca6810322d642081ab1c14c8978a33b48a505632ae075d7197a470b091b0a",
+        "wi1_recorded_state": "matches_current"
+      }
+    ],
+    "scoped_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "stderr": {
+      "byte_length": 312,
+      "sha256": "98a9835e5597db2705a240a85060e193ac7d57bc088746d8383d1d6526659da2",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 72,
+      "sha256": "703ec7e292b60cc4bb0e9c4c04c9822ece761811d9537b0bff2f64be8f96b173",
+      "text": "[passed] v29 session g1 checks; cases=66; gateless=true; vectors_pass=0\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical ordinary-regression result digest under v29.foundation-v2.ordinary-regression-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "9c78cae3b862734308bce79ccfe311a9a8ba61fc282cab337014134a73c42dd9"
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external editable pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "ordinary disposable-scratch regression evidence is not B2/MIG-DRYRUN retry evidence and not final-candidate migration mechanism revalidation"
+  ],
+  "evidence_class": "current_regression",
+  "evidence_id": "c2-regression-session-g1-default",
+  "input_binding": {
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "input_bundle_rule_id": "fv2-input-bundle-c2-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "post_run_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "scope_id": "fv2-candidate-worktree-scope-c2-r1",
+    "worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ],
+  "runner_inventory": {
+    "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+    "sha256": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a"
+  },
+  "runner_limitations": "structural/inert runtime shape only; not a runtime implementation proof and not scope-matrix full coverage"
+}

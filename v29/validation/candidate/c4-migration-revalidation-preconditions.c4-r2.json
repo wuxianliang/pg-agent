@@ -1,0 +1,260 @@
+{
+  "artifact_format": "v29-fv2-c4-migration-revalidation-preconditions-r1",
+  "artifact_id": "c4-migration-revalidation-preconditions.c4-r2",
+  "artifact_revision": "c4-r2",
+  "artifact_status": "precondition_design_only_not_authorization_not_execution",
+  "based_on_revision": {
+    "artifact_id": "c4-migration-revalidation-preconditions.c4-r1",
+    "artifact_revision": "c4-r1",
+    "relationship": "append-only correction revision; r1 remains immutable historical provenance and is not overwritten",
+    "sha256": "c5042a55ec128407dfdc8095f35e40312882ed1f196275efa31bdc234dcc8221"
+  },
+  "blocking_user_inputs_before_wi2": [
+    {
+      "id": "PRE-UI-001",
+      "input": "Select original digest-bound PostgreSQL installation versus verified copied tree and define copy verification if copying is required."
+    },
+    {
+      "id": "PRE-UI-002",
+      "input": "Approve exact safe diagnostic fields and private raw retention/redaction boundaries."
+    },
+    {
+      "id": "PRE-UI-003",
+      "input": "Provide or approve the authoritative c4 schema/artifact contract name and location for final migration mechanism evidence."
+    }
+  ],
+  "boundary_compliance": {
+    "credit_emitted": false,
+    "git_operation_performed": false,
+    "offline_only": true,
+    "wi1_execution_performed": false
+  },
+  "controlling_non_claims": [
+    "not authorization",
+    "not gate pass",
+    "not owner signoff",
+    "not foundation-v2 credit",
+    "not production authorization",
+    "not live/managed/persistent/manual target evidence"
+  ],
+  "corrects_revision": {
+    "artifact_revision": "c4-r1",
+    "corrected_defects": [
+      "replaced incorrect frozen c3 harness sha256 with verified digest",
+      "added explicit single-owner psycopg2 transaction/connection lifecycle precondition"
+    ],
+    "supersession_artifact_or_index_entry_created": false
+  },
+  "created_in_work_item": "c4-wi1",
+  "credit_emitted": false,
+  "minimum_public_result_fields": [
+    "artifact_format",
+    "artifact_status",
+    "credit_emitted=false",
+    "runner_id",
+    "run identity",
+    "exact command metadata",
+    "input binding",
+    "network/database/target policy",
+    "environment scrub proof",
+    "canonical result digest",
+    "schema validation digest/result",
+    "case count and exact outcomes",
+    "cleanup evidence",
+    "private raw evidence digest/length/mode/retention",
+    "limitations",
+    "non_claims"
+  ],
+  "preconditions": [
+    {
+      "evidence_required": [
+        "pre-run digest set",
+        "post-run digest set",
+        "mutation_state"
+      ],
+      "id": "PRE-001",
+      "requirement": "Freeze a c4-scoped input bundle before execution. Record digests for tracked migration implementation, migration SQL/modules, harness source, schemas, validators, packaging helpers, runner metadata, fixture manifest, Python version, psycopg2 version, and PostgreSQL toolchain identity. Recompute the same digests after execution and fail closed on any mutation.",
+      "status": "required",
+      "topic": "frozen_input_identity"
+    },
+    {
+      "evidence_required": [
+        "c4 harness source sha256",
+        "exact command record",
+        "exit artifact"
+      ],
+      "id": "PRE-002",
+      "requirement": "Use a new frozen c4 harness revision with a sha256 distinct from c3 harness sha256 2474c5aca5863c93f5fe2c6cfbefbafe43b50ef94140aea55f50a8b92365ae1f. Record exact argv, shell command, cwd class, timeout, exit code, stdout/stderr digests and byte lengths. The c3 digest must not be reused as c4 identity.",
+      "status": "required",
+      "topic": "new_harness_identity"
+    },
+    {
+      "evidence_required": [
+        "network_policy",
+        "database_policy",
+        "target_class",
+        "cluster lifecycle evidence"
+      ],
+      "id": "PRE-003",
+      "requirement": "Run offline only. No provider or external network use is permitted. The only database target is a newly created disposable scratch PostgreSQL cluster owned by the harness run. No production, managed, persistent, manual, or live target may be used.",
+      "status": "required",
+      "topic": "offline_scope"
+    },
+    {
+      "evidence_required": [
+        "clusters_created",
+        "clusters_destroyed",
+        "scratch_lifecycle_balanced",
+        "pre_existing_scratch_preserved"
+      ],
+      "id": "PRE-004",
+      "requirement": "Use unique per-case scratch labels/run identifiers, create only inside the designated scratch class, preserve pre-existing scratch entries, destroy only harness-created clusters, and prove created/destroyed counts balance. Never reuse a c3 run identifier as a c4 success identity.",
+      "status": "required",
+      "topic": "target_isolation"
+    },
+    {
+      "evidence_required": [
+        "parent scrub proof",
+        "child environment scrub proof",
+        "key_values_copied=false",
+        "fail_closed_test_reference"
+      ],
+      "id": "PRE-005",
+      "requirement": "Before any child process or database connection, enforce a live allowlist/denylist contract that removes PG* and secret/token/key/password/auth-like variables. The harness or launcher contract must prove enforcement with public-safe counts/classes/booleans and fail closed if forbidden keys remain. A dead helper is prohibited.",
+      "status": "required",
+      "topic": "environment_scrub_proof"
+    },
+    {
+      "evidence_required": [
+        "installation_mode",
+        "binary digests",
+        "copy verification results if copied"
+      ],
+      "exact_user_input_needed": "Choose original digest-bound installation or verified copied tree; if copied, define the exact completeness/linkage verification contract.",
+      "id": "PRE-006",
+      "requirement": "The execution mode must be explicit: either the original digest-bound PostgreSQL installation consistent with historical passing evidence, or a copied tree whose completeness and runtime linkage assumptions are verified before execution. WI1 cannot authoritatively choose this without user input.",
+      "status": "requires_user_input",
+      "topic": "toolchain_execution_mode"
+    },
+    {
+      "evidence_required": [
+        "run identity",
+        "attempt_count=1",
+        "no_retry_declaration"
+      ],
+      "id": "PRE-007",
+      "requirement": "Execute at most one migration revalidation attempt for each frozen c4 input/harness revision. If the result is not_proven, do not mutate implementation and retry under the same identity. Any retry requires a newly frozen revision and explicit orchestration instruction.",
+      "status": "required",
+      "topic": "one_attempt_per_frozen_revision"
+    },
+    {
+      "evidence_required": [
+        "validator name/version/digest",
+        "validation result",
+        "canonical result digest"
+      ],
+      "id": "PRE-008",
+      "requirement": "The canonical result must validate against a frozen c4 schema before packaging. Every case row must have explicit case_id, type, pass, observed_outcome, observed_refusal, observed_detail_class, lifecycle, invocation state, cleanup state, and schema-valid applied_versions. Missing, null, scalar, object, or otherwise non-contractual applied_versions is a validation failure.",
+      "status": "required",
+      "topic": "schema_valid_canonical_result"
+    },
+    {
+      "evidence_required": [
+        "exact_case_outcomes",
+        "fixture_setup_state",
+        "expected refusal comparison"
+      ],
+      "id": "PRE-009",
+      "requirement": "Include at minimum positive apply, positive replay, ledger tamper, partial state, ledger mismatch, marker without objects, and missing dependency. Fixture setup errors must be distinguished from operation outcomes. A negative case passes only when the intended operation produces the expected refusal class and does not create unintended durable state.",
+      "status": "required",
+      "topic": "case_matrix"
+    },
+    {
+      "evidence_required": [
+        "private raw evidence digest/length/mode",
+        "redaction statement",
+        "log capture state"
+      ],
+      "id": "PRE-010",
+      "requirement": "Before destroying any scratch cluster, capture enough private diagnostics to explain failure: exception class, SQLSTATE when available, migration version/phase/statement coordinates when derivable, process exit statuses, and PostgreSQL log material. Public artifacts may contain only redacted classes, counts, lengths, digests, modes, and retention facts.",
+      "status": "required",
+      "topic": "diagnostics_before_cleanup"
+    },
+    {
+      "evidence_required": [
+        "before/after digest set",
+        "measurement method",
+        "unknown state when not measurable"
+      ],
+      "id": "PRE-011",
+      "requirement": "unintended_durable_write_count must be measured or explicitly unknown/not_measured. It must not be synthesized from pass/fail state. Before/after digests must cover migration ledger, required objects, marker rows, and relevant catalog state.",
+      "status": "required",
+      "topic": "measured_durable_write_semantics"
+    },
+    {
+      "evidence_required": [
+        "exit_code",
+        "outcome classification",
+        "packaging validation result"
+      ],
+      "id": "PRE-012",
+      "requirement": "Exit code reports harness mechanics, not logical pass by itself. The canonical outcome must be data-driven. Nonzero exit, missing exit artifact, schema failure, cleanup imbalance, or unproven scrub proof is packaging-invalid for pass.",
+      "status": "required",
+      "topic": "exit_outcome_separation"
+    },
+    {
+      "evidence_required": [
+        "public redaction scan result",
+        "raw evidence mode",
+        "private path omitted=true"
+      ],
+      "id": "PRE-013",
+      "requirement": "Public artifacts must not contain private absolute paths, DSNs, hosts, ports, secret values, connection values, prompt/content/reasoning material, or business data. Private raw evidence remains mode 0600 and is referenced only by safe metadata.",
+      "status": "required",
+      "topic": "no_secret_public_output"
+    },
+    {
+      "evidence_required": [
+        "artifact class fields",
+        "evidence-index entries",
+        "separation validation result"
+      ],
+      "id": "PRE-014",
+      "requirement": "Static validation evidence, ordinary regression evidence, migration mechanism evidence, receipt payload, and coverage payload remain separate artifact classes. Ordinary/static prerequisite evidence must not be represented as final migration mechanism evidence or final acceptance evidence.",
+      "status": "required",
+      "topic": "validation_separation"
+    },
+    {
+      "evidence_required": [
+        "negative matrix artifact digest",
+        "per-case refusal classes"
+      ],
+      "id": "PRE-015",
+      "requirement": "Before using c4 packaging as evidence, validators must reject at minimum: final migration evidence placed in mig_dryrun; missing schema binding; malformed/missing/null/non-list applied_versions; cleanup imbalance; not_proven represented as pass; run-id reuse; unscrubbed environment; stale c3 digest reused as c4 identity; nonzero exit represented as pass; private path/DSN/host/port/secret leakage.",
+      "status": "required",
+      "topic": "negative_validation_matrix"
+    },
+    {
+      "evidence_required": [
+        "input digests unchanged",
+        "append-only artifact paths"
+      ],
+      "id": "PRE-016",
+      "requirement": "Do not overwrite, delete, repair, or reclassify c1/c2/c3 artifacts. Any correction is a new c4 artifact revision with c3 retained as immutable provenance.",
+      "status": "required",
+      "topic": "append_only_evidence"
+    },
+    {
+      "evidence_required": [
+        "connection lifecycle contract",
+        "forced-error transaction state evidence",
+        "close/rollback/commit boundary evidence"
+      ],
+      "id": "PRE-017",
+      "requirement": "Use a single explicit owner for the psycopg2 connection transaction context and close lifecycle. Do not nest an outer `with cluster.connect()` around migration operations whose implementation enters `with connection:` internally unless that exact contract is deliberately frozen and proven. Prefer a bare connection passed explicitly and closed in finally. Record transaction lifecycle diagnostics on both success and forced-error paths.",
+      "status": "required",
+      "topic": "connection_transaction_lifecycle"
+    }
+  ],
+  "purpose": "Fail-closed preconditions for a future c4 migration mechanism revalidation. These are design requirements only; WI1 did not execute migration validation and does not authorize execution. This c4-r2 revision corrects provenance in c4-r1 while preserving c4-r1 byte-identical as immutable evidence."
+}

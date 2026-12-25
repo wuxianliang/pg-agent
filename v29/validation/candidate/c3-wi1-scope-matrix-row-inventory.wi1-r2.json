@@ -1,0 +1,635 @@
+{
+  "artifact_status": "wi1_r2_scope_matrix_row_inventory_non_evidence",
+  "canonical_scope_matrix": {
+    "canonical_section_sha256": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460",
+    "decision_recorded_snapshot_file_sha256": "e9cb3f97c7cd0b7dce8b25e2c4a19dc9516f8729d9e9481c7551be84acc298eb",
+    "digest_drift_explanation": "the current whole-file sha256 differs from the decision-recorded value because governance prose was added outside the canonical fenced section; the canonical section remains the scope binding",
+    "snapshot_file_sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9",
+    "snapshot_path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md"
+  },
+  "credit_emitted": false,
+  "disposition_vocabulary": {
+    "docs-only": "bind exact document bytes and validate non-credit/non-signoff semantics; no executable behavior is claimed",
+    "excluded": "outside candidate acceptance scope; do not cover behavior, except narrowly packaged evidence that the exclusion or boundary still holds",
+    "final-candidate-required": "requires new final-candidate migration mechanism evidence bound to frozen c3 inputs",
+    "historical-only": "may be digest-bound or regression-checked only as historical evidence with credit none; never current foundation-v2 proof or credit",
+    "new": "needs new c3-specific machine evidence or a new explicitly frozen artifact before row closure can be evaluated",
+    "ordinary": "ordinary existing runner coverage is the right evidence kind, but it must be rerun or rebound to frozen c3 input before use",
+    "unbound": "currently lacks a digest-bound machine evidence row even if repository bytes are present"
+  },
+  "generated_at": "2026-12-17T02:23:39Z",
+  "limitations": [
+    "This is a design/inventory artifact only; no row is claimed closed by this file.",
+    "No scope-matrix row currently has full row-complete regression packaging for a final c3 candidate.",
+    "C-2 ordinary regression evidence is bound to c2 scoped worktree digest 054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4 and input-bundle digest 2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d only.",
+    "README and G1-R review artifacts are documentation/review inputs, not executable proof, signoff, or credit.",
+    "Rows marked excluded or excluded_modification must remain uncovered except exclusion-still-holds evidence.",
+    "No network, provider, database, migration revalidation, or target access was performed while preparing this inventory."
+  ],
+  "row_count": 17,
+  "rows": [
+    {
+      "artifact_identity": "v29/migrations.py MIGRATION_CATALOG and RegistrarBinding; v29/cordis/migrations.py; v29/exec/migrations.py",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "final-candidate-required",
+          "ordinary"
+        ],
+        "required_actions": [
+          "rerun ordinary contract/catalog regression after c3 input freeze",
+          "perform final-candidate migration mechanism revalidation for apply/replay and dependency/catalog fail-closed behavior",
+          "bind exact catalog, registrar, and executable-step digests in the final evidence package"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 contracts-plus-ordinary-migration-acceptance evidence exists with canonical result digest b1a462163d95e95395e5e7cb1a0286731c36ba5964acf8cdd02fff1ddc4acd32, but it is ordinary c2-bound regression only.",
+        "final-candidate migration mechanism revalidation was explicit not_attempted in c2."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py",
+          "runner_id": "contracts-plus-ordinary-migration-acceptance",
+          "status": "existing_ordinary_runner_requires_c3_rerun_rebind"
+        },
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_migration_revalidation --run-c3-final",
+          "runner_id": "fv2-final-migration-mechanism-revalidation-c3-r1",
+          "status": "required_new_final_candidate_runner_not_implemented_in_wi1"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "catalog awareness of versions 6/7 is not authorization to apply versions 6/7",
+        "ordinary regression evidence is not final migration mechanism revalidation"
+      ],
+      "row_id": "row-01-data-driven-migration-catalog-registry",
+      "row_number": 1,
+      "title": "data-driven migration catalog/registry"
+    },
+    {
+      "artifact_identity": "_validate_ledger, _application_order, and dependency metadata in v29/migrations.py",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "final-candidate-required",
+          "ordinary"
+        ],
+        "required_actions": [
+          "rerun ordinary sparse-negative regression after c3 input freeze",
+          "perform controlled fixture revalidation for missing_dependency, unknown_higher_version, digest_mismatch, object_without_marker, and marker_without_objects",
+          "prove each negative refusal is the exact expected class and has no unintended durable partial write"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 contracts evidence includes ordinary sparse/fail-closed regression behavior but does not faithfully cover all baseline section 8.1 durable fixture cases.",
+        "the built-in objects_without_marker case uses an abort inside the step transaction that rolls back, so it is not durable object-without-marker evidence."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py",
+          "runner_id": "contracts-plus-ordinary-migration-acceptance",
+          "status": "existing_ordinary_runner_requires_c3_rerun_rebind"
+        },
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_migration_revalidation --run-c3-final",
+          "runner_id": "fv2-final-migration-mechanism-revalidation-c3-r1",
+          "status": "required_new_final_candidate_runner_not_implemented_in_wi1"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "sparse-hole evaluation does not authorize new physical migrations",
+        "missing_dependency requires controlled fixture construction rather than reliance on the built-in gap case"
+      ],
+      "row_id": "row-02-sparse-ledger-dependency-topology",
+      "row_number": 2,
+      "title": "sparse ledger 与依赖拓扑"
+    },
+    {
+      "artifact_identity": "default v2 and --profile g1-r v3 receipt/coverage profile separation",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "new"
+        ],
+        "required_actions": [
+          "keep historical v2/v3 receipt/coverage identity separate from foundation-v2 schema/domain/profile evidence",
+          "rerun schema/profile static validation against c3 artifacts",
+          "leave the foundation-v2 vector partition and receipt/coverage payload missing/not_proven until direct foundation-v2 executable vector evidence supports a final shape"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 static validation evidence validates schema-family/profile envelope structure, with fv2-validation-regression canonical result digest 7406ef12b483804d2a34bdbd7f42351490ab2bdcd9f0c8776e55a04f0872883f.",
+        "the foundation-v2 vector partition and final receipt/coverage payload remain missing; G1-R v3 still uses the historical G1 5/8/35 partition and carries no foundation-v2 credit."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-static-validation-evidence-fv2-validation-regression.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_fv2_validation.py",
+          "runner_id": "fv2-validation-regression",
+          "status": "existing_static_runner_requires_c3_domain_separation_and_rebind"
+        },
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-static-validation-evidence-fv2-validate-candidates.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-candidates",
+          "runner_id": "fv2-validate-candidates",
+          "status": "existing_static_runner_limited_by_skeleton_or_explicit_paths"
+        }
+      ],
+      "inclusion_status": "included_transitional",
+      "limitations": [
+        "new foundation-v2 schema/domain/profile are mandatory",
+        "G1 5/8/35 must not be reused as foundation-v2 credit",
+        "static validation is not runtime proof"
+      ],
+      "row_id": "row-03-profile-evidence-separation",
+      "row_number": 3,
+      "title": "profile/evidence 分离"
+    },
+    {
+      "artifact_identity": "G1_FAIL_CLOSED_STUB_POLICY and 34 old stub bodies",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "ordinary"
+        ],
+        "required_actions": [
+          "rerun contracts regression after c3 input freeze and include stub-policy assertions in the scope-matrix package",
+          "verify old stub bytes remain unchanged and sparse steps are not incorrectly constrained by the old policy"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 contracts-plus ordinary regression is the correct ordinary evidence kind for stub policy checks, but it is c2-bound and not a row-complete scope-matrix package."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py",
+          "runner_id": "contracts-plus-ordinary-migration-acceptance",
+          "status": "existing_ordinary_runner_requires_c3_rerun_rebind"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "stub-policy regression is not evidence of G2 business behavior"
+      ],
+      "row_id": "row-04-versioned-stub-policy",
+      "row_number": 4,
+      "title": "versioned stub policy"
+    },
+    {
+      "artifact_identity": "_load_step_registry(profile=\"g1\"), _g1_registry_view, and v29/g1_vector_runner.py",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "ordinary"
+        ],
+        "required_actions": [
+          "rerun frozen runner registry regression after c3 input freeze",
+          "prove the frozen G1 registry view does not mutate the live sparse registry or historical executable digests"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 g1-vector-runner execution evidence exists with canonical result digest 01ff69d8366c6186080ce54475a5c41ed2483042cc94f7fd00c952553207ff5a, but it is c2-bound and not row-complete scope-matrix evidence."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-g1-vector-runner.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_g1_vector_runner.py",
+          "runner_id": "g1-vector-runner",
+          "status": "existing_ordinary_runner_requires_c3_rerun_rebind"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "frozen runner registry coverage is distinct from credit treatment of the historical G1 vector rows"
+      ],
+      "row_id": "row-05-frozen-runner-registry",
+      "row_number": 5,
+      "title": "frozen runner registry"
+    },
+    {
+      "artifact_identity": "v29/tests/test_session.py default inert profile and --profile g1-r structural profile",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "ordinary"
+        ],
+        "required_actions": [
+          "rerun both session profiles after c3 input freeze",
+          "package them as structural test evidence only and not runtime implementation proof"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 session-g1-default evidence canonical result digest is 9c78cae3b862734308bce79ccfe311a9a8ba61fc282cab337014134a73c42dd9.",
+        "c2 session-g1-r-structural evidence canonical result digest is 19e5333a92ddec66cb9d43eeff43fde800474c1df09affa66bc10d03a7bcc5b8."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-session-g1-default.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py",
+          "runner_id": "session-g1-default",
+          "status": "existing_ordinary_runner_requires_c3_rerun_rebind"
+        },
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-session-g1-r-structural.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py --profile g1-r",
+          "runner_id": "session-g1-r-structural",
+          "status": "existing_ordinary_runner_requires_c3_rerun_rebind"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "structural session checks are not G4 runtime implementation or gate pass"
+      ],
+      "row_id": "row-06-session-g1-g1r-test-profile",
+      "row_number": 6,
+      "title": "session G1/G1-R test profile"
+    },
+    {
+      "artifact_identity": "v29/tests/test_contracts.py",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "ordinary"
+        ],
+        "required_actions": [
+          "rerun the exact standalone script after c3 input freeze",
+          "include companion pins, v2/v3 validator shape, sparse negatives, and frozen registry assertions in the scope-matrix result mapping"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 contracts-plus ordinary regression executed with exit 0, but the resulting evidence is only an ordinary current regression subset and does not close the full matrix row."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py",
+          "runner_id": "contracts-plus-ordinary-migration-acceptance",
+          "status": "existing_ordinary_runner_requires_c3_rerun_rebind"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "contract regression produces no gate credit and is not final migration mechanism revalidation"
+      ],
+      "row_id": "row-07-contract-companion-validator-regression-tests",
+      "row_number": 7,
+      "title": "contract/companion validator regression tests"
+    },
+    {
+      "artifact_identity": "v29/tests/test_g1_vector_runner.py and the five closed historical G1 vectors",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "historical-only",
+          "ordinary"
+        ],
+        "required_actions": [
+          "rerun the historical regression gate only as historical_regression with credit.class none or leave the row not_proven",
+          "never count the five G1 vectors or the 5/8/35 partition as foundation-v2 candidate credit"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 packaged a current execution of the runner as current_regression candidate_input with canonical result digest 01ff69d8366c6186080ce54475a5c41ed2483042cc94f7fd00c952553207ff5a.",
+        "the canonical scope row requires results to be marked historical_regression credit none; c2 evidence is therefore not row-complete foundation-v2 scope-matrix evidence."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-g1-vector-runner.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_g1_vector_runner.py",
+          "runner_id": "g1-vector-runner",
+          "status": "existing_historical_runner_requires_c3_credit_classification_correction"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "historical regression can prove non-regression of historical behavior but emits no foundation-v2 or G2+ credit",
+        "the G1 5/8/35 partition is not a foundation-v2 vector partition"
+      ],
+      "row_id": "row-08-g1-vector-runner-regression-gate",
+      "row_number": 8,
+      "title": "G1 vector runner regression gate"
+    },
+    {
+      "artifact_identity": "CordisCommandPort, CordisQueryPort, CordisDriverPort, and CordisSessionCommandPort in v29/cordis/ports.py",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "ordinary"
+        ],
+        "required_actions": [
+          "rerun session structural checks after c3 input freeze",
+          "verify the four protocols remain type skeletons with no connection, table-write authorization, or G2 command/business implementation"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 session structural evidence includes v29/cordis/ports.py in its source digest basis, but it is not a complete row-specific machine package."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "c2_evidence_path": "v29/validation/candidate/c2-regression-evidence-session-g1-r-structural.c2-r1.json",
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py --profile g1-r",
+          "runner_id": "session-g1-r-structural",
+          "status": "existing_ordinary_runner_requires_c3_rerun_rebind"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "type skeletons are not command implementation or business evidence"
+      ],
+      "row_id": "row-09-cordis-four-protocols",
+      "row_number": 9,
+      "title": "Cordis 四 Protocol"
+    },
+    {
+      "artifact_identity": "v29/README.md G1-R addendum and command documentation",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "docs-only",
+          "unbound"
+        ],
+        "required_actions": [
+          "bind current README sha256 61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2 as a candidate document",
+          "preserve old C0 digest 2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c2bef1c7ddb87cf507853df as stale provenance",
+          "add static scope-matrix evidence that README is not signoff, gate pass, or executable proof"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "the c2 evidence index marks v29/README.md stale relative to the old C0 input digest while recording the current sha256.",
+        "no README-specific row-complete machine evidence exists; documentation bytes alone do not prove the required non-signoff semantics."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-c3-scope-matrix",
+          "runner_id": "fv2-scope-matrix-static",
+          "status": "required_new_static_runner_or_matrix_check"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "documentation cannot be converted into gate evidence",
+        "README drift must be represented rather than hidden or repaired by digest falsification"
+      ],
+      "row_id": "row-10-readme",
+      "row_number": 10,
+      "title": "README"
+    },
+    {
+      "artifact_identity": "docs/reviews/v29-g1-r-conformance.md; docs/reviews/v29-g1-r-conformance-matrix.md; docs/reviews/v29-g1-r-deviation-ledger.md",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "docs-only",
+          "historical-only",
+          "unbound"
+        ],
+        "required_actions": [
+          "bind only public-safe digests/statuses of the mode-0600 review artifacts without copying private content into public evidence",
+          "treat the artifacts as candidate review/history and never as closure of D2/D4-D10 or foundation-v2 proof"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "the three files are in the c2 scoped-worktree allowlist but are not represented as row-complete artifact bindings or regression evidence in the c2 evidence index.",
+        "their current raw sha256 values observed for this inventory are 5c120d715c66d639b63eb226b6f91e989da02ed3f76a5e637398e5deda78e858, 57ed8076cd011f8fe18515cd47aa7315d888198f4ecaad0f681a34c690bb3d1e, and 0ad0fd618f67eeb9e40e75efc0e47d79715933c640f3468359d9f05d53d5dcd3 respectively."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-c3-scope-matrix",
+          "runner_id": "fv2-scope-matrix-static",
+          "status": "required_new_static_runner_or_matrix_check"
+        }
+      ],
+      "inclusion_status": "included",
+      "limitations": [
+        "review artifacts are historical-only and do not close deviations",
+        "do not copy mode-0600 content into public artifacts"
+      ],
+      "row_id": "row-11-g1r-review-artifacts",
+      "row_number": 11,
+      "title": "G1-R 评审工件"
+    },
+    {
+      "artifact_identity": "future Cordis G2 schema artifact schema_v2.sql",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "excluded"
+        ],
+        "required_actions": [
+          "keep schema_v2.sql outside the candidate scope",
+          "package only exclusion-still-holds evidence that no authorized schema_v2.sql artifact is created or registered by c3"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "v29/cordis/schema_v2.sql was absent at inventory time, but that observation is not packaged evidence.",
+        "no behavioral coverage is required or allowed for this excluded row."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-c3-scope-matrix",
+          "runner_id": "fv2-scope-matrix-static",
+          "status": "boundary_evidence_only"
+        }
+      ],
+      "inclusion_status": "excluded",
+      "limitations": [
+        "absence at inventory time is not itself durable exclusion evidence",
+        "a future schema_v2.sql requires an independent change batch"
+      ],
+      "row_id": "row-12-schema-v2-sql",
+      "row_number": 12,
+      "title": "`schema_v2.sql`"
+    },
+    {
+      "artifact_identity": "G2 lifecycle/inverse/events/scanner, command implementation, reconcile/event/dedupe business implementation",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "excluded"
+        ],
+        "required_actions": [
+          "keep G2 business implementation outside scope",
+          "package only exclusion-still-holds evidence that c3 does not implement or claim G2 behavior"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "no row-complete exclusion evidence exists in c2.",
+        "presence or absence of implementation fragments must not be reinterpreted as G2 coverage."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-c3-scope-matrix",
+          "runner_id": "fv2-scope-matrix-static",
+          "status": "boundary_evidence_only"
+        }
+      ],
+      "inclusion_status": "excluded",
+      "limitations": [
+        "G2 business implementation belongs to a separate change batch"
+      ],
+      "row_id": "row-13-g2-business-implementation",
+      "row_number": 13,
+      "title": "G2 业务实现"
+    },
+    {
+      "artifact_identity": "v29/cordis/schema_v1.sql; v29/exec/schema_v1.sql; v29/contracts/envelope.py; v29/exec/seam.py",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "excluded"
+        ],
+        "required_actions": [
+          "treat these files only as immutable historical/regression inputs",
+          "package exclusion-still-holds evidence that c3 does not modify signed schema/contract business semantics"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "these files are scoped inputs and are exercised indirectly by ordinary regression, but that regression is historical/regression input use rather than coverage of excluded modification scope.",
+        "no row-complete exclusion evidence exists in c2."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-c3-scope-matrix",
+          "runner_id": "fv2-scope-matrix-static",
+          "status": "boundary_evidence_only"
+        }
+      ],
+      "inclusion_status": "excluded_modification",
+      "limitations": [
+        "repairs require a new artifact or errata/v2 process",
+        "ordinary regression use is not permission to modify business semantics"
+      ],
+      "row_id": "row-14-signed-schema-contract-business-semantics",
+      "row_number": 14,
+      "title": "已签 schema/contract 业务语义"
+    },
+    {
+      "artifact_identity": "v29/runtime/session.py, worker.py, and gateway.py substantive G4 runtime transformation",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "excluded"
+        ],
+        "required_actions": [
+          "keep substantive runtime business implementation outside scope",
+          "package only exclusion-still-holds evidence that session checks are structural test evolution rather than G4 implementation"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "session tests exercise structural/no-direct-database properties but do not cover or authorize substantive runtime implementation.",
+        "no row-complete exclusion evidence exists in c2."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-c3-scope-matrix",
+          "runner_id": "fv2-scope-matrix-static",
+          "status": "boundary_evidence_only"
+        }
+      ],
+      "inclusion_status": "excluded",
+      "limitations": [
+        "structural session test evidence must not be inflated into runtime implementation evidence"
+      ],
+      "row_id": "row-15-runtime-business-implementation",
+      "row_number": 15,
+      "title": "runtime 业务实现"
+    },
+    {
+      "artifact_identity": "future/absent v29/wasm/**, future executable version 6 implementation, and 0006 amendment",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "excluded"
+        ],
+        "required_actions": [
+          "keep Wasm artifact/executor, version 6 executable implementation, and 0006 amendment outside scope",
+          "package only exclusion-still-holds evidence that c3 neither applies versions 6/7 nor amends 0006"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "v29/wasm was absent at inventory time, but absence is not packaged evidence.",
+        "no row-complete exclusion evidence exists in c2."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-c3-scope-matrix",
+          "runner_id": "fv2-scope-matrix-static",
+          "status": "boundary_evidence_only"
+        },
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_migration_revalidation --run-c3-final",
+          "runner_id": "fv2-final-migration-mechanism-revalidation-c3-r1",
+          "status": "boundary_evidence_only_after_final_input_freeze"
+        }
+      ],
+      "inclusion_status": "excluded",
+      "limitations": [
+        "future Wasm/0006 work belongs to v3+ change batches",
+        "catalog knowledge of version 6 does not authorize target apply"
+      ],
+      "row_id": "row-16-wasm-artifact-executor",
+      "row_number": 16,
+      "title": "Wasm artifact/executor"
+    },
+    {
+      "artifact_identity": "any persistent database, production database, or manual database",
+      "c3_coverage_disposition": {
+        "classifications": [
+          "excluded"
+        ],
+        "required_actions": [
+          "keep production/manual/managed/persistent/live target modification outside scope",
+          "use final migration revalidation only as boundary evidence that execution was confined to disposable Unix-socket scratch and cleaned up"
+        ],
+        "row_complete_in_c2": false
+      },
+      "current_coverage_observations": [
+        "c2 performed no live target connection or final migration revalidation.",
+        "no row-complete exclusion evidence exists in c2."
+      ],
+      "evidence_runner_candidates": [
+        {
+          "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_migration_revalidation --run-c3-final",
+          "runner_id": "fv2-final-migration-mechanism-revalidation-c3-r1",
+          "status": "boundary_evidence_only_after_final_input_freeze"
+        }
+      ],
+      "inclusion_status": "excluded",
+      "limitations": [
+        "the row remains excluded even if scratch-only boundary evidence passes",
+        "scratch must never persist or be reused as a managed target"
+      ],
+      "row_id": "row-17-production-manual-target-modification",
+      "row_number": 17,
+      "title": "production/manual target 修改"
+    }
+  ],
+  "schema_version": "v29-fv2-c3-wi1-scope-matrix-row-inventory-wi1-r2-v1",
+  "source_materials": [
+    {
+      "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "role": "canonical_17_row_source",
+      "sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9"
+    },
+    {
+      "path": "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md",
+      "role": "c2_coverage_state_source",
+      "sha256": "9b99e857cc00ba0e258cc41c79240d3852d40b48c89c1f58b9043b8c03c4565c"
+    },
+    {
+      "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+      "role": "c2_evidence_binding_source",
+      "sha256": "a8eadae9edadbe960a5789e4c55fd346b9238ecb6e7e44e188144874d40bc75e"
+    },
+    {
+      "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+      "role": "runner_interface_source",
+      "sha256": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a"
+    }
+  ]
+}

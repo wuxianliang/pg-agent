@@ -1,0 +1,29 @@
+{
+  "artifact_status": "c4_wi2_implementation_freeze",
+  "coverage_payload_contract_state": "missing",
+  "credit_emitted": false,
+  "final_migration_revalidation": "not_attempted_in_wi2",
+  "implementation_freeze_state": "frozen_for_wi2_packaging",
+  "implementation_input_digests": {
+    "final_migration_schema_sha256": "c09a5424b920c617689f48e865a3a57d94f517119af1058a6effa398e1d53ca4",
+    "fixture_manifest_digest": "06a942d676c50778cbf0b6e07b63a3018d70c442b4b9055ee9541279c5526600",
+    "harness_sha256": "372e918c04c804a608b1cfb8e8906fdb3b8fdb90632c7f6d5e0998fa0274117b"
+  },
+  "input_bundle_digest": "037a5fc69ea7fb60ab6e7228560b2be0fce2ce7e9da2ebe8670e7a041e64b653",
+  "input_bundle_rule_id": "fv2-input-bundle-c4-r1",
+  "non_claims": [
+    "no signoff",
+    "no gate pass",
+    "no credit",
+    "no migration authorization",
+    "no final migration execution"
+  ],
+  "readme_row_10_state": "continued_not_closed",
+  "receipt_payload_contract_state": "missing",
+  "scope_id": "fv2-candidate-worktree-scope-c4-r1",
+  "v": 1,
+  "validator_implementation_digest": "da1c436476c7db8770db3091ca9463f78de67e2cd6c28bbdb9d63333a4a0a4ea",
+  "vector_partition_state": "missing",
+  "vector_universe_state": "missing",
+  "worktree_digest": "de9bc113cd82ea7ef1a66c324c3ee59f57d31e731834af5a3b5f77016b8c5578"
+}

@@ -1,0 +1,248 @@
+{
+  "all_ok": true,
+  "case_count": 27,
+  "cases": [
+    {
+      "case_id": "c4-final-positive-schema-fixture",
+      "expected": "valid synthetic schema fixture",
+      "observed": [],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-c3-scope-as-current",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-c3-digest-as-current",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-run-id-reuse",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-stale-validator-binding",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-unscrubbed-as-scrubbed",
+      "expected": "environment_scrub_violation",
+      "observed": [
+        "environment_scrub_violation",
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-scrub-proof-tampered",
+      "expected": "environment_scrub_violation",
+      "observed": [
+        "environment_scrub_violation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-applied-versions-missing",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-applied-versions-null",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-applied-versions-non-list",
+      "expected": "schema_shape_invalid",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-cleanup-imbalance-as-balanced",
+      "expected": "cleanup_misrepresentation",
+      "observed": [
+        "cleanup_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-nonzero-exit-as-success",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-not-proven-as-pass",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-historical-retry-as-final",
+      "expected": "stale_input_bundle",
+      "observed": [
+        "stale_input_bundle"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-placeholder-as-real-digest",
+      "expected": "placeholder_in_evidence",
+      "observed": [
+        "placeholder_in_evidence"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-wrong-harness-digest",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        "wrong_candidate_binding"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-setup-cascade-as-independent",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-final-positive-apply-write-count-synthesized",
+      "expected": "outcome_misrepresentation",
+      "observed": [
+        "outcome_misrepresentation"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-ordinary-positive-assessment",
+      "expected": "no assessment failures",
+      "observed": [],
+      "ok": true
+    },
+    {
+      "case_id": "c4-ordinary-wrong-candidate-binding",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        {
+          "case": "wrong_candidate_binding",
+          "code": "stale_input_bundle",
+          "message": "evidence is bound to a stale or wrong c4 input identity"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-migration-evidence-mislabeled-ordinary",
+      "expected": "migration_evidence_mislabeled",
+      "observed": [
+        {
+          "case": "evidence_domain_mismatch",
+          "code": "wrong_domain",
+          "message": "evidence canonical result domain does not match its evidence class/id"
+        },
+        {
+          "case": "migration_evidence_mislabeled",
+          "code": "schema_shape_invalid",
+          "message": "final migration revalidation evidence is mislabeled as static or ordinary regression evidence"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-ordinary-nonzero-exit-as-success",
+      "expected": "nonzero_exit_as_success",
+      "observed": [
+        {
+          "case": "nonzero_exit_as_success",
+          "code": "schema_shape_invalid",
+          "message": "a nonzero exit cannot be represented as successful evidence"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-environment-live-scrub-proof",
+      "expected": "shared policy removes forbidden classes and emits valid public proof",
+      "observed": {
+        "counts": {
+          "api_material": 1,
+          "auth_or_key_material": 1,
+          "postgresql_connection": 1
+        },
+        "proof_valid": true
+      },
+      "ok": true
+    },
+    {
+      "case_id": "c4-harness-single-owner-connection-static",
+      "expected": "no harness nested psycopg2 transaction-context lifecycle",
+      "observed": {
+        "migration_internal_step_transaction_context_present": true,
+        "with_cluster_connect_lines": 0
+      },
+      "ok": true
+    },
+    {
+      "case_id": "c4-toolchain-copied-verification-static",
+      "expected": "copied toolchain verification implementation present",
+      "observed": "present",
+      "ok": true
+    },
+    {
+      "case_id": "c4-acceptance-final-in-mig-dryrun",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        "missing_digest_reference",
+        "wrong_candidate_binding"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c4-acceptance-missing-final-schema-binding",
+      "expected": "missing companion binding rejected",
+      "observed": [
+        "schema_shape_invalid"
+      ],
+      "ok": true
+    }
+  ],
+  "credit_emitted": false,
+  "input_bundle_digest": "037a5fc69ea7fb60ab6e7228560b2be0fce2ce7e9da2ebe8670e7a041e64b653",
+  "input_bundle_rule_id": "fv2-input-bundle-c4-r1",
+  "matrix_id": "c4-wi2-packaging-negative-matrix",
+  "scope_id": "fv2-candidate-worktree-scope-c4-r1",
+  "v": 1,
+  "worktree_digest": "de9bc113cd82ea7ef1a66c324c3ee59f57d31e731834af5a3b5f77016b8c5578"
+}

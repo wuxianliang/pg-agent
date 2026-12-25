@@ -1,0 +1,266 @@
+{
+  "$defs": {
+    "argv": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "artifact_key_type": {
+      "enum": [
+        "file",
+        "embedded_step",
+        "delimited_section",
+        "logical_document",
+        "external_evidence",
+        "git_object"
+      ]
+    },
+    "credit": {
+      "additionalProperties": false,
+      "description": "candidate_input means admissible as candidate preparation input only; it does not emit gate credit. Manual validators enforce the evidence-class/credit-class matrix.",
+      "properties": {
+        "class": {
+          "enum": [
+            "none",
+            "candidate_input",
+            "current_gate_credit"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "none",
+            "foundation-v2"
+          ]
+        },
+        "transferable_to_g2_plus": {
+          "const": false
+        }
+      },
+      "required": [
+        "class",
+        "scope",
+        "transferable_to_g2_plus"
+      ],
+      "type": "object"
+    },
+    "digest_ref": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "properties": {
+              "value": {
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "placeholder_non_evidence",
+                  "missing"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "const": null
+              }
+            }
+          }
+        }
+      ],
+      "description": "A fixed value is an exact digest reference, not by itself proof of current recomputation. placeholder_non_evidence and missing must carry value:null. Validators must reject placeholders in final evidence or credit-bearing artifacts.",
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "raw_bytes",
+            "canonical_domain",
+            "external_report",
+            "derived_set",
+            "unspecified"
+          ]
+        },
+        "status": {
+          "enum": [
+            "fixed",
+            "placeholder_non_evidence",
+            "missing",
+            "stale",
+            "unrecomputable"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "algorithm",
+        "kind",
+        "status",
+        "value"
+      ],
+      "type": "object"
+    },
+    "error_code": {
+      "enum": [
+        "wrong_schema",
+        "wrong_schema_version",
+        "wrong_domain",
+        "wrong_profile",
+        "wrong_credit_class",
+        "unrecognized_evidence_class",
+        "unrecognized_credit_class",
+        "missing_digest_reference",
+        "digest_cycle",
+        "digest_mismatch",
+        "placeholder_in_evidence",
+        "non_file_key_read_as_file",
+        "forbidden_content",
+        "inconsistent_supersession",
+        "unrecomputable_input",
+        "schema_shape_invalid",
+        "schema_resolution_failed"
+      ]
+    },
+    "evidence_class": {
+      "enum": [
+        "historical_regression",
+        "current_regression",
+        "mechanism_evidence",
+        "static_validation",
+        "candidate_evidence",
+        "current_gate_credit"
+      ]
+    },
+    "exclusion": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "git_object_id": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "nonempty_string": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "recomputability_state": {
+      "enum": [
+        "recomputable",
+        "partially_recomputable",
+        "stale",
+        "missing",
+        "unrecomputable",
+        "not_attempted"
+      ]
+    },
+    "rfc3339_z": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "type": "string"
+    },
+    "sha256_hex": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "source_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "git_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "git_tree": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_bundle_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "worktree_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        }
+      },
+      "required": [
+        "git_commit",
+        "git_tree",
+        "worktree_digest",
+        "input_bundle_digest"
+      ],
+      "type": "object"
+    },
+    "unresolved_item": {
+      "additionalProperties": false,
+      "properties": {
+        "blocking_for_foundation_v2_signoff": {
+          "type": "boolean"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "blocking",
+            "informational",
+            "not_applicable"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "blocking_for_foundation_v2_signoff",
+        "statement"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://pg-agent.local/v29/validation/fv2-common-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "All `https://pg-agent.local/...` `$id` values are non-resolvable opaque identifiers: validators must construct an explicit local in-memory schema registry/mapping for exactly the repository schema files, must never perform remote `$id` resolution or network access, and must fail closed when a reference is absent from that local registry.",
+  "title": "Shared definitions for foundation-v2 candidate artifact schemas",
+  "type": "object"
+}

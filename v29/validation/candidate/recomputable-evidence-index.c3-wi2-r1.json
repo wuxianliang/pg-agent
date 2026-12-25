@@ -1,0 +1,1525 @@
+{
+  "artifact_bindings": [
+    {
+      "artifact_key": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41"
+      },
+      "key_type": "file",
+      "path": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca"
+      },
+      "key_type": "file",
+      "path": "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+      },
+      "key_type": "file",
+      "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994"
+      },
+      "key_type": "file",
+      "path": "docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1-conformance.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7b2061cc7448780b4074121a831a1541daf0a25b941671a06c4f816f1f0a7c76"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7b2061cc7448780b4074121a831a1541daf0a25b941671a06c4f816f1f0a7c76"
+      },
+      "key_type": "file",
+      "path": "docs/reviews/v29-g1-conformance.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1-conformance.md#section10-schema-text",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "section10 schema-text digest independently recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "digest declared by the singular BEGIN marker and independently checked",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246"
+      },
+      "key_type": "delimited_section",
+      "path": "docs/reviews/v29-g1-conformance.md",
+      "recompute_rule": {
+        "kind": "delimited_section_sha256",
+        "rule": "sha256 over bytes between singular BEGIN and END markers, excluding marker lines"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9"
+      },
+      "key_type": "file",
+      "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md#canonical-section",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical scope-matrix section digest independently recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "digest declared by the snapshot and independently checked",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460"
+      },
+      "key_type": "delimited_section",
+      "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "recompute_rule": {
+        "kind": "delimited_section_sha256",
+        "rule": "sha256 over exact fenced canonical section bytes according to the snapshot document rule"
+      }
+    },
+    {
+      "artifact_key": "evidence/mig-dryrun-retry-1-harness",
+      "binding_state": "unrecomputable",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "fixed retry-1 harness digest; harness bytes are not in the tree",
+        "kind": "external_report",
+        "status": "unrecomputable",
+        "value": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "fixed retry-1 harness digest; harness bytes are not in the tree",
+        "kind": "external_report",
+        "status": "unrecomputable",
+        "value": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a"
+      },
+      "key_type": "external_evidence",
+      "note": "Historical-only harness identity. Exact retry-1 byte replay is unavailable.",
+      "path": null,
+      "recompute_rule": {
+        "kind": "external_evidence_preservation",
+        "rule": "preserve the fixed external digest as unrecomputable; never rerun retry-1 or fabricate harness bytes"
+      }
+    },
+    {
+      "artifact_key": "evidence/mig-dryrun-retry-1-raw-evidence",
+      "binding_state": "unrecomputable",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "fixed retry-1 raw evidence digest; private bytes are unavailable and are not copied",
+        "kind": "external_report",
+        "status": "unrecomputable",
+        "value": "7d9ed7a9f102b10ac7dc681b2923cb93cc831435e33f295f3c986715b164a0e9"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "fixed retry-1 raw evidence digest; private bytes are unavailable and are not copied",
+        "kind": "external_report",
+        "status": "unrecomputable",
+        "value": "7d9ed7a9f102b10ac7dc681b2923cb93cc831435e33f295f3c986715b164a0e9"
+      },
+      "key_type": "external_evidence",
+      "note": "Historical-only raw evidence identity. Byte-level recomputation is impossible in this tree.",
+      "path": null,
+      "recompute_rule": {
+        "kind": "external_evidence_preservation",
+        "rule": "preserve the fixed external digest as unrecomputable; never fabricate or substitute private bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/README.md",
+      "binding_state": "stale",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current file bytes recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "old input-bundle digest recorded by C0; preserved as historical provenance",
+        "kind": "raw_bytes",
+        "status": "stale",
+        "value": "2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c2bef1c7ddb87cf507853df"
+      },
+      "key_type": "file",
+      "note": "Known recomputability drift: current bytes do not match the old C0 input-bundle digest. The difference remains explicit.",
+      "path": "v29/README.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes and comparison with the old input-bundle digest"
+      }
+    },
+    {
+      "artifact_key": "v29/g1_vector_runner.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593"
+      },
+      "key_type": "file",
+      "path": "v29/g1_vector_runner.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/migrations.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607"
+      },
+      "key_type": "file",
+      "path": "v29/migrations.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/migrations.py#0005_runtime_projection",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "embedded step digest independently recomputed from STEP5_SQL during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "signed G1 executable pin/registry digest compared during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440"
+      },
+      "key_type": "embedded_step",
+      "path": null,
+      "recompute_rule": {
+        "kind": "embedded_step_digest",
+        "rule": "load the migration registry offline and compare version 5 embedded executable step digest with the signed G1 executable pin"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/test_contracts.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa"
+      },
+      "key_type": "file",
+      "path": "v29/tests/test_contracts.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/test_fv2_validation.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "f9865098be57eabcaba8d75f63c32d4c0315c8b293e70a8002a69c723e95530d"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "f9865098be57eabcaba8d75f63c32d4c0315c8b293e70a8002a69c723e95530d"
+      },
+      "key_type": "file",
+      "path": "v29/tests/test_fv2_validation.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/test_g1_vector_runner.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9"
+      },
+      "key_type": "file",
+      "path": "v29/tests/test_g1_vector_runner.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/test_session.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320"
+      },
+      "key_type": "file",
+      "path": "v29/tests/test_session.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/__init__.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "e0476a0906187a11357f15a9486ebf78dc1e3e905da436b9e2d6ae29ef9bb312"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "e0476a0906187a11357f15a9486ebf78dc1e3e905da436b9e2d6ae29ef9bb312"
+      },
+      "key_type": "file",
+      "path": "v29/validation/__init__.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/artifact_keys.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d"
+      },
+      "key_type": "file",
+      "path": "v29/validation/artifact_keys.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-input-bundle.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0c786d4d184e0eef5b6fbf20f9308a21129194e13d1b6ac4f8ab02fe18d2b9d6"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0c786d4d184e0eef5b6fbf20f9308a21129194e13d1b6ac4f8ab02fe18d2b9d6"
+      },
+      "key_type": "file",
+      "note": "Diagnostic input-bundle manifest file; the logical input-bundle digest is bound separately.",
+      "path": "v29/validation/candidate/c2-input-bundle.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-input-inventory.r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "152e4d4c87c25a5e14923bf289a425b1263152f0608606eaf179673c3452d3c4"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "152e4d4c87c25a5e14923bf289a425b1263152f0608606eaf179673c3452d3c4"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-input-inventory.r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-packaging-manifest.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "54b761fc18770a33a19129fcbbebb209e33f50784c02b26828da7e02f9b05c1a"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "54b761fc18770a33a19129fcbbebb209e33f50784c02b26828da7e02f9b05c1a"
+      },
+      "key_type": "file",
+      "note": "WI2 packaging result manifest, not evidence or credit.",
+      "path": "v29/validation/candidate/c2-packaging-manifest.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-packaging-negative-matrix.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "42d9ee729d746273f3626fcbf2f87cb6e8108d35f2ea8c07169a534c58700906"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "42d9ee729d746273f3626fcbf2f87cb6e8108d35f2ea8c07169a534c58700906"
+      },
+      "key_type": "file",
+      "note": "Machine-packaged packaging/validator negative-matrix evidence.",
+      "path": "v29/validation/candidate/c2-packaging-negative-matrix.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3c1a8195f092a19dd18d61915a42f972e3b61466ef074edff6704d15811056db"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3c1a8195f092a19dd18d61915a42f972e3b61466ef074edff6704d15811056db"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-regression-evidence-g1-vector-runner.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "393c1ce6ee7417340e7de91b5a394634f0a7c760870e72411381403ecfb8a5dc"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "393c1ce6ee7417340e7de91b5a394634f0a7c760870e72411381403ecfb8a5dc"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-regression-evidence-g1-vector-runner.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-regression-evidence-session-g1-default.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "98ed3cef8aba1c8eacde340894070601d00e97e0808a5f0cb391527caea5e3f9"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "98ed3cef8aba1c8eacde340894070601d00e97e0808a5f0cb391527caea5e3f9"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-regression-evidence-session-g1-default.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-regression-evidence-session-g1-r-structural.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7dae5d75779871953f92448802053bfdcc05dff9b026ddbaf31abe7ea2285076"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7dae5d75779871953f92448802053bfdcc05dff9b026ddbaf31abe7ea2285076"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-regression-evidence-session-g1-r-structural.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-static-validation-evidence-fv2-check-non-file-keys.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a134f347627f8e07694896112a8aa79687c083ec4ff37da4baf8792ce46838e9"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a134f347627f8e07694896112a8aa79687c083ec4ff37da4baf8792ce46838e9"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-static-validation-evidence-fv2-check-non-file-keys.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-static-validation-evidence-fv2-validate-candidates.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b2c8d4f70224f9dd229b6c7b7182d1a26d8876a49ea32d5c40746a7cdab7c995"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b2c8d4f70224f9dd229b6c7b7182d1a26d8876a49ea32d5c40746a7cdab7c995"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-static-validation-evidence-fv2-validate-candidates.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/c2-static-validation-evidence-fv2-validation-regression.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "6270abd43c13d8fd4bcefebfc42c20126349e314e9c027cf918829cc5f976796"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "6270abd43c13d8fd4bcefebfc42c20126349e314e9c027cf918829cc5f976796"
+      },
+      "key_type": "file",
+      "path": "v29/validation/candidate/c2-static-validation-evidence-fv2-validation-regression.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/foundation-v2-candidate-manifest.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "40f9cf8942844804396d57fc5d583828750f03e893ba5e3197db629ede1be03b"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "40f9cf8942844804396d57fc5d583828750f03e893ba5e3197db629ede1be03b"
+      },
+      "key_type": "file",
+      "note": "Raw file binding; the canonical manifest self digest is bound separately in evidence entries.",
+      "path": "v29/validation/candidate/foundation-v2-candidate-manifest.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "966a6e3af95133662cc266da2e05a8c73ff6836a4ab1057383f538dfdf36e14f"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "966a6e3af95133662cc266da2e05a8c73ff6836a4ab1057383f538dfdf36e14f"
+      },
+      "key_type": "file",
+      "note": "C-1 non-evidence source template; byte binding only, never overwritten.",
+      "path": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/g1r-mechanism-acceptance-input.c2-r1.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d1c96d7d2ef27793332a8b82f7ca6ccdad13fbe39336d2ab1c124921dca45c36"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d1c96d7d2ef27793332a8b82f7ca6ccdad13fbe39336d2ab1c124921dca45c36"
+      },
+      "key_type": "file",
+      "note": "Raw file binding; the canonical acceptance-package self digest is bound separately in evidence entries.",
+      "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.c2-r1.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "590ecffcc32694d1c1d71dfc03b5f829851f31f35b46fd3fc77ff1af0c92e5f7"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "590ecffcc32694d1c1d71dfc03b5f829851f31f35b46fd3fc77ff1af0c92e5f7"
+      },
+      "key_type": "file",
+      "note": "C-1 non-evidence source template; byte binding only, never overwritten.",
+      "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0d2c131f81eb304cc002fb7c97838e47aed995a8204f337dc5a6b911a33382d9"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0d2c131f81eb304cc002fb7c97838e47aed995a8204f337dc5a6b911a33382d9"
+      },
+      "key_type": "file",
+      "note": "C-1 non-evidence source template; byte binding only, never overwritten.",
+      "path": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/fv2_core.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35"
+      },
+      "key_type": "file",
+      "path": "v29/validation/fv2_core.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/fv2_validator.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d0f3651c31e3673d421d48616a28862697eeb6a31edcec9936e2d180e090dc70"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d0f3651c31e3673d421d48616a28862697eeb6a31edcec9936e2d180e090dc70"
+      },
+      "key_type": "file",
+      "path": "v29/validation/fv2_validator.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05"
+      },
+      "key_type": "file",
+      "path": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54"
+      },
+      "key_type": "file",
+      "path": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97"
+      },
+      "key_type": "file",
+      "path": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "90bde3d12d4f97548b4c6bee6fca43b7912ec67206552f025b6ea55b90f145d3"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "90bde3d12d4f97548b4c6bee6fca43b7912ec67206552f025b6ea55b90f145d3"
+      },
+      "key_type": "file",
+      "path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed"
+      },
+      "key_type": "file",
+      "path": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected raw file sha256 recomputed during WI3",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6"
+      },
+      "key_type": "file",
+      "path": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    }
+  ],
+  "artifact_status": "candidate",
+  "domain": "v29.foundation-v2.evidence-index.v1",
+  "downstream_references_allowed": false,
+  "evidence_entries": [
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "not closed by WI2; no stale c2 evidence is reused as current c3 evidence",
+            "kind": "raw_bytes",
+            "status": "missing",
+            "value": null
+          },
+          "name": "public_report",
+          "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md"
+        },
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "not closed by WI2; no stale c2 evidence is reused as current c3 evidence",
+            "kind": "raw_bytes",
+            "status": "missing",
+            "value": null
+          },
+          "name": "raw_evidence historical_only_unrecomputable",
+          "path": null
+        },
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "not closed by WI2; no stale c2 evidence is reused as current c3 evidence",
+            "kind": "raw_bytes",
+            "status": "missing",
+            "value": null
+          },
+          "name": "harness historical_only_unrecomputable",
+          "path": null
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "mechanism_evidence",
+      "evidence_id": "mig-dryrun-retry-1",
+      "harness_identity": {
+        "availability": "bytes_not_in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "harness sha256 fixed by public facts, but harness bytes are not in the tree",
+          "kind": "raw_bytes",
+          "status": "unrecomputable",
+          "value": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a"
+        },
+        "harness_id": "LOCAL-MIG-DRYRUN-RETRY-1-20261216",
+        "path": null
+      },
+      "limitations": [
+        "harness bytes are not in the tree and exact retry-1 byte replay is unavailable",
+        "raw evidence and harness identities are historical-only unrecomputable identities",
+        "exact-input disposable-scratch mechanism evidence only; no migration deployment authorization, baseline signoff, gate pass, or credit",
+        "final-candidate migration mechanism revalidation is required and was not performed in C-2"
+      ],
+      "recomputability_state": "unrecomputable",
+      "recompute": {
+        "commands": [],
+        "database_policy": "disposable_scratch_only",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": [
+          "Exact retry-1 recomputation is unavailable because harness bytes are not in the tree; any later run is new final-candidate evidence, not byte-level replay of retry-1."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "public report digest is the public result binding",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+        },
+        "exit_code": null,
+        "verdict": "pass"
+      },
+      "test_identity": {
+        "command": [],
+        "test_id": "mig-dryrun-retry-1",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "mechanism_evidence",
+      "evidence_id": "final-candidate-migration-mechanism-revalidation",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no harness/result artifact exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null,
+        "path": null
+      },
+      "limitations": [
+        "not attempted in C-2 because final-candidate migration mechanism revalidation is explicitly outside the hard boundary",
+        "retry-1 remains exact-input historical mechanism evidence and cannot substitute for final-candidate revalidation"
+      ],
+      "recomputability_state": "not_attempted",
+      "recompute": {
+        "commands": [],
+        "database_policy": "disposable_scratch_only",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": [
+          "A future final-candidate run requires a final frozen candidate input set and must be packaged as new evidence; do not rerun or reinterpret retry-1 as that evidence."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no result digest exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "exit_code": null,
+        "verdict": "not_run"
+      },
+      "test_identity": {
+        "command": [],
+        "test_id": "final-candidate-migration-mechanism-revalidation",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "foundation-v2-vector-partition",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no harness/result artifact exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null,
+        "path": null
+      },
+      "limitations": [
+        "the final foundation-v2 vector partition/coverage payload is not frozen by the C-2 candidate revision"
+      ],
+      "recomputability_state": "missing",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": [
+          "freeze the final vector partition and receipt/coverage payload before any final-candidate evidence claim"
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no result digest exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "exit_code": null,
+        "verdict": "unknown"
+      },
+      "test_identity": {
+        "command": [],
+        "test_id": "foundation-v2-vector-partition",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "accepted-deviation-set",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no harness/result artifact exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null,
+        "path": null
+      },
+      "limitations": [
+        "no foundation-v2 accepted-deviation set has been selected; inherited G1/G1-R deviations remain unclosed rather than silently accepted"
+      ],
+      "recomputability_state": "missing",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": [
+          "select and package an explicit accepted-deviation set or keep the items open"
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no result digest exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "exit_code": null,
+        "verdict": "unknown"
+      },
+      "test_identity": {
+        "command": [],
+        "test_id": "accepted-deviation-set",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "not closed by WI2; no stale c2 evidence is reused as current c3 evidence",
+            "kind": "raw_bytes",
+            "status": "missing",
+            "value": null
+          },
+          "name": "contracts-plus-ordinary-migration-acceptance_evidence_file",
+          "path": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json"
+        },
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "not closed by WI2; no stale c2 evidence is reused as current c3 evidence",
+            "kind": "raw_bytes",
+            "status": "missing",
+            "value": null
+          },
+          "name": "g1-vector-runner_evidence_file",
+          "path": "v29/validation/candidate/c2-regression-evidence-g1-vector-runner.c2-r1.json"
+        },
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "not closed by WI2; no stale c2 evidence is reused as current c3 evidence",
+            "kind": "raw_bytes",
+            "status": "missing",
+            "value": null
+          },
+          "name": "session-g1-default_evidence_file",
+          "path": "v29/validation/candidate/c2-regression-evidence-session-g1-default.c2-r1.json"
+        },
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "not closed by WI2; no stale c2 evidence is reused as current c3 evidence",
+            "kind": "raw_bytes",
+            "status": "missing",
+            "value": null
+          },
+          "name": "session-g1-r-structural_evidence_file",
+          "path": "v29/validation/candidate/c2-regression-evidence-session-g1-r-structural.c2-r1.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "current_regression",
+      "evidence_id": "full-scope-matrix-regression-package",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no harness/result artifact exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null,
+        "path": null
+      },
+      "limitations": [
+        "the four WI2 ordinary regression evidence files are a current subset only",
+        "no digest-packaged evidence bundle covers every scope-matrix row"
+      ],
+      "recomputability_state": "missing",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": [
+          "define the full scope-matrix row set and package the required current regression evidence against the final frozen candidate input set"
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no result digest exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "exit_code": null,
+        "verdict": "not_proven"
+      },
+      "test_identity": {
+        "command": [],
+        "test_id": "full-scope-matrix-regression-package",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "historical-lineage-representation",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no harness/result artifact exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null,
+        "path": null
+      },
+      "limitations": [
+        "foundation-v1 has no machine manifest in this schema family; the final lineage representation is deliberately not closed in C-2"
+      ],
+      "recomputability_state": "missing",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": [
+          "choose an explicit machine representation for historical lineage instead of inventing a digest"
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "no result digest exists for this absent or unattempted item",
+          "kind": "unspecified",
+          "status": "missing",
+          "value": null
+        },
+        "exit_code": null,
+        "verdict": "unknown"
+      },
+      "test_identity": {
+        "command": [],
+        "test_id": "historical-lineage-representation",
+        "working_directory": "repository-root"
+      }
+    }
+  ],
+  "index_digest": {
+    "algorithm": "sha256",
+    "detail": "domain-separated canonical self digest recomputed during c3 WI2 packaging",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "ec33894bbd49f4dfaec4e3a1d61c82f5f06c016cf766fe97f7e93f07041cd9e7"
+  },
+  "index_id": "foundation-v2-recomputable-evidence-index-candidate-c3-wi2-r1",
+  "profile_id": "foundation-v2",
+  "schema_id": "v29-fv2-recomputable-evidence-index-v1",
+  "stale_missing_unrecomputable_summary": {
+    "missing": 4,
+    "not_attempted": 1,
+    "stale": 0,
+    "unrecomputable": 1
+  },
+  "subject_identity": {
+    "git_commit": "93f1a9872946f7023ee004de6464989467131b4a",
+    "git_tree": "8748c7b84fd91ecf73fc535b5c8e2d3cf1e148fe",
+    "input_bundle_digest": {
+      "algorithm": "sha256",
+      "detail": "input-bundle digest under v29.foundation-v2.input-bundle.v1",
+      "kind": "derived_set",
+      "status": "fixed",
+      "value": "5c7afaa6b62bedf20509acf53b82df03656a30a8813cd5c6217b89fa348b69a9"
+    },
+    "worktree_digest": {
+      "algorithm": "sha256",
+      "detail": "scoped worktree digest under v29.foundation-v2.scoped-worktree.v1",
+      "kind": "derived_set",
+      "status": "fixed",
+      "value": "e27df782b89b0f30dde28ac93974758d30468351436215e9a7020f17eff56324"
+    }
+  },
+  "v": 1
+}

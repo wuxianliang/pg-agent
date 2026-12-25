@@ -1,0 +1,1035 @@
+{
+  "artifact_status": "wi1_inventory_design_non_evidence",
+  "contract_document": {
+    "path": "docs/designs/v29-g0/foundation-v2-c3-final-input-closure-design-2026-12-17.md",
+    "pinning_state": "wi1 self-generated c3 rule/design output; exclude from scoped worktree and pin the final raw sha256 in WI2 implementation/packaging metadata after creation",
+    "sha256": null
+  },
+  "credit_emitted": false,
+  "date": "2026-12-17",
+  "environment_limitations": [
+    "host OS, Python executable, uv executable, installed wheel contents, pgembed/PostgreSQL binaries, process environment, network state, and time are outside the repository-relative scoped digest",
+    "these facts must be recorded as limitations or non-scoped execution facts; they are not silently treated as hermetic input closure",
+    "input closure proves exact scoped bytes and explicit external identities only"
+  ],
+  "gap_reconciliation_inventory": [
+    {
+      "blocking_for_final_acceptance": true,
+      "c2_state": "missing",
+      "c3_design_disposition": "remains missing/not_proven: authoritative basis is insufficient to freeze the credit-bearing vector partition/payload; exact missing decision/evidence is encoded in vector_payload_basis_assessment",
+      "gap_id": "foundation-v2-vector-partition-and-payload"
+    },
+    {
+      "blocking_for_final_acceptance": true,
+      "c2_state": "missing",
+      "c3_design_disposition": "closed_as_design_input by an explicit empty accepted-deviation set in c3-accepted-deviation-design.r1.json; packaging implementation remains WI2",
+      "gap_id": "accepted-deviation-set"
+    },
+    {
+      "blocking_for_final_acceptance": true,
+      "c2_state": "missing",
+      "c3_design_disposition": "row inventory and closure requirements designed; machine evidence package implementation remains WI2/WI3",
+      "gap_id": "full-scope-matrix-regression-package"
+    },
+    {
+      "blocking_for_final_acceptance": true,
+      "c2_state": "not_attempted",
+      "c3_design_disposition": "precondition/case matrix designed; execution remains not_attempted and must run only after final c3 input freeze",
+      "gap_id": "final-candidate-migration-mechanism-revalidation"
+    },
+    {
+      "blocking_for_final_acceptance": true,
+      "c2_state": "missing",
+      "c3_design_disposition": "derived historical representation designed below; no invented v1 manifest digest; implementation artifact remains WI2",
+      "gap_id": "foundation-v1-lineage-representation"
+    },
+    {
+      "blocking_for_final_acceptance": true,
+      "c2_state": "missing",
+      "c3_design_disposition": "schema representations designed below; WI1 creates no signoff or supersession artifact",
+      "gap_id": "signoff-and-supersession-machine-schemas"
+    },
+    {
+      "blocking_for_final_acceptance": false,
+      "c2_state": "stale_preserved",
+      "c3_design_disposition": "bind the current README sha256 61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2 as the scoped current input; retain the old C0 digest only as stale historical provenance; no accepted deviation",
+      "gap_id": "readme-input-digest-drift"
+    },
+    {
+      "blocking_for_final_acceptance": false,
+      "c2_state": "unrecomputable_preserved",
+      "c3_design_disposition": "carry both as unrecomputable historical identities; final-candidate revalidation is mandatory and retry-1 is never a substitute",
+      "gap_id": "retry-1-harness-and-raw-evidence-unrecomputable"
+    },
+    {
+      "blocking_for_final_acceptance": false,
+      "c2_state": "open_limitation",
+      "c3_design_disposition": "closed_as_design_input by static_validation_evidence_separation_design; c2 remains historical limitation without byte retrofit",
+      "gap_id": "static-validation-evidence-naming-domain-separation"
+    },
+    {
+      "blocking_for_final_acceptance": false,
+      "c2_state": "explicit_limitation",
+      "c3_design_disposition": "c3 inventory refreshes scoped byte metadata from current files and rejects stale c2 inventory hashes as implementation inputs",
+      "gap_id": "c2-runner-inventory-provenance-metadata-staleness"
+    }
+  ],
+  "generated_c3_file_treatment": {
+    "files": [
+      {
+        "path": "docs/designs/v29-g0/foundation-v2-c3-final-input-closure-design-2026-12-17.md",
+        "role": "schema_design_input_not_scoped"
+      },
+      {
+        "path": "v29/validation/candidate/c3-input-inventory.r1.json",
+        "role": "rule_input_not_scoped"
+      },
+      {
+        "path": "v29/validation/candidate/c3-scope-matrix-row-inventory.r1.json",
+        "role": "schema_design_input_not_scoped"
+      },
+      {
+        "path": "v29/validation/candidate/c3-migration-revalidation-preconditions.r1.json",
+        "role": "schema_design_input_not_scoped"
+      },
+      {
+        "path": "v29/validation/candidate/c3-accepted-deviation-design.r1.json",
+        "role": "schema_design_input_not_scoped"
+      }
+    ],
+    "rule": "none of the WI1 c3 design/inventory files is inside the scoped-worktree digest because that would make rule construction self-referential; each is a schema/design or orchestration input and must be raw-sha256 pinned outside the scoped bundle by WI2 packaging metadata"
+  },
+  "logical_input_inventory": [
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "historical fixed digest; private path/bytes intentionally omitted; credit none",
+      "design_note": "fixed historical external identity only; this status does not imply local byte recomputability or current evidence",
+      "digest_kind": "external_report",
+      "digest_status": "fixed",
+      "independent_recomputation_role": "historical coverage identity only; credit none; never foundation-v2 current evidence",
+      "input_id": "evidence/g1r-v3-coverage-historical",
+      "sha256": "9d0f7ebe7129dac62370f6cce62daa5d519487cefd629ee1d4cb1d7d701d09c0",
+      "source_class": "external_evidence",
+      "source_ref": "g1r-v3-coverage.historical-private-evidence"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "historical fixed digest; private path/bytes intentionally omitted; credit none",
+      "design_note": "fixed historical external identity only; this status does not imply local byte recomputability or current evidence",
+      "digest_kind": "external_report",
+      "digest_status": "fixed",
+      "independent_recomputation_role": "historical receipt identity only; credit none; never foundation-v2 current evidence",
+      "input_id": "evidence/g1r-v3-receipt-historical",
+      "sha256": "6c5b78b15c24c5bd566f4a7e4753e8a772fd7d13b95ce5de5daa1d10d25e5ee1",
+      "source_class": "external_evidence",
+      "source_ref": "g1r-v3-receipt.historical-private-evidence"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "digest fixed by public report; exact bytes unavailable locally; unrecomputable historical identity only",
+      "digest_kind": "external_report",
+      "digest_status": "unrecomputable",
+      "independent_recomputation_role": "historical harness identity only; exact bytes are unavailable and retry-1 must not be byte-replayed or substituted for final validation",
+      "input_id": "evidence/mig-dryrun-retry-1-harness",
+      "sha256": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a",
+      "source_class": "external_evidence",
+      "source_ref": "mig-dryrun-retry-1.harness.bytes-not-in-tree"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "digest fixed by public report; exact bytes unavailable locally; unrecomputable historical identity only",
+      "digest_kind": "external_report",
+      "digest_status": "unrecomputable",
+      "independent_recomputation_role": "historical exact-input mechanism evidence identity only; private bytes are unavailable locally and it is never final-candidate evidence",
+      "input_id": "evidence/mig-dryrun-retry-1-raw-evidence",
+      "sha256": "7d9ed7a9f102b10ac7dc681b2923cb93cc831435e33f295f3c986715b164a0e9",
+      "source_class": "external_evidence",
+      "source_ref": "mig-dryrun-retry-1.raw-evidence.private"
+    },
+    {
+      "assembly_state": "deferred_to_wi2_inventory_not_bundle_identity",
+      "availability": "requires WI2 assembly, exact c3 implementation, and two-pass mutation check",
+      "digest_kind": "derived_set",
+      "digest_status": null,
+      "independent_recomputation_role": "primary scoped repository input",
+      "input_id": "worktree/scoped-c3-r1",
+      "sha256": null,
+      "source_class": "scoped_worktree",
+      "source_ref": "fv2-candidate-worktree-scope-c3-r1"
+    }
+  ],
+  "machine_representation_designs": {
+    "foundation_v1_lineage": {
+      "canonical_object_required_fields": [
+        "schema_id",
+        "v",
+        "domain",
+        "baseline_id",
+        "representation_kind",
+        "source_facts",
+        "credit",
+        "limitations"
+      ],
+      "credit_rule": {
+        "class": "none",
+        "meaning": "historical exact-scope signoff fact is represented for lineage only and emits no foundation-v2 or G2+ credit",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "digest_domain": "v29.foundation-v2.historical-lineage.v1",
+      "manifest_reference_rule": "foundation-v2 manifest lineage.supersedes[0] uses baseline_id v29-foundation-baseline-v1, reference_kind historical_baseline, and the derived canonical lineage digest; note must state that no original v1 machine manifest exists",
+      "prohibited": [
+        "inventing a v1 machine manifest digest",
+        "copying private receipt/coverage paths or bytes into public artifacts",
+        "treating historical signoff as foundation-v2 credit"
+      ],
+      "proposed_schema_id": "v29-foundation-v2-historical-lineage-v1",
+      "proposed_schema_path": "v29/validation/schemas/fv2-historical-lineage-v1.schema.json",
+      "representation_kind": "derived_historical_lineage_not_original_machine_manifest",
+      "required_limitations": [
+        "no original foundation-v1 machine manifest exists",
+        "private receipt/coverage bytes and paths are not copied",
+        "historical signoff is exact-scope only",
+        "derived representation is not evidence of current foundation-v2 correctness"
+      ],
+      "source_facts": {
+        "baseline_id": "v29-foundation-baseline-v1",
+        "final_v2_coverage_sha256": "5971b4d84dba3e84cb5f786139e7fa6ce8bdb926aed416a2349f41662a8ce63e",
+        "final_v2_receipt_sha256": "d98acfb98c025f3a485452880159b6a05bd81151541ab2ad0809415a86238620",
+        "historical_exact_candidate_commit": "0da92b06cc3829346d19d0d81b1d8bbf3fac3eb5",
+        "owner_signoff_document_path": "docs/reviews/v29-g0-signoff-package.md",
+        "owner_signoff_document_sha256": "91c201990467ed13dde06ef9f639229837d634642978eebbf96d7a858b8bbb48",
+        "signed_scope_summary": "owner-approved five-vector G1 closed set only",
+        "vector_execution_sha256": "098f6db7d7d767a252cc9df6ca4238f95e0a41b8984847f93e0448cf64287039"
+      }
+    },
+    "owner_signoff_schema": {
+      "artifact_kind": "owner_signoff",
+      "credit_emitted_const": false,
+      "decision_enum": [
+        "approved_exact_scope",
+        "rejected_exact_scope"
+      ],
+      "digest_direction": "after manifest and after receipt/coverage/acceptance/evidence-index; before any supersession-index entry",
+      "proposed_domain": "v29.foundation-v2.owner-signoff.v1",
+      "proposed_schema_id": "v29-foundation-v2-owner-signoff-v1",
+      "proposed_schema_path": "v29/validation/schemas/fv2-owner-signoff-v1.schema.json",
+      "required_fields": [
+        "schema_id",
+        "v",
+        "domain",
+        "artifact_kind",
+        "signoff_id",
+        "subject",
+        "decision",
+        "exact_scope",
+        "non_transferability",
+        "credit_emitted"
+      ],
+      "subject_required_digests": [
+        "baseline_manifest",
+        "receipt",
+        "coverage",
+        "g1r_mechanism_acceptance_input",
+        "recomputable_evidence_index"
+      ],
+      "wi1_action": "schema design only; no signoff artifact is created"
+    },
+    "supersession_index_schema": {
+      "artifact_kind": "external_append_only_supersession_index_entry",
+      "credit_emitted_const": false,
+      "digest_direction": "after owner_signoff; supersession entries must never be referenced by pre-signoff artifacts",
+      "entry_identity_rule": "the entry identity digest is computed externally as either raw sha256 or canonical-domain digest of the complete entry object; it is never embedded inside the entry being digested",
+      "inconsistency_rule": "fail_closed_when_manifest_creation_lineage_and_external_operational_status_disagree",
+      "previous_entry_digest_rule": "null exactly for the first append-only sequence entry; a fixed digest of the immediately preceding entry for later entries; mismatch or fork fails closed",
+      "proposed_domain": "v29.foundation-v2.supersession-index-entry.v1",
+      "proposed_schema_id": "v29-foundation-v2-supersession-index-entry-v1",
+      "proposed_schema_path": "v29/validation/schemas/fv2-supersession-index-entry-v1.schema.json",
+      "required_fields": [
+        "schema_id",
+        "v",
+        "domain",
+        "artifact_kind",
+        "index_id",
+        "sequence",
+        "entry_id",
+        "previous_entry_digest",
+        "baseline_ref",
+        "status",
+        "status_reason",
+        "signoff_ref",
+        "credit_emitted"
+      ],
+      "sequence_rule": "positive integer, strictly append-only with no reuse, deletion, rewrite, or fork within one index_id",
+      "status_enum": [
+        "active",
+        "superseded",
+        "withdrawn",
+        "rejected"
+      ],
+      "wi1_action": "schema design only; no supersession artifact is created"
+    }
+  },
+  "non_claims": [
+    "no c3 candidate package object is created by WI1",
+    "no scoped-worktree or input-bundle digest for c3 is computed or claimed here",
+    "no migration revalidation, database connection, retry rerun, network access, provider access, signoff, authorization, or gate credit is performed or claimed",
+    "this inventory is a design input only and is not evidence"
+  ],
+  "repository_covered_logical_references": [
+    {
+      "artifact_key": "docs/reviews/v29-g1-conformance.md#section10-schema-text",
+      "digest": "0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246",
+      "rule": "delimited section bytes only; the containing file must not be represented twice"
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md#canonical-section",
+      "digest": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460",
+      "rule": "canonical fenced section bytes only; file-level governance prose outside the section is not part of the key"
+    },
+    {
+      "artifact_key": "v29/migrations.py#0005_runtime_projection",
+      "digest": "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440",
+      "rule": "embedded step bytes only; the containing source file remains a scoped file and must not be double counted"
+    }
+  ],
+  "schema_id": "v29-fv2-c3-input-inventory-r1",
+  "scope_design": {
+    "allowlist_hash_metadata_state": "diagnostic_pre_wi2_current-byte metadata; the authoritative c3 scoped-worktree digest must always re-read file bytes at packaging/evidence time and must not trust these inventory hashes as final input digests",
+    "assembly_state": "designed_not_assembled_in_wi1",
+    "c2_path_count": 80,
+    "change_summary": {
+      "added_paths": [
+        "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+        "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md",
+        "docs/reviews/v29-g0-signoff-package.md",
+        "v29/validation/candidate/c2-input-inventory.r1.json",
+        "v29/validation/candidate/c2-runner-interface-inventory.r1.json"
+      ],
+      "metadata_refreshed_paths_without_path_set_change": [
+        "v29/tests/test_fv2_validation.py",
+        "v29/validation/fv2_core.py",
+        "v29/validation/fv2_validator.py",
+        "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json"
+      ],
+      "reason": "c3 treats frozen C-2 rule/report/inventory artifacts as immutable historical inputs, while correcting stale inventory metadata from current bytes; c2 package/evidence outputs remain excluded",
+      "removed_paths": []
+    },
+    "current_pre_wi2_path_count": 85,
+    "deferred_required_scoped_input_additions": [
+      {
+        "path": "v29/validation/schemas/fv2-historical-lineage-v1.schema.json",
+        "reason": "schema input for the derived foundation-v1 historical lineage representation",
+        "state": "required_wi2_new_file_missing_in_wi1"
+      },
+      {
+        "path": "v29/validation/schemas/fv2-owner-signoff-v1.schema.json",
+        "reason": "schema input for exact-scope owner-signoff artifact validation; schema file only, no signoff artifact",
+        "state": "required_wi2_new_file_missing_in_wi1"
+      },
+      {
+        "path": "v29/validation/schemas/fv2-supersession-index-entry-v1.schema.json",
+        "reason": "schema input for external append-only supersession index entries; schema file only, no index artifact",
+        "state": "required_wi2_new_file_missing_in_wi1"
+      },
+      {
+        "path": "v29/tests/fv2_final_migration_revalidation_harness.py",
+        "reason": "recomputable final migration-revalidation harness source; scratch-only or unavailable harness bytes are forbidden",
+        "state": "required_wi2_new_file_missing_in_wi1"
+      }
+    ],
+    "digest_kind": "derived_set",
+    "exclusion_rule_revision": "candidate-directory generated outputs are excluded by default, with only the three frozen C-1 non-evidence skeletons and the two frozen c2 WI1 inventory files positive-selected as explicit inputs; all c2 candidate package/evidence outputs, all c3 self-generated design/inventory files, all c3 evidence outputs, and all future candidate revisions remain excluded",
+    "final_path_set_rule": "the 85 current pre-WI2 paths are the base allowlist; before final c3 digest freeze WI2 must create and positive-add the four deferred required schema/harness files named in this design, in addition to any already-listed implementation files it modifies; any different or additional implementation/schema/harness path requires an explicit c3-plus input-inventory revision rather than silent substitution or insertion",
+    "input_bundle_digest": null,
+    "input_bundle_digest_domain": "v29.foundation-v2.input-bundle.v1",
+    "input_bundle_rule_id": "fv2-input-bundle-c3-r1",
+    "path_count": 85,
+    "positive_allowlist_rule": "explicit UTF-8 path allowlist only; directories and glob-like breadth are expansion sources, not independent scope members; symlink/missing/non-regular paths fail closed; ordering is lexicographic by UTF-8 bytes",
+    "reentry_recomputation_requirements": [
+      "before every c3 packaging, evidence-generation, or validation command, recompute the scoped-worktree digest and input-bundle digest twice from disk and require equality",
+      "after the command completes, recompute both digests again and require equality with the pre-run values before writing or accepting evidence",
+      "if any scoped path, rule document, inventory file, validator implementation input, harness source, fixture source, or external identity mutates, mark the run not_attempted or not_proven rather than adapting evidence to mutated input",
+      "c3 generated outputs must never be added to the scoped digest during the same run; a later revision needs a new c3-plus scope/rule id",
+      "the implementation digest subset must be recomputed at runtime and fixed independently of the scoped-worktree digest without double counting"
+    ],
+    "scope_id": "fv2-candidate-worktree-scope-c3-r1",
+    "scoped_worktree_digest_domain": "v29.foundation-v2.scoped-worktree.v1",
+    "stale_c2_digest_rejection": [
+      "reject fv2-candidate-worktree-scope-c2-r1, fv2-input-bundle-c2-r1, digest 054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4, and digest 2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d whenever presented as current c3 input identity",
+      "the same c2 values may appear only in clearly labeled historical/provenance or superseded-input fields",
+      "c2 manifest, acceptance, and evidence-index digests are previous package outputs, not inputs to the c3 scoped bundle",
+      "any c2-bound evidence row reused as c3 current evidence is invalid; c3 evidence must bind the recomputed c3 scoped-worktree/input-bundle digests"
+    ],
+    "worktree_digest": null
+  },
+  "scoped_worktree_allowlist": [
+    {
+      "path": ".python-version",
+      "selection_basis": "Python/uv offline frozen execution environment input; carried forward into the c3 scope-design allowlist",
+      "sha256": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d",
+      "size_bytes": 5,
+      "source_class": "offline_toolchain_lock"
+    },
+    {
+      "path": "docs/designs/v29-authority-matrix.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "cddc0a19cae86710251ce0515656f3c81ae89cff47482ac13132ed898ef4a48b",
+      "size_bytes": 5402,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-exec-seam-v1.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "4080541eb9d8e27ca522070d54c08f8dc1290bd797ac603fe2e41251161638e6",
+      "size_bytes": 6968,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41",
+      "size_bytes": 25388,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+      "selection_basis": "pre-existing frozen C-2 rule document required as a historical/provenance input for stale-c2 rejection and c3 rule revision",
+      "sha256": "34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca",
+      "size_bytes": 22772,
+      "source_class": "historical_packaging_rule_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0001_cordis_base.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "b27175ed665dbfc5fd54ca1c37c69d1cdb50b2cbe16c8333acdd694825f799ea",
+      "size_bytes": 11297,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d",
+      "size_bytes": 32876,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0003_exec_base.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "e2856474f9f6414e9f51c955d52bea3c30255873e6e3df152f7b646cdd67fad4",
+      "size_bytes": 25150,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0004_exec_runtime.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab",
+      "size_bytes": 10469,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0005_runtime_projection.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c",
+      "size_bytes": 6210,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0006_wasm.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
+      "size_bytes": 17927,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/README.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b",
+      "size_bytes": 3693,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/security_definer_api.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b",
+      "size_bytes": 34364,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/validate_g0_artifacts.py",
+      "selection_basis": "validation-support file read or executed by the pre-existing ordinary regression path; carried forward into the c3 scope-design allowlist",
+      "sha256": "ad9210011415d7ab76b59cb12b2f4fc962ece08acdd64a1fa26e48b7030556ce",
+      "size_bytes": 46898,
+      "source_class": "g0_validation_support_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/validation-summary.json",
+      "selection_basis": "validation-support file read or executed by the pre-existing ordinary regression path; carried forward into the c3 scope-design allowlist",
+      "sha256": "cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8eb50d0ad8c7c6",
+      "size_bytes": 23228,
+      "source_class": "g0_validation_support_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/README.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd",
+      "size_bytes": 5689,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/am.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c",
+      "size_bytes": 22381,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/es.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+      "size_bytes": 31279,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/manifest.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080",
+      "size_bytes": 25888,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/oa.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+      "size_bytes": 25308,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/rr.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2",
+      "size_bytes": 13057,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded",
+      "size_bytes": 21954,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634",
+      "size_bytes": 2558,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/tm.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e",
+      "size_bytes": 22060,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-obligation-api-v1.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "9421ad748bbba759dd75fa69a18db73f48ebe4b529efb5176c74a703c9f6dd83",
+      "size_bytes": 6575,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-retention-restore.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "ae0fb1def5e93bc7bf63527976c5354f73abc6996726f241137c0483495a51bb",
+      "size_bytes": 4022,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-threat-model.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "56f6bd9ff1b23ccc93f72b52f26cdc67be5e448322351333480863c83e10e228",
+      "size_bytes": 4278,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/plans/v29-g0-g1-foundation-baseline-decision-2026-12-15.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input; carried forward into the c3 scope-design allowlist",
+      "sha256": "247c859996ef2e96c51e7b3154137edd29d28eb2be88585ae79062994b991184",
+      "size_bytes": 95905,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input; carried forward into the c3 scope-design allowlist",
+      "sha256": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c",
+      "size_bytes": 4620,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md",
+      "selection_basis": "pre-existing public C-2 closure/gap report required as a c3 provenance and reconciliation input",
+      "sha256": "9b99e857cc00ba0e258cc41c79240d3852d40b48c89c1f58b9043b8c03c4565c",
+      "size_bytes": 32097,
+      "source_class": "historical_packaging_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994",
+      "size_bytes": 28696,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "docs/reviews/v29-g0-conformance.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
+      "size_bytes": 4240,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/reviews/v29-g0-deviation-ledger.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "2b8d3564fa6122be200df0aac2034324132cf37eb9f7783e1bc9ce53554ceabe",
+      "size_bytes": 3443,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/reviews/v29-g0-reference-freeze.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input; carried forward into the c3 scope-design allowlist",
+      "sha256": "b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc",
+      "size_bytes": 10790,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g0-signoff-package.md",
+      "selection_basis": "pre-existing historical owner-signoff document required as a source byte input for the derived foundation-v1 lineage representation",
+      "sha256": "91c201990467ed13dde06ef9f639229837d634642978eebbf96d7a858b8bbb48",
+      "size_bytes": 12627,
+      "source_class": "historical_signoff_provenance_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1-conformance.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input; carried forward into the c3 scope-design allowlist",
+      "sha256": "7b2061cc7448780b4074121a831a1541daf0a25b941671a06c4f816f1f0a7c76",
+      "size_bytes": 45186,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1-r-conformance-matrix.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input; carried forward into the c3 scope-design allowlist",
+      "sha256": "57ed8076cd011f8fe18515cd47aa7315d888198f4ecaad0f681a34c690bb3d1e",
+      "size_bytes": 3335,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1-r-conformance.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input; carried forward into the c3 scope-design allowlist",
+      "sha256": "5c120d715c66d639b63eb226b6f91e989da02ed3f76a5e637398e5deda78e858",
+      "size_bytes": 6245,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1-r-deviation-ledger.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input; carried forward into the c3 scope-design allowlist",
+      "sha256": "0ad0fd618f67eeb9e40e75efc0e47d79715933c640f3468359d9f05d53d5dcd3",
+      "size_bytes": 4194,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input; carried forward into the c3 scope-design allowlist",
+      "sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9",
+      "size_bytes": 5511,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-reference-asset-map.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md; carried forward into the c3 scope-design allowlist",
+      "sha256": "36299d128129b62699695f440b02f56978ac6343aa10afbe18562e63e979f023",
+      "size_bytes": 4482,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "pyproject.toml",
+      "selection_basis": "Python/uv offline frozen execution environment input; carried forward into the c3 scope-design allowlist",
+      "sha256": "096b0ed50aab6b506a3035dee89c035d2e49b206c71a835c37489fbc36ea3e03",
+      "size_bytes": 387,
+      "source_class": "offline_toolchain_lock"
+    },
+    {
+      "path": "uv.lock",
+      "selection_basis": "Python/uv offline frozen execution environment input; carried forward into the c3 scope-design allowlist",
+      "sha256": "12659559e6c275ee642be9fb93585556537a5529b2cbf68850db99a48ec942e9",
+      "size_bytes": 563720,
+      "source_class": "offline_toolchain_lock"
+    },
+    {
+      "path": "v29/README.md",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2",
+      "size_bytes": 8954,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "27af30557e8cedb74ac0ffb7e4348c8a885cf57f174228bcb71ddc6c546ba157",
+      "size_bytes": 31,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/contracts/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "b4103ec076280faa416c3880a8ca9ef5de27f2cb4ba0b8236de57409e4e8ba88",
+      "size_bytes": 31,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/contracts/envelope.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "fed0ec5e2e0ff74898f65ab276ef4e2459594cf2fb72110eaef8736e8e736cfa",
+      "size_bytes": 10406,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/contracts/errors.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "917df98cb153df321761385bed1afba5f94cc92cd6e923a085c8a9a154447b25",
+      "size_bytes": 965,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/contracts/identity.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "64648a124bfb7aed0cd48d0fde74cbfeec4987d113c47c1005e1c965eb257133",
+      "size_bytes": 1099,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/cordis/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "60586239729e794e66964d63f4ee2e1d009f7f2b042b86645b11fcdb2b731b18",
+      "size_bytes": 26,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/cordis/migrations.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "f5f7dfa45094e5e8b4395558851f81d1d515629fda31d456bef8695273b2aaf3",
+      "size_bytes": 920,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/cordis/ports.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "7e8ca6810322d642081ab1c14c8978a33b48a505632ae075d7197a470b091b0a",
+      "size_bytes": 28388,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/cordis/schema_v1.sql",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "3257e13595393073c349b6e4e9c65e1ee196d80ef1448041f98a3abcabae097c",
+      "size_bytes": 58253,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/correction_g1_default_acl.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "56840194b3e2b19ba26dd2be012405c4f2bac69e86df3b913ffbb62507e903a4",
+      "size_bytes": 17732,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/exec/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "a21d2520dccfc65f2c02474beeda74e4a291e961d08edb5552dcbb815733234a",
+      "size_bytes": 29,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/exec/migrations.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "837518859b2d46f2dc9dfc892b548f492eb60bf3af5eb3faa685774ec4503e44",
+      "size_bytes": 910,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/exec/obligation.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "4260951ecb6b6f1d556405ee4cee23c7028172c4df52a06b025bfaf6f8e91d54",
+      "size_bytes": 99,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/exec/seam.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "f6597ab1a4a6ff74ab68d520ff89726f7603d2a7f70f5a913f0d90b631d1f420",
+      "size_bytes": 11709,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/g1_vector_runner.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593",
+      "size_bytes": 29641,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/migrations.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607",
+      "size_bytes": 262605,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/runtime/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "b8f93ce3fd418dc04e9a6d050e1901255936902761cf6f6c856dd8244828d6cb",
+      "size_bytes": 36,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/runtime/gateway.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "291290d8b1b63e047c293158ce9a058a100fe3aac60c2d47b986bbbedc37d6b5",
+      "size_bytes": 99,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/runtime/session.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "62ace80d5d00ff358a97404f02da164216d289021ca1c8084c920aa568e8cadc",
+      "size_bytes": 91,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/runtime/worker.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "7dbb1924449ba7ef7faa95add7d1a335ad78549665e1458383c7111a8873f4ac",
+      "size_bytes": 90,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_contracts.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa",
+      "size_bytes": 145541,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_forward_correction.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "620ec9e096b1d739c32f99fd2b6398b2598bd346317571598ad134ea44237910",
+      "size_bytes": 39545,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "c2_inventory_sha256": "d17d3d2c15afa78146db81b47869623f696993df4c300507841b62565ab1338d",
+      "c2_inventory_size_bytes": 54420,
+      "metadata_correction": "c2 inventory row metadata was stale; refreshed from current bytes for c3 design",
+      "path": "v29/tests/test_fv2_validation.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "f9865098be57eabcaba8d75f63c32d4c0315c8b293e70a8002a69c723e95530d",
+      "size_bytes": 57453,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/tests/test_g1_vector_runner.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9",
+      "size_bytes": 6901,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_seam.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "0da86db7b99fa45de07a24d7e966d989e60f2dafab212700616736f296d43153",
+      "size_bytes": 29106,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_session.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input; carried forward into the c3 scope-design allowlist",
+      "sha256": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320",
+      "size_bytes": 11968,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/validation/__init__.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "e0476a0906187a11357f15a9486ebf78dc1e3e905da436b9e2d6ae29ef9bb312",
+      "size_bytes": 258,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/artifact_keys.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d",
+      "size_bytes": 18543,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/candidate/c2-input-inventory.r1.json",
+      "selection_basis": "pre-existing frozen C-2 WI1 inventory explicitly positive-selected as a historical input; exception to the default candidate-output exclusion",
+      "sha256": "152e4d4c87c25a5e14923bf289a425b1263152f0608606eaf179673c3452d3c4",
+      "size_bytes": 69071,
+      "source_class": "historical_packaging_inventory_input"
+    },
+    {
+      "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+      "selection_basis": "pre-existing frozen C-2 WI1 runner inventory explicitly positive-selected as a historical input; exception to the default candidate-output exclusion",
+      "sha256": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a",
+      "size_bytes": 20898,
+      "source_class": "historical_packaging_inventory_input"
+    },
+    {
+      "path": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "966a6e3af95133662cc266da2e05a8c73ff6836a4ab1057383f538dfdf36e14f",
+      "size_bytes": 16291,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "590ecffcc32694d1c1d71dfc03b5f829851f31f35b46fd3fc77ff1af0c92e5f7",
+      "size_bytes": 11628,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "0d2c131f81eb304cc002fb7c97838e47aed995a8204f337dc5a6b911a33382d9",
+      "size_bytes": 19401,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "c2_inventory_sha256": "0f18402d1c8761d6df68fd62f443bcc274feebd4e6aded35c9823599211d42a8",
+      "c2_inventory_size_bytes": 65263,
+      "metadata_correction": "c2 inventory row metadata was stale; refreshed from current bytes for c3 design",
+      "path": "v29/validation/fv2_core.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35",
+      "size_bytes": 124599,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "c2_inventory_sha256": "a232ffba83fc61a917fb89ce964643051becc1d317cae4e9b199a51fc3567412",
+      "c2_inventory_size_bytes": 5931,
+      "metadata_correction": "c2 inventory row metadata was stale; refreshed from current bytes for c3 design",
+      "path": "v29/validation/fv2_validator.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "d0f3651c31e3673d421d48616a28862697eeb6a31edcec9936e2d180e090dc70",
+      "size_bytes": 25957,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05",
+      "size_bytes": 9218,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54",
+      "size_bytes": 6578,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97",
+      "size_bytes": 6727,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "c2_inventory_sha256": "5f64e7e66bfb38f2e3d42509e7f2f066d55f4b946bbae183aeed5ea679635863",
+      "c2_inventory_size_bytes": 8629,
+      "metadata_correction": "c2 inventory row metadata was stale; refreshed from current bytes for c3 design",
+      "path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "90bde3d12d4f97548b4c6bee6fca43b7912ec67206552f025b6ea55b90f145d3",
+      "size_bytes": 8660,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed",
+      "size_bytes": 9640,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope; carried forward into the c3 scope-design allowlist",
+      "sha256": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6",
+      "size_bytes": 2155,
+      "source_class": "session_c1_candidate_preparation_input"
+    }
+  ],
+  "static_validation_evidence_separation_design": {
+    "c2_historical_limitation": {
+      "canonical_result_domain": "v29.foundation-v2.ordinary-regression-result.v1",
+      "evidence_id_pattern": "c2-regression-fv2-* was used for static-validation artifacts",
+      "examples": [
+        "c2-static-validation-evidence-fv2-check-non-file-keys.c2-r1.json",
+        "c2-static-validation-evidence-fv2-validate-candidates.c2-r1.json",
+        "c2-static-validation-evidence-fv2-validation-regression.c2-r1.json"
+      ],
+      "treatment": "historical limitation only; c2 bytes are not retrofitted"
+    },
+    "c3_required_separation": {
+      "closure_rule": "evidence id, file name, runner id, evidence class, and canonical result domain must agree; static validation must not reuse the ordinary-regression domain merely because it is produced by a subprocess command",
+      "migration_revalidation_evidence_id": "c3-migration-mechanism-revalidation.c3-r1",
+      "migration_revalidation_result_domain": "v29.foundation-v2.migration-revalidation-result.v1",
+      "ordinary_regression_evidence_id_pattern": "c3-ordinary-regression-<runner-or-suite>",
+      "ordinary_regression_result_domain": "v29.foundation-v2.ordinary-regression-result.v1",
+      "static_validation_evidence_id_pattern": "c3-static-validation-<check-name>",
+      "static_validation_result_domain": "v29.foundation-v2.static-validation-result.v1"
+    }
+  },
+  "superseded_c2_identity": {
+    "c2_canonical_artifact_digests": {
+      "foundation-v2-candidate-manifest.c2-r1": "7036e82171c9a4934136b68b194aa51e6e5e8313d77f30dbbe377bb2d8593fe7",
+      "g1r-mechanism-acceptance-input.c2-r1": "a58d02127e8616a053e20d59b77c0306be2272bbd79cc9b3925e8dbd8552b895",
+      "recomputable-evidence-index.c2-r1": "16bd657e4a80b12bd1a0f5d82fac81179817a05bd2ec425289d3709a88f47e2c"
+    },
+    "c2_raw_artifact_sha256": {
+      "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md": "9b99e857cc00ba0e258cc41c79240d3852d40b48c89c1f58b9043b8c03c4565c",
+      "v29/validation/candidate/foundation-v2-candidate-manifest.c2-r1.json": "40f9cf8942844804396d57fc5d583828750f03e893ba5e3197db629ede1be03b",
+      "v29/validation/candidate/g1r-mechanism-acceptance-input.c2-r1.json": "d1c96d7d2ef27793332a8b82f7ca6ccdad13fbe39336d2ab1c124921dca45c36",
+      "v29/validation/candidate/recomputable-evidence-index.c2-r1.json": "a8eadae9edadbe960a5789e4c55fd346b9238ecb6e7e44e188144874d40bc75e"
+    },
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "input_bundle_rule_id": "fv2-input-bundle-c2-r1",
+    "scope_id": "fv2-candidate-worktree-scope-c2-r1",
+    "scoped_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "status": "historical_previous_revision_only_reject_as_current_c3_identity",
+    "validator_implementation_subset_digest": "d667bbb08226985c50cd833dc9116929e04efc90f496ebcb22de1b20f16298ba"
+  },
+  "v": 1,
+  "vector_payload_basis_assessment": {
+    "decision": "do_not_freeze_vector_partition_or_receipt_coverage_payload_in_wi1",
+    "missing_decision_or_evidence": [
+      "an explicit foundation-v2 vector universe and partition rule identifying exactly which validation/evidence rows are credit-bearing candidate-input rows versus historical-only or excluded rows",
+      "an exact receipt payload contract with required fields, row keys, status enum, closure arithmetic, and provenance binding",
+      "an exact coverage payload contract with row-level evidence references, scope-matrix integration, exclusions, and cross-field closure rules",
+      "validation rules separating prerequisite evidence from signoff/current gate credit and forbidding G2+ transfer",
+      "final c3-bound execution evidence after the payload design is actually frozen"
+    ],
+    "not_silently_inferred_from": [
+      "G1 5/8/35 partition",
+      "G1-R v3 receipt/coverage",
+      "batch-1 verification subscope labels",
+      "ordinary regression command grouping"
+    ],
+    "reason": "authoritative artifacts require a new foundation-v2 vector partition/coverage domain but deliberately do not freeze the final vector universe, partition rows, or receipt/coverage payload contract; FV2/G1R verification subscope labels are execution/check lanes, not an authoritative credit-bearing vector partition",
+    "required_c3_packaging_state": "foundation-v2-vector-partition remains a blocking unresolved/missing item; any receipt/coverage payload depending on it is not_proven",
+    "state": "insufficient_freeze_basis_missing_not_proven"
+  }
+}

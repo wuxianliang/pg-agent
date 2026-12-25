@@ -1,0 +1,146 @@
+{
+  "acceptance_package_digest": {
+    "algorithm": "sha256",
+    "detail": "domain-separated canonical self digest recomputed during C-2 packaging",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "a58d02127e8616a053e20d59b77c0306be2272bbd79cc9b3925e8dbd8552b895"
+  },
+  "artifact_status": "wi2_packaging_manifest_non_evidence",
+  "candidate_manifest_digest": {
+    "algorithm": "sha256",
+    "detail": "domain-separated canonical self digest recomputed during C-2 packaging",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "7036e82171c9a4934136b68b194aa51e6e5e8313d77f30dbbe377bb2d8593fe7"
+  },
+  "credit_emitted": false,
+  "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+  "input_bundle_rule_id": "fv2-input-bundle-c2-r1",
+  "negative_matrix_digest": {
+    "algorithm": "sha256",
+    "detail": "packaging/validator negative-matrix digest under v29.foundation-v2.packaging-negative-matrix.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "4f284acc457a045cc35919ac76ddb1c39f7984dc2e8dea28b090cd0da86e446f"
+  },
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ],
+  "ordinary_regression": {
+    "contracts-plus-ordinary-migration-acceptance": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical ordinary-regression result digest under v29.foundation-v2.ordinary-regression-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "b1a462163d95e95395e5e7cb1a0286731c36ba5964acf8cdd02fff1ddc4acd32"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py",
+      "evidence_path": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json",
+      "exit_code": 0
+    },
+    "g1-vector-runner": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical ordinary-regression result digest under v29.foundation-v2.ordinary-regression-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "01ff69d8366c6186080ce54475a5c41ed2483042cc94f7fd00c952553207ff5a"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_g1_vector_runner.py",
+      "evidence_path": "v29/validation/candidate/c2-regression-evidence-g1-vector-runner.c2-r1.json",
+      "exit_code": 0
+    },
+    "session-g1-default": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical ordinary-regression result digest under v29.foundation-v2.ordinary-regression-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "9c78cae3b862734308bce79ccfe311a9a8ba61fc282cab337014134a73c42dd9"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py",
+      "evidence_path": "v29/validation/candidate/c2-regression-evidence-session-g1-default.c2-r1.json",
+      "exit_code": 0
+    },
+    "session-g1-r-structural": {
+      "canonical_result_digest": {
+        "algorithm": "sha256",
+        "detail": "canonical ordinary-regression result digest under v29.foundation-v2.ordinary-regression-result.v1",
+        "kind": "canonical_domain",
+        "status": "fixed",
+        "value": "19e5333a92ddec66cb9d43eeff43fde800474c1df09affa66bc10d03a7bcc5b8"
+      },
+      "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_session.py --profile g1-r",
+      "evidence_path": "v29/validation/candidate/c2-regression-evidence-session-g1-r-structural.c2-r1.json",
+      "exit_code": 0
+    }
+  },
+  "package_revision": "c2-r1",
+  "scope_id": "fv2-candidate-worktree-scope-c2-r1",
+  "validator_implementation": {
+    "digest": "d667bbb08226985c50cd833dc9116929e04efc90f496ebcb22de1b20f16298ba",
+    "digest_ref": {
+      "algorithm": "sha256",
+      "detail": "scoped worktree digest under v29.foundation-v2.scoped-worktree.v1",
+      "kind": "derived_set",
+      "status": "fixed",
+      "value": "d667bbb08226985c50cd833dc9116929e04efc90f496ebcb22de1b20f16298ba"
+    },
+    "identity": {
+      "entries": [
+        {
+          "path": "v29/validation/__init__.py",
+          "sha256": "e0476a0906187a11357f15a9486ebf78dc1e3e905da436b9e2d6ae29ef9bb312"
+        },
+        {
+          "path": "v29/validation/artifact_keys.py",
+          "sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d"
+        },
+        {
+          "path": "v29/validation/fv2_core.py",
+          "sha256": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35"
+        },
+        {
+          "path": "v29/validation/fv2_validator.py",
+          "sha256": "d0f3651c31e3673d421d48616a28862697eeb6a31edcec9936e2d180e090dc70"
+        },
+        {
+          "path": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+          "sha256": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05"
+        },
+        {
+          "path": "v29/validation/schemas/fv2-common-v1.schema.json",
+          "sha256": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54"
+        },
+        {
+          "path": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+          "sha256": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97"
+        },
+        {
+          "path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+          "sha256": "90bde3d12d4f97548b4c6bee6fca43b7912ec67206552f025b6ea55b90f145d3"
+        },
+        {
+          "path": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+          "sha256": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed"
+        },
+        {
+          "path": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+          "sha256": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6"
+        }
+      ],
+      "entry_digest_algorithm": "sha256",
+      "path_encoding": "nfc-posix-repository-relative-v1",
+      "v": 1
+    },
+    "scope_id": "fv2-validator-implementation-subset-c2-r1"
+  },
+  "worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4"
+}

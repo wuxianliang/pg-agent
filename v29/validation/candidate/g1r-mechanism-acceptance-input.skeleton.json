@@ -1,0 +1,334 @@
+{
+  "accepted_deviations": [],
+  "artifact_status": "skeleton_non_evidence",
+  "domain": "v29.foundation-v2.g1r-acceptance.v1",
+  "exclusions": [
+    {
+      "code": "not_g1r_gate_pass",
+      "statement": "This input package is not a G1-R gate pass."
+    },
+    {
+      "code": "not_g2_plus_credit",
+      "statement": "This input package emits no G2 or later gate credit."
+    },
+    {
+      "code": "no_schema_v2",
+      "statement": "schema_v2.sql is outside G1-R acceptance scope."
+    },
+    {
+      "code": "no_g2_business_implementation",
+      "statement": "Cordis G2 lifecycle/inverse/events/scanner/command implementation is outside scope."
+    },
+    {
+      "code": "no_version_6_or_7_target_apply",
+      "statement": "No target apply of version 6 or 7 is included or implied."
+    },
+    {
+      "code": "no_0006_amendment",
+      "statement": "0006 amendment is outside scope."
+    },
+    {
+      "code": "no_managed_or_production_target",
+      "statement": "Managed, persistent, manual, production, or live target modification is outside scope."
+    }
+  ],
+  "g1r_input": {
+    "git_commit": "cb389bcf5e65ef74667bd8ee8599f8f584d60d60",
+    "git_tree": "a6cdb3df799100fb3a40fd1cdfe3db259667c277",
+    "input_bundle_digest": {
+      "algorithm": "sha256",
+      "detail": "acceptance input bundle has not been assembled",
+      "kind": "unspecified",
+      "status": "placeholder_non_evidence",
+      "value": null
+    },
+    "worktree_digest": {
+      "algorithm": "sha256",
+      "detail": "scoped current_worktree_bytes digest for the G1-R input is not yet assembled",
+      "kind": "unspecified",
+      "status": "placeholder_non_evidence",
+      "value": null
+    }
+  },
+  "mig_dryrun": {
+    "clusters_created": 6,
+    "clusters_destroyed": 6,
+    "credit": {
+      "class": "candidate_input",
+      "scope": "foundation-v2",
+      "transferable_to_g2_plus": false
+    },
+    "evidence_class": "mechanism_evidence",
+    "exact_input_only": true,
+    "harness_availability": "bytes_not_in_tree",
+    "harness_digest": {
+      "algorithm": "sha256",
+      "detail": "harness sha256 fixed by orchestration plan, but harness bytes are not in the tree",
+      "kind": "raw_bytes",
+      "status": "unrecomputable",
+      "value": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a"
+    },
+    "negative_cases": {
+      "passed": 5,
+      "total": 5
+    },
+    "overall_conclusion": "pass",
+    "positive_cases": {
+      "passed": 2,
+      "total": 2
+    },
+    "public_report_digest": {
+      "algorithm": "sha256",
+      "detail": "public report sha256 fixed by orchestration plan and locally verified",
+      "kind": "raw_bytes",
+      "status": "fixed",
+      "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+    },
+    "public_report_path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+    "raw_evidence_digest": {
+      "algorithm": "sha256",
+      "detail": "raw evidence sha256 fixed by orchestration plan; private raw bytes are not copied into this package",
+      "kind": "raw_bytes",
+      "status": "fixed",
+      "value": "7d9ed7a9f102b10ac7dc681b2923cb93cc831435e33f295f3c986715b164a0e9"
+    },
+    "requires_final_candidate_revalidation": true,
+    "scratch_root_removed": true
+  },
+  "non_file_artifact_key_evidence": [
+    {
+      "artifact_digest": {
+        "algorithm": "sha256",
+        "detail": "embedded step digest not independently recomputed in work item 1",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "artifact_key": "v29/migrations.py#0005_runtime_projection",
+      "closure_status": "missing",
+      "evidence_digest": {
+        "algorithm": "sha256",
+        "detail": "negative-matrix evidence does not exist yet",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "key_type": "embedded_step",
+      "recompute_source": "registry version 5 embedded executable step digest compared with the signed G1 executable digest pin",
+      "required_negative_cases": [
+        "missing key",
+        "digest mismatch",
+        "ordinary file sha256 substituted for embedded digest",
+        "registry step missing or replaced",
+        "uppercase or non-hex digest"
+      ]
+    },
+    {
+      "artifact_digest": {
+        "algorithm": "sha256",
+        "detail": "section bytes locally recomputed during Session C-1 work item 1",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246"
+      },
+      "artifact_key": "docs/reviews/v29-g1-conformance.md#section10-schema-text",
+      "closure_status": "missing",
+      "evidence_digest": {
+        "algorithm": "sha256",
+        "detail": "negative-matrix evidence does not exist yet",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "key_type": "delimited_section",
+      "recompute_source": "exact bytes between singular BEGIN and END markers, excluding marker lines, compared with the digest embedded in the BEGIN marker",
+      "required_negative_cases": [
+        "begin marker missing",
+        "end marker missing",
+        "duplicate markers",
+        "end marker precedes begin marker",
+        "empty body",
+        "marker digest mismatch",
+        "whole-file digest substituted for section digest",
+        "key read as ordinary file path"
+      ]
+    }
+  ],
+  "ordinary_regression_evidence": [
+    {
+      "artifact_digest": {
+        "algorithm": "sha256",
+        "detail": "historical G1-R v3 receipt file sha256 recorded in G1-R conformance",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "6c5b78b15c24c5bd566f4a7e4753e8a772fd7d13b95ce5de5daa1d10d25e5ee1"
+      },
+      "availability": "fixed_historical",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g1-r"
+      ],
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "historical_regression",
+      "note": "Historical candidate evidence reference only; not foundation-v2 credit. Private receipt path intentionally omitted.",
+      "ref_id": "g1r-v3-receipt-historical"
+    },
+    {
+      "artifact_digest": {
+        "algorithm": "sha256",
+        "detail": "historical G1-R v3 coverage file sha256 recorded in G1-R conformance",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "9d0f7ebe7129dac62370f6cce62daa5d519487cefd629ee1d4cb1d7d701d09c0"
+      },
+      "availability": "fixed_historical",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g1-r"
+      ],
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "historical_regression",
+      "note": "Historical candidate evidence reference only; not foundation-v2 credit. Private receipt path intentionally omitted.",
+      "ref_id": "g1r-v3-coverage-historical"
+    },
+    {
+      "artifact_digest": {
+        "algorithm": "sha256",
+        "detail": "not run and not packaged in work item 1",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "availability": "missing_current",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "v29/tests/test_contracts.py"
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "current_regression",
+      "note": "Current regression evidence must be produced by a later validation run; this skeleton does not claim it.",
+      "ref_id": "test-contracts-current-regression"
+    },
+    {
+      "artifact_digest": {
+        "algorithm": "sha256",
+        "detail": "not run and not packaged in work item 1",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "availability": "missing_current",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "v29/tests/test_g1_vector_runner.py"
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "current_regression",
+      "note": "Current regression evidence must be produced by a later validation run; this skeleton does not claim it.",
+      "ref_id": "test-g1-vector-runner-current-regression"
+    }
+  ],
+  "package_digest": {
+    "algorithm": "sha256",
+    "detail": "candidate skeleton digest intentionally not computed; this file is non-evidence",
+    "kind": "unspecified",
+    "status": "placeholder_non_evidence",
+    "value": null
+  },
+  "package_id": "g1r-mechanism-acceptance-input-candidate",
+  "profile_id": "foundation-v2",
+  "schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+  "scope_matrix": {
+    "canonical_digest": {
+      "algorithm": "sha256",
+      "detail": "canonical §4 block digest locally recomputed during Session C-1 work item 1",
+      "kind": "raw_bytes",
+      "status": "fixed",
+      "value": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460"
+    },
+    "decision_recorded_snapshot_file_digest": {
+      "algorithm": "sha256",
+      "detail": "decision-time file digest recorded in the baseline decision; current file gained a governance note while canonical section digest remained unchanged",
+      "kind": "raw_bytes",
+      "status": "stale",
+      "value": "e9cb3f97c7cd0b7dce8b25e2c4a19dc9516f8729d9e9481c7551be84acc298eb"
+    },
+    "snapshot_file_digest": {
+      "algorithm": "sha256",
+      "detail": "current snapshot file bytes locally hashed; governance note is outside the canonical section",
+      "kind": "raw_bytes",
+      "status": "fixed",
+      "value": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9"
+    },
+    "snapshot_path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md"
+  },
+  "statements": {
+    "not_current_gate_credit": true,
+    "not_foundation_v2_signoff": true,
+    "not_g1r_gate_pass": true,
+    "not_g2_plus_credit": true
+  },
+  "unresolved_items": [
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "id": "non-file-key-negative-matrix",
+      "statement": "The independent recomputation and negative matrix required by baseline §5.2 has not been implemented or run.",
+      "status": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "id": "current-regression-evidence",
+      "statement": "Current ordinary regression evidence digests are missing because work item 1 ran no tests or harnesses.",
+      "status": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "id": "accepted-deviation-set",
+      "statement": "No foundation-v2 accepted-deviation set has been selected; inherited G1/G1-R deviations remain unclosed rather than silently accepted.",
+      "status": "open"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "id": "final-candidate-revalidation",
+      "statement": "MIG-DRYRUN retry-1 is exact-input mechanism evidence only and does not replace final-candidate validation.",
+      "status": "blocking"
+    }
+  ],
+  "v": 1
+}

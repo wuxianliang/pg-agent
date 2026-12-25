@@ -1,0 +1,1314 @@
+{
+  "artifact_status": "wi1_inventory_non_evidence",
+  "contract_document": {
+    "path": "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+    "sha256": "34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca"
+  },
+  "date": "2026-12-17",
+  "environment_limitations": [
+    "host OS, Python executable, uv executable, installed wheel contents, and external editable pgembed/PostgreSQL binaries are outside repository-relative scope and are not hermetically captured",
+    "uv may synchronize the editable local pgembed package in .venv even for offline/frozen invocations; .venv is excluded and uv.lock must remain byte-identical",
+    "ordinary disposable-scratch regression evidence is not final-candidate migration mechanism revalidation"
+  ],
+  "explicit_exclusion_classes": [
+    "prompt-exports/**",
+    "v29/.scratch/** and all private receipts/raw run evidence/harness bytes/scratch clusters",
+    "**/__pycache__/**, *.pyc, *.pyo, .pytest_cache/**, build/dist/cache output, virtual environments, editor/platform metadata",
+    ".pgdata/**, .pgdata.*, .uidata/**, .chainlit/**, .loopx/**, .egm/**, .spike-flock/**, demo workspaces, dependency checkouts, local tool caches",
+    "generated regression/evidence output and all C-2 self-generated outputs, including this inventory, the runner inventory, future *.c2-r*.json revisions, future execution evidence, regenerated evidence index, and final C-2 report",
+    "unrelated untracked prior-version evidence, handoff files, reports, matrices, and exploratory output",
+    "private evidence contents and sensitive paths; public artifacts may contain only approved statuses/counts/digests"
+  ],
+  "logical_input_inventory": [
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "historical fixed digest; private path/bytes intentionally omitted; credit none",
+      "digest_kind": "external_report",
+      "digest_status": "fixed",
+      "input_id": "evidence/g1r-v3-coverage-historical",
+      "sha256": "9d0f7ebe7129dac62370f6cce62daa5d519487cefd629ee1d4cb1d7d701d09c0",
+      "source_class": "external_evidence",
+      "source_ref": "g1r-v3-coverage.historical-private-evidence"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "historical fixed digest; private path/bytes intentionally omitted; credit none",
+      "digest_kind": "external_report",
+      "digest_status": "fixed",
+      "input_id": "evidence/g1r-v3-receipt-historical",
+      "sha256": "6c5b78b15c24c5bd566f4a7e4753e8a772fd7d13b95ce5de5daa1d10d25e5ee1",
+      "source_class": "external_evidence",
+      "source_ref": "g1r-v3-receipt.historical-private-evidence"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "digest fixed by public report; harness bytes absent",
+      "digest_kind": "external_report",
+      "digest_status": "unrecomputable",
+      "input_id": "evidence/mig-dryrun-retry-1-harness",
+      "sha256": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a",
+      "source_class": "external_evidence",
+      "source_ref": "mig-dryrun-retry-1.harness.bytes-not-in-tree"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "digest fixed by public report; private bytes are not packaged",
+      "digest_kind": "external_report",
+      "digest_status": "unrecomputable",
+      "input_id": "evidence/mig-dryrun-retry-1-raw-evidence",
+      "sha256": "7d9ed7a9f102b10ac7dc681b2923cb93cc831435e33f295f3c986715b164a0e9",
+      "source_class": "external_evidence",
+      "source_ref": "mig-dryrun-retry-1.raw-evidence.private"
+    },
+    {
+      "assembly_state": "deferred_to_wi2_inventory_not_bundle_identity",
+      "availability": "requires WI2 assembly and two-pass mutation check",
+      "digest_kind": "derived_set",
+      "digest_status": null,
+      "input_id": "worktree/scoped-c2-r1",
+      "sha256": null,
+      "source_class": "scoped_worktree",
+      "source_ref": "fv2-candidate-worktree-scope-c2-r1"
+    }
+  ],
+  "logical_input_inventory_note": "This array is inventory/design input, not the canonical input-bundle identity object. Independent entries are limited to the scoped worktree and pre-existing external/historical evidence not already contained in that worktree. A WI2 implementation must convert fixed entries to the exact identity shape, reject the deferred scoped-worktree row until its real digest exists, sort by input_id UTF-8 bytes, and fail closed if any required byte input is missing. Repository-covered logical references are separate downstream checks and must not be duplicated as independent bundle entries.",
+  "non_claims": [
+    "not evidence",
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ],
+  "placeholder_and_nonfixed_digest_inventory": [
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "artifact key file digest",
+      "json_path": "$.artifact_keys[8].digest",
+      "real_source_that_can_close_or_preserve_it": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "recompute_or_preservation_rule": "raw_file_sha256 over exact current file bytes in the scoped worktree",
+      "unavailable_behavior": "missing input makes packaging fail closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "artifact key file digest",
+      "json_path": "$.artifact_keys[9].digest",
+      "real_source_that_can_close_or_preserve_it": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "recompute_or_preservation_rule": "raw_file_sha256 over exact current file bytes in the scoped worktree",
+      "unavailable_behavior": "missing input makes packaging fail closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "artifact key file digest",
+      "json_path": "$.artifact_keys[10].digest",
+      "real_source_that_can_close_or_preserve_it": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "recompute_or_preservation_rule": "raw_file_sha256 over exact current file bytes in the scoped worktree",
+      "unavailable_behavior": "missing input makes packaging fail closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "artifact key file digest",
+      "json_path": "$.artifact_keys[11].digest",
+      "real_source_that_can_close_or_preserve_it": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "recompute_or_preservation_rule": "raw_file_sha256 over exact current file bytes in the scoped worktree",
+      "unavailable_behavior": "missing input makes packaging fail closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "artifact key file digest",
+      "json_path": "$.artifact_keys[12].digest",
+      "real_source_that_can_close_or_preserve_it": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "recompute_or_preservation_rule": "raw_file_sha256 over exact current file bytes in the scoped worktree",
+      "unavailable_behavior": "missing input makes packaging fail closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "artifact key file digest",
+      "json_path": "$.artifact_keys[13].digest",
+      "real_source_that_can_close_or_preserve_it": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "recompute_or_preservation_rule": "raw_file_sha256 over exact current file bytes in the scoped worktree",
+      "unavailable_behavior": "missing input makes packaging fail closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "artifact key file digest",
+      "json_path": "$.artifact_keys[14].digest",
+      "real_source_that_can_close_or_preserve_it": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "recompute_or_preservation_rule": "raw_file_sha256 over exact current file bytes in the scoped worktree",
+      "unavailable_behavior": "missing input makes packaging fail closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI3-or-later",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "historical foundation-v1 lineage reference",
+      "json_path": "$.lineage.supersedes[0].digest",
+      "real_source_that_can_close_or_preserve_it": "no foundation-v1 machine manifest exists in this schema family",
+      "recompute_or_preservation_rule": "do not invent a digest; keep unresolved until a deliberate lineage representation is selected",
+      "unavailable_behavior": "remains missing/unresolved"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "manifest self digest",
+      "json_path": "$.manifest_digest",
+      "real_source_that_can_close_or_preserve_it": "new C-2 manifest revision object",
+      "recompute_or_preservation_rule": "canonical_domain digest over the manifest without manifest_digest using v29.foundation-v2.manifest.v1",
+      "unavailable_behavior": "not emitted if required inputs are unresolved"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "candidate input-bundle digest",
+      "json_path": "$.source_identity.input_bundle_digest",
+      "real_source_that_can_close_or_preserve_it": "validated logical input entries defined by WI1",
+      "recompute_or_preservation_rule": "derived_set canonical-domain digest under v29.foundation-v2.input-bundle.v1",
+      "unavailable_behavior": "missing required byte input means no digest"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "scoped worktree digest",
+      "json_path": "$.source_identity.worktree_digest",
+      "real_source_that_can_close_or_preserve_it": "explicit scoped worktree allowlist in this inventory",
+      "recompute_or_preservation_rule": "derived_set canonical-domain digest under v29.foundation-v2.scoped-worktree.v1",
+      "unavailable_behavior": "missing/mutated input invalidates the digest"
+    },
+    {
+      "artifact": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "artifact_schema_id": "v29-fv2-baseline-manifest-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "validator implementation identity",
+      "json_path": "$.validator_identity.validator_digest",
+      "real_source_that_can_close_or_preserve_it": "v29/validation/*.py implementation and six schema files",
+      "recompute_or_preservation_rule": "requires a WI2-selected explicit derived subset rule; do not use the whole worktree digest as a substitute without recording that semantics",
+      "unavailable_behavior": "remains unresolved if subset rule is not implemented"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "acceptance input-bundle digest",
+      "json_path": "$.g1r_input.input_bundle_digest",
+      "real_source_that_can_close_or_preserve_it": "validated logical input entries defined by WI1",
+      "recompute_or_preservation_rule": "same input-bundle digest as the candidate source identity unless schema semantics are deliberately revised",
+      "unavailable_behavior": "missing required byte input means no digest"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "acceptance scoped current-worktree digest",
+      "json_path": "$.g1r_input.worktree_digest",
+      "real_source_that_can_close_or_preserve_it": "explicit scoped worktree allowlist in this inventory",
+      "recompute_or_preservation_rule": "derived_set canonical-domain digest under v29.foundation-v2.scoped-worktree.v1; git_commit/git_tree remain the historical G1-R upstream identity, not proof that current bytes equal that tree",
+      "unavailable_behavior": "missing/mutated input invalidates the digest"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI3",
+      "current_status": "unrecomputable",
+      "current_value": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a",
+      "field_role": "MIG-DRYRUN retry-1 harness digest",
+      "json_path": "$.mig_dryrun.harness_digest",
+      "real_source_that_can_close_or_preserve_it": "fixed public report/orchestration fact; harness bytes absent",
+      "recompute_or_preservation_rule": "preserve as unrecomputable; never rerun retry-1 or fabricate bytes",
+      "unavailable_behavior": "remains unrecomputable"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "embedded step artifact digest",
+      "json_path": "$.non_file_artifact_key_evidence[0].artifact_digest",
+      "real_source_that_can_close_or_preserve_it": "v29/migrations.py embedded STEP5_SQL plus frozen registry/profile pins",
+      "recompute_or_preservation_rule": "artifact_keys.assess_embedded_step_key independent recomputation",
+      "unavailable_behavior": "missing or mismatch fails closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "embedded-step negative-matrix evidence digest",
+      "json_path": "$.non_file_artifact_key_evidence[0].evidence_digest",
+      "real_source_that_can_close_or_preserve_it": "new offline negative-matrix execution evidence generated by WI2",
+      "recompute_or_preservation_rule": "raw or canonical digest of the actual machine-readable negative-matrix evidence artifact, as defined by WI2 packaging",
+      "unavailable_behavior": "missing evidence remains missing"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "section10 negative-matrix evidence digest",
+      "json_path": "$.non_file_artifact_key_evidence[1].evidence_digest",
+      "real_source_that_can_close_or_preserve_it": "new offline negative-matrix execution evidence generated by WI2",
+      "recompute_or_preservation_rule": "raw or canonical digest of the actual machine-readable negative-matrix evidence artifact, as defined by WI2 packaging",
+      "unavailable_behavior": "missing evidence remains missing"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "test_contracts current regression evidence digest",
+      "json_path": "$.ordinary_regression_evidence[2].artifact_digest",
+      "real_source_that_can_close_or_preserve_it": "actual authorized execution of PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py",
+      "recompute_or_preservation_rule": "machine-packaged stdout/canonical execution evidence digest plus exit code binding",
+      "unavailable_behavior": "not run or nonzero exit cannot be represented as pass evidence"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "test_g1_vector_runner current regression evidence digest",
+      "json_path": "$.ordinary_regression_evidence[3].artifact_digest",
+      "real_source_that_can_close_or_preserve_it": "actual authorized execution of PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_g1_vector_runner.py",
+      "recompute_or_preservation_rule": "machine-packaged stdout/canonical execution evidence digest plus exit code binding",
+      "unavailable_behavior": "not run or nonzero exit cannot be represented as pass evidence"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "acceptance package self digest",
+      "json_path": "$.package_digest",
+      "real_source_that_can_close_or_preserve_it": "new C-2 acceptance package revision object",
+      "recompute_or_preservation_rule": "canonical_domain digest over the package without package_digest using v29.foundation-v2.g1r-acceptance.v1",
+      "unavailable_behavior": "not emitted if required inputs are unresolved"
+    },
+    {
+      "artifact": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "artifact_schema_id": "v29-fv2-g1r-mechanism-acceptance-input-v1",
+      "closure_owner": "WI3",
+      "current_status": "stale",
+      "current_value": "e9cb3f97c7cd0b7dce8b25e2c4a19dc9516f8729d9e9481c7551be84acc298eb",
+      "field_role": "decision-recorded snapshot file digest",
+      "json_path": "$.scope_matrix.decision_recorded_snapshot_file_digest",
+      "real_source_that_can_close_or_preserve_it": "current snapshot file has a governance note outside the canonical fenced section",
+      "recompute_or_preservation_rule": "preserve stale provenance; canonical section digest remains the scope binding",
+      "unavailable_behavior": "remains stale"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI3",
+      "current_status": "stale",
+      "current_value": "2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c2bef1c7ddb87cf507853df",
+      "field_role": "old v29/README.md input-bundle digest",
+      "json_path": "$.artifact_bindings[0].expected_digest",
+      "real_source_that_can_close_or_preserve_it": "current v29/README.md bytes differ from the C0-recorded value",
+      "recompute_or_preservation_rule": "preserve as stale; never edit history or hide drift",
+      "unavailable_behavior": "remains stale unless explicitly accepted as a deviation"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "embedded step current digest",
+      "json_path": "$.artifact_bindings[4].current_digest",
+      "real_source_that_can_close_or_preserve_it": "artifact_keys.assess_embedded_step_key current recomputation",
+      "recompute_or_preservation_rule": "embedded_step_digest recomputation",
+      "unavailable_behavior": "missing or mismatch fails closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "embedded step expected digest",
+      "json_path": "$.artifact_bindings[4].expected_digest",
+      "real_source_that_can_close_or_preserve_it": "signed G1 executable pin exposed through the frozen registry/profile",
+      "recompute_or_preservation_rule": "compare extracted embedded digest with signed pin and registry digest",
+      "unavailable_behavior": "missing or mismatch fails closed"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI3",
+      "current_status": "unrecomputable",
+      "current_value": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a",
+      "field_role": "retry-1 harness identity",
+      "json_path": "$.evidence_entries[0].harness_identity.digest",
+      "real_source_that_can_close_or_preserve_it": "fixed public report/orchestration fact; harness bytes absent",
+      "recompute_or_preservation_rule": "preserve as unrecomputable",
+      "unavailable_behavior": "remains unrecomputable"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "ordinary regression aggregate harness identity",
+      "json_path": "$.evidence_entries[1].harness_identity.digest",
+      "real_source_that_can_close_or_preserve_it": "WI2 machine-readable runner execution records",
+      "recompute_or_preservation_rule": "exact runner source digest basis and execution identity defined in WI2",
+      "unavailable_behavior": "remains missing if not packaged"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "ordinary regression result binding",
+      "json_path": "$.evidence_entries[1].result_binding.digest",
+      "real_source_that_can_close_or_preserve_it": "actual authorized ordinary regression executions",
+      "recompute_or_preservation_rule": "digest of machine-readable execution/result evidence with exit codes",
+      "unavailable_behavior": "not run or failed run cannot be represented as pass"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "foundation-v2 validator harness identity",
+      "json_path": "$.evidence_entries[2].harness_identity.digest",
+      "real_source_that_can_close_or_preserve_it": "v29 validation implementation and schema files plus actual validation execution record",
+      "recompute_or_preservation_rule": "exact validator implementation/evidence identity selected in WI2",
+      "unavailable_behavior": "remains unresolved if implementation digest rule is absent"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "foundation-v2 static validation result binding",
+      "json_path": "$.evidence_entries[2].result_binding.digest",
+      "real_source_that_can_close_or_preserve_it": "actual validate-candidates/check-non-file-keys/test_fv2_validation offline execution evidence",
+      "recompute_or_preservation_rule": "digest of machine-readable validation result evidence",
+      "unavailable_behavior": "not run or failed run cannot be represented as pass"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI3",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "evidence-index self digest",
+      "json_path": "$.index_digest",
+      "real_source_that_can_close_or_preserve_it": "new WI3 evidence-index revision object",
+      "recompute_or_preservation_rule": "canonical_domain digest over the index without index_digest using v29.foundation-v2.evidence-index.v1",
+      "unavailable_behavior": "not emitted if required inputs are unresolved"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "subject input-bundle digest",
+      "json_path": "$.subject_identity.input_bundle_digest",
+      "real_source_that_can_close_or_preserve_it": "validated logical input entries defined by WI1",
+      "recompute_or_preservation_rule": "derived_set canonical-domain digest under v29.foundation-v2.input-bundle.v1",
+      "unavailable_behavior": "missing required byte input means no digest"
+    },
+    {
+      "artifact": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "artifact_schema_id": "v29-fv2-recomputable-evidence-index-v1",
+      "closure_owner": "WI2",
+      "current_status": "placeholder_non_evidence",
+      "current_value": null,
+      "field_role": "subject scoped worktree digest",
+      "json_path": "$.subject_identity.worktree_digest",
+      "real_source_that_can_close_or_preserve_it": "explicit scoped worktree allowlist in this inventory",
+      "recompute_or_preservation_rule": "derived_set canonical-domain digest under v29.foundation-v2.scoped-worktree.v1",
+      "unavailable_behavior": "missing/mutated input invalidates the digest"
+    }
+  ],
+  "repository_covered_logical_references": [
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "locally recomputable by v29/validation/artifact_keys.py",
+      "bundle_treatment": "covered_by_scoped_worktree_not_an_independent_bundle_input",
+      "digest_kind": "raw_bytes",
+      "digest_status": "fixed",
+      "downstream_use": "artifact-key, scope, or evidence binding; recompute independently downstream without double-counting in the input bundle",
+      "input_id": "artifact-key/g1-conformance-section10-schema-text",
+      "sha256": "0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246",
+      "source_class": "delimited_section",
+      "source_ref": "docs/reviews/v29-g1-conformance.md#section10-schema-text"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "locally recomputable by v29/validation/artifact_keys.py",
+      "bundle_treatment": "covered_by_scoped_worktree_not_an_independent_bundle_input",
+      "digest_kind": "raw_bytes",
+      "digest_status": "fixed",
+      "downstream_use": "artifact-key, scope, or evidence binding; recompute independently downstream without double-counting in the input bundle",
+      "input_id": "artifact-key/g1r-scope-matrix-canonical-section",
+      "sha256": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460",
+      "source_class": "delimited_section",
+      "source_ref": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md#canonical-section"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "locally recomputable by v29/validation/artifact_keys.py",
+      "bundle_treatment": "covered_by_scoped_worktree_not_an_independent_bundle_input",
+      "digest_kind": "raw_bytes",
+      "digest_status": "fixed",
+      "downstream_use": "artifact-key, scope, or evidence binding; recompute independently downstream without double-counting in the input bundle",
+      "input_id": "artifact-key/v29-migrations-0005-runtime-projection",
+      "sha256": "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440",
+      "source_class": "embedded_step",
+      "source_ref": "v29/migrations.py#0005_runtime_projection"
+    },
+    {
+      "assembly_state": "fixed_external_or_recomputable_identity_available",
+      "availability": "public file bytes in scoped worktree",
+      "bundle_treatment": "covered_by_scoped_worktree_not_an_independent_bundle_input",
+      "digest_kind": "raw_bytes",
+      "digest_status": "fixed",
+      "downstream_use": "artifact-key, scope, or evidence binding; recompute independently downstream without double-counting in the input bundle",
+      "input_id": "evidence/mig-dryrun-retry-1-public-report",
+      "sha256": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c",
+      "source_class": "external_evidence",
+      "source_ref": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md"
+    }
+  ],
+  "schema_id": "v29-fv2-c2-input-inventory-r1",
+  "scope": {
+    "assembly_status": "design_only_not_assembled_in_wi1",
+    "bundle_rule_id": "fv2-input-bundle-c2-r1",
+    "input_bundle_digest_computation": "deferred_to_wi2",
+    "input_bundle_domain": "v29.foundation-v2.input-bundle.v1",
+    "scope_id": "fv2-candidate-worktree-scope-c2-r1",
+    "worktree_digest_computation": "deferred_to_wi2",
+    "worktree_domain": "v29.foundation-v2.scoped-worktree.v1"
+  },
+  "scoped_worktree_allowlist": [
+    {
+      "path": ".python-version",
+      "selection_basis": "Python/uv offline frozen execution environment input",
+      "sha256": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d",
+      "size_bytes": 5,
+      "source_class": "offline_toolchain_lock"
+    },
+    {
+      "path": "docs/designs/v29-authority-matrix.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "cddc0a19cae86710251ce0515656f3c81ae89cff47482ac13132ed898ef4a48b",
+      "size_bytes": 5402,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-exec-seam-v1.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "4080541eb9d8e27ca522070d54c08f8dc1290bd797ac603fe2e41251161638e6",
+      "size_bytes": 6968,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41",
+      "size_bytes": 25388,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0001_cordis_base.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "b27175ed665dbfc5fd54ca1c37c69d1cdb50b2cbe16c8333acdd694825f799ea",
+      "size_bytes": 11297,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d",
+      "size_bytes": 32876,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0003_exec_base.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "e2856474f9f6414e9f51c955d52bea3c30255873e6e3df152f7b646cdd67fad4",
+      "size_bytes": 25150,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0004_exec_runtime.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab",
+      "size_bytes": 10469,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0005_runtime_projection.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c",
+      "size_bytes": 6210,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0006_wasm.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
+      "size_bytes": 17927,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/README.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b",
+      "size_bytes": 3693,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/security_definer_api.sql",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b",
+      "size_bytes": 34364,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/validate_g0_artifacts.py",
+      "selection_basis": "validation-support file read or executed by the pre-existing ordinary regression path",
+      "sha256": "ad9210011415d7ab76b59cb12b2f4fc962ece08acdd64a1fa26e48b7030556ce",
+      "size_bytes": 46898,
+      "source_class": "g0_validation_support_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/validation-summary.json",
+      "selection_basis": "validation-support file read or executed by the pre-existing ordinary regression path",
+      "sha256": "cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8eb50d0ad8c7c6",
+      "size_bytes": 23228,
+      "source_class": "g0_validation_support_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/README.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd",
+      "size_bytes": 5689,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/am.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c",
+      "size_bytes": 22381,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/es.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+      "size_bytes": 31279,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/manifest.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080",
+      "size_bytes": 25888,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/oa.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+      "size_bytes": 25308,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/rr.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2",
+      "size_bytes": 13057,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded",
+      "size_bytes": 21954,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634",
+      "size_bytes": 2558,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/tm.json",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e",
+      "size_bytes": 22060,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-obligation-api-v1.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "9421ad748bbba759dd75fa69a18db73f48ebe4b529efb5176c74a703c9f6dd83",
+      "size_bytes": 6575,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-retention-restore.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "ae0fb1def5e93bc7bf63527976c5354f73abc6996726f241137c0483495a51bb",
+      "size_bytes": 4022,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/designs/v29-threat-model.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "56f6bd9ff1b23ccc93f72b52f26cdc67be5e448322351333480863c83e10e228",
+      "size_bytes": 4278,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/plans/v29-g0-g1-foundation-baseline-decision-2026-12-15.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input",
+      "sha256": "247c859996ef2e96c51e7b3154137edd29d28eb2be88585ae79062994b991184",
+      "size_bytes": 95905,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input",
+      "sha256": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c",
+      "size_bytes": 4620,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994",
+      "size_bytes": 28696,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "docs/reviews/v29-g0-conformance.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
+      "size_bytes": 4240,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/reviews/v29-g0-deviation-ledger.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "2b8d3564fa6122be200df0aac2034324132cf37eb9f7783e1bc9ce53554ceabe",
+      "size_bytes": 3443,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "docs/reviews/v29-g0-reference-freeze.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input",
+      "sha256": "b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc",
+      "size_bytes": 10790,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1-conformance.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input",
+      "sha256": "7b2061cc7448780b4074121a831a1541daf0a25b941671a06c4f816f1f0a7c76",
+      "size_bytes": 45186,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1-r-conformance-matrix.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input",
+      "sha256": "57ed8076cd011f8fe18515cd47aa7315d888198f4ecaad0f681a34c690bb3d1e",
+      "size_bytes": 3335,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1-r-conformance.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input",
+      "sha256": "5c120d715c66d639b63eb226b6f91e989da02ed3f76a5e637398e5deda78e858",
+      "size_bytes": 6245,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1-r-deviation-ledger.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input",
+      "sha256": "0ad0fd618f67eeb9e40e75efc0e47d79715933c640f3468359d9f05d53d5dcd3",
+      "size_bytes": 4194,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "selection_basis": "baseline decision, canonical scope, non-file key, review, or public mechanism-report input",
+      "sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9",
+      "size_bytes": 5511,
+      "source_class": "decision_scope_or_public_review_input"
+    },
+    {
+      "path": "docs/reviews/v29-reference-asset-map.md",
+      "selection_basis": "one of the 25 artifacts pinned by docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "36299d128129b62699695f440b02f56978ac6343aa10afbe18562e63e979f023",
+      "size_bytes": 4482,
+      "source_class": "g0_freeze_inventory_input"
+    },
+    {
+      "path": "pyproject.toml",
+      "selection_basis": "Python/uv offline frozen execution environment input",
+      "sha256": "096b0ed50aab6b506a3035dee89c035d2e49b206c71a835c37489fbc36ea3e03",
+      "size_bytes": 387,
+      "source_class": "offline_toolchain_lock"
+    },
+    {
+      "path": "uv.lock",
+      "selection_basis": "Python/uv offline frozen execution environment input",
+      "sha256": "12659559e6c275ee642be9fb93585556537a5529b2cbf68850db99a48ec942e9",
+      "size_bytes": 563720,
+      "source_class": "offline_toolchain_lock"
+    },
+    {
+      "path": "v29/README.md",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2",
+      "size_bytes": 8954,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "27af30557e8cedb74ac0ffb7e4348c8a885cf57f174228bcb71ddc6c546ba157",
+      "size_bytes": 31,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/contracts/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "b4103ec076280faa416c3880a8ca9ef5de27f2cb4ba0b8236de57409e4e8ba88",
+      "size_bytes": 31,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/contracts/envelope.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "fed0ec5e2e0ff74898f65ab276ef4e2459594cf2fb72110eaef8736e8e736cfa",
+      "size_bytes": 10406,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/contracts/errors.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "917df98cb153df321761385bed1afba5f94cc92cd6e923a085c8a9a154447b25",
+      "size_bytes": 965,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/contracts/identity.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "64648a124bfb7aed0cd48d0fde74cbfeec4987d113c47c1005e1c965eb257133",
+      "size_bytes": 1099,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/cordis/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "60586239729e794e66964d63f4ee2e1d009f7f2b042b86645b11fcdb2b731b18",
+      "size_bytes": 26,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/cordis/migrations.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "f5f7dfa45094e5e8b4395558851f81d1d515629fda31d456bef8695273b2aaf3",
+      "size_bytes": 920,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/cordis/ports.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "7e8ca6810322d642081ab1c14c8978a33b48a505632ae075d7197a470b091b0a",
+      "size_bytes": 28388,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/cordis/schema_v1.sql",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "3257e13595393073c349b6e4e9c65e1ee196d80ef1448041f98a3abcabae097c",
+      "size_bytes": 58253,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/correction_g1_default_acl.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "56840194b3e2b19ba26dd2be012405c4f2bac69e86df3b913ffbb62507e903a4",
+      "size_bytes": 17732,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/exec/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "a21d2520dccfc65f2c02474beeda74e4a291e961d08edb5552dcbb815733234a",
+      "size_bytes": 29,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/exec/migrations.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "837518859b2d46f2dc9dfc892b548f492eb60bf3af5eb3faa685774ec4503e44",
+      "size_bytes": 910,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/exec/obligation.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "4260951ecb6b6f1d556405ee4cee23c7028172c4df52a06b025bfaf6f8e91d54",
+      "size_bytes": 99,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/exec/seam.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "f6597ab1a4a6ff74ab68d520ff89726f7603d2a7f70f5a913f0d90b631d1f420",
+      "size_bytes": 11709,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/g1_vector_runner.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593",
+      "size_bytes": 29641,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/migrations.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607",
+      "size_bytes": 262605,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/runtime/__init__.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "b8f93ce3fd418dc04e9a6d050e1901255936902761cf6f6c856dd8244828d6cb",
+      "size_bytes": 36,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/runtime/gateway.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "291290d8b1b63e047c293158ce9a058a100fe3aac60c2d47b986bbbedc37d6b5",
+      "size_bytes": 99,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/runtime/session.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "62ace80d5d00ff358a97404f02da164216d289021ca1c8084c920aa568e8cadc",
+      "size_bytes": 91,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/runtime/worker.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "7dbb1924449ba7ef7faa95add7d1a335ad78549665e1458383c7111a8873f4ac",
+      "size_bytes": 90,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_contracts.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa",
+      "size_bytes": 145541,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_forward_correction.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "620ec9e096b1d739c32f99fd2b6398b2598bd346317571598ad134ea44237910",
+      "size_bytes": 39545,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_fv2_validation.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "d17d3d2c15afa78146db81b47869623f696993df4c300507841b62565ab1338d",
+      "size_bytes": 54420,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/tests/test_g1_vector_runner.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9",
+      "size_bytes": 6901,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_seam.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "0da86db7b99fa45de07a24d7e966d989e60f2dafab212700616736f296d43153",
+      "size_bytes": 29106,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/tests/test_session.py",
+      "selection_basis": "G1/G1-R mechanism, historical regression input, runtime skeleton, or ordinary regression runner input",
+      "sha256": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320",
+      "size_bytes": 11968,
+      "source_class": "g1r_mechanism_or_regression_input"
+    },
+    {
+      "path": "v29/validation/__init__.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "e0476a0906187a11357f15a9486ebf78dc1e3e905da436b9e2d6ae29ef9bb312",
+      "size_bytes": 258,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/artifact_keys.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d",
+      "size_bytes": 18543,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "966a6e3af95133662cc266da2e05a8c73ff6836a4ab1057383f538dfdf36e14f",
+      "size_bytes": 16291,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "590ecffcc32694d1c1d71dfc03b5f829851f31f35b46fd3fc77ff1af0c92e5f7",
+      "size_bytes": 11628,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "0d2c131f81eb304cc002fb7c97838e47aed995a8204f337dc5a6b911a33382d9",
+      "size_bytes": 19401,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/fv2_core.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "0f18402d1c8761d6df68fd62f443bcc274feebd4e6aded35c9823599211d42a8",
+      "size_bytes": 65263,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/fv2_validator.py",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "a232ffba83fc61a917fb89ce964643051becc1d317cae4e9b199a51fc3567412",
+      "size_bytes": 5931,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05",
+      "size_bytes": 9218,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54",
+      "size_bytes": 6578,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97",
+      "size_bytes": 6727,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "5f64e7e66bfb38f2e3d42509e7f2f066d55f4b946bbae183aeed5ea679635863",
+      "size_bytes": 8629,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed",
+      "size_bytes": 9640,
+      "source_class": "session_c1_candidate_preparation_input"
+    },
+    {
+      "path": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "selection_basis": "untracked Session C-1 design/schema/validator/test/skeleton/report deliverable explicitly classified in-scope",
+      "sha256": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6",
+      "size_bytes": 2155,
+      "source_class": "session_c1_candidate_preparation_input"
+    }
+  ],
+  "unresolved_item_inventory": [
+    {
+      "id": "worktree-input-bundle-rule",
+      "note": "WI1 defines rules; WI2 must implement and recompute.",
+      "owner": "WI1-design/WI2-implementation",
+      "source": "this design document and c2-input-inventory.r1.json",
+      "status": "design_closed_by_wi1_implementation_open"
+    },
+    {
+      "id": "current-regression-evidence",
+      "note": "Current regression outputs are downstream evidence, not pre-manifest bundle inputs.",
+      "owner": "WI2",
+      "source": "actual authorized command executions",
+      "status": "open"
+    },
+    {
+      "id": "non-file-key-negative-matrix",
+      "note": "Positive recomputation exists locally but packaging closure evidence is not yet written.",
+      "owner": "WI2",
+      "source": "offline validator negative-matrix execution artifacts",
+      "status": "open"
+    },
+    {
+      "id": "foundation-v2-vector-partition",
+      "note": "Do not reuse the G1 5/8/35 partition as foundation-v2 credit.",
+      "owner": "WI3-or-later",
+      "source": "not yet frozen",
+      "status": "unresolved"
+    },
+    {
+      "id": "accepted-deviation-set",
+      "note": "Inherited G1/G1-R deviations are not silently accepted.",
+      "owner": "WI3-or-later",
+      "source": "not yet selected",
+      "status": "unresolved"
+    },
+    {
+      "id": "foundation-v1-lineage-representation",
+      "note": "Do not invent a lineage digest.",
+      "owner": "WI3-or-later",
+      "source": "no v1 machine manifest exists",
+      "status": "unresolved"
+    },
+    {
+      "id": "signoff-supersession-machine-schemas",
+      "note": "Lifecycle end-to-end validation remains incomplete.",
+      "owner": "WI3-or-later",
+      "source": "schemas/artifacts absent",
+      "status": "unresolved"
+    },
+    {
+      "id": "validator-implementation-digest-rule",
+      "note": "WI1 identifies the source; the exact subset-digest implementation is still WI2 work.",
+      "owner": "WI2",
+      "source": "validator implementation/schema file subset",
+      "status": "open"
+    },
+    {
+      "id": "readme-input-digest-drift",
+      "note": "The mismatch is evidence of drift, not something to hide.",
+      "owner": "WI3",
+      "source": "v29/README.md current bytes and C0-recorded old digest",
+      "status": "stale-preserved"
+    },
+    {
+      "id": "retry-1-harness-unavailable",
+      "note": "Final-candidate mechanism revalidation remains required and is not performed in C-2 WI1.",
+      "owner": "WI3",
+      "source": "harness bytes absent",
+      "status": "unrecomputable-preserved"
+    },
+    {
+      "id": "g1r-input-git-identity-semantics",
+      "note": "git_commit/git_tree are the historical G1-R upstream identity; scoped worktree/input-bundle digests describe current scoped bytes. Do not treat them as interchangeable.",
+      "owner": "WI2/WI3",
+      "source": "acceptance skeleton",
+      "status": "clarified-but-requires careful packaging"
+    }
+  ],
+  "untracked_c1_deliverable_classification": [
+    {
+      "classification": "in-scope",
+      "input_class": "candidate-definition",
+      "path": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "rationale": "schema-family design source",
+      "sha256": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "provenance-input",
+      "path": "docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md",
+      "rationale": "authoritative C-1 fact, gap, and fixed-digest provenance source",
+      "sha256": "b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "validator-implementation",
+      "path": "v29/validation/__init__.py",
+      "rationale": "validation package source",
+      "sha256": "e0476a0906187a11357f15a9486ebf78dc1e3e905da436b9e2d6ae29ef9bb312",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "validator-implementation",
+      "path": "v29/validation/artifact_keys.py",
+      "rationale": "non-file artifact-key recomputation source",
+      "sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "validator-implementation",
+      "path": "v29/validation/fv2_core.py",
+      "rationale": "offline validation/canonicalization source",
+      "sha256": "0f18402d1c8761d6df68fd62f443bcc274feebd4e6aded35c9823599211d42a8",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "validator-implementation",
+      "path": "v29/validation/fv2_validator.py",
+      "rationale": "validator CLI source",
+      "sha256": "a232ffba83fc61a917fb89ce964643051becc1d317cae4e9b199a51fc3567412",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "regression-runner",
+      "path": "v29/tests/test_fv2_validation.py",
+      "rationale": "standalone offline validation regression source",
+      "sha256": "d17d3d2c15afa78146db81b47869623f696993df4c300507841b62565ab1338d",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "source-template-non-evidence",
+      "path": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+      "rationale": "input template for a later C-2 revision; never evidence",
+      "sha256": "966a6e3af95133662cc266da2e05a8c73ff6836a4ab1057383f538dfdf36e14f",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "source-template-non-evidence",
+      "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+      "rationale": "input template for a later C-2 revision; never evidence",
+      "sha256": "590ecffcc32694d1c1d71dfc03b5f829851f31f35b46fd3fc77ff1af0c92e5f7",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "source-template-non-evidence",
+      "path": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+      "rationale": "input template for a later C-2 revision; never evidence",
+      "sha256": "0d2c131f81eb304cc002fb7c97838e47aed995a8204f337dc5a6b911a33382d9",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "schema",
+      "path": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "rationale": "local offline schema registry input",
+      "sha256": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "schema",
+      "path": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "rationale": "local offline schema registry input",
+      "sha256": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "schema",
+      "path": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "rationale": "local offline schema registry input",
+      "sha256": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "schema",
+      "path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "rationale": "local offline schema registry input",
+      "sha256": "5f64e7e66bfb38f2e3d42509e7f2f066d55f4b946bbae183aeed5ea679635863",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "schema",
+      "path": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "rationale": "local offline schema registry input",
+      "sha256": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed",
+      "tracked_in_git": false
+    },
+    {
+      "classification": "in-scope",
+      "input_class": "schema",
+      "path": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "rationale": "local offline schema registry input",
+      "sha256": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6",
+      "tracked_in_git": false
+    }
+  ],
+  "v": 1
+}

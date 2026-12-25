@@ -1,0 +1,472 @@
+{
+  "accepted_deviations": [],
+  "artifact_keys": [
+    {
+      "artifact_class": "migration_implementation",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "local sha256 observed during Session C-1 work item 1 design",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607"
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "g1-r-candidate",
+      "key": "v29/migrations.py",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current UTF-8/file bytes"
+      }
+    },
+    {
+      "artifact_class": "validator",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "local sha256 observed during Session C-1 work item 1 design",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593"
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "g1-r-candidate",
+      "key": "v29/g1_vector_runner.py",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current UTF-8/file bytes"
+      }
+    },
+    {
+      "artifact_class": "test",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "local sha256 observed during Session C-1 work item 1 design",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa"
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "g1-r-candidate",
+      "key": "v29/tests/test_contracts.py",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current UTF-8/file bytes"
+      }
+    },
+    {
+      "artifact_class": "test",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "local sha256 observed during Session C-1 work item 1 design",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9"
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "g1-r-candidate",
+      "key": "v29/tests/test_g1_vector_runner.py",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current UTF-8/file bytes"
+      }
+    },
+    {
+      "artifact_class": "test",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "local sha256 observed during Session C-1 work item 1 design",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320"
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "g1-r-candidate",
+      "key": "v29/tests/test_session.py",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current UTF-8/file bytes"
+      }
+    },
+    {
+      "artifact_class": "readme",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "local sha256 observed during Session C-1 work item 1 design",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2"
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "g1-r-candidate",
+      "key": "v29/README.md",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current UTF-8/file bytes"
+      }
+    },
+    {
+      "artifact_class": "scope_matrix",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "canonical fenced §4 block digest locally recomputed during Session C-1 work item 1",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460"
+      },
+      "gate_scope": [
+        "g1r-mechanism-acceptance-input"
+      ],
+      "introduced_in": "foundation-baseline-decision",
+      "key": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md#canonical-section",
+      "key_type": "delimited_section",
+      "mutability_class": "external_reference",
+      "recompute_rule": {
+        "kind": "delimited_section_sha256",
+        "rule": "sha256 over exact fenced markdown section bytes, LF endings, including final LF after last table row and excluding fence"
+      }
+    },
+    {
+      "artifact_class": "contract",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "BEGIN/END-delimited exact bytes locally recomputed during Session C-1 work item 1",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246"
+      },
+      "gate_scope": [
+        "historical-regression-input"
+      ],
+      "introduced_in": "g1",
+      "key": "docs/reviews/v29-g1-conformance.md#section10-schema-text",
+      "key_type": "delimited_section",
+      "mutability_class": "historical_immutable",
+      "recompute_rule": {
+        "kind": "delimited_section_sha256",
+        "rule": "sha256 over bytes between the singular BEGIN and END markers, excluding marker lines"
+      }
+    },
+    {
+      "artifact_class": "documentation",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "not yet fixed; candidate skeleton only",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "foundation-v2-candidate-preparation",
+      "key": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact final candidate file bytes"
+      }
+    },
+    {
+      "artifact_class": "schema",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "not yet fixed; candidate skeleton only",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "foundation-v2-candidate-preparation",
+      "key": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact final candidate file bytes"
+      }
+    },
+    {
+      "artifact_class": "schema",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "not yet fixed; candidate skeleton only",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "foundation-v2-candidate-preparation",
+      "key": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact final candidate file bytes"
+      }
+    },
+    {
+      "artifact_class": "schema",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "not yet fixed; candidate skeleton only",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "foundation-v2-candidate-preparation",
+      "key": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact final candidate file bytes"
+      }
+    },
+    {
+      "artifact_class": "schema",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "not yet fixed; candidate skeleton only",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "foundation-v2-candidate-preparation",
+      "key": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact final candidate file bytes"
+      }
+    },
+    {
+      "artifact_class": "schema",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "not yet fixed; candidate skeleton only",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "foundation-v2-candidate-preparation",
+      "key": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact final candidate file bytes"
+      }
+    },
+    {
+      "artifact_class": "schema",
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "not yet fixed; candidate skeleton only",
+        "kind": "unspecified",
+        "status": "placeholder_non_evidence",
+        "value": null
+      },
+      "gate_scope": [
+        "foundation-v2-candidate"
+      ],
+      "introduced_in": "foundation-v2-candidate-preparation",
+      "key": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "key_type": "file",
+      "mutability_class": "candidate_mutable",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact final candidate file bytes"
+      }
+    }
+  ],
+  "artifact_status": "skeleton_non_evidence",
+  "baseline_id": "v29-foundation-baseline-v2",
+  "created_at": null,
+  "domain": "v29.foundation-v2.manifest.v1",
+  "evidence_refs": [
+    {
+      "artifact_kind": "report",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "digest": {
+        "algorithm": "sha256",
+        "detail": "public report sha256 fixed by orchestration plan and locally verified",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+      },
+      "direction": "upstream_input",
+      "evidence_class": "mechanism_evidence",
+      "note": "Exact-input disposable-scratch mechanism evidence only; requires final-candidate revalidation if inputs or mechanisms change.",
+      "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+      "ref_id": "mig-dryrun-retry-1-public-report"
+    }
+  ],
+  "exclusions": [
+    {
+      "code": "not_g1r_gate_pass",
+      "statement": "G1-R mechanism acceptance input is not a G1-R gate pass."
+    },
+    {
+      "code": "not_g2_plus_credit",
+      "statement": "No foundation-v2 artifact in this skeleton emits G2 or later gate credit."
+    },
+    {
+      "code": "no_schema_v2",
+      "statement": "schema_v2.sql and Cordis G2 business implementation are excluded."
+    },
+    {
+      "code": "no_version_6_or_7_target_apply",
+      "statement": "No target apply of migration version 6 or 7 is authorized or implied."
+    },
+    {
+      "code": "no_0006_amendment",
+      "statement": "No amendment to 0006_wasm.sql is included."
+    },
+    {
+      "code": "no_network_provider_or_live_target",
+      "statement": "Network/provider access and live managed/persistent/manual/production targets are excluded."
+    }
+  ],
+  "lineage": {
+    "lineage_rule": "creation_time_declaration_not_operational_status",
+    "supersedes": [
+      {
+        "baseline_id": "v29-foundation-baseline-v1",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "foundation-v1 has no machine manifest in this schema family; final lineage reference is not yet selected",
+          "kind": "unspecified",
+          "status": "placeholder_non_evidence",
+          "value": null
+        },
+        "note": "The final candidate must bind the historical G1 signoff/freeze lineage without rewriting it.",
+        "reference_kind": "historical_baseline"
+      }
+    ]
+  },
+  "manifest_digest": {
+    "algorithm": "sha256",
+    "detail": "candidate skeleton digest intentionally not computed; this file is non-evidence",
+    "kind": "unspecified",
+    "status": "placeholder_non_evidence",
+    "value": null
+  },
+  "manifest_id": "v29-foundation-baseline-v2-manifest-candidate",
+  "profile_id": "foundation-v2",
+  "schema_id": "v29-fv2-baseline-manifest-v1",
+  "source_identity": {
+    "git_commit": "93f1a9872946f7023ee004de6464989467131b4a",
+    "git_tree": "8748c7b84fd91ecf73fc535b5c8e2d3cf1e148fe",
+    "input_bundle_digest": {
+      "algorithm": "sha256",
+      "detail": "foundation-v2 candidate input bundle has not been assembled",
+      "kind": "unspecified",
+      "status": "placeholder_non_evidence",
+      "value": null
+    },
+    "worktree_digest": {
+      "algorithm": "sha256",
+      "detail": "exact scoped worktree digest is not yet defined or computed",
+      "kind": "unspecified",
+      "status": "placeholder_non_evidence",
+      "value": null
+    }
+  },
+  "supersession": {
+    "inconsistency_rule": "fail_closed",
+    "operational_status_embedded": false,
+    "status_authority": "external_append_only_index"
+  },
+  "unresolved_items": [
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "id": "non-file-key-negative-closure",
+      "statement": "Independent recomputation and the required negative matrix for the two non-file artifact keys are not yet implemented.",
+      "status": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "id": "foundation-v2-vector-partition",
+      "statement": "The final foundation-v2 vector partition/coverage payload is not frozen by this skeleton.",
+      "status": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "id": "worktree-input-bundle-rule",
+      "statement": "The exact scoped worktree digest and input-bundle assembly rule remain to be selected.",
+      "status": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": false,
+      "id": "retry-1-harness-unavailable",
+      "statement": "MIG-DRYRUN retry-1 harness_sha256 is fixed, but harness bytes are not in the tree, so exact retry-1 recomputation is unavailable.",
+      "status": "informational"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "id": "readme-input-digest-drift",
+      "statement": "v29/README.md current sha256 differs from the old input-bundle digest recorded by C0; this recomputability drift must be represented rather than hidden.",
+      "status": "open"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": false,
+      "id": "signoff-supersession-schema-deferred",
+      "statement": "Future signoff and append-only supersession index machine schemas are semantically specified in the design document but not yet separate JSON Schema files.",
+      "status": "open"
+    }
+  ],
+  "v": 1,
+  "validator_identity": {
+    "implementation_status": "planned_not_implemented",
+    "runner_id": "v29-fv2-validation-runner-v1",
+    "validator_digest": {
+      "algorithm": "sha256",
+      "detail": "validator implementation is intentionally absent in work item 1",
+      "kind": "unspecified",
+      "status": "placeholder_non_evidence",
+      "value": null
+    }
+  }
+}

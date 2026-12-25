@@ -1,0 +1,7 @@
+{
+  "accepted_deviation_set_id": "fv2-c3-accepted-deviations-empty-r1",
+  "accepted_deviations": [],
+  "artifact_status": "c3_machine_packaged_accepted_deviation_set_non_evidence",
+  "credit_emitted": false,
+  "decision_state": "explicit_empty_set_not_silent_inheritance"
+}

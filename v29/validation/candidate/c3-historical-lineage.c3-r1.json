@@ -1,0 +1,42 @@
+{
+  "artifact_status": "c3_derived_historical_lineage_non_evidence",
+  "credit_emitted": false,
+  "derived_lineage_digest": {
+    "algorithm": "sha256",
+    "detail": "derived lineage digest; no original v1 machine manifest exists",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "d73e8048224b7ce975b8714ba0a0eabb280f3912963004a0d663a053d725e14f"
+  },
+  "lineage": {
+    "baseline_id": "v29-foundation-baseline-v1",
+    "credit": {
+      "class": "none",
+      "meaning": "historical exact-scope signoff fact represented for lineage only; no foundation-v2 or G2+ credit",
+      "scope": "none",
+      "transferable_to_g2_plus": false
+    },
+    "credit_emitted": false,
+    "domain": "v29.foundation-v2.historical-lineage.v1",
+    "limitations": [
+      "no original foundation-v1 machine manifest exists",
+      "private receipt/coverage bytes and paths are not copied",
+      "historical signoff is exact-scope only",
+      "derived representation is not evidence of current foundation-v2 correctness"
+    ],
+    "profile_id": "foundation-v2",
+    "representation_kind": "derived_historical_lineage_not_original_machine_manifest",
+    "schema_id": "v29-foundation-v2-historical-lineage-v1",
+    "source_facts": {
+      "baseline_id": "v29-foundation-baseline-v1",
+      "final_v2_coverage_sha256": "5971b4d84dba3e84cb5f786139e7fa6ce8bdb926aed416a2349f41662a8ce63e",
+      "final_v2_receipt_sha256": "d98acfb98c025f3a485452880159b6a05bd81151541ab2ad0809415a86238620",
+      "historical_exact_candidate_commit": "0da92b06cc3829346d19d0d81b1d8bbf3fac3eb5",
+      "owner_signoff_document_path": "docs/reviews/v29-g0-signoff-package.md",
+      "owner_signoff_document_sha256": "91c201990467ed13dde06ef9f639229837d634642978eebbf96d7a858b8bbb48",
+      "signed_scope_summary": "owner-approved five-vector G1 closed set only",
+      "vector_execution_sha256": "098f6db7d7d767a252cc9df6ca4238f95e0a41b8984847f93e0448cf64287039"
+    },
+    "v": 1
+  }
+}

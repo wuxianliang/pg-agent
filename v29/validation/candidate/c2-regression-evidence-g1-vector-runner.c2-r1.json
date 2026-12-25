@@ -1,0 +1,130 @@
+{
+  "artifact_status": "c2_machine_packaged_execution_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "v29/tests/test_g1_vector_runner.py"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_g1_vector_runner.py"
+    },
+    "exit_code": 0,
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "runner_id": "g1-vector-runner",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/tests/test_g1_vector_runner.py",
+        "sha256": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9",
+        "wi1_recorded_sha256": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/g1_vector_runner.py",
+        "sha256": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593",
+        "wi1_recorded_sha256": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/migrations.py",
+        "sha256": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607",
+        "wi1_recorded_sha256": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/exec/seam.py",
+        "sha256": "f6597ab1a4a6ff74ab68d520ff89726f7603d2a7f70f5a913f0d90b631d1f420",
+        "wi1_recorded_sha256": "f6597ab1a4a6ff74ab68d520ff89726f7603d2a7f70f5a913f0d90b631d1f420",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/contracts/envelope.py",
+        "sha256": "fed0ec5e2e0ff74898f65ab276ef4e2459594cf2fb72110eaef8736e8e736cfa",
+        "wi1_recorded_sha256": "fed0ec5e2e0ff74898f65ab276ef4e2459594cf2fb72110eaef8736e8e736cfa",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/contracts/errors.py",
+        "sha256": "917df98cb153df321761385bed1afba5f94cc92cd6e923a085c8a9a154447b25",
+        "wi1_recorded_sha256": "917df98cb153df321761385bed1afba5f94cc92cd6e923a085c8a9a154447b25",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/contracts/identity.py",
+        "sha256": "64648a124bfb7aed0cd48d0fde74cbfeec4987d113c47c1005e1c965eb257133",
+        "wi1_recorded_sha256": "64648a124bfb7aed0cd48d0fde74cbfeec4987d113c47c1005e1c965eb257133",
+        "wi1_recorded_state": "matches_current"
+      }
+    ],
+    "scoped_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "stderr": {
+      "byte_length": 312,
+      "sha256": "98a9835e5597db2705a240a85060e193ac7d57bc088746d8383d1d6526659da2",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 146,
+      "sha256": "df497821cafd93d890f316a1d11748e6a153efee705e35b82d36bd1d8fb45199",
+      "text": "[passed] v29 g1 vector runner checks; cases=37; vectors_pass=5; execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical ordinary-regression result digest under v29.foundation-v2.ordinary-regression-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "01ff69d8366c6186080ce54475a5c41ed2483042cc94f7fd00c952553207ff5a"
+  },
+  "credit_emitted": false,
+  "database_policy": "disposable_scratch_only",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external editable pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "ordinary disposable-scratch regression evidence is not B2/MIG-DRYRUN retry evidence and not final-candidate migration mechanism revalidation"
+  ],
+  "evidence_class": "current_regression",
+  "evidence_id": "c2-regression-g1-vector-runner",
+  "input_binding": {
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "input_bundle_rule_id": "fv2-input-bundle-c2-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "post_run_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "scope_id": "fv2-candidate-worktree-scope-c2-r1",
+    "worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ],
+  "runner_inventory": {
+    "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+    "sha256": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a"
+  },
+  "runner_limitations": "uses local PostgreSQL/pgembed binaries outside repository scope; execution_sha256 is a local summary digest, not the canonical domain-separated vector execution digest"
+}

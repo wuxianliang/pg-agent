@@ -1,0 +1,549 @@
+{
+  "artifact_format": "v29-fv2-c5-wi1-correction-design-r1",
+  "artifact_id": "c5-wi1-correction-design.c5-r1",
+  "artifact_revision": "c5-r1",
+  "artifact_status": "design_inventory_only_not_execution_evidence",
+  "boundary_compliance": {
+    "c5_implementation_freeze_claimed": false,
+    "credit_emitted": false,
+    "git_operation_performed": false,
+    "historical_artifact_overwritten_deleted_or_mutated": false,
+    "implementation_schema_validator_test_sql_readme_or_existing_artifact_edited_in_wi1": false,
+    "migration_revalidation_executed_in_wi1": false,
+    "migration_run_artifact_created_in_wi1": false,
+    "network_or_provider_used": false,
+    "offline_only": true,
+    "scope_or_input_bundle_recomputed_in_wi1": false,
+    "signoff_gate_or_authorization_claimed": false
+  },
+  "c5_identity_design_reference": {
+    "input_bundle_digest": null,
+    "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+    "note": "c5 identifiers are design/precondition references only. WI1 did not recompute the scoped worktree or input bundle and does not claim a c5 implementation freeze.",
+    "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+    "status": "design_reference_only_not_computed_not_frozen",
+    "validator_implementation_digest": null,
+    "worktree_digest": null
+  },
+  "canonical_final_migration_artifact_path_design": {
+    "artifact_path": "v29/validation/candidate/c5-final-migration-mechanism-revalidation.c5-r1.json",
+    "decision": "freeze_this_single_repository-relative path convention in WI2 before any c5 migration execution",
+    "non_controlling_duplicate_examples_forbidden_for_c5": [
+      "v29/validation/candidate/c5-migration-mechanism-revalidation.c5-r1.json",
+      "any historical c1/c2/c3/c4 final or dry-run artifact path represented as c5 controlling evidence"
+    ],
+    "rationale": "one frozen input revision permits at most one final migration attempt, so one revision-scoped canonical artifact path is sufficient; no byte-identical controlling/non-controlling pair is needed",
+    "status": "design_frozen_for_correction_not_execution_evidence"
+  },
+  "correction_inventory": [
+    {
+      "correction": "For MIG-C5-POS-REPLAY, pass the post-fixture `fixture_baseline` to the write measurement; use fixture baseline for all fixture-dependent replay/negative cases and never for positive APPLY success-derived accounting. Update the measurement-method text to name the exact baseline.",
+      "id": "C5-CORR-001",
+      "layer": "migration_revalidation_harness",
+      "priority": "blocking",
+      "proof": "offline negative fixtures demonstrate pre-fixture baseline use, deliberate fixture writes counted as unintended, and digest/count contradiction are rejected",
+      "root_causes": [
+        "RC-C5-REPLAY-BASELINE-001"
+      ]
+    },
+    {
+      "correction": "Make positive replay pass require success, empty applied_versions, after-state equality with fixture baseline, `unintended_durable_write.state=measured`, and count 0. Treat missing measurement, nonzero count, or contradictory digest/count representation as not_proven/fail-closed.",
+      "id": "C5-CORR-002",
+      "layer": "migration_revalidation_harness",
+      "priority": "blocking",
+      "proof": "case-row unit/validator fixtures cover pass, nonzero, missing, and inconsistent measurement",
+      "root_causes": [
+        "RC-C5-REPLAY-BASELINE-001"
+      ]
+    },
+    {
+      "correction": "Preserve positive APPLY `unintended_durable_write` as explicitly `not_measured` with null count unless a real, explicit expected-write exclusion measurement is later specified and implemented. WI1 does not define such a measurement.",
+      "id": "C5-CORR-003",
+      "layer": "migration_revalidation_harness",
+      "priority": "required",
+      "proof": "negative matrix rejects success-derived zero/nonzero positive APPLY counts",
+      "root_causes": [
+        "RC-C5-REPLAY-BASELINE-001"
+      ]
+    },
+    {
+      "correction": "Compare pre/post worktree and input-bundle digest values, not whole digest-reference objects. Validate fixed status, sha256 hex shape, expected kind/algorithm, non-placeholder value, and mutation_state first; ignore free-form detail text for equality.",
+      "id": "C5-CORR-004",
+      "layer": "validator_core",
+      "priority": "blocking",
+      "proof": "positive fixture has equal values with different detail strings; negative fixtures change only the digest value or use placeholder/malformed references",
+      "root_causes": [
+        "RC-C5-DIGEST-REF-COMPARISON-002"
+      ]
+    },
+    {
+      "correction": "Freeze `v29/validation/candidate/c5-final-migration-mechanism-revalidation.c5-r1.json` as the only c5 controlling final-migration artifact path. Validator and packaging must reject duplicate/ambiguous controlling paths, c4/c3/retry/dry-run/ordinary/static path substitution, and omission of the dedicated companion binding.",
+      "id": "C5-CORR-005",
+      "layer": "canonical_path_contract",
+      "priority": "blocking",
+      "proof": "offline acceptance/package fixtures cover exact path pass and duplicate/wrong-path rejection",
+      "root_causes": [
+        "RC-C5-FINAL-PATH-AMBIGUITY-003"
+      ]
+    },
+    {
+      "correction": "Implement the c5 final-migration packaging path in repository code rather than manual post-processing. It must derive `not_proven` from inconsistent write measurement, preserve the raw canonical result byte-for-byte in the evidence object, write only the canonical O_EXCL artifact path, and never create a non-controlling duplicate.",
+      "id": "C5-CORR-006",
+      "layer": "packaging_helper",
+      "priority": "blocking",
+      "proof": "packaging fixture using a c4-like inconsistent canonical result yields outcome not_proven with explicit reason and validator acceptance",
+      "root_causes": [
+        "RC-C5-REPLAY-BASELINE-001",
+        "RC-C5-FINAL-PATH-AMBIGUITY-003"
+      ]
+    },
+    {
+      "correction": "Harden the final migration schema so write measurement state/count correlation is machine-valid: `measured` requires an integer count; `not_measured` and `unknown` require null count. Add or otherwise machine-mark the measurement baseline so positive replay/negative cases use `fixture_baseline`, positive APPLY uses an explicit not-applicable state, and pre-fixture replay measurement can be rejected precisely.",
+      "id": "C5-CORR-007",
+      "layer": "schema_contract",
+      "priority": "blocking",
+      "proof": "schema/meta-validation plus fail-closed fixtures for measured-null, not-measured-count, missing baseline, wrong baseline, and contradictory count",
+      "root_causes": [
+        "RC-C5-REPLAY-BASELINE-001"
+      ]
+    },
+    {
+      "correction": "After WI2 implementation edits, create a new c5 scoped input inventory, recompute scope/input bundle under `fv2-candidate-worktree-scope-c5-r1` and `fv2-input-bundle-c5-r1`, include the three c5 WI1 artifacts as scoped design inputs, and freeze the implementation in a c5 WI2 freeze artifact. Never reuse c4 digests or identifiers as current c5 identity.",
+      "id": "C5-CORR-008",
+      "layer": "c5_identity_reentry",
+      "priority": "blocking",
+      "proof": "negative matrix rejects c4 worktree/input/validator digests and c4 run ids represented as c5 current identity",
+      "root_causes": [
+        "RC-C5-FINAL-PATH-AMBIGUITY-003"
+      ]
+    },
+    {
+      "correction": "Extend `run_c4_packaging_negative_matrix`/its c5 successor and `test_fv2_validation.py` with every required migration/path/digest/write-measurement negative listed in this artifact, while rebinding existing c4 negatives to c5 identity.",
+      "id": "C5-CORR-009",
+      "layer": "validation_matrix",
+      "priority": "blocking",
+      "proof": "the c5 negative matrix reports all_ok true only when every case rejects or validates as designed",
+      "root_causes": [
+        "RC-C5-REPLAY-BASELINE-001",
+        "RC-C5-DIGEST-REF-COMPARISON-002",
+        "RC-C5-FINAL-PATH-AMBIGUITY-003"
+      ]
+    },
+    {
+      "correction": "README row 10 remains `continued_not_closed` in WI1. WI2 may close it only with row-specific static machine evidence binding the current README bytes, preserving the old C0 digest as stale provenance, and proving non-signoff/non-gate/non-executable-documentation semantics. Otherwise it must remain explicitly open in c5 coverage.",
+      "id": "C5-CORR-010",
+      "layer": "readme_scope_matrix",
+      "priority": "required",
+      "proof": "scope-matrix coverage row 10 either binds exact row-specific static evidence without credit or remains missing_readme_specific_static_evidence_not_proven",
+      "root_causes": []
+    },
+    {
+      "correction": "Retain the enforced scrub proof. Do not claim independent environment verification unless a reviewer-controlled offline capture contract is explicitly supplied and implemented; even then record host/toolchain non-hermetic limits. If no such contract exists in WI2, record the limitation exactly as c4 did.",
+      "id": "C5-CORR-011",
+      "layer": "environment_evidence",
+      "priority": "required",
+      "proof": "c5 evidence either includes a distinct reviewer-controlled witness artifact with honest limits or a limitation saying independent witness is absent",
+      "root_causes": []
+    },
+    {
+      "correction": "No migration SQL or migration implementation semantic correction is root-caused by the inspected c4 evidence. Do not edit SQL or migration behavior to compensate for harness measurement, validator comparison, or packaging path defects.",
+      "id": "C5-CORR-012",
+      "layer": "migration_implementation_sql",
+      "priority": "not_root_caused_do_not_change",
+      "proof": "c5 WI2 diff review shows no unrelated migration SQL/semantic edit",
+      "root_causes": []
+    }
+  ],
+  "created_in_work_item": "c5-wi1",
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "environment_witness_assessment": {
+    "current_proof_assessment": "the existing scrub proof is internally self-consistent machine evidence, not independent third-party verification",
+    "decision": "continued_limitation_unless_orchestrator_supplies_exact_reviewer_controlled_offline_capture_contract_in_wi2",
+    "feasibility": "a separate reviewer-controlled offline capture of public-safe counts/digests is implementable in principle, but it still cannot be hermetic or independent of the host/toolchain; WI1 found no authoritative existing contract to freeze",
+    "prohibited_representation": "do not represent harness self-proof or same-host capture as independent third-party verification"
+  },
+  "execution_prohibitions_before_wi2_wi3": [
+    "WI1 prohibits implementation, schema, validator, test, SQL, README, packaging-helper, and existing-artifact edits.",
+    "WI1 prohibits final migration revalidation and creation of migration run artifacts.",
+    "WI2 must complete corrections, c5 input re-entry, freeze, ordinary/static evidence, and negative-matrix packaging before WI3.",
+    "WI3 must not execute until c5 frozen preconditions pass; at most one attempt is allowed under a fresh non-c4 run id."
+  ],
+  "fail_closed_negative_matrix_inventory": [
+    {
+      "c4_coverage": "missing",
+      "c5_requirement": "new exact negative",
+      "case": "replay unintended-write measurement uses pre-fixture instead of fixture baseline"
+    },
+    {
+      "c4_coverage": "missing",
+      "c5_requirement": "new exact negative",
+      "case": "deliberate fixture setup writes counted as unintended writes"
+    },
+    {
+      "c4_coverage": "missing",
+      "c5_requirement": "new exact negative",
+      "case": "fixture baseline/after-state digest equality represented as nonzero writes without contradiction detection"
+    },
+    {
+      "c4_coverage": "partial: success-derived measured zero is already rejected",
+      "c5_requirement": "extend/rebind exact positives and negatives",
+      "case": "positive APPLY missing write measurement represented as measured or success-derived count"
+    },
+    {
+      "c4_coverage": "missing",
+      "c5_requirement": "new positive equality-by-value fixture plus negative changed-value fixture",
+      "case": "validator pre/post digest comparison uses object identity instead of digest value equality"
+    },
+    {
+      "c4_coverage": "missing",
+      "c5_requirement": "new exact negative",
+      "case": "duplicate/ambiguous final-migration artifact path represented as controlling evidence"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind to c5 identity",
+      "case": "final migration evidence placed in historical mig_dryrun"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind to c5 identity",
+      "case": "final migration evidence placed in ordinary regression evidence"
+    },
+    {
+      "c4_coverage": "partial: missing companion binding covered",
+      "c5_requirement": "add incorrect schema digest/path/binding cases",
+      "case": "missing or incorrect final migration schema binding"
+    },
+    {
+      "c4_coverage": "present for missing/null/non-list",
+      "c5_requirement": "rebind and preserve",
+      "case": "malformed or non-list applied_versions"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind and preserve",
+      "case": "cleanup imbalance represented as balanced"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind and preserve",
+      "case": "nonzero exit represented as success"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind and preserve",
+      "case": "not-proven migration outcome represented as pass"
+    },
+    {
+      "c4_coverage": "present for c3/retry-1 stale identity",
+      "c5_requirement": "extend to c4 run ids/digests reused as c5",
+      "case": "retry/run-id reuse or stale input binding"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind and preserve",
+      "case": "unscrubbed environment represented as scrubbed"
+    },
+    {
+      "c4_coverage": "not applicable/missing",
+      "c5_requirement": "new exact negative",
+      "case": "c4 digest reused as c5 current identity"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind and preserve",
+      "case": "historical retry-1 evidence represented as final-candidate evidence"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind and preserve",
+      "case": "placeholder-as-real digest"
+    },
+    {
+      "c4_coverage": "present",
+      "c5_requirement": "rebind and preserve",
+      "case": "wrong candidate binding"
+    }
+  ],
+  "file_level_correction_targets": [
+    {
+      "path": "v29/tests/fv2_final_migration_revalidation_harness.py",
+      "required_in_wi2": true,
+      "targets": [
+        "lines 349-350 baseline selection",
+        "lines 219-229 measurement method/state",
+        "line 366 positive replay pass predicate",
+        "c4 runner id/flag/input identity/default scratch naming must become c5 or be revision-parameterized without reusing c4 identity"
+      ]
+    },
+    {
+      "path": "v29/validation/fv2_core.py",
+      "required_in_wi2": true,
+      "targets": [
+        "constants and stale identity sets around lines 287-310 for c5 scope/rule/runner/case identity",
+        "final acceptance path validation lines 2621-2637",
+        "pre/post digest comparison lines 3239-3244",
+        "synthetic final fixture and negative matrix lines 3439-3618",
+        "final migration packaging builder lines 3619-3679",
+        "snapshot-difference consistency validation for fixture baseline/after/count"
+      ]
+    },
+    {
+      "path": "v29/validation/fv2_validator.py",
+      "required_in_wi2": true,
+      "targets": [
+        "C4_EVIDENCE_PATHS/C4_COMMANDS/C4_STATIC_COMMANDS or c5 successors",
+        "c4 harness/fixture digest helper",
+        "package-c4-wi2-evidence command or c5 successor",
+        "ordinary/static evidence packaging names and input identity bindings"
+      ]
+    },
+    {
+      "path": "v29/tests/test_fv2_validation.py",
+      "required_in_wi2": true,
+      "targets": [
+        "check_c4_correction_schema_and_negative_matrix or c5 successor",
+        "direct fail-closed examples",
+        "required negative-case id inventory",
+        "static assertions forbidding pre-fixture replay measurement and duplicate canonical path"
+      ]
+    },
+    {
+      "path": "v29/validation/schemas/fv2-final-migration-revalidation-v1.schema.json",
+      "required_in_wi2": true,
+      "targets": [
+        "write measurement state/count correlation",
+        "machine-readable measurement-baseline contract or equivalent schema-expressible contract",
+        "keep applied_versions list requirement and exact case shape"
+      ]
+    },
+    {
+      "path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "required_in_wi2": "conditional_on_path_schema_hardening",
+      "targets": [
+        "final_migration_revalidation artifact_path shape may be hardened, but exact c5 revision equality belongs in validator/core rather than a reusable schema constant"
+      ]
+    },
+    {
+      "path": "v29/validation/artifact_keys.py",
+      "required_in_wi2": false,
+      "targets": [
+        "no root-caused correction identified for non-file key extraction"
+      ]
+    },
+    {
+      "path": "v29/migrations.py",
+      "required_in_wi2": false,
+      "targets": [
+        "no migration implementation semantic correction is root-caused by c4 evidence"
+      ]
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/",
+      "required_in_wi2": false,
+      "targets": [
+        "no SQL correction is root-caused by c4 evidence"
+      ]
+    },
+    {
+      "path": "v29/README.md",
+      "required_in_wi2": "only_if_row_10_closure_requires_a_readme_text_correction",
+      "targets": [
+        "row 10 is a scope-matrix evidence gap, not permission to rewrite history; preserve digest drift as provenance"
+      ]
+    }
+  ],
+  "immutable_evidence_basis": [
+    {
+      "artifact_class": "c4 controlling session report",
+      "path": "docs/reviews/v29-fv2-candidate-correction-session-c4-report-2026-12-17.md",
+      "sha256": "82f47e79588e6c56d42fa5752440428c5fbbb054fade56592bb1240142206713",
+      "use": "controlling c4 facts, not current c5 identity"
+    },
+    {
+      "artifact_class": "c4 final migration evidence",
+      "path": "v29/validation/candidate/c4-final-migration-mechanism-revalidation.c4-r2.json",
+      "sha256": "7991900f9afbc562fd41463b218ca8141d4311e73686b9b644e7cc4eb0417642",
+      "use": "primary diagnostic evidence for replay measurement and path duplication"
+    },
+    {
+      "artifact_class": "c4 duplicate non-controlling migration evidence",
+      "path": "v29/validation/candidate/c4-migration-mechanism-revalidation.c4-r2.json",
+      "sha256": "7991900f9afbc562fd41463b218ca8141d4311e73686b9b644e7cc4eb0417642",
+      "use": "byte-identical duplicate proving path-convention ambiguity"
+    },
+    {
+      "artifact_class": "c4 correction design",
+      "path": "v29/validation/candidate/c4-wi1-correction-design.c4-r2.json",
+      "sha256": "a58ea7a6c4b2ca649d7fb34fffe2ab1984c3de96e4d0518203448e64eeefc192",
+      "use": "artifact style and prior correction provenance"
+    },
+    {
+      "artifact_class": "c4 migration preconditions",
+      "path": "v29/validation/candidate/c4-migration-revalidation-preconditions.c4-r2.json",
+      "sha256": "c6eb132285846caf6c04fdfb31bbbb3e65bf8f08d8132a5f79bfb4ee320584ef",
+      "use": "precondition style and baseline constraints"
+    },
+    {
+      "artifact_class": "c4 vector decision inventory",
+      "path": "v29/validation/candidate/c4-vector-receipt-coverage-decision-inventory.c4-r1.json",
+      "sha256": "a063f9b61d43207201f9b42a0196a9374d4e328aa1a4afb4eb3923ac05c624de",
+      "use": "continuing missing-contract provenance"
+    },
+    {
+      "artifact_class": "frozen c4 harness source",
+      "path": "v29/tests/fv2_final_migration_revalidation_harness.py",
+      "sha256": "372e918c04c804a608b1cfb8e8906fdb3b8fdb90632c7f6d5e0998fa0274117b",
+      "use": "implementation baseline inspection only"
+    },
+    {
+      "artifact_class": "c4 input bundle",
+      "path": "v29/validation/candidate/c4-input-bundle.c4-r2.json",
+      "sha256": "bd1c1a1aac6af718d6b1023c39ce6e994f6bf9aa607662f64cc25e416cd201f4",
+      "use": "historical c4 input binding provenance only; not c5 current identity"
+    }
+  ],
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not production authorization",
+    "not final migration mechanism execution evidence",
+    "not a c5 implementation freeze"
+  ],
+  "not_root_caused_actions": [
+    "No migration SQL mutation is justified by the c4 measurement/root-cause evidence.",
+    "No migration implementation semantic mutation is justified by the c4 measurement/root-cause evidence.",
+    "No retry or reinterpretation of c4-wi3-r1 as final evidence is permitted.",
+    "No foundation-v2 vector universe, partition, receipt payload, or coverage payload may be invented from G1/G1-R counts or artifacts."
+  ],
+  "purpose": "Root-cause verification and correction design for Session C-5 WI1. This artifact is design inventory only: it does not execute migration revalidation, edit implementation, recompute c5 scope/input identity, freeze implementation, or emit credit.",
+  "readme_row_10_disposition": {
+    "current_readme_sha256": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2",
+    "decision": "continued_not_closed_in_c5_wi1",
+    "old_c0_input_digest_stale_provenance": "2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c2bef1c7ddb87cf507853df",
+    "required_closure_evidence_if_wi2_attempts_closure": [
+      "bind current README bytes as a candidate document",
+      "preserve old digest drift visibly as stale provenance",
+      "add row-specific static evidence that README is documentation only and not signoff, gate pass, executable proof, or credit"
+    ]
+  },
+  "root_cause_findings": [
+    {
+      "confirmed_facts": [
+        "In v29/tests/fv2_final_migration_revalidation_harness.py lines 294-317, the harness captures `before` before setup, performs the positive-replay initial full APPLY fixture, and only then captures `fixture_baseline`.",
+        "At lines 349-350, `baseline_for_measurement = fixture_baseline if case[\"type\"] == \"negative\" else before` selects `before` for every positive case, including MIG-C4-POS-REPLAY.",
+        "The c4 replay row records state_before digest 841ead3aa00cf8d157ff64b918668667526935c1d98270da0bdaa43877a2fd09, while fixture_baseline and state_after both have digest 9ede21df1cf09c3579c7844a97ea3314787a19bc3c3513130adbe491b5e21327.",
+        "The recorded count 97 is exactly the deliberate initial-fixture difference: 5 ledger rows + 5 object-presence transitions + 87 required-object-missing entries. It is not evidence of writes during replay.",
+        "The raw replay pass check at harness line 366 uses `after == fixture_baseline` and does not require the write measurement to be internally consistent, allowing raw pass and inconsistent measurement to coexist."
+      ],
+      "evidence_refs": [
+        {
+          "lines": "203-229, 274-368",
+          "path": "v29/tests/fv2_final_migration_revalidation_harness.py"
+        },
+        {
+          "fields": [
+            "canonical_result.case_results[case_id=MIG-C4-POS-REPLAY]",
+            "outcome.not_proven_reasons"
+          ],
+          "path": "v29/validation/candidate/c4-final-migration-mechanism-revalidation.c4-r2.json"
+        },
+        {
+          "path": "docs/reviews/v29-fv2-candidate-correction-session-c4-report-2026-12-17.md",
+          "sections": [
+            "1",
+            "4",
+            "12"
+          ]
+        }
+      ],
+      "id": "RC-C5-REPLAY-BASELINE-001",
+      "required_correction": "Measure positive replay against the post-fixture `fixture_baseline`, require a measured zero unintended-write count for replay pass, preserve positive APPLY `not_measured`, and reject any artifact whose fixture/after digest equality or inequality contradicts the represented count.",
+      "status": "confirmed_exact_root_cause",
+      "subject": "positive replay durable-write measurement used the pre-fixture baseline"
+    },
+    {
+      "confirmed_facts": [
+        "In v29/validation/fv2_core.py lines 3239-3244, `_validate_final_migration` compares `binding.get(\"worktree_digest\") != binding.get(\"post_run_worktree_digest\")` and the corresponding input-bundle pair.",
+        "Those fields are digest-reference objects with algorithm, detail, kind, status, and value members. The code uses dictionary equality/inequality, not Python memory-identity `is`; nevertheless semantically it is whole-object comparison rather than digest-value equality.",
+        "`build_c4_final_migration_evidence` constructs pre-run and post-run references with different free-form detail strings such as `c4 scoped worktree` and `post-run c4 scoped worktree` at fv2_core.py line 3660, so equal digest values can compare unequal solely because metadata differs.",
+        "The c4 final artifact avoided that defect by harmonizing equivalent digest-reference objects rather than correcting the validator; the report explicitly preserves this as a validator usability defect."
+      ],
+      "evidence_refs": [
+        {
+          "lines": "3239-3244, 3660",
+          "path": "v29/validation/fv2_core.py"
+        },
+        {
+          "fields": [
+            "input_binding.worktree_digest",
+            "input_binding.post_run_worktree_digest",
+            "input_binding.input_bundle_digest",
+            "input_binding.post_run_input_bundle_digest"
+          ],
+          "path": "v29/validation/candidate/c4-final-migration-mechanism-revalidation.c4-r2.json"
+        },
+        {
+          "path": "docs/reviews/v29-fv2-candidate-correction-session-c4-report-2026-12-17.md",
+          "sections": [
+            "10",
+            "12"
+          ]
+        }
+      ],
+      "id": "RC-C5-DIGEST-REF-COMPARISON-002",
+      "required_correction": "Validate that pre/post digest references are fixed sha256 references of the expected kind and then compare only their digest `value` fields for pre/post equality. Incidental detail text must not affect equality; mismatched digest values, placeholders, malformed references, and mutation states must fail closed.",
+      "status": "confirmed_exact_root_cause_with_python_semantics_nuance",
+      "subject": "validator compares whole digest-reference objects instead of digest values"
+    },
+    {
+      "confirmed_facts": [
+        "`v29/validation/candidate/c4-migration-mechanism-revalidation.c4-r2.json` and `v29/validation/candidate/c4-final-migration-mechanism-revalidation.c4-r2.json` are byte-identical; both have sha256 7991900f9afbc562fd41463b218ca8141d4311e73686b9b644e7cc4eb0417642.",
+        "The c4 report and packaging manifest state that the latter is controlling only because the frozen validator requires the token `final-migration` in the companion artifact path, while the former is a preserved non-controlling duplicate.",
+        "The acceptance validator at fv2_core.py lines 2621-2637 checks negative tokens and the substring `final-migration` but does not enforce one exact canonical path or prevent a duplicate path pair.",
+        "The evidence index and scope matrix use evidence id `c4-migration-mechanism-revalidation.c4-r2` while referencing the `c4-final-migration-mechanism-revalidation.c4-r2.json` path, and the evidence document itself uses yet another run-scoped evidence id; path, evidence id, and controlling binding are therefore not unambiguously aligned."
+      ],
+      "evidence_refs": [
+        {
+          "lines": "2621-2637",
+          "path": "v29/validation/fv2_core.py"
+        },
+        {
+          "fields": [
+            "append_only_note",
+            "artifacts"
+          ],
+          "path": "v29/validation/candidate/c4-packaging-manifest.c4-r2.json"
+        },
+        {
+          "fields": [
+            "final_migration_revalidation"
+          ],
+          "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.c4-r2.json"
+        },
+        {
+          "fields": [
+            "evidence entries for c4 migration mechanism revalidation"
+          ],
+          "path": "v29/validation/candidate/recomputable-evidence-index.c4-r2.json"
+        }
+      ],
+      "id": "RC-C5-FINAL-PATH-AMBIGUITY-003",
+      "required_correction": "Before any c5 execution, freeze and enforce exactly one canonical dedicated final-migration artifact path. WI1 selects `v29/validation/candidate/c5-final-migration-mechanism-revalidation.c5-r1.json` as the c5 design convention. Packaging, acceptance input, evidence index, scope matrix, and final report bindings must reference that path only; no byte-identical duplicate controlling/non-controlling pair may be created or represented as evidence.",
+      "status": "confirmed_exact_root_cause",
+      "subject": "duplicate and ambiguous canonical final-migration artifact path convention"
+    }
+  ],
+  "vector_receipt_coverage_decision_reference": {
+    "artifact_path": "v29/validation/candidate/c5-vector-receipt-coverage-decision-inventory.c5-r1.json",
+    "summary": "foundation-v2 vector universe, partition rule, receipt payload contract, and coverage payload contract are explicitly continued missing; validation separation and execution-evidence requirements remain partially proven but not final credit-bearing contracts"
+  }
+}

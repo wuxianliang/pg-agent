@@ -1,0 +1,26 @@
+{
+  "artifact_status": "c3_machine_packaged_vector_partition_state_non_evidence",
+  "coverage_payload": null,
+  "credit_emitted": false,
+  "limitations": [
+    "no final foundation-v2 vector universe, partition rule, receipt payload contract, coverage payload contract, or c3-bound execution evidence has been frozen"
+  ],
+  "missing_decision_or_evidence": [
+    "an explicit foundation-v2 vector universe and partition rule identifying exactly which validation/evidence rows are credit-bearing candidate-input rows versus historical-only or excluded rows",
+    "an exact receipt payload contract with required fields, row keys, status enum, closure arithmetic, and provenance binding",
+    "an exact coverage payload contract with row-level evidence references, scope-matrix integration, exclusions, and cross-field closure rules",
+    "validation rules separating prerequisite evidence from signoff/current gate credit and forbidding G2+ transfer",
+    "final c3-bound execution evidence after the payload design is actually frozen"
+  ],
+  "not_silently_inferred_from": [
+    "G1 5/8/35 partition",
+    "G1-R v3 receipt/coverage",
+    "batch-1 verification subscope labels",
+    "ordinary regression command grouping"
+  ],
+  "proof_state": "not_proven",
+  "receipt_payload": null,
+  "state": "missing",
+  "state_id": "foundation-v2-vector-partition-c3-r1",
+  "vector_partition": null
+}

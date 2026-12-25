@@ -1,0 +1,94 @@
+{
+  "artifact_status": "c5_machine_packaged_ordinary_regression_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "v29/tests/test_g1_vector_runner.py"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_g1_vector_runner.py"
+    },
+    "evidence_class": "historical_regression",
+    "evidence_id": "c5-ordinary-regression-g1-vector-runner",
+    "exit_code": 0,
+    "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "result_domain": "v29.foundation-v2.ordinary-regression-result.v1",
+    "runner_id": "v29/tests/test_g1_vector_runner.py",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/g1_vector_runner.py",
+        "sha256": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/tests/test_g1_vector_runner.py",
+        "sha256": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9"
+      }
+    ],
+    "scoped_worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d",
+    "stderr": {
+      "byte_length": 176,
+      "sha256": "a7e62ea6d50982585ab7a267c10125babc43962b7507f25f727b7be141fcb1e4",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 146,
+      "sha256": "df497821cafd93d890f316a1d11748e6a153efee705e35b82d36bd1d8fb45199",
+      "text": "[passed] v29 g1 vector runner checks; cases=37; vectors_pass=5; execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "f28343e02273dfeb0f38c6236e6160965f84311329a36ba10c866f81189ed5fc"
+  },
+  "credit": {
+    "class": "none",
+    "scope": "none",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "ordinary regression evidence is prerequisite candidate input only and is not final migration mechanism revalidation"
+  ],
+  "evidence_class": "historical_regression",
+  "evidence_id": "c5-ordinary-regression-g1-vector-runner",
+  "input_binding": {
+    "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "post_run_worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d",
+    "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+    "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}

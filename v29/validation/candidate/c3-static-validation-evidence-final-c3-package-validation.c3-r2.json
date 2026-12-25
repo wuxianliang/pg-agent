@@ -1,0 +1,99 @@
+{
+  "artifact_status": "c3_machine_packaged_static_validation_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "-m",
+        "v29.validation.fv2_validator",
+        "validate",
+        "v29/validation/candidate/foundation-v2-candidate-manifest.c3-r2.json",
+        "v29/validation/candidate/g1r-mechanism-acceptance-input.c3-r2.json",
+        "v29/validation/candidate/recomputable-evidence-index.c3-r2.json"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate v29/validation/candidate/foundation-v2-candidate-manifest.c3-r2.json v29/validation/candidate/g1r-mechanism-acceptance-input.c3-r2.json v29/validation/candidate/recomputable-evidence-index.c3-r2.json"
+    },
+    "evidence_class": "static_validation",
+    "evidence_id": "c3-static-validation-final-c3-package-validation",
+    "exit_code": 0,
+    "input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "result_domain": "v29.foundation-v2.static-validation-result.v1",
+    "runner_id": "fv2-final-c3-package-validation",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_core.py",
+        "sha256": "d8de675ad059c1564aaac6d8fbaf01660187d6c0e50e40a68f19ba2dc31f828f"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_validator.py",
+        "sha256": "b7f4e37870242ee99d5c5527b294673b2a7cee5fd1d0465b19e8745441db00ba"
+      }
+    ],
+    "scoped_worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+    "stderr": {
+      "byte_length": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 4433,
+      "sha256": "db12f8150975f10da0c9ea06dba2889e64187bac3701f2952ec92adc19a70d67",
+      "text": "{\"credit_emitted\":false,\"direction_errors\":[],\"documents\":[{\"artifact_key\":\"v29-foundation-baseline-v2-manifest-candidate-c3-r2\",\"credit_emitted\":false,\"details\":{},\"errors\":[],\"path\":\"<redacted-sensitive-string>\",\"schema_id\":\"v29-fv2-baseline-manifest-v1\",\"valid\":true},{\"artifact_key\":\"g1r-mechanism-acceptance-input-candidate-c3-r2\",\"credit_emitted\":false,\"details\":{\"acceptance_aggregate\":{\"aggregate_input_state\":\"not_proven\",\"blocking_unresolved_items\":3,\"closed_non_file_entries\":2,\"missing_current_regression_entries\":0,\"non_file_entries\":2}},\"errors\":[],\"path\":\"<redacted-sensitive-string>\",\"schema_id\":\"v29-fv2-g1r-mechanism-acceptance-input-v1\",\"valid\":true},{\"artifact_key\":\"foundation-v2-recomputable-evidence-index-candidate-c3-r2\",\"credit_emitted\":false,\"details\":{\"recomputed_artifact_digests\":{\"docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md\":\"7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41\",\"docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md\":\"34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca\",\"docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md\":\"18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c\",\"docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md\":\"b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994\",\"docs/reviews/v29-g1-conformance.md\":\"7b2061cc7448780b4074121a831a1541daf0a25b941671a06c4f816f1f0a7c76\",\"docs/reviews/v29-g1-conformance.md#section10-schema-text\":\"0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246\",\"docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md\":\"3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9\",\"docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md#canonical-section\":\"a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460\",\"v29/README.md\":\"61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2\",\"v29/g1_vector_runner.py\":\"d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593\",\"v29/migrations.py\":\"af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607\",\"v29/migrations.py#0005_runtime_projection\":\"b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440\",\"v29/tests/fv2_final_migration_revalidation_harness.py\":\"2474c5aca5863c93f5fe2c6cfbefbafe43b50ef94140aea55f50a8b92365ae1f\",\"v29/tests/test_contracts.py\":\"71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa\",\"v29/tests/test_fv2_validation.py\":\"3a4db1e4e19e6d055de3ff682f1365a02118d2ce6fbec999957090e515ca8a29\",\"v29/tests/test_g1_vector_runner.py\":\"abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9\",\"v29/tests/test_session.py\":\"d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320\",\"v29/validation/artifact_keys.py\":\"3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d\",\"v29/validation/fv2_core.py\":\"d8de675ad059c1564aaac6d8fbaf01660187d6c0e50e40a68f19ba2dc31f828f\",\"v29/validation/fv2_validator.py\":\"b7f4e37870242ee99d5c5527b294673b2a7cee5fd1d0465b19e8745441db00ba\",\"v29/validation/schemas/fv2-baseline-manifest-v1.schema.json\":\"e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05\",\"v29/validation/schemas/fv2-common-v1.schema.json\":\"210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54\",\"v29/validation/schemas/fv2-evidence-v1.schema.json\":\"c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97\",\"v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json\":\"90bde3d12d4f97548b4c6bee6fca43b7912ec67206552f025b6ea55b90f145d3\",\"v29/validation/schemas/fv2-historical-lineage-v1.schema.json\":\"2c8b72ae21ab5a4a15cfe6ac520bf889fbfb2361df7eb6fee06b5e8279286732\",\"v29/validation/schemas/fv2-owner-signoff-v1.schema.json\":\"353d8c04807551b989efb30056162945a9c99c1a8b9172a4955cc2d618c321ca\",\"v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json\":\"d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed\",\"v29/validation/schemas/fv2-supersession-index-entry-v1.schema.json\":\"a3e0dad6c48ed98600762ad0dc6613d29ed30612f3935c90f01be381ea96fdb1\",\"v29/validation/schemas/fv2-validation-error-v1.schema.json\":\"10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6\"},\"state_counts\":{\"missing\":1,\"not_attempted\":0,\"stale\":1,\"unrecomputable\":1}},\"errors\":[],\"path\":\"<redacted-sensitive-string>\",\"schema_id\":\"v29-fv2-recomputable-evidence-index-v1\",\"valid\":true}],\"valid\":true}\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "5589260c04f10b1d6d252d57042fd78c0c736fdb54c1f2a38089dd214104f506"
+  },
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "final direct validation evidence validates schema/digest direction only; acceptance aggregate remains not_proven"
+  ],
+  "evidence_class": "static_validation",
+  "evidence_id": "c3-static-validation-final-c3-package-validation",
+  "input_binding": {
+    "input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "input_bundle_rule_id": "fv2-input-bundle-c3-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "post_run_worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+    "scope_id": "fv2-candidate-worktree-scope-c3-r1",
+    "worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}

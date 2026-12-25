@@ -1,0 +1,157 @@
+{
+  "artifact_status": "wi1_precondition_design_non_evidence",
+  "case_matrix": [
+    {
+      "case_id": "MIG-C3-POS-APPLY",
+      "durable_write_expectation": "only expected synthetic scratch objects/write receipts",
+      "expected": "success exact executable versions 1-5 in dependency order",
+      "operation": "apply",
+      "type": "positive"
+    },
+    {
+      "case_id": "MIG-C3-POS-REPLAY",
+      "durable_write_expectation": "no duplicate object or migration ledger corruption",
+      "expected": "success replay is idempotent for exact already-applied versions",
+      "operation": "replay",
+      "type": "positive"
+    },
+    {
+      "case_id": "MIG-C3-NEG-MISSING-DEPENDENCY",
+      "durable_write_expectation": "zero unintended durable partial writes",
+      "expected_refusal": "missing_dependency",
+      "operation": "apply with dependency omitted",
+      "type": "negative"
+    },
+    {
+      "case_id": "MIG-C3-NEG-UNKNOWN-VERSION",
+      "durable_write_expectation": "zero unintended durable partial writes",
+      "expected_refusal": "unknown_higher_version",
+      "operation": "target/version higher than known registry",
+      "type": "negative"
+    },
+    {
+      "case_id": "MIG-C3-NEG-DIGEST-MISMATCH",
+      "durable_write_expectation": "zero unintended durable partial writes",
+      "expected_refusal": "digest_mismatch",
+      "operation": "artifact bytes or digest mismatched",
+      "type": "negative"
+    },
+    {
+      "case_id": "MIG-C3-NEG-OBJECT-WITHOUT-MARKER",
+      "durable_write_expectation": "zero unintended durable partial writes",
+      "expected_refusal": "object_without_marker",
+      "operation": "pre-existing object lacks managed marker",
+      "type": "negative"
+    },
+    {
+      "case_id": "MIG-C3-NEG-MARKER-WITHOUT-OBJECTS",
+      "durable_write_expectation": "zero unintended durable partial writes",
+      "expected_refusal": "object_missing",
+      "operation": "managed marker exists without expected objects",
+      "type": "negative"
+    }
+  ],
+  "credit_emitted": false,
+  "date": "2026-12-17",
+  "design_scope": "final-candidate MIG-DRYRUN migration mechanism dry-run/negative validation only",
+  "evidence_packaging_requirements": {
+    "canonical_result_digest_rule": "canonical digest is computed under v29.foundation-v2.migration-revalidation-result.v1 over the exact case matrix result object",
+    "credit_class": "candidate_input",
+    "credit_meaning": "candidate input only; prerequisite evidence, not gate credit",
+    "credit_scope": "foundation-v2",
+    "evidence_class": "mechanism_evidence",
+    "evidence_id": "c3-migration-mechanism-revalidation.c3-r1",
+    "ordinary_regression_separation": "this evidence must not reuse c2/c3 ordinary-regression helper names or the static-validation result domain",
+    "private_raw_evidence_rule": "raw evidence remains mode 0600 in the private scratch report root and is referenced by sha256 only",
+    "public_evidence_rule": "public machine evidence contains statuses, counts, digests, tool/input identity classes, and failure classes only",
+    "transferable_to_g2_plus": false
+  },
+  "execution_state_in_wi1": "not_attempted_not_run_no_database_connection",
+  "forbidden_operations": [
+    "network access or provider access",
+    "managed, persistent, manual, production, or live target connection/modification",
+    "destructive cleanup of pre-existing objects or evidence",
+    "reference SQL execution as migration",
+    "version 6 or version 7 target apply",
+    "central-catalog registration of synthetic test fixture migrations",
+    "implementation/source mutation during a run",
+    "retry unknown outcomes or replay side effects",
+    "capture of DSN, host, port, password, provider key, secret, business rows, or private scratch path bytes in public artifacts"
+  ],
+  "input_freeze_preconditions": [
+    {
+      "precondition_id": "c3-scope-fixed",
+      "requirement": "fv2-candidate-worktree-scope-c3-r1 digest is recomputed twice before execution and fixed in the evidence input binding"
+    },
+    {
+      "precondition_id": "c3-input-bundle-fixed",
+      "requirement": "fv2-input-bundle-c3-r1 digest is recomputed twice before execution and fixed in the evidence input binding"
+    },
+    {
+      "precondition_id": "validator-implementation-fixed",
+      "requirement": "validator implementation subset digest is computed from the exact c3 implementation input paths and recorded without double counting"
+    },
+    {
+      "precondition_id": "harness-and-fixtures-fixed",
+      "requirement": "the scoped harness implementation digest is fixed through the c3 scoped-worktree digest; synthetic fixture manifest and generated fixture bytes are created before execution, sha256-bound, and immutable during the run"
+    },
+    {
+      "precondition_id": "no-c2-identity",
+      "requirement": "c2 scope/rule ids and c2 digests are rejected as current input identity"
+    },
+    {
+      "precondition_id": "post-run-unchanged",
+      "requirement": "scoped worktree and input bundle are recomputed after execution; any mutation makes the run not_proven"
+    }
+  ],
+  "pass_fail_criteria": {
+    "negative_pass": "orchestrator refuses with the exact expected refusal class, not merely startup/connection/unrelated failure, and no unintended durable partial write is observed",
+    "not_attempted": "preconditions cannot be frozen, harness/fixtures unavailable, scratch cannot be isolated, or execution never starts",
+    "not_proven": "any case mismatch, missing evidence digest, input mutation, scratch leak, unbalanced cleanup, forbidden target class, or unavailable recomputation occurs",
+    "positive_pass": "operation completes with expected success class and expected scratch-only durable effects"
+  },
+  "precondition_matrix": [
+    {
+      "if": "all input freeze, scratch, lifecycle, case, evidence, and cleanup requirements pass",
+      "then": "package mechanism evidence as candidate input evidence with credit candidate_input/foundation-v2; still no gate credit"
+    },
+    {
+      "if": "execution cannot start because prerequisites are absent or unsafe",
+      "then": "record not_attempted with exact blocker; do not infer failure or pass"
+    },
+    {
+      "if": "execution starts but any pass/fail/cleanup/input-integrity criterion fails",
+      "then": "record not_proven with exact failure class; no negative case may be counted as pass by accident"
+    },
+    {
+      "if": "retry-1 evidence is offered as a substitute",
+      "then": "reject substitution; retry-1 remains historical exact-input-only evidence"
+    },
+    {
+      "if": "any c2 digest or c2-bound regression evidence is offered as final c3 proof",
+      "then": "reject as stale input binding"
+    }
+  ],
+  "required_runner_identity": "fv2-final-migration-mechanism-revalidation-c3-r1",
+  "result_digest_domain": "v29.foundation-v2.migration-revalidation-result.v1",
+  "runner_harness_identity_binding": {
+    "fixture_strategy": "synthetic fixture definitions must be embedded in or deterministically generated by the scoped harness; generated fixture manifest and bytes are sha256-bound before execution and immutable during the run",
+    "harness_implementation_path": "v29/tests/fv2_final_migration_revalidation_harness.py",
+    "harness_implementation_state": "required_wi2_new_file_missing_in_wi1",
+    "harness_scoping_rule": "the harness implementation file must be a positive-selected scoped-worktree input before the final c3 digest is frozen; scratch-only, deleted, externally unavailable, or digest-unknown harness bytes are forbidden",
+    "retry1_rule": "the unavailable retry-1 harness digest remains historical/unrecomputable and must not be reused or byte-retrofitted",
+    "runner_id": "fv2-final-migration-mechanism-revalidation-c3-r1"
+  },
+  "schema_id": "v29-fv2-c3-migration-revalidation-preconditions-r1",
+  "scratch_lifecycle_requirements": {
+    "cluster_lifecycle": "for every case, cluster create/start/connection-target confirmation/stop/destroy is recorded; aggregate counts must balance",
+    "data": "synthetic fixture rows only; no business data or copied real provider/target data",
+    "environment": "child process environment strips provider keys, secrets, authentication tokens, PG* connection variables, and unrelated credentials",
+    "final_disposition": "raw evidence is captured first with mode 0600; scratch root is then removed; cleanup proof digest is recorded",
+    "initial_state": "root absent or empty; no symlink; created private mode 0700 before use",
+    "postgresql": "local disposable PostgreSQL clusters only; Unix-socket-only with TCP listening disabled; socket path including NUL must be at most 100 bytes",
+    "root_class": "run-owned disposable repository-local scratch root; never reused as a managed target",
+    "socket_or_path_limits": "if the scratch socket path cannot satisfy the byte-length limit, execution is not_attempted rather than bypassed"
+  },
+  "v": 1
+}

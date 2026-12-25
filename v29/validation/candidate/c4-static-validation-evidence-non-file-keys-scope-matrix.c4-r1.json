@@ -1,0 +1,101 @@
+{
+  "artifact_status": "c4_machine_packaged_static_validation_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "-m",
+        "v29.validation.fv2_validator",
+        "check-non-file-keys"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator check-non-file-keys"
+    },
+    "evidence_class": "static_validation",
+    "evidence_id": "c4-static-validation-non-file-keys-scope-matrix",
+    "exit_code": 0,
+    "input_bundle_digest": "7fd139f27ac7379bd2e36f8f1666bc977667f17f6617cf2fdccfae7a6e62799d",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "result_domain": "v29.foundation-v2.static-validation-result.v1",
+    "runner_id": "v29.validation.fv2_validator check-non-file-keys",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/migrations.py",
+        "sha256": "ad4ddfa45780fbe5ab6220a9e78204c6792e8bc3f609a4052da4a73f056ba07f"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/artifact_keys.py",
+        "sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_validator.py",
+        "sha256": "4e268929b40abf335916c52f7f20b74870604b6bc9473826e6b7ea785bda0bb9"
+      }
+    ],
+    "scoped_worktree_digest": "2b3cb76fb5e48ae0f427ceaae29cd59f39d510b846b33eb59975ee39743bece7",
+    "stderr": {
+      "byte_length": 176,
+      "sha256": "b8557c1ee74ec4dfc795bd835c2ca80c0ada244e9a5eea357e3e46bb0bcd07b1",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 878,
+      "sha256": "026bdc721ac9da7414d19a7a55a8ccbbb39431a80c4d40a215352e91224e43d2",
+      "text": "{\"artifact_keys\":{\"docs/reviews/v29-g1-conformance.md#section10-schema-text\":{\"digest\":\"0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246\",\"failures\":[],\"marker_digest\":\"0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246\",\"ok\":true},\"docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md#canonical-section\":{\"digest\":\"a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460\",\"failures\":[],\"marker_digest\":\"a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460\",\"ok\":true},\"v29/migrations.py#0005_runtime_projection\":{\"digest\":\"b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440\",\"expected_digest\":\"b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440\",\"failures\":[],\"ok\":true,\"registry_digest\":\"b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440\"}},\"credit_emitted\":false,\"valid\":true}\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "fec107cba3d5042cc094e2cb348a196f29a981eed6c6775009baabd52ae02a42"
+  },
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "static validation evidence is offline shape/provenance validation only and is not migration execution evidence"
+  ],
+  "evidence_class": "static_validation",
+  "evidence_id": "c4-static-validation-non-file-keys-scope-matrix",
+  "input_binding": {
+    "input_bundle_digest": "7fd139f27ac7379bd2e36f8f1666bc977667f17f6617cf2fdccfae7a6e62799d",
+    "input_bundle_rule_id": "fv2-input-bundle-c4-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "7fd139f27ac7379bd2e36f8f1666bc977667f17f6617cf2fdccfae7a6e62799d",
+    "post_run_worktree_digest": "2b3cb76fb5e48ae0f427ceaae29cd59f39d510b846b33eb59975ee39743bece7",
+    "scope_id": "fv2-candidate-worktree-scope-c4-r1",
+    "worktree_digest": "2b3cb76fb5e48ae0f427ceaae29cd59f39d510b846b33eb59975ee39743bece7"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}

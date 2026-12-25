@@ -1,0 +1,484 @@
+{
+  "artifact_status": "wi1_r2_design_inventory_non_evidence",
+  "blocking_for_foundation_v2_signoff_semantics": "forward-looking WI1-R2 assessment after the stated c3 disposition, not a mechanical copy of c2 labels; for example, README drift is still a c2 blocking open item until represented in c3, while signoff/supersession schema representation is treated as forward-blocking because baseline static digest-cycle validation cannot be fully closed without it",
+  "credit_emitted": false,
+  "gap_inventory": [
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "c2_evidence_references": [
+        {
+          "evidence_id": "accepted-deviation-set",
+          "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+          "state": "missing"
+        },
+        {
+          "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.c2-r1.json",
+          "state": "unresolved_item_open"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "closed_as_explicit_empty_set_design_only",
+        "rule": "accepted_deviations must be the explicit empty array; inherited G1/G1-R deviations are historical facts, exclusions, limitations, or unresolved blockers, never silent foundation-v2 deviations",
+        "uncertainty": "none for the empty-set decision; this does not prove the underlying historical deviation questions are closed"
+      },
+      "gap_id": "accepted-deviation-set",
+      "required_wi2_actions": [
+        "encode accepted_deviations as [] in the c3 manifest and acceptance input package",
+        "record the empty set as a deliberate c3 decision rather than an omitted field",
+        "reject any inherited D2/D4-D10 or G1-R deviation unless separately evidenced, excluded, or left unresolved"
+      ],
+      "required_wi3_actions": [
+        "validate that the c3 package still has an explicit empty accepted-deviation set",
+        "validate that no historical deviation is represented as accepted foundation-v2 evidence"
+      ],
+      "severity": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "c2_evidence_references": [
+        {
+          "path": "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md",
+          "sha256": "9b99e857cc00ba0e258cc41c79240d3852d40b48c89c1f58b9043b8c03c4565c",
+          "state": "aggregate_not_proven_credit_emitted_false"
+        },
+        {
+          "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+          "sha256": "a8eadae9edadbe960a5789e4c55fd346b9238ecb6e7e44e188144874d40bc75e",
+          "state": "schema_valid_but_completeness_not_proven"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "carry_forward_as_blocking_until_new_c3_evidence_exists",
+        "rule": "c2 evidence is exact-c2-input evidence only; it becomes stale for c3 input identity even when underlying files are unchanged",
+        "uncertainty": "none"
+      },
+      "gap_id": "c2-aggregate-and-completeness-not-proven",
+      "required_wi2_actions": [
+        "regenerate manifest, acceptance package, ordinary/static evidence, negative matrix, and evidence index as new c3 revisions after input freeze",
+        "preserve all c2 artifacts byte-identical and label them historical or superseded provenance only"
+      ],
+      "required_wi3_actions": [
+        "validate the new c3 artifact set directly rather than relying on c2 validate-candidates skeleton behavior",
+        "keep aggregate not_proven unless every required c3 evidence row actually exists and passes"
+      ],
+      "severity": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "c2_evidence_references": [
+        {
+          "path": "v29/validation/fv2_core.py",
+          "sha256": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35",
+          "state": "c2_scope_rule_inventory_hashes_and_output_paths_are_hardcoded"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "implementation_constraint_identified",
+        "rule": "WI2 must add parameterized c3 assembly/packaging support or c3-specific constants without changing the meaning of preserved c2 artifacts",
+        "uncertainty": "exact implementation factoring is left to WI2, but direct reuse of assemble_c2_input_bundle as c3 assembly is invalid"
+      },
+      "gap_id": "c2-implementation-hardcoded-scope",
+      "required_wi2_actions": [
+        "do not call assemble_c2_input_bundle as the c3 input assembly",
+        "introduce a c3 inventory/rule implementation with new identifiers fv2-candidate-worktree-scope-c3-r1 and fv2-input-bundle-c3-r1",
+        "retain compatibility needed to read preserved c2 artifacts as historical limited artifacts"
+      ],
+      "required_wi3_actions": [
+        "verify that c3 evidence rejects c2 scope ids, c2 rule ids, and c2 input digests as current identity"
+      ],
+      "severity": "blocking_implementation"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "c2_evidence_references": [
+        {
+          "evidence_id": "final-candidate-migration-mechanism-revalidation",
+          "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+          "state": "not_attempted"
+        },
+        {
+          "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+          "sha256": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c",
+          "state": "retry_1_exact_input_only_not_final_candidate"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "precondition_matrix_designed_execution_not_attempted",
+        "rule": "new controlled disposable-scratch harness/fixture evidence is required; bare python -m v29.migrations accept --profile g1-r is insufficient for baseline section 8.1 because exact missing_dependency and durable object_without_marker coverage require controlled fixtures",
+        "uncertainty": "harness bytes and fixture digests do not exist yet; if WI2 cannot implement them exactly, WI3 must remain not_attempted or not_proven"
+      },
+      "gap_id": "final-candidate-migration-revalidation",
+      "required_wi2_actions": [
+        "implement the scoped harness module v29/validation/fv2_migration_revalidation.py without altering migration implementation semantics",
+        "define and freeze fixture identities for apply, replay, missing_dependency, unknown_higher_version, digest_mismatch, object_without_marker, and marker_without_objects",
+        "bind harness, fixture manifest, scoped worktree, input bundle, and validator implementation digests before any database cluster starts"
+      ],
+      "required_wi3_actions": [
+        "execute only after the c3 input freeze and all harness/fixture/scratch preconditions pass",
+        "classify precondition failure before execution as not_attempted and any started-but-incomplete or mismatched run as not_proven",
+        "package a pass strictly as mechanism_evidence candidate_input, never gate credit or signoff"
+      ],
+      "severity": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "c2_evidence_references": [
+        {
+          "evidence_id": "full-scope-matrix-regression-package",
+          "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+          "state": "missing"
+        },
+        {
+          "path": "v29/validation/candidate/c2-regression-evidence-contracts-plus-ordinary-migration-acceptance.c2-r1.json",
+          "sha256": "3c1a8195f092a19dd18d61915a42f972e3b61466ef074edff6704d15811056db",
+          "state": "ordinary_subset_only_c2_bound"
+        },
+        {
+          "path": "v29/validation/candidate/c2-regression-evidence-g1-vector-runner.c2-r1.json",
+          "sha256": "393c1ce6ee7417340e7de91b5a394634f0a7c760870e72411381403ecfb8a5dc",
+          "state": "ordinary_subset_only_c2_bound"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "row_inventory_designed_evidence_missing",
+        "rule": "all 17 canonical rows must be represented, but included rows and excluded rows have different evidence meanings; excluded rows remain uncovered except exclusion-still-holds evidence",
+        "uncertainty": "no existing row is row-complete for a final c3 package"
+      },
+      "gap_id": "full-scope-matrix-regression-package",
+      "required_wi2_actions": [
+        "implement a digest-packaged 17-row coverage bundle using c3-wi1-scope-matrix-row-inventory.wi1-r2.json",
+        "rerun and rebind ordinary runners only after c3 input freeze",
+        "add static row-coverage evidence for docs-only, unbound, and exclusion-still-holds rows without inflating it into runtime proof"
+      ],
+      "required_wi3_actions": [
+        "validate row_count 17, canonical digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460, per-row disposition, evidence binding, and exclusion boundaries",
+        "mark the package missing or not_proven if any required row is absent, extra, duplicated, stale, or misclassified"
+      ],
+      "severity": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": false,
+      "c2_evidence_references": [
+        {
+          "path": "v29/validation/candidate/c2-regression-evidence-g1-vector-runner.c2-r1.json",
+          "sha256": "393c1ce6ee7417340e7de91b5a394634f0a7c760870e72411381403ecfb8a5dc",
+          "state": "c2_execution_evidence_class_current_regression"
+        },
+        {
+          "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+          "sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9",
+          "state": "canonical_row_requires_historical_regression_credit_none"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "corrective_classification_required",
+        "rule": "for c3 scope-matrix accounting, G1 vector runner results are a rerun of historical behavior and must not count as foundation-v2 candidate credit; use historical_regression credit none or explicitly leave the row not_proven",
+        "uncertainty": "this does not invalidate c2 as ordinary execution evidence within c2's own stated limits, but c2 is not row-complete scope-matrix evidence"
+      },
+      "gap_id": "g1-vector-runner-credit-classification",
+      "required_wi2_actions": [
+        "avoid counting the g1-vector-runner row as a candidate-credit lane",
+        "when rerunning it for c3, package the scope-matrix row as historical_regression with credit.class none or document why a different schema-consistent classification is required"
+      ],
+      "required_wi3_actions": [
+        "reject any foundation-v2 credit inference from the five historical G1 vectors or the 5/8/35 partition"
+      ],
+      "severity": "design_corrective"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "c2_evidence_references": [
+        {
+          "evidence_id": "historical-lineage-representation",
+          "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+          "state": "missing"
+        },
+        {
+          "path": "docs/reviews/v29-g0-signoff-package.md",
+          "sha256": "91c201990467ed13dde06ef9f639229837d634642978eebbf96d7a858b8bbb48",
+          "state": "historical_g1_signoff_facts_available_but_no_v1_machine_manifest"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "derived_historical_representation_designed_not_implemented",
+        "rule": "use reference_kind historical_baseline and a derived canonical lineage object under domain v29.foundation-v2.historical-lineage.v1; never invent a v1 machine manifest digest",
+        "uncertainty": "the exact canonical object bytes and digest cannot exist until WI2 implements the representation; even then the object closes lineage representation only, not full historical schema-validity or evidence-authenticity revalidation"
+      },
+      "gap_id": "historical-lineage-representation",
+      "required_wi2_actions": [
+        "include docs/reviews/v29-g0-signoff-package.md in the c3 scoped input surface",
+        "construct the derived lineage object from exact commit 0da92b06cc3829346d19d0d81b1d8bbf3fac3eb5, signoff document sha256 91c201990467ed13dde06ef9f639229837d634642978eebbf96d7a858b8bbb48, final receipt sha256 d98acfb98c025f3a485452880159b6a05bd81151541ab2ad0809415a86238620, final coverage sha256 5971b4d84dba3e84cb5f786139e7fa6ce8bdb926aed416a2349f41662a8ce63e, and vector execution sha256 098f6db7d7d767a252cc9df6ca4238f95e0a41b8984847f93e0448cf64287039",
+        "mark private receipt and coverage paths/bytes as intentionally omitted"
+      ],
+      "required_wi3_actions": [
+        "validate one-way manifest lineage direction and mismatch behavior without treating historical signoff as current authorization or credit"
+      ],
+      "severity": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": false,
+      "c2_evidence_references": [
+        {
+          "artifact_key": "v29/README.md",
+          "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+          "state": "stale_relative_to_old_c0_digest"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "closable_as_explicit_provenance_not_a_deviation",
+        "rule": "bind current README sha256 61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2 as the c3 input while preserving old C0 digest 2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c2bef1c7ddb87cf507853df as stale historical provenance",
+        "uncertainty": "none; do not edit README merely to satisfy the old digest"
+      },
+      "gap_id": "readme-input-digest-drift",
+      "required_wi2_actions": [
+        "represent both current and stale digests in the c3 evidence index without hiding either value",
+        "close the c2 blocking drift item only if the c3 package consistently selects current bytes as the intended input"
+      ],
+      "required_wi3_actions": [
+        "verify that README remains documentation/provenance only and is not treated as signoff or executable evidence"
+      ],
+      "severity": "historical_provenance"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": false,
+      "c2_evidence_references": [
+        {
+          "evidence_id": "mig-dryrun-retry-1",
+          "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+          "state": "unrecomputable"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "permanent_historical_limitation_preserved",
+        "rule": "retry-1 raw evidence sha256 7d9ed7a9f102b10ac7dc681b2923cb93cc831435e33f295f3c986715b164a0e9 and harness sha256 19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a remain fixed unrecomputable identities; private bytes are not copied",
+        "uncertainty": "none; exact retry-1 byte replay is impossible in this tree"
+      },
+      "gap_id": "retry-1-unrecomputability",
+      "required_wi2_actions": [
+        "carry retry-1 only as exact-input historical mechanism evidence with explicit unrecomputability",
+        "do not rerun or reinterpret retry-1 as final-candidate evidence"
+      ],
+      "required_wi3_actions": [
+        "reject retry-1 substitution for final-candidate migration mechanism revalidation"
+      ],
+      "severity": "informational_limitation"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": false,
+      "c2_evidence_references": [
+        {
+          "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+          "sha256": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a",
+          "state": "some_runner_source_hashes_superseded_by_current_scoped_bytes"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "provenance_correction_required_in_c3_inventory",
+        "rule": "c3 runner inventory must record current scoped byte digests and separately preserve c2 recorded values only as superseded provenance",
+        "uncertainty": "final c3 hashes cannot be known until WI2 implementation edits stop and input freeze occurs"
+      },
+      "gap_id": "runner-inventory-provenance",
+      "required_wi2_actions": [
+        "generate a new runner-interface inventory for c3 rather than overwriting c2 inventory",
+        "pin the new inventory raw sha256 in implementation metadata"
+      ],
+      "required_wi3_actions": [
+        "reject c2 runner inventory provenance if offered as current c3 runner identity"
+      ],
+      "severity": "design_corrective"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": false,
+      "c2_evidence_references": [
+        {
+          "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.c2-r1.json",
+          "state": "decision_recorded_snapshot_file_digest_marked_stale_current_file_digest_fixed"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "not_a_canonical_scope_gap",
+        "rule": "snapshot file digest drift e9cb3f97c7cd0b7dce8b25e2c4a19dc9516f8729d9e9481c7551be84acc298eb to 3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9 is caused by governance prose outside the canonical section; canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 remains the scope binding",
+        "uncertainty": "none"
+      },
+      "gap_id": "scope-matrix-snapshot-file-digest-drift",
+      "required_wi2_actions": [
+        "bind both the current file digest and canonical section digest with distinct meanings",
+        "do not treat the decision-recorded file digest as the current file bytes"
+      ],
+      "required_wi3_actions": [
+        "verify that scope-matrix evidence uses the canonical section digest, not the whole-file digest"
+      ],
+      "severity": "not_a_canonical_gap"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "c2_evidence_references": [
+        {
+          "path": "v29/validation/candidate/foundation-v2-candidate-manifest.c2-r1.json",
+          "state": "signoff_supersession_schema_deferred_open"
+        },
+        {
+          "path": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+          "sha256": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41",
+          "state": "minimum_semantics_specified_but_standalone_schemas_absent"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "schema_only_closure_designed_no_artifact",
+        "rule": "WI2 may add v29/validation/schemas/fv2-signoff-v1.schema.json and v29/validation/schemas/fv2-supersession-index-entry-v1.schema.json as local offline schemas; WI1/WI2/WI3 must not instantiate signoff, gate pass, credit, or operational supersession artifacts",
+        "uncertainty": "schema field details must follow the one-way digest direction in the c3 design document; any inability to implement them leaves baseline section 12.1 item 1 open"
+      },
+      "gap_id": "signoff-supersession-schema-representation",
+      "required_wi2_actions": [
+        "add local schema-registry support and negative validation for wrong direction, cycles, duplicate baselines, missing references, and external-status mismatch",
+        "keep signoff and supersession schemas out of pre-signoff artifact digest direction violations"
+      ],
+      "required_wi3_actions": [
+        "statically validate schema behavior only; do not create or label any c3 evidence as signoff, gate pass, or credit"
+      ],
+      "severity": "blocking"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": false,
+      "c2_evidence_references": [
+        {
+          "path": "v29/validation/candidate/c2-static-validation-evidence-fv2-validation-regression.c2-r1.json",
+          "sha256": "6270abd43c13d8fd4bcefebfc42c20126349e314e9c027cf918829cc5f976796",
+          "state": "static_validation_payload_with_c2_regression_helper_naming_and_ordinary_result_domain"
+        },
+        {
+          "path": "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md",
+          "sha256": "9b99e857cc00ba0e258cc41c79240d3852d40b48c89c1f58b9043b8c03c4565c",
+          "state": "reported_historical_limitation"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "corrective_separation_required_for_new_c3_evidence",
+        "rule": "new static validation uses evidence ids prefixed c3-static-validation- and canonical result domain v29.foundation-v2.static-validation-result.v1; ordinary regression keeps v29.foundation-v2.ordinary-regression-result.v1; c2 artifacts remain byte-identical historical limited artifacts",
+        "uncertainty": "none for the design; implementation is not yet present"
+      },
+      "gap_id": "static-validation-naming-domain-separation",
+      "required_wi2_actions": [
+        "implement evidence-class-aware result domains and id prefixes for c3 without retrofitting or mutating c2 outputs",
+        "add negative tests for static evidence with ordinary domain, ordinary evidence with static domain, and id/class/domain mismatch"
+      ],
+      "required_wi3_actions": [
+        "validate static evidence class, id prefix, and canonical domain agreement for every c3 static-validation row"
+      ],
+      "severity": "design_corrective"
+    },
+    {
+      "blocking_for_foundation_v2_signoff": true,
+      "c2_evidence_references": [
+        {
+          "evidence_id": "foundation-v2-vector-partition",
+          "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+          "state": "missing"
+        },
+        {
+          "path": "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md",
+          "sha256": "9b99e857cc00ba0e258cc41c79240d3852d40b48c89c1f58b9043b8c03c4565c",
+          "state": "reported_blocking_unresolved"
+        }
+      ],
+      "c3_disposition": {
+        "design_state": "explicitly_missing_not_proven_no_final_shape",
+        "rule": "no existing executable vector evidence directly supports a foundation-v2 vector partition or receipt/coverage payload; G1 5/8/35 and G1-R v3 remain historical and must not be reused as foundation-v2 credit",
+        "uncertainty": "any future final shape requires independently defined foundation-v2 executable evidence outside the c2 inputs reviewed here"
+      },
+      "gap_id": "foundation-v2-vector-partition",
+      "required_wi2_actions": [
+        "keep the vector partition and receipt/coverage payload as a blocking unresolved item",
+        "do not implement or freeze an evidence-lane partition as a substitute for executable vector evidence",
+        "make validators fail closed if a receipt/coverage payload reuses G1 5/8/35 as foundation-v2 credit"
+      ],
+      "required_wi3_actions": [
+        "record foundation-v2 vector partition as missing/not_proven unless new direct foundation-v2 executable vector evidence is separately introduced and frozen"
+      ],
+      "severity": "blocking"
+    }
+  ],
+  "generated_at": "2026-12-17T02:23:39Z",
+  "non_goals_and_non_claims": [
+    "no database was created, started, connected to, migrated, or destroyed for this inventory",
+    "no migration revalidation, retry-1 rerun, network access, provider access, or live target access was performed",
+    "no pre-existing candidate package, implementation file, schema file, evidence file, or c1/c2 artifact was modified",
+    "no git staging, commit, push, or worktree mutation was performed; no pre-existing file was overwritten",
+    "this inventory is not owner signoff, activation, gate pass, foundation-v2 credit, G2+ credit, migration authorization, or final-candidate evidence",
+    "the foundation-v2 vector partition remains missing/not_proven; no final vector shape is claimed",
+    "the explicit empty accepted-deviation set is a design decision only until implemented and validated in a c3 package"
+  ],
+  "schema_version": "v29-fv2-c3-wi1-input-gap-inventory-wi1-r2-v1",
+  "source_materials": [
+    {
+      "path": "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md",
+      "role": "authoritative_c2_report",
+      "sha256": "9b99e857cc00ba0e258cc41c79240d3852d40b48c89c1f58b9043b8c03c4565c"
+    },
+    {
+      "path": "v29/validation/candidate/recomputable-evidence-index.c2-r1.json",
+      "role": "authoritative_c2_evidence_index",
+      "sha256": "a8eadae9edadbe960a5789e4c55fd346b9238ecb6e7e44e188144874d40bc75e"
+    },
+    {
+      "path": "v29/validation/candidate/foundation-v2-candidate-manifest.c2-r1.json",
+      "role": "authoritative_c2_manifest",
+      "sha256": "40f9cf8942844804396d57fc5d583828750f03e893ba5e3197db629ede1be03b"
+    },
+    {
+      "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.c2-r1.json",
+      "role": "authoritative_c2_acceptance_input",
+      "sha256": "d1c96d7d2ef27793332a8b82f7ca6ccdad13fbe39336d2ab1c124921dca45c36"
+    },
+    {
+      "path": "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+      "role": "authoritative_c2_input_bundle_rules",
+      "sha256": "34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca"
+    },
+    {
+      "path": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "role": "authoritative_candidate_schema_design",
+      "sha256": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41"
+    },
+    {
+      "path": "docs/plans/v29-g0-g1-foundation-baseline-decision-2026-12-15.md",
+      "role": "authoritative_baseline_decision",
+      "sha256": "247c859996ef2e96c51e7b3154137edd29d28eb2be88585ae79062994b991184"
+    },
+    {
+      "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "role": "authoritative_scope_matrix_snapshot",
+      "sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9"
+    },
+    {
+      "path": "v29/validation/candidate/c2-input-inventory.r1.json",
+      "role": "authoritative_c2_input_inventory",
+      "sha256": "152e4d4c87c25a5e14923bf289a425b1263152f0608606eaf179673c3452d3c4"
+    },
+    {
+      "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+      "role": "authoritative_c2_runner_inventory",
+      "sha256": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a"
+    },
+    {
+      "path": "v29/validation/fv2_core.py",
+      "role": "implementation_constraint_reference_only",
+      "sha256": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35"
+    },
+    {
+      "path": "v29/tests/test_fv2_validation.py",
+      "role": "implementation_constraint_reference_only",
+      "sha256": "f9865098be57eabcaba8d75f63c32d4c0315c8b293e70a8002a69c723e95530d"
+    },
+    {
+      "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+      "role": "supplementary_retry_1_public_report_exact_input_historical_only",
+      "sha256": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+    },
+    {
+      "path": "docs/reviews/v29-g0-signoff-package.md",
+      "role": "supplementary_historical_g1_lineage_source_only",
+      "sha256": "91c201990467ed13dde06ef9f639229837d634642978eebbf96d7a858b8bbb48"
+    }
+  ]
+}

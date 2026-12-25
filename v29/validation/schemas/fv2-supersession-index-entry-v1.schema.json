@@ -1,0 +1,109 @@
+{
+  "$id": "https://pg-agent.local/v29/validation/fv2-supersession-index-entry-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Schema-only external append-only supersession index entry shape. Entry identity digests are computed externally over complete entries and are never embedded as self-digests. The opaque $id is never remotely resolved.",
+  "properties": {
+    "artifact_kind": {
+      "const": "external_append_only_supersession_index_entry"
+    },
+    "baseline_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_id": {
+          "pattern": "^v29-foundation-baseline-v[0-9]+$",
+          "type": "string"
+        },
+        "manifest_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        }
+      },
+      "required": [
+        "baseline_id",
+        "manifest_digest"
+      ],
+      "type": "object"
+    },
+    "credit_emitted": {
+      "const": false
+    },
+    "domain": {
+      "const": "v29.foundation-v2.supersession-index-entry.v1"
+    },
+    "entry_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "index_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "previous_entry_digest": {
+      "oneOf": [
+        {
+          "const": null
+        },
+        {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        }
+      ]
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "schema_id": {
+      "const": "v29-foundation-v2-supersession-index-entry-v1"
+    },
+    "sequence": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "signoff_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "signoff_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "signoff_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        }
+      },
+      "required": [
+        "signoff_id",
+        "signoff_digest"
+      ],
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "superseded",
+        "withdrawn",
+        "rejected"
+      ]
+    },
+    "status_reason": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "v": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "artifact_kind",
+    "index_id",
+    "sequence",
+    "entry_id",
+    "previous_entry_digest",
+    "baseline_ref",
+    "status",
+    "status_reason",
+    "signoff_ref",
+    "credit_emitted"
+  ],
+  "title": "foundation-v2 external supersession index entry schema-only shape",
+  "type": "object"
+}

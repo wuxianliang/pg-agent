@@ -1,0 +1,224 @@
+{
+  "aggregate_state": "not_proven",
+  "artifact_status": "c3_machine_packaged_scope_matrix_coverage_non_evidence",
+  "canonical_scope_matrix": {
+    "canonical_section_digest": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460",
+    "file_digest_note": "file digest differs from decision-recorded snapshot because governance prose was added outside the canonical section; the canonical section digest remains controlling",
+    "file_sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9",
+    "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md"
+  },
+  "classification_counts": {
+    "already_covered_by_ordinary_regression_rows": 7,
+    "final_candidate_revalidation_required": 3,
+    "historical_only": 2,
+    "needs_new_rows_or_evidence": 5
+  },
+  "coverage_map_id": "c3-scope-matrix-coverage-map-r1",
+  "credit_emitted": false,
+  "rows": [
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "closure_state": "not_attempted_final_migration_revalidation_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "数据驱动 migration catalog / registry",
+      "row_number": 1
+    },
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "closure_state": "not_attempted_final_migration_revalidation_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "稀疏 ledger / dependency topology",
+      "row_number": 2
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "packaged_static_evidence_or_explicit_missing_not_proven",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "receipt/coverage/profile/evidence separation",
+      "row_number": 3
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_rerun_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "versioned stub policy",
+      "row_number": 4
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_rerun_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "frozen runner registry",
+      "row_number": 5
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_rerun_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "session G1/G1-R test profile",
+      "row_number": 6
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_rerun_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "contract / companion validator regression tests",
+      "row_number": 7
+    },
+    {
+      "c3_classification": "historical_only",
+      "closure_state": "historical_only_credit_none",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "G1 vector runner regression gate",
+      "row_number": 8
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_rerun_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "Cordis 四 Protocols",
+      "row_number": 9
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "packaged_static_evidence_or_explicit_missing_not_proven",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "README",
+      "row_number": 10
+    },
+    {
+      "c3_classification": "historical_only",
+      "closure_state": "historical_only_credit_none",
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "include",
+      "object": "G1-R review artifacts",
+      "row_number": 11
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "packaged_static_evidence_or_explicit_missing_not_proven",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "exclude",
+      "object": "schema_v2.sql",
+      "row_number": 12
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "packaged_static_evidence_or_explicit_missing_not_proven",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "exclude",
+      "object": "G2 business implementation",
+      "row_number": 13
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_rerun_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "exclude modification",
+      "object": "已签 schema/contract business semantics",
+      "row_number": 14
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "closure_state": "ordinary_regression_rerun_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "exclude",
+      "object": "runtime business implementation",
+      "row_number": 15
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "closure_state": "packaged_static_evidence_or_explicit_missing_not_proven",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "exclude",
+      "object": "Wasm artifact / executor",
+      "row_number": 16
+    },
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "closure_state": "not_attempted_final_migration_revalidation_required",
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "matrix_inclusion": "exclude",
+      "object": "production/manual target modification",
+      "row_number": 17
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "artifact_status": "c2_machine_packaged_execution_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "-m",
+        "v29.validation.fv2_validator",
+        "validate-candidates"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python -m v29.validation.fv2_validator validate-candidates"
+    },
+    "exit_code": 0,
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "runner_id": "fv2-validate-candidates",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_validator.py",
+        "sha256": "d0f3651c31e3673d421d48616a28862697eeb6a31edcec9936e2d180e090dc70",
+        "wi1_recorded_sha256": "a232ffba83fc61a917fb89ce964643051becc1d317cae4e9b199a51fc3567412",
+        "wi1_recorded_state": "superseded_by_current_scoped_bytes"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_core.py",
+        "sha256": "418327da731e3588b10382305a714aead03d49c721429f152f63ddd8f01a4d35",
+        "wi1_recorded_sha256": "0f18402d1c8761d6df68fd62f443bcc274feebd4e6aded35c9823599211d42a8",
+        "wi1_recorded_state": "superseded_by_current_scoped_bytes"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/artifact_keys.py",
+        "sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d",
+        "wi1_recorded_sha256": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+        "sha256": "966a6e3af95133662cc266da2e05a8c73ff6836a4ab1057383f538dfdf36e14f",
+        "wi1_recorded_sha256": "966a6e3af95133662cc266da2e05a8c73ff6836a4ab1057383f538dfdf36e14f",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+        "sha256": "590ecffcc32694d1c1d71dfc03b5f829851f31f35b46fd3fc77ff1af0c92e5f7",
+        "wi1_recorded_sha256": "590ecffcc32694d1c1d71dfc03b5f829851f31f35b46fd3fc77ff1af0c92e5f7",
+        "wi1_recorded_state": "matches_current"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+        "sha256": "0d2c131f81eb304cc002fb7c97838e47aed995a8204f337dc5a6b911a33382d9",
+        "wi1_recorded_sha256": "0d2c131f81eb304cc002fb7c97838e47aed995a8204f337dc5a6b911a33382d9",
+        "wi1_recorded_state": "matches_current"
+      }
+    ],
+    "scoped_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "stderr": {
+      "byte_length": 312,
+      "sha256": "eca0bc610fdf8f05d4ec28cc7774ddbbc39ba92e5cdcd20d7012abe82f9630f7",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 2289,
+      "sha256": "a6c3797fb29680ad48b5e25962b888e711425b6889932152f504f980b97d1ba8",
+      "text": "{\"credit_emitted\":false,\"digest_graph\":{\"edges\":[],\"nodes\":0},\"direction_errors\":[],\"documents\":[{\"artifact_key\":\"v29-foundation-baseline-v2-manifest-candidate\",\"credit_emitted\":false,\"details\":{},\"errors\":[],\"path\":\"v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json\",\"schema_id\":\"v29-fv2-baseline-manifest-v1\",\"valid\":true},{\"artifact_key\":\"g1r-mechanism-acceptance-input-candidate\",\"credit_emitted\":false,\"details\":{\"acceptance_aggregate\":{\"aggregate_input_state\":\"not_proven\",\"blocking_unresolved_items\":4,\"closed_non_file_entries\":0,\"missing_current_regression_entries\":2,\"non_file_entries\":2}},\"errors\":[],\"path\":\"v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json\",\"schema_id\":\"v29-fv2-g1r-mechanism-acceptance-input-v1\",\"valid\":true},{\"artifact_key\":\"foundation-v2-recomputable-evidence-index-candidate\",\"credit_emitted\":false,\"details\":{\"recomputed_artifact_digests\":{\"docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md\":\"18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c\",\"docs/reviews/v29-g1-conformance.md#section10-schema-text\":\"0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246\",\"docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md#canonical-section\":\"a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460\",\"v29/README.md\":\"61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2\",\"v29/g1_vector_runner.py\":\"d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593\",\"v29/migrations.py\":\"af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607\",\"v29/migrations.py#0005_runtime_projection\":\"b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440\",\"v29/tests/test_contracts.py\":\"71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa\",\"v29/tests/test_g1_vector_runner.py\":\"abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9\",\"v29/tests/test_session.py\":\"d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320\"},\"state_counts\":{\"missing\":3,\"not_attempted\":0,\"stale\":1,\"unrecomputable\":1}},\"errors\":[],\"path\":\"v29/validation/candidate/recomputable-evidence-index.skeleton.json\",\"schema_id\":\"v29-fv2-recomputable-evidence-index-v1\",\"valid\":true}],\"schema_family_failures\":[],\"schema_family_valid\":true,\"valid\":true}\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical ordinary-regression result digest under v29.foundation-v2.ordinary-regression-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "b1d0636449fc22fde7c4548ac848bb1617c610a834641742c2d3f9a64230e817"
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external editable pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "ordinary disposable-scratch regression evidence is not B2/MIG-DRYRUN retry evidence and not final-candidate migration mechanism revalidation"
+  ],
+  "evidence_class": "static_validation",
+  "evidence_id": "c2-regression-fv2-validate-candidates",
+  "input_binding": {
+    "input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "input_bundle_rule_id": "fv2-input-bundle-c2-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "2fde07a710266cb063c2fc302ace1457d894018b421feb15d8e8e41e2d7a282d",
+    "post_run_worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4",
+    "scope_id": "fv2-candidate-worktree-scope-c2-r1",
+    "worktree_digest": "054d556512de6ab7f0de984b5d78fa0243d1034d332c1119e97f4d2b720d8bf4"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ],
+  "runner_inventory": {
+    "path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+    "sha256": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a"
+  },
+  "runner_limitations": "valid:true means structural skeleton validity only and does not contradict aggregate_input_state not_proven"
+}

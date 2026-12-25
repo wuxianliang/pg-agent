@@ -1,0 +1,521 @@
+{
+  "artifact_status": "c5_wi2_input_bundle_identity",
+  "credit_emitted": false,
+  "file_row_count": 99,
+  "identity": {
+    "file_rows": [
+      {
+        "digest": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d",
+        "logical_input_path": ".python-version",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "cddc0a19cae86710251ce0515656f3c81ae89cff47482ac13132ed898ef4a48b",
+        "logical_input_path": "docs/designs/v29-authority-matrix.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "4080541eb9d8e27ca522070d54c08f8dc1290bd797ac603fe2e41251161638e6",
+        "logical_input_path": "docs/designs/v29-exec-seam-v1.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41",
+        "logical_input_path": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca",
+        "logical_input_path": "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "b27175ed665dbfc5fd54ca1c37c69d1cdb50b2cbe16c8333acdd694825f799ea",
+        "logical_input_path": "docs/designs/v29-g0/sql/0001_cordis_base.sql",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d",
+        "logical_input_path": "docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "e2856474f9f6414e9f51c955d52bea3c30255873e6e3df152f7b646cdd67fad4",
+        "logical_input_path": "docs/designs/v29-g0/sql/0003_exec_base.sql",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab",
+        "logical_input_path": "docs/designs/v29-g0/sql/0004_exec_runtime.sql",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c",
+        "logical_input_path": "docs/designs/v29-g0/sql/0005_runtime_projection.sql",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
+        "logical_input_path": "docs/designs/v29-g0/sql/0006_wasm.sql",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b",
+        "logical_input_path": "docs/designs/v29-g0/sql/README.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b",
+        "logical_input_path": "docs/designs/v29-g0/sql/security_definer_api.sql",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "ad9210011415d7ab76b59cb12b2f4fc962ece08acdd64a1fa26e48b7030556ce",
+        "logical_input_path": "docs/designs/v29-g0/validate_g0_artifacts.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8eb50d0ad8c7c6",
+        "logical_input_path": "docs/designs/v29-g0/validation-summary.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd",
+        "logical_input_path": "docs/designs/v29-g0/vectors/README.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c",
+        "logical_input_path": "docs/designs/v29-g0/vectors/am.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+        "logical_input_path": "docs/designs/v29-g0/vectors/es.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080",
+        "logical_input_path": "docs/designs/v29-g0/vectors/manifest.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+        "logical_input_path": "docs/designs/v29-g0/vectors/oa.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2",
+        "logical_input_path": "docs/designs/v29-g0/vectors/rr.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded",
+        "logical_input_path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634",
+        "logical_input_path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e",
+        "logical_input_path": "docs/designs/v29-g0/vectors/tm.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "9421ad748bbba759dd75fa69a18db73f48ebe4b529efb5176c74a703c9f6dd83",
+        "logical_input_path": "docs/designs/v29-obligation-api-v1.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "ae0fb1def5e93bc7bf63527976c5354f73abc6996726f241137c0483495a51bb",
+        "logical_input_path": "docs/designs/v29-retention-restore.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "56f6bd9ff1b23ccc93f72b52f26cdc67be5e448322351333480863c83e10e228",
+        "logical_input_path": "docs/designs/v29-threat-model.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "247c859996ef2e96c51e7b3154137edd29d28eb2be88585ae79062994b991184",
+        "logical_input_path": "docs/plans/v29-g0-g1-foundation-baseline-decision-2026-12-15.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c",
+        "logical_input_path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "9b99e857cc00ba0e258cc41c79240d3852d40b48c89c1f58b9043b8c03c4565c",
+        "logical_input_path": "docs/reviews/v29-fv2-candidate-packaging-session-c2-report-2026-12-17.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994",
+        "logical_input_path": "docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
+        "logical_input_path": "docs/reviews/v29-g0-conformance.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "2b8d3564fa6122be200df0aac2034324132cf37eb9f7783e1bc9ce53554ceabe",
+        "logical_input_path": "docs/reviews/v29-g0-deviation-ledger.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc",
+        "logical_input_path": "docs/reviews/v29-g0-reference-freeze.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "91c201990467ed13dde06ef9f639229837d634642978eebbf96d7a858b8bbb48",
+        "logical_input_path": "docs/reviews/v29-g0-signoff-package.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "7b2061cc7448780b4074121a831a1541daf0a25b941671a06c4f816f1f0a7c76",
+        "logical_input_path": "docs/reviews/v29-g1-conformance.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "57ed8076cd011f8fe18515cd47aa7315d888198f4ecaad0f681a34c690bb3d1e",
+        "logical_input_path": "docs/reviews/v29-g1-r-conformance-matrix.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "5c120d715c66d639b63eb226b6f91e989da02ed3f76a5e637398e5deda78e858",
+        "logical_input_path": "docs/reviews/v29-g1-r-conformance.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "0ad0fd618f67eeb9e40e75efc0e47d79715933c640f3468359d9f05d53d5dcd3",
+        "logical_input_path": "docs/reviews/v29-g1-r-deviation-ledger.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9",
+        "logical_input_path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "36299d128129b62699695f440b02f56978ac6343aa10afbe18562e63e979f023",
+        "logical_input_path": "docs/reviews/v29-reference-asset-map.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "096b0ed50aab6b506a3035dee89c035d2e49b206c71a835c37489fbc36ea3e03",
+        "logical_input_path": "pyproject.toml",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "12659559e6c275ee642be9fb93585556537a5529b2cbf68850db99a48ec942e9",
+        "logical_input_path": "uv.lock",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "3f81430fe814e10dbab464c891c74291b04b10146715eb7fde9881be74bc5f90",
+        "logical_input_path": "v29/README.md",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "27af30557e8cedb74ac0ffb7e4348c8a885cf57f174228bcb71ddc6c546ba157",
+        "logical_input_path": "v29/__init__.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "b4103ec076280faa416c3880a8ca9ef5de27f2cb4ba0b8236de57409e4e8ba88",
+        "logical_input_path": "v29/contracts/__init__.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "fed0ec5e2e0ff74898f65ab276ef4e2459594cf2fb72110eaef8736e8e736cfa",
+        "logical_input_path": "v29/contracts/envelope.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "917df98cb153df321761385bed1afba5f94cc92cd6e923a085c8a9a154447b25",
+        "logical_input_path": "v29/contracts/errors.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "64648a124bfb7aed0cd48d0fde74cbfeec4987d113c47c1005e1c965eb257133",
+        "logical_input_path": "v29/contracts/identity.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "60586239729e794e66964d63f4ee2e1d009f7f2b042b86645b11fcdb2b731b18",
+        "logical_input_path": "v29/cordis/__init__.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "c74ecd212974ea914a7ad3d0aa0994d225ad08cc6dd09ae30cbee78c6ac04517",
+        "logical_input_path": "v29/cordis/migrations.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "7e8ca6810322d642081ab1c14c8978a33b48a505632ae075d7197a470b091b0a",
+        "logical_input_path": "v29/cordis/ports.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "3257e13595393073c349b6e4e9c65e1ee196d80ef1448041f98a3abcabae097c",
+        "logical_input_path": "v29/cordis/schema_v1.sql",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "56840194b3e2b19ba26dd2be012405c4f2bac69e86df3b913ffbb62507e903a4",
+        "logical_input_path": "v29/correction_g1_default_acl.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "98d2a0751b816b47ff7c55d375257dcb52a8209b1fa8b09943fdead888817fab",
+        "logical_input_path": "v29/environment_policy.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "a21d2520dccfc65f2c02474beeda74e4a291e961d08edb5552dcbb815733234a",
+        "logical_input_path": "v29/exec/__init__.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "837518859b2d46f2dc9dfc892b548f492eb60bf3af5eb3faa685774ec4503e44",
+        "logical_input_path": "v29/exec/migrations.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "4260951ecb6b6f1d556405ee4cee23c7028172c4df52a06b025bfaf6f8e91d54",
+        "logical_input_path": "v29/exec/obligation.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "f6597ab1a4a6ff74ab68d520ff89726f7603d2a7f70f5a913f0d90b631d1f420",
+        "logical_input_path": "v29/exec/seam.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593",
+        "logical_input_path": "v29/g1_vector_runner.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "d7822cfbf9a9b6673ac483f645d1222dddfa3ad414445f5f2e7701c62dc6e9fe",
+        "logical_input_path": "v29/migrations.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "b8f93ce3fd418dc04e9a6d050e1901255936902761cf6f6c856dd8244828d6cb",
+        "logical_input_path": "v29/runtime/__init__.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "291290d8b1b63e047c293158ce9a058a100fe3aac60c2d47b986bbbedc37d6b5",
+        "logical_input_path": "v29/runtime/gateway.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "62ace80d5d00ff358a97404f02da164216d289021ca1c8084c920aa568e8cadc",
+        "logical_input_path": "v29/runtime/session.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "7dbb1924449ba7ef7faa95add7d1a335ad78549665e1458383c7111a8873f4ac",
+        "logical_input_path": "v29/runtime/worker.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "bf0dbe5dfbcd2d54c72a9dbb708c6e31910da6f159668c1583f027a3e30396b1",
+        "logical_input_path": "v29/tests/fv2_final_migration_revalidation_harness.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "b7372847b50832fbb12c120a587f49e25e7147f3ca319a93c45ff5260fa8f140",
+        "logical_input_path": "v29/tests/test_contracts.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "620ec9e096b1d739c32f99fd2b6398b2598bd346317571598ad134ea44237910",
+        "logical_input_path": "v29/tests/test_forward_correction.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "51ac02677b24f52854fd4088c6bd1ed86defbb331f387c1837e13d5a9849926d",
+        "logical_input_path": "v29/tests/test_fv2_validation.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9",
+        "logical_input_path": "v29/tests/test_g1_vector_runner.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "0da86db7b99fa45de07a24d7e966d989e60f2dafab212700616736f296d43153",
+        "logical_input_path": "v29/tests/test_seam.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320",
+        "logical_input_path": "v29/tests/test_session.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "e0476a0906187a11357f15a9486ebf78dc1e3e905da436b9e2d6ae29ef9bb312",
+        "logical_input_path": "v29/validation/__init__.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d",
+        "logical_input_path": "v29/validation/artifact_keys.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "152e4d4c87c25a5e14923bf289a425b1263152f0608606eaf179673c3452d3c4",
+        "logical_input_path": "v29/validation/candidate/c2-input-inventory.r1.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "862e1efba231b396f78a2b4445510c369de762eed0545b0d2ad3e5e7f152ae3a",
+        "logical_input_path": "v29/validation/candidate/c2-runner-interface-inventory.r1.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "73de43195ad0192c9bdcb6436fa0ba59a5fb71610b1fb3ccf68d0d3a83c8f3ec",
+        "logical_input_path": "v29/validation/candidate/c3-input-inventory.r1.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "36e63795a98065e3eb1a8a944e9dac7d919bc4e717e45abd46713cead9aa4bc3",
+        "logical_input_path": "v29/validation/candidate/c3-scope-matrix-row-inventory.r1.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "c6eb132285846caf6c04fdfb31bbbb3e65bf8f08d8132a5f79bfb4ee320584ef",
+        "logical_input_path": "v29/validation/candidate/c4-migration-revalidation-preconditions.c4-r2.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "a063f9b61d43207201f9b42a0196a9374d4e328aa1a4afb4eb3923ac05c624de",
+        "logical_input_path": "v29/validation/candidate/c4-vector-receipt-coverage-decision-inventory.c4-r1.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "a58ea7a6c4b2ca649d7fb34fffe2ab1984c3de96e4d0518203448e64eeefc192",
+        "logical_input_path": "v29/validation/candidate/c4-wi1-correction-design.c4-r2.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "23e16248a37de74c72cd1e402a0b632c138f9810c0c49fa36953e7529535c0a6",
+        "logical_input_path": "v29/validation/candidate/c5-migration-revalidation-preconditions.c5-r1.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "9266e2cfd8e671e290255b910a261c62335a4901aa386a18758aeafdc553aa70",
+        "logical_input_path": "v29/validation/candidate/c5-vector-receipt-coverage-decision-inventory.c5-r1.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "6bb270d1203cd01458a4a3e9d14546fe32ddbf8695363bb73bfe76826e9c4f56",
+        "logical_input_path": "v29/validation/candidate/c5-wi1-correction-design.c5-r1.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "966a6e3af95133662cc266da2e05a8c73ff6836a4ab1057383f538dfdf36e14f",
+        "logical_input_path": "v29/validation/candidate/foundation-v2-candidate-manifest.skeleton.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "590ecffcc32694d1c1d71dfc03b5f829851f31f35b46fd3fc77ff1af0c92e5f7",
+        "logical_input_path": "v29/validation/candidate/g1r-mechanism-acceptance-input.skeleton.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "0d2c131f81eb304cc002fb7c97838e47aed995a8204f337dc5a6b911a33382d9",
+        "logical_input_path": "v29/validation/candidate/recomputable-evidence-index.skeleton.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "1e9ae5105393c25ca7c53fcab105c74f78a80721654ba735fa8c5764273d46eb",
+        "logical_input_path": "v29/validation/fv2_core.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "78d7abcb7531b37153629b92964e11973d174fe3c5630de8bce3e2de21142c9a",
+        "logical_input_path": "v29/validation/fv2_validator.py",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05",
+        "logical_input_path": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54",
+        "logical_input_path": "v29/validation/schemas/fv2-common-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97",
+        "logical_input_path": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "0e89813b88c1817cac1dde3d35d0f0f9ecc72500a3e30a607540095fe91b4314",
+        "logical_input_path": "v29/validation/schemas/fv2-final-migration-revalidation-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "9d8f3938a8f5e81a4ba1dfddc28eae575e3d2279197cce48152b6440a6b8f01f",
+        "logical_input_path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "2c8b72ae21ab5a4a15cfe6ac520bf889fbfb2361df7eb6fee06b5e8279286732",
+        "logical_input_path": "v29/validation/schemas/fv2-historical-lineage-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "353d8c04807551b989efb30056162945a9c99c1a8b9172a4955cc2d618c321ca",
+        "logical_input_path": "v29/validation/schemas/fv2-owner-signoff-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed",
+        "logical_input_path": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "a3e0dad6c48ed98600762ad0dc6613d29ed30612f3935c90f01be381ea96fdb1",
+        "logical_input_path": "v29/validation/schemas/fv2-supersession-index-entry-v1.schema.json",
+        "mode": "tracked_blob"
+      },
+      {
+        "digest": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6",
+        "logical_input_path": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+        "mode": "tracked_blob"
+      }
+    ],
+    "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+    "omitted_capability_facts": [],
+    "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+    "scoped_worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d",
+    "v": 1
+  },
+  "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+  "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+  "non_claims": [
+    "not final migration execution evidence",
+    "not gate credit",
+    "not vector/receipt/coverage closure"
+  ],
+  "path_count": 99,
+  "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+  "v": 1,
+  "validator_implementation_digest": "57a9f31c2347795e299e23bf98b78ab356dabea346a4181ddf9c18107cd52179",
+  "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+}

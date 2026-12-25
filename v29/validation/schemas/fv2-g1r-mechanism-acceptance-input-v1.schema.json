@@ -1,0 +1,355 @@
+{
+  "$id": "https://pg-agent.local/v29/validation/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "This package is an input to a future foundation-v2 decision artifact. It is not a G1-R gate pass, not foundation-v2 signoff, and not G2+ credit. All `https://pg-agent.local/...` `$id` values are non-resolvable opaque identifiers: validators must construct an explicit local in-memory schema registry/mapping for exactly the repository schema files, must never perform remote `$id` resolution or network access, and must fail closed when a reference is absent from that local registry.",
+  "properties": {
+    "accepted_deviations": {
+      "items": {
+        "$ref": "fv2-common-v1.schema.json#/$defs/exclusion"
+      },
+      "type": "array"
+    },
+    "artifact_status": {
+      "enum": [
+        "skeleton_non_evidence",
+        "candidate_input",
+        "final_candidate_input",
+        "historical_input"
+      ]
+    },
+    "domain": {
+      "const": "v29.foundation-v2.g1r-acceptance.v1"
+    },
+    "exclusions": {
+      "items": {
+        "$ref": "fv2-common-v1.schema.json#/$defs/exclusion"
+      },
+      "type": "array"
+    },
+    "final_migration_revalidation": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "artifact_path": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "binding_state": {
+          "enum": [
+            "bound",
+            "not_attempted",
+            "not_proven"
+          ]
+        },
+        "credit": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/credit"
+        },
+        "evidence_class": {
+          "const": "mechanism_evidence"
+        },
+        "schema_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "schema_path": {
+          "const": "v29/validation/schemas/fv2-final-migration-revalidation-v1.schema.json"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "artifact_digest",
+        "schema_path",
+        "schema_digest",
+        "binding_state",
+        "evidence_class",
+        "credit"
+      ],
+      "type": "object"
+    },
+    "g1r_input": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/source_identity"
+    },
+    "mig_dryrun": {
+      "additionalProperties": false,
+      "properties": {
+        "clusters_created": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "clusters_destroyed": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "credit": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/credit"
+        },
+        "evidence_class": {
+          "const": "mechanism_evidence"
+        },
+        "exact_input_only": {
+          "const": true
+        },
+        "harness_availability": {
+          "enum": [
+            "in_tree",
+            "bytes_not_in_tree",
+            "unknown"
+          ]
+        },
+        "harness_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "negative_cases": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "overall_conclusion": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_run",
+            "not_proven"
+          ]
+        },
+        "positive_cases": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "public_report_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "public_report_path": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "raw_evidence_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "requires_final_candidate_revalidation": {
+          "const": true
+        },
+        "scratch_root_removed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "evidence_class",
+        "credit",
+        "public_report_path",
+        "public_report_digest",
+        "raw_evidence_digest",
+        "harness_digest",
+        "harness_availability",
+        "overall_conclusion",
+        "positive_cases",
+        "negative_cases",
+        "clusters_created",
+        "clusters_destroyed",
+        "scratch_root_removed",
+        "exact_input_only",
+        "requires_final_candidate_revalidation"
+      ],
+      "type": "object"
+    },
+    "non_file_artifact_key_evidence": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_digest": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+          },
+          "artifact_key": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "closure_status": {
+            "enum": [
+              "closed",
+              "partial",
+              "missing",
+              "not_attempted"
+            ]
+          },
+          "evidence_digest": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+          },
+          "key_type": {
+            "enum": [
+              "embedded_step",
+              "delimited_section"
+            ]
+          },
+          "recompute_source": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "required_negative_cases": {
+            "items": {
+              "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "artifact_key",
+          "key_type",
+          "recompute_source",
+          "artifact_digest",
+          "required_negative_cases",
+          "evidence_digest",
+          "closure_status"
+        ],
+        "type": "object"
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "ordinary_regression_evidence": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_digest": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+          },
+          "availability": {
+            "enum": [
+              "fixed_historical",
+              "fixed_current",
+              "missing_current",
+              "planned",
+              "unrecomputable"
+            ]
+          },
+          "command": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/argv"
+          },
+          "credit": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/credit"
+          },
+          "evidence_class": {
+            "enum": [
+              "historical_regression",
+              "current_regression",
+              "mechanism_evidence",
+              "static_validation",
+              "candidate_evidence"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "ref_id": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          }
+        },
+        "required": [
+          "ref_id",
+          "command",
+          "evidence_class",
+          "credit",
+          "artifact_digest",
+          "availability"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "package_digest": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+    },
+    "package_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "schema_id": {
+      "const": "v29-fv2-g1r-mechanism-acceptance-input-v1"
+    },
+    "scope_matrix": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "decision_recorded_snapshot_file_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "snapshot_file_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "snapshot_path": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        }
+      },
+      "required": [
+        "canonical_digest",
+        "snapshot_path",
+        "snapshot_file_digest",
+        "decision_recorded_snapshot_file_digest"
+      ],
+      "type": "object"
+    },
+    "statements": {
+      "additionalProperties": false,
+      "properties": {
+        "not_current_gate_credit": {
+          "const": true
+        },
+        "not_foundation_v2_signoff": {
+          "const": true
+        },
+        "not_g1r_gate_pass": {
+          "const": true
+        },
+        "not_g2_plus_credit": {
+          "const": true
+        }
+      },
+      "required": [
+        "not_g1r_gate_pass",
+        "not_g2_plus_credit",
+        "not_foundation_v2_signoff",
+        "not_current_gate_credit"
+      ],
+      "type": "object"
+    },
+    "unresolved_items": {
+      "items": {
+        "$ref": "fv2-common-v1.schema.json#/$defs/unresolved_item"
+      },
+      "type": "array"
+    },
+    "v": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "package_id",
+    "artifact_status",
+    "g1r_input",
+    "scope_matrix",
+    "mig_dryrun",
+    "ordinary_regression_evidence",
+    "non_file_artifact_key_evidence",
+    "exclusions",
+    "statements",
+    "accepted_deviations",
+    "unresolved_items",
+    "package_digest"
+  ],
+  "title": "g1r_mechanism_acceptance input package",
+  "type": "object"
+}

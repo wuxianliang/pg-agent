@@ -1,0 +1,256 @@
+{
+  "$id": "https://pg-agent.local/v29/validation/fv2-evidence-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The evidence digest is SHA-256 over ASCII domain, NUL, and canonical JSON of the document without evidence_digest. Manual validators enforce evidence_class/credit consistency and fail closed on wrong schema/domain/profile/credit class. All `https://pg-agent.local/...` `$id` values are non-resolvable opaque identifiers: validators must construct an explicit local in-memory schema registry/mapping for exactly the repository schema files, must never perform remote `$id` resolution or network access, and must fail closed when a reference is absent from that local registry.",
+  "properties": {
+    "artifact_bindings": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_key": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "digest": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+          },
+          "key_type": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/artifact_key_type"
+          }
+        },
+        "required": [
+          "artifact_key",
+          "key_type",
+          "digest"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "artifact_kind": {
+      "enum": [
+        "receipt",
+        "coverage"
+      ]
+    },
+    "artifact_status": {
+      "enum": [
+        "skeleton_non_evidence",
+        "candidate_evidence",
+        "final_candidate_evidence",
+        "historical_evidence"
+      ]
+    },
+    "credit": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/credit"
+    },
+    "domain": {
+      "const": "v29.foundation-v2.evidence.v1"
+    },
+    "evidence_class": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/evidence_class"
+    },
+    "evidence_digest": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+    },
+    "evidence_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "harness_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "enum": [
+            "in_tree",
+            "bytes_not_in_tree",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "implementation_status": {
+          "enum": [
+            "planned_not_implemented",
+            "implemented",
+            "historical",
+            "not_applicable"
+          ]
+        },
+        "runner_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "runner_id",
+        "implementation_status",
+        "digest",
+        "availability"
+      ],
+      "type": "object"
+    },
+    "input_identity": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/source_identity"
+    },
+    "manifest_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_id": {
+          "pattern": "^v29-foundation-baseline-v[0-9]+$",
+          "type": "string"
+        },
+        "manifest_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "manifest_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        }
+      },
+      "required": [
+        "baseline_id",
+        "manifest_id",
+        "manifest_digest"
+      ],
+      "type": "object"
+    },
+    "payload": {
+      "description": "Profile-specific receipt or coverage payload. Cross-field closure and the final vector partition are manual-validator responsibilities and are not frozen by this skeleton schema.",
+      "type": "object"
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "result": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_limits": {
+          "items": {
+            "enum": [
+              "not_owner_signoff",
+              "not_gate_pass",
+              "not_foundation_v2_credit",
+              "not_g2_plus_credit",
+              "exact_input_only",
+              "historical_only",
+              "requires_final_candidate_revalidation",
+              "no_managed_or_production_target"
+            ]
+          },
+          "type": "array"
+        },
+        "counts": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_run",
+            "not_proven",
+            "mixed",
+            "partial",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "verdict",
+        "counts",
+        "claim_limits"
+      ],
+      "type": "object"
+    },
+    "run": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/argv"
+        },
+        "database_policy": {
+          "enum": [
+            "none",
+            "disposable_scratch_only",
+            "historical_record",
+            "not_applicable"
+          ]
+        },
+        "finished_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network_policy": {
+          "const": "forbidden"
+        },
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "started_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_class": {
+          "enum": [
+            "static_offline",
+            "disposable_scratch",
+            "historical_record",
+            "not_applicable"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "started_at",
+        "finished_at",
+        "command",
+        "target_class",
+        "network_policy",
+        "database_policy"
+      ],
+      "type": "object"
+    },
+    "schema_id": {
+      "const": "v29-fv2-evidence-v1"
+    },
+    "v": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "artifact_kind",
+    "artifact_status",
+    "evidence_id",
+    "manifest_ref",
+    "evidence_class",
+    "credit",
+    "run",
+    "input_identity",
+    "harness_identity",
+    "result",
+    "artifact_bindings",
+    "payload",
+    "evidence_digest"
+  ],
+  "title": "foundation-v2 receipt/coverage evidence profile",
+  "type": "object"
+}

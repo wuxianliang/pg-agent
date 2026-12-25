@@ -1,0 +1,345 @@
+{
+  "$id": "https://pg-agent.local/v29/validation/fv2-recomputable-evidence-index-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A pre-signoff recomputation index. It must not reference signoff or supersession artifacts; those downstream references would create a digest cycle. All `https://pg-agent.local/...` `$id` values are non-resolvable opaque identifiers: validators must construct an explicit local in-memory schema registry/mapping for exactly the repository schema files, must never perform remote `$id` resolution or network access, and must fail closed when a reference is absent from that local registry.",
+  "properties": {
+    "artifact_bindings": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_key": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "binding_state": {
+            "enum": [
+              "current",
+              "stale",
+              "missing",
+              "unrecomputable",
+              "not_attempted"
+            ]
+          },
+          "current_digest": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+          },
+          "expected_digest": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+          },
+          "key_type": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/artifact_key_type"
+          },
+          "note": {
+            "type": "string"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recompute_rule": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+              },
+              "rule": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+              }
+            },
+            "required": [
+              "kind",
+              "rule"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "artifact_key",
+          "key_type",
+          "expected_digest",
+          "current_digest",
+          "binding_state",
+          "recompute_rule"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "artifact_status": {
+      "enum": [
+        "skeleton_non_evidence",
+        "candidate",
+        "final_candidate",
+        "historical"
+      ]
+    },
+    "domain": {
+      "const": "v29.foundation-v2.evidence-index.v1"
+    },
+    "downstream_references_allowed": {
+      "const": false
+    },
+    "evidence_entries": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_refs": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "digest": {
+                  "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+                },
+                "name": {
+                  "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "digest"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "credit": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/credit"
+          },
+          "evidence_class": {
+            "enum": [
+              "historical_regression",
+              "current_regression",
+              "mechanism_evidence",
+              "static_validation",
+              "candidate_evidence"
+            ]
+          },
+          "evidence_id": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "harness_identity": {
+            "additionalProperties": false,
+            "properties": {
+              "availability": {
+                "enum": [
+                  "in_tree",
+                  "bytes_not_in_tree",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "digest": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+              },
+              "harness_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "harness_id",
+              "digest",
+              "availability"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+            },
+            "type": "array"
+          },
+          "recomputability_state": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/recomputability_state"
+          },
+          "recompute": {
+            "additionalProperties": false,
+            "properties": {
+              "commands": {
+                "items": {
+                  "$ref": "fv2-common-v1.schema.json#/$defs/argv"
+                },
+                "type": "array"
+              },
+              "database_policy": {
+                "enum": [
+                  "none",
+                  "disposable_scratch_only",
+                  "forbidden"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "command",
+                  "rule",
+                  "none"
+                ]
+              },
+              "network_policy": {
+                "const": "forbidden"
+              },
+              "rules": {
+                "items": {
+                  "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "commands",
+              "rules",
+              "network_policy",
+              "database_policy"
+            ],
+            "type": "object"
+          },
+          "result_binding": {
+            "additionalProperties": false,
+            "properties": {
+              "digest": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+              },
+              "exit_code": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "verdict": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not_run",
+                  "not_proven",
+                  "mixed",
+                  "partial",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "verdict",
+              "digest",
+              "exit_code"
+            ],
+            "type": "object"
+          },
+          "test_identity": {
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/argv"
+              },
+              "test_id": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+              },
+              "working_directory": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+              }
+            },
+            "required": [
+              "test_id",
+              "command",
+              "working_directory"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "evidence_class",
+          "credit",
+          "artifact_refs",
+          "harness_identity",
+          "test_identity",
+          "recompute",
+          "result_binding",
+          "recomputability_state",
+          "limitations"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "index_digest": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+    },
+    "index_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "schema_id": {
+      "const": "v29-fv2-recomputable-evidence-index-v1"
+    },
+    "stale_missing_unrecomputable_summary": {
+      "additionalProperties": false,
+      "properties": {
+        "missing": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_attempted": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stale": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unrecomputable": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "stale",
+        "missing",
+        "unrecomputable",
+        "not_attempted"
+      ],
+      "type": "object"
+    },
+    "subject_identity": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/source_identity"
+    },
+    "v": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "index_id",
+    "artifact_status",
+    "subject_identity",
+    "artifact_bindings",
+    "evidence_entries",
+    "stale_missing_unrecomputable_summary",
+    "downstream_references_allowed",
+    "index_digest"
+  ],
+  "title": "foundation-v2 recomputable evidence index",
+  "type": "object"
+}

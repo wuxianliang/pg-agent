@@ -1,0 +1,1813 @@
+{
+  "artifact_bindings": [
+    {
+      "artifact_key": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7bfa3e949298a085c91a2c661692697821d3430dd1e2583c57840245361c5d41"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "docs/designs/v29-g0/foundation-v2-candidate-artifact-schemas-2026-12-16.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "34d59efd0d09b68a9116266ac5bea216dcf48b7e8ffe5d8e6ced67509967fcca"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "docs/designs/v29-g0/foundation-v2-input-bundle-digest-rules-2026-12-17.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b643185c030606cd48a218603d4783a9c1508d81b0a45a25505e6fa80ae5c994"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "docs/reviews/v29-fv2-candidate-prep-session-c1-report-2026-12-16.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1-conformance.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7b2061cc7448780b4074121a831a1541daf0a25b941671a06c4f816f1f0a7c76"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "7b2061cc7448780b4074121a831a1541daf0a25b941671a06c4f816f1f0a7c76"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "docs/reviews/v29-g1-conformance.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/g1_vector_runner.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/g1_vector_runner.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/migrations.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "af16f8b0af90e5bdc293581b7b6092a0622c1cbb72e75334906436ff502d0607"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/migrations.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/test_contracts.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/tests/test_contracts.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/test_fv2_validation.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3a4db1e4e19e6d055de3ff682f1365a02118d2ce6fbec999957090e515ca8a29"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3a4db1e4e19e6d055de3ff682f1365a02118d2ce6fbec999957090e515ca8a29"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/tests/test_fv2_validation.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/test_g1_vector_runner.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/tests/test_g1_vector_runner.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/test_session.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/tests/test_session.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/tests/fv2_final_migration_revalidation_harness.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "2474c5aca5863c93f5fe2c6cfbefbafe43b50ef94140aea55f50a8b92365ae1f"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "2474c5aca5863c93f5fe2c6cfbefbafe43b50ef94140aea55f50a8b92365ae1f"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/tests/fv2_final_migration_revalidation_harness.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/artifact_keys.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "3924dfc87079769aa1fcca73cd188c34d02afba6b46165954c3b4cc3e2ff322d"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/artifact_keys.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/fv2_core.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d8de675ad059c1564aaac6d8fbaf01660187d6c0e50e40a68f19ba2dc31f828f"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d8de675ad059c1564aaac6d8fbaf01660187d6c0e50e40a68f19ba2dc31f828f"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/fv2_core.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/fv2_validator.py",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b7f4e37870242ee99d5c5527b294673b2a7cee5fd1d0465b19e8745441db00ba"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b7f4e37870242ee99d5c5527b294673b2a7cee5fd1d0465b19e8745441db00ba"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/fv2_validator.py",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "e00678eb408ed6eaac1ee8c4d0a30b85a7066ca7f76e20503b4808858a11de05"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-baseline-manifest-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "210e5308d70ceca5c1107385adb6efc70ba8ba7f3e3f73e3918634c2cf4b8f54"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-common-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "c849906e0f21f98665d6b49e4b5a26114dd46209057595dc9526e7fe19fc3f97"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-evidence-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "90bde3d12d4f97548b4c6bee6fca43b7912ec67206552f025b6ea55b90f145d3"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "90bde3d12d4f97548b4c6bee6fca43b7912ec67206552f025b6ea55b90f145d3"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-g1r-mechanism-acceptance-input-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-historical-lineage-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "2c8b72ae21ab5a4a15cfe6ac520bf889fbfb2361df7eb6fee06b5e8279286732"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "2c8b72ae21ab5a4a15cfe6ac520bf889fbfb2361df7eb6fee06b5e8279286732"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-historical-lineage-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-owner-signoff-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "353d8c04807551b989efb30056162945a9c99c1a8b9172a4955cc2d618c321ca"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "353d8c04807551b989efb30056162945a9c99c1a8b9172a4955cc2d618c321ca"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-owner-signoff-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "d9d11b4cec1908daf13fe12e5663512ce210667459eae7d359318f72478935ed"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-recomputable-evidence-index-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-supersession-index-entry-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a3e0dad6c48ed98600762ad0dc6613d29ed30612f3935c90f01be381ea96fdb1"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a3e0dad6c48ed98600762ad0dc6613d29ed30612f3935c90f01be381ea96fdb1"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-supersession-index-entry-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "10b4ce17bceb92819b624d2c0a16cc925f31dc7dfe3be407af456210452603a6"
+      },
+      "key_type": "file",
+      "note": "",
+      "path": "v29/validation/schemas/fv2-validation-error-v1.schema.json",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/README.md",
+      "binding_state": "stale",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "current raw file sha256 recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "expected digest bound by c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "stale",
+        "value": "2c6c5b32c76f4712ee2b2a81c0ee2593a36790a87c2bef1c7ddb87cf507853df"
+      },
+      "key_type": "file",
+      "note": "Known recomputability drift: current scoped README bytes are bound; the old C0 input-bundle digest is stale historical provenance only, with no accepted deviation.",
+      "path": "v29/README.md",
+      "recompute_rule": {
+        "kind": "raw_file_sha256",
+        "rule": "sha256 over exact current file bytes"
+      }
+    },
+    {
+      "artifact_key": "v29/migrations.py#0005_runtime_projection",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "embedded_step digest independently recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "embedded_step digest independently recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440"
+      },
+      "key_type": "embedded_step",
+      "path": null,
+      "recompute_rule": {
+        "kind": "embedded_step_digest",
+        "rule": "dedicated embedded-step extraction and frozen-registry digest comparison"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1-conformance.md#section10-schema-text",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "delimited_section digest independently recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "delimited_section digest independently recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246"
+      },
+      "key_type": "delimited_section",
+      "path": "docs/reviews/v29-g1-conformance.md",
+      "recompute_rule": {
+        "kind": "delimited_section_sha256",
+        "rule": "sha256 over exact bytes between singular BEGIN/END markers, excluding marker lines"
+      }
+    },
+    {
+      "artifact_key": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md#canonical-section",
+      "binding_state": "current",
+      "current_digest": {
+        "algorithm": "sha256",
+        "detail": "delimited_section digest independently recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460"
+      },
+      "expected_digest": {
+        "algorithm": "sha256",
+        "detail": "delimited_section digest independently recomputed during c3 WI2-r2 packaging",
+        "kind": "raw_bytes",
+        "status": "fixed",
+        "value": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460"
+      },
+      "key_type": "delimited_section",
+      "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md",
+      "recompute_rule": {
+        "kind": "delimited_section_sha256",
+        "rule": "sha256 over exact bytes between singular BEGIN/END markers, excluding marker lines"
+      }
+    }
+  ],
+  "artifact_status": "candidate",
+  "domain": "v29.foundation-v2.evidence-index.v1",
+  "downstream_references_allowed": false,
+  "evidence_entries": [
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the c3-r2 machine-packaged execution evidence file",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "b67263562747f6639e8cdef1478c8c9e99fbb5aa7129b7ed29da854015e6be6c"
+          },
+          "name": "machine_packaged_execution_evidence_file",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-contracts.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "current_regression",
+      "evidence_id": "c3-ordinary-regression-contracts",
+      "harness_identity": {
+        "availability": "in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the c3-scoped runner or harness source",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "71fc8488cddf28f5674ecb7837881c176b7283fbe03c9efa53ef975439b3c2aa"
+        },
+        "harness_id": "contracts",
+        "path": "v29/tests/test_contracts.py"
+      },
+      "limitations": [
+        "ordinary c3 regression evidence is prerequisite candidate input only; it is not final migration mechanism revalidation, signoff, gate pass, or credit"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [
+          [
+            "uv",
+            "run",
+            "--offline",
+            "--frozen",
+            "python",
+            "v29/tests/test_contracts.py"
+          ]
+        ],
+        "database_policy": "disposable_scratch_only",
+        "kind": "command",
+        "network_policy": "forbidden",
+        "rules": [
+          "Rerunning after the same frozen c3 input produces new execution evidence; compare canonical result and input-binding digests rather than claiming byte replay."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+          "kind": "canonical_domain",
+          "status": "fixed",
+          "value": "b7467a9eb27c961ff62d4347dada02cb9931061fbea735bd344e89184224160d"
+        },
+        "exit_code": 0,
+        "verdict": "pass"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "v29/tests/test_contracts.py"
+        ],
+        "test_id": "contracts",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the c3-r2 machine-packaged execution evidence file",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "ef31641ea3d815a5878079159dcc154a1f3b68443ac747cd690c2b853f4d3031"
+          },
+          "name": "machine_packaged_execution_evidence_file",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-g1-vector-runner.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "none",
+        "scope": "none",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "historical_regression",
+      "evidence_id": "c3-ordinary-regression-g1-vector-runner",
+      "harness_identity": {
+        "availability": "in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the c3-scoped runner or harness source",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9"
+        },
+        "harness_id": "g1-vector-runner",
+        "path": "v29/tests/test_g1_vector_runner.py"
+      },
+      "limitations": [
+        "ordinary c3 regression evidence is prerequisite candidate input only; it is not final migration mechanism revalidation, signoff, gate pass, or credit",
+        "historical G1 vector rerun carries credit none even though the current execution is bound"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [
+          [
+            "uv",
+            "run",
+            "--offline",
+            "--frozen",
+            "python",
+            "v29/tests/test_g1_vector_runner.py"
+          ]
+        ],
+        "database_policy": "none",
+        "kind": "command",
+        "network_policy": "forbidden",
+        "rules": [
+          "Rerunning after the same frozen c3 input produces new execution evidence; compare canonical result and input-binding digests rather than claiming byte replay."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+          "kind": "canonical_domain",
+          "status": "fixed",
+          "value": "96efb9b5adc22119bb02b1cba06c391a4603a70b79adb607466af28379833cd3"
+        },
+        "exit_code": 0,
+        "verdict": "pass"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "v29/tests/test_g1_vector_runner.py"
+        ],
+        "test_id": "g1-vector-runner",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the c3-r2 machine-packaged execution evidence file",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "b9c6d4fcc681d3bf0505c6a2c69eb9d4a221197c678e2b8c404c494326ae9391"
+          },
+          "name": "machine_packaged_execution_evidence_file",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-default.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "current_regression",
+      "evidence_id": "c3-ordinary-regression-session-g1-default",
+      "harness_identity": {
+        "availability": "in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the c3-scoped runner or harness source",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320"
+        },
+        "harness_id": "session-g1-default",
+        "path": "v29/tests/test_session.py"
+      },
+      "limitations": [
+        "ordinary c3 regression evidence is prerequisite candidate input only; it is not final migration mechanism revalidation, signoff, gate pass, or credit"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [
+          [
+            "uv",
+            "run",
+            "--offline",
+            "--frozen",
+            "python",
+            "v29/tests/test_session.py"
+          ]
+        ],
+        "database_policy": "none",
+        "kind": "command",
+        "network_policy": "forbidden",
+        "rules": [
+          "Rerunning after the same frozen c3 input produces new execution evidence; compare canonical result and input-binding digests rather than claiming byte replay."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+          "kind": "canonical_domain",
+          "status": "fixed",
+          "value": "40d29e63d969a8f089ad5ce3b05ed48f4b7e4e46dd7d2596c47f09cf939cfabe"
+        },
+        "exit_code": 0,
+        "verdict": "pass"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "v29/tests/test_session.py"
+        ],
+        "test_id": "session-g1-default",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the c3-r2 machine-packaged execution evidence file",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "f9abced3696f371c0ffd2bafd04437f5d1f2590935e3e4a6037c10a3b4bcfa55"
+          },
+          "name": "machine_packaged_execution_evidence_file",
+          "path": "v29/validation/candidate/c3-ordinary-regression-evidence-session-g1-r-structural.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "current_regression",
+      "evidence_id": "c3-ordinary-regression-session-g1-r-structural",
+      "harness_identity": {
+        "availability": "in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the c3-scoped runner or harness source",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "d39084524720c70e4cca93052d2154562005bd308b4eaeb2d009e783c49bb320"
+        },
+        "harness_id": "session-g1-r-structural",
+        "path": "v29/tests/test_session.py"
+      },
+      "limitations": [
+        "ordinary c3 regression evidence is prerequisite candidate input only; it is not final migration mechanism revalidation, signoff, gate pass, or credit"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [
+          [
+            "uv",
+            "run",
+            "--offline",
+            "--frozen",
+            "python",
+            "v29/tests/test_session.py",
+            "--profile",
+            "g1-r"
+          ]
+        ],
+        "database_policy": "none",
+        "kind": "command",
+        "network_policy": "forbidden",
+        "rules": [
+          "Rerunning after the same frozen c3 input produces new execution evidence; compare canonical result and input-binding digests rather than claiming byte replay."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+          "kind": "canonical_domain",
+          "status": "fixed",
+          "value": "5477df4c7321a79c256eaaa0afbed0d6b813f472b2087eb0f0a10580a5f5ad52"
+        },
+        "exit_code": 0,
+        "verdict": "pass"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "v29/tests/test_session.py",
+          "--profile",
+          "g1-r"
+        ],
+        "test_id": "session-g1-r-structural",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the c3-r2 static-validation evidence file",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "e5469a80552d2ef663b4074e9e1b2cc1a15c38706911874c3626506e0e42ba80"
+          },
+          "name": "machine_packaged_static_validation_evidence_file",
+          "path": "v29/validation/candidate/c3-static-validation-evidence-fv2-validation-regression.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "static_validation",
+      "evidence_id": "c3-static-validation-fv2-validation-regression",
+      "harness_identity": {
+        "availability": "in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the c3-scoped runner or harness source",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "3a4db1e4e19e6d055de3ff682f1365a02118d2ce6fbec999957090e515ca8a29"
+        },
+        "harness_id": "fv2-validation-regression",
+        "path": "v29/tests/test_fv2_validation.py"
+      },
+      "limitations": [
+        "static validation evidence is prerequisite candidate input only and does not prove the final acceptance aggregate"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [
+          [
+            "uv",
+            "run",
+            "--offline",
+            "--frozen",
+            "python",
+            "v29/tests/test_fv2_validation.py"
+          ]
+        ],
+        "database_policy": "none",
+        "kind": "command",
+        "network_policy": "forbidden",
+        "rules": [
+          "Static validation is offline-only and uses the exact frozen c3 input binding; it does not execute migration final mode."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+          "kind": "canonical_domain",
+          "status": "fixed",
+          "value": "401c67e908fefcf43b38b919ca2750026c803159e4d34f9ef27017b1190640ca"
+        },
+        "exit_code": 0,
+        "verdict": "pass"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "v29/tests/test_fv2_validation.py"
+        ],
+        "test_id": "fv2-validation-regression",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the c3-r2 static-validation evidence file",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "f6c35360065f4850de95c1374af925382ac5045ac638ae2cc6468d8ee310fc90"
+          },
+          "name": "machine_packaged_static_validation_evidence_file",
+          "path": "v29/validation/candidate/c3-static-validation-evidence-non-file-keys-scope-matrix.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "static_validation",
+      "evidence_id": "c3-static-validation-non-file-keys-scope-matrix",
+      "harness_identity": {
+        "availability": "in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the c3-scoped runner or harness source",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "b7f4e37870242ee99d5c5527b294673b2a7cee5fd1d0465b19e8745441db00ba"
+        },
+        "harness_id": "non-file-keys-scope-matrix",
+        "path": "v29/validation/fv2_validator.py"
+      },
+      "limitations": [
+        "static validation evidence is prerequisite candidate input only and does not prove the final acceptance aggregate"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [
+          [
+            "uv",
+            "run",
+            "--offline",
+            "--frozen",
+            "python",
+            "-m",
+            "v29.validation.fv2_validator",
+            "check-non-file-keys"
+          ]
+        ],
+        "database_policy": "none",
+        "kind": "command",
+        "network_policy": "forbidden",
+        "rules": [
+          "Static validation is offline-only and uses the exact frozen c3 input binding; it does not execute migration final mode."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+          "kind": "canonical_domain",
+          "status": "fixed",
+          "value": "77ca8b104d984bf3d04822f6ece0118e9aceb05a1ca2fb7c24ce9179d095a236"
+        },
+        "exit_code": 0,
+        "verdict": "pass"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "-m",
+          "v29.validation.fv2_validator",
+          "check-non-file-keys"
+        ],
+        "test_id": "non-file-keys-scope-matrix",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the exact c3 input-bundle assembly artifact",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "8498869f3a582e7d9efaed9f43f86dddea06203034b19425dfc2d9333a9eff6d"
+          },
+          "name": "machine_artifact_file",
+          "path": "v29/validation/candidate/c3-input-bundle.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "c3-input-bundle",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "not applicable; machine artifact is derived from pinned c3 inputs",
+          "kind": "raw_bytes",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null
+      },
+      "limitations": [
+        "machine packaging artifact only; not evidence of final acceptance, signoff, gate pass, or credit"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "rule",
+        "network_policy": "forbidden",
+        "rules": [
+          "Recompute from the pinned c3 input inventory and scoped implementation inputs; generated output bytes are not part of the scoped input digest."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the exact c3 input-bundle assembly artifact",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "8498869f3a582e7d9efaed9f43f86dddea06203034b19425dfc2d9333a9eff6d"
+        },
+        "exit_code": null,
+        "verdict": "not_proven"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "-m",
+          "v29.validation.fv2_validator",
+          "validate-c3-package",
+          "--c3-revision",
+          "r2"
+        ],
+        "test_id": "c3-input-bundle",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the c3 packaging fail-closed negative matrix artifact",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "759f684814c07514547e4ef08c8454a458ee0693109d13247da4b355adafc2e7"
+          },
+          "name": "machine_artifact_file",
+          "path": "v29/validation/candidate/c3-packaging-negative-matrix.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "c3-packaging-negative-matrix",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "not applicable; machine artifact is derived from pinned c3 inputs",
+          "kind": "raw_bytes",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null
+      },
+      "limitations": [
+        "machine packaging artifact only; not evidence of final acceptance, signoff, gate pass, or credit"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "rule",
+        "network_policy": "forbidden",
+        "rules": [
+          "Recompute from the pinned c3 input inventory and scoped implementation inputs; generated output bytes are not part of the scoped input digest."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the c3 packaging fail-closed negative matrix artifact",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "759f684814c07514547e4ef08c8454a458ee0693109d13247da4b355adafc2e7"
+        },
+        "exit_code": null,
+        "verdict": "not_proven"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "-m",
+          "v29.validation.fv2_validator",
+          "validate-c3-package",
+          "--c3-revision",
+          "r2"
+        ],
+        "test_id": "c3-packaging-negative-matrix",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the explicit empty accepted-deviation set artifact",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "30a5b385efbc1114817b43a5109b81ccd77724446408eadc59356351911d7acc"
+          },
+          "name": "machine_artifact_file",
+          "path": "v29/validation/candidate/c3-accepted-deviations.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "c3-accepted-deviations-empty",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "not applicable; machine artifact is derived from pinned c3 inputs",
+          "kind": "raw_bytes",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null
+      },
+      "limitations": [
+        "machine packaging artifact only; not evidence of final acceptance, signoff, gate pass, or credit"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "rule",
+        "network_policy": "forbidden",
+        "rules": [
+          "Recompute from the pinned c3 input inventory and scoped implementation inputs; generated output bytes are not part of the scoped input digest."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the explicit empty accepted-deviation set artifact",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "30a5b385efbc1114817b43a5109b81ccd77724446408eadc59356351911d7acc"
+        },
+        "exit_code": null,
+        "verdict": "not_proven"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "-m",
+          "v29.validation.fv2_validator",
+          "validate-c3-package",
+          "--c3-revision",
+          "r2"
+        ],
+        "test_id": "c3-accepted-deviations-empty",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the derived historical lineage representation artifact",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "5433bd9c4886759074d28bf084bd67e7fc65707c7b9b10bf58070d88cd7b3516"
+          },
+          "name": "machine_artifact_file",
+          "path": "v29/validation/candidate/c3-historical-lineage.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "c3-historical-lineage-derived",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "not applicable; machine artifact is derived from pinned c3 inputs",
+          "kind": "raw_bytes",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null
+      },
+      "limitations": [
+        "machine packaging artifact only; not evidence of final acceptance, signoff, gate pass, or credit"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "rule",
+        "network_policy": "forbidden",
+        "rules": [
+          "Recompute from the pinned c3 input inventory and scoped implementation inputs; generated output bytes are not part of the scoped input digest."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the derived historical lineage representation artifact",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "5433bd9c4886759074d28bf084bd67e7fc65707c7b9b10bf58070d88cd7b3516"
+        },
+        "exit_code": null,
+        "verdict": "not_proven"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "-m",
+          "v29.validation.fv2_validator",
+          "validate-c3-package",
+          "--c3-revision",
+          "r2"
+        ],
+        "test_id": "c3-historical-lineage-derived",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the scope-matrix coverage map with exact c3 evidence bindings and explicit unresolved rows artifact",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "2b93e0d8571d24f7e9d0f3e0598b2ff6b2af0453f33b2439b9c512c39c1d118d"
+          },
+          "name": "machine_artifact_file",
+          "path": "v29/validation/candidate/c3-scope-matrix-coverage.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "c3-scope-matrix-coverage",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "not applicable; machine artifact is derived from pinned c3 inputs",
+          "kind": "raw_bytes",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null
+      },
+      "limitations": [
+        "machine packaging artifact only; not evidence of final acceptance, signoff, gate pass, or credit"
+      ],
+      "recomputability_state": "partially_recomputable",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "rule",
+        "network_policy": "forbidden",
+        "rules": [
+          "Recompute from the pinned c3 input inventory and scoped implementation inputs; generated output bytes are not part of the scoped input digest."
+        ]
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the scope-matrix coverage map with exact c3 evidence bindings and explicit unresolved rows artifact",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "2b93e0d8571d24f7e9d0f3e0598b2ff6b2af0453f33b2439b9c512c39c1d118d"
+        },
+        "exit_code": null,
+        "verdict": "not_proven"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "-m",
+          "v29.validation.fv2_validator",
+          "validate-c3-package",
+          "--c3-revision",
+          "r2"
+        ],
+        "test_id": "c3-scope-matrix-coverage",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "raw sha256 of the explicit missing/not-proven vector state artifact",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "f93d81ff0076f0eddcea8d17f5294b0e48e3228c94fca33c8eda5695565da527"
+          },
+          "name": "vector_partition_state_artifact",
+          "path": "v29/validation/candidate/c3-vector-partition-state.c3-r2.json"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "candidate_evidence",
+      "evidence_id": "foundation-v2-vector-partition",
+      "harness_identity": {
+        "availability": "not_applicable",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "not applicable; vector partition is missing rather than executed",
+          "kind": "raw_bytes",
+          "status": "missing",
+          "value": null
+        },
+        "harness_id": null
+      },
+      "limitations": [
+        "the exact vector universe/partition rule, receipt payload contract, coverage payload contract, validation separation rules, and c3-bound execution evidence are missing"
+      ],
+      "recomputability_state": "missing",
+      "recompute": {
+        "commands": [],
+        "database_policy": "none",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": []
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "vector partition/receipt/coverage payload is missing",
+          "kind": "raw_bytes",
+          "status": "missing",
+          "value": null
+        },
+        "exit_code": null,
+        "verdict": "not_proven"
+      },
+      "test_identity": {
+        "command": [],
+        "test_id": "foundation-v2-vector-partition",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "mechanism_evidence",
+      "evidence_id": "c3-migration-mechanism-revalidation.c3-r2",
+      "harness_identity": {
+        "availability": "in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "raw sha256 of the c3-scoped runner or harness source",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "2474c5aca5863c93f5fe2c6cfbefbafe43b50ef94140aea55f50a8b92365ae1f"
+        },
+        "harness_id": "fv2-final-migration-mechanism-revalidation-c3-r1",
+        "path": "v29/tests/fv2_final_migration_revalidation_harness.py"
+      },
+      "limitations": [
+        "WI2 implements but does not execute final migration revalidation; scratch lifecycle, exact fixtures, cleanup, and target-class proof remain unexecuted"
+      ],
+      "recomputability_state": "not_attempted",
+      "recompute": {
+        "commands": [],
+        "database_policy": "disposable_scratch_only",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": []
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "final migration mechanism revalidation remains not_attempted in WI2-r2",
+          "kind": "raw_bytes",
+          "status": "missing",
+          "value": null
+        },
+        "exit_code": null,
+        "verdict": "not_run"
+      },
+      "test_identity": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--frozen",
+          "python",
+          "v29/tests/fv2_final_migration_revalidation_harness.py",
+          "--run-c3-final"
+        ],
+        "test_id": "final-migration-mechanism-revalidation",
+        "working_directory": "repository-root"
+      }
+    },
+    {
+      "artifact_refs": [
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "retry-1 public report raw sha256 recomputed during c3 WI2-r2 packaging",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+          },
+          "name": "retry1_public_report",
+          "path": "docs/reviews/v29-fb-mig-dryrun-retry-1-report-2026-12-16.md"
+        },
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "external retry-1 harness digest; bytes are not in tree",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a"
+          },
+          "name": "retry1_harness_external_digest"
+        },
+        {
+          "digest": {
+            "algorithm": "sha256",
+            "detail": "external retry-1 raw evidence digest; bytes are not in tree",
+            "kind": "raw_bytes",
+            "status": "fixed",
+            "value": "7d9ed7a9f102b10ac7dc681b2923cb93cc831435e33f295f3c986715b164a0e9"
+          },
+          "name": "retry1_raw_evidence_external_digest"
+        }
+      ],
+      "credit": {
+        "class": "candidate_input",
+        "scope": "foundation-v2",
+        "transferable_to_g2_plus": false
+      },
+      "evidence_class": "mechanism_evidence",
+      "evidence_id": "mig-dryrun-retry-1-historical-exact-input",
+      "harness_identity": {
+        "availability": "bytes_not_in_tree",
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "external retry-1 harness digest; bytes unavailable",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "19ea5079780854a622a8d5cb49997368b6b89b8af822284e3b943319dab7bf4a"
+        },
+        "harness_id": "mig-dryrun-retry-1-harness"
+      },
+      "limitations": [
+        "retry-1 is exact-input historical mechanism evidence only",
+        "harness bytes and raw evidence bytes are unavailable, so exact recomputation is impossible",
+        "it is never final-candidate migration mechanism revalidation"
+      ],
+      "recomputability_state": "unrecomputable",
+      "recompute": {
+        "commands": [],
+        "database_policy": "disposable_scratch_only",
+        "kind": "none",
+        "network_policy": "forbidden",
+        "rules": []
+      },
+      "result_binding": {
+        "digest": {
+          "algorithm": "sha256",
+          "detail": "retry-1 public report raw sha256 recomputed during c3 WI2-r2 packaging",
+          "kind": "raw_bytes",
+          "status": "fixed",
+          "value": "18fa33de43e4dc6cb60b2c72642216d6ec182ab9096a387b2ebdf051583bcf1c"
+        },
+        "exit_code": null,
+        "verdict": "pass"
+      },
+      "test_identity": {
+        "command": [],
+        "test_id": "mig-dryrun-retry-1",
+        "working_directory": "repository-root"
+      }
+    }
+  ],
+  "index_digest": {
+    "algorithm": "sha256",
+    "detail": "domain-separated canonical self digest recomputed during c3 WI2 packaging",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "e1b2b45e80ea6dcc201d5c17e46ef7d3c77b88a5c170b7d8a12bf778c76219e3"
+  },
+  "index_id": "foundation-v2-recomputable-evidence-index-candidate-c3-wi2-r2",
+  "profile_id": "foundation-v2",
+  "schema_id": "v29-fv2-recomputable-evidence-index-v1",
+  "stale_missing_unrecomputable_summary": {
+    "missing": 1,
+    "not_attempted": 1,
+    "stale": 1,
+    "unrecomputable": 1
+  },
+  "subject_identity": {
+    "git_commit": null,
+    "git_tree": null,
+    "input_bundle_digest": {
+      "algorithm": "sha256",
+      "detail": "input-bundle digest under v29.foundation-v2.input-bundle.v1",
+      "kind": "derived_set",
+      "status": "fixed",
+      "value": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3"
+    },
+    "worktree_digest": {
+      "algorithm": "sha256",
+      "detail": "scoped worktree digest under v29.foundation-v2.scoped-worktree.v1",
+      "kind": "derived_set",
+      "status": "fixed",
+      "value": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269"
+    }
+  },
+  "v": 1
+}

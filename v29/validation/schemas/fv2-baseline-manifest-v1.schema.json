@@ -1,0 +1,338 @@
+{
+  "$id": "https://pg-agent.local/v29/validation/fv2-baseline-manifest-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Manual validators must enforce one-way digest direction, artifact-key uniqueness, non-file key recomputation rules, placeholder rejection in final artifacts, and manifest/supersession consistency. All `https://pg-agent.local/...` `$id` values are non-resolvable opaque identifiers: validators must construct an explicit local in-memory schema registry/mapping for exactly the repository schema files, must never perform remote `$id` resolution or network access, and must fail closed when a reference is absent from that local registry.",
+  "properties": {
+    "accepted_deviations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "statement": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "accepted_with_conditions"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "statement"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "artifact_keys": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_class": {
+            "enum": [
+              "contract",
+              "migration_implementation",
+              "validator",
+              "test",
+              "documentation",
+              "review",
+              "evidence",
+              "schema",
+              "readme",
+              "scope_matrix",
+              "other"
+            ]
+          },
+          "digest": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+          },
+          "gate_scope": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "introduced_in": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "key": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          },
+          "key_type": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/artifact_key_type"
+          },
+          "mutability_class": {
+            "enum": [
+              "historical_immutable",
+              "candidate_mutable",
+              "immutable_after_signoff",
+              "derived_recomputable",
+              "external_reference"
+            ]
+          },
+          "recompute_rule": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "raw_file_sha256",
+                  "embedded_step_digest",
+                  "delimited_section_sha256",
+                  "external_reported",
+                  "unrecomputable",
+                  "not_applicable"
+                ]
+              },
+              "rule": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "rule"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "key_type",
+          "digest",
+          "artifact_class",
+          "mutability_class",
+          "introduced_in",
+          "gate_scope",
+          "recompute_rule"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "artifact_status": {
+      "enum": [
+        "skeleton_non_evidence",
+        "candidate",
+        "final_candidate",
+        "signed",
+        "historical"
+      ]
+    },
+    "baseline_id": {
+      "pattern": "^v29-foundation-baseline-v[0-9]+$",
+      "type": "string"
+    },
+    "created_at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "domain": {
+      "const": "v29.foundation-v2.manifest.v1"
+    },
+    "evidence_refs": {
+      "description": "Only pre-manifest upstream evidence is allowed. Receipt, coverage, acceptance package, signoff, supersession, and current_gate_credit artifacts are downstream or otherwise forbidden here.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_kind": {
+            "enum": [
+              "report",
+              "test_output",
+              "validation_result",
+              "input_bundle",
+              "scope_matrix",
+              "historical_evidence",
+              "raw_evidence"
+            ]
+          },
+          "credit": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/credit"
+          },
+          "digest": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+          },
+          "direction": {
+            "const": "upstream_input"
+          },
+          "evidence_class": {
+            "enum": [
+              "historical_regression",
+              "current_regression",
+              "mechanism_evidence",
+              "static_validation",
+              "candidate_evidence"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "ref_id": {
+            "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+          }
+        },
+        "required": [
+          "ref_id",
+          "artifact_kind",
+          "direction",
+          "digest",
+          "evidence_class",
+          "credit"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "exclusions": {
+      "items": {
+        "$ref": "fv2-common-v1.schema.json#/$defs/exclusion"
+      },
+      "type": "array"
+    },
+    "lineage": {
+      "additionalProperties": false,
+      "properties": {
+        "lineage_rule": {
+          "const": "creation_time_declaration_not_operational_status"
+        },
+        "supersedes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "baseline_id": {
+                "pattern": "^v29-foundation-baseline-v[0-9]+$",
+                "type": "string"
+              },
+              "digest": {
+                "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+              },
+              "note": {
+                "type": "string"
+              },
+              "reference_kind": {
+                "enum": [
+                  "machine_manifest",
+                  "historical_baseline"
+                ]
+              }
+            },
+            "required": [
+              "baseline_id",
+              "reference_kind",
+              "digest"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "supersedes",
+        "lineage_rule"
+      ],
+      "type": "object"
+    },
+    "manifest_digest": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+    },
+    "manifest_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "schema_id": {
+      "const": "v29-fv2-baseline-manifest-v1"
+    },
+    "source_identity": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/source_identity"
+    },
+    "supersession": {
+      "additionalProperties": false,
+      "properties": {
+        "inconsistency_rule": {
+          "const": "fail_closed"
+        },
+        "operational_status_embedded": {
+          "const": false
+        },
+        "status_authority": {
+          "const": "external_append_only_index"
+        }
+      },
+      "required": [
+        "status_authority",
+        "operational_status_embedded",
+        "inconsistency_rule"
+      ],
+      "type": "object"
+    },
+    "unresolved_items": {
+      "items": {
+        "$ref": "fv2-common-v1.schema.json#/$defs/unresolved_item"
+      },
+      "type": "array"
+    },
+    "v": {
+      "const": 1
+    },
+    "validator_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "implementation_status": {
+          "enum": [
+            "planned_not_implemented",
+            "implemented"
+          ]
+        },
+        "runner_id": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+        },
+        "validator_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        }
+      },
+      "required": [
+        "runner_id",
+        "implementation_status",
+        "validator_digest"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "baseline_id",
+    "manifest_id",
+    "artifact_status",
+    "created_at",
+    "source_identity",
+    "artifact_keys",
+    "lineage",
+    "supersession",
+    "evidence_refs",
+    "validator_identity",
+    "exclusions",
+    "accepted_deviations",
+    "unresolved_items",
+    "manifest_digest"
+  ],
+  "title": "foundation-v2 multi-baseline machine manifest",
+  "type": "object"
+}

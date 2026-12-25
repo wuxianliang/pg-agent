@@ -1,0 +1,99 @@
+{
+  "artifact_status": "c5_machine_packaged_ordinary_regression_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "v29/tests/test_contracts.py"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_contracts.py"
+    },
+    "evidence_class": "current_regression",
+    "evidence_id": "c5-ordinary-regression-contracts",
+    "exit_code": 0,
+    "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "mutation_check": "before_after_passed",
+    "result_classification": "exit_zero",
+    "result_domain": "v29.foundation-v2.ordinary-regression-result.v1",
+    "runner_id": "v29/tests/test_contracts.py",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/environment_policy.py",
+        "sha256": "98d2a0751b816b47ff7c55d375257dcb52a8209b1fa8b09943fdead888817fab"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/migrations.py",
+        "sha256": "d7822cfbf9a9b6673ac483f645d1222dddfa3ad414445f5f2e7701c62dc6e9fe"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/tests/test_contracts.py",
+        "sha256": "b7372847b50832fbb12c120a587f49e25e7147f3ca319a93c45ff5260fa8f140"
+      }
+    ],
+    "scoped_worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d",
+    "stderr": {
+      "byte_length": 176,
+      "sha256": "62c05dd9809ecd6cfcf4eb18d754874631c7ed09f4981b572de15a8c7748ed22",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 692,
+      "sha256": "5da6feb3a14e1c0d3ccca87fd70cc567dda11ffccdd27e49ebc7fa2f393dd0ca",
+      "text": "[passed] v29 contract schema static checks; cases=341; coverage_rows=48; partition=5/8/35; vectors_pass=0\nstatic_preflight=pass\nfreeze=pass artifacts=25 companions=3 validator_runs=1\nreference_shape=pass files=6 functions=34 public=32 helpers=2 search_paths=34\nexecutable_equivalence=pass steps=5 entries=682 by_step=1:76,2:272,3:227,4:60,5:47 schemas=4 roles=11 tables=38 indexes=47 constraints=365 inserts=1 owners=72 grants=64 revokes=46 functions=34\npolicy=pass stubs=34 dollar_quotes=34 step5_tables=4 step6_buffers=0 forbidden_steps=5\nhygiene=pass path_steps=5 digest_steps=5 secret_documents=5 single_loader_hits=1 vectors_pass=0\nmigration_accept=pass_green exit_code=0 vectors_pass=5\n",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.ordinary-regression-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "f0b3697481ffe6118a7e70e268e6bd71b8369d346cac298b10d25d7278f56c2d"
+  },
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "disposable_scratch_only",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "ordinary regression evidence is prerequisite candidate input only and is not final migration mechanism revalidation"
+  ],
+  "evidence_class": "current_regression",
+  "evidence_id": "c5-ordinary-regression-contracts",
+  "input_binding": {
+    "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "post_run_worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d",
+    "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+    "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}

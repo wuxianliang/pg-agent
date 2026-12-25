@@ -1,0 +1,272 @@
+{
+  "artifact_status": "wi1_inventory_design_non_evidence",
+  "canonical_scope_matrix": {
+    "canonical_section_digest": "a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460",
+    "file_digest_note": "file digest differs from decision-recorded snapshot because governance prose was added outside the canonical section; the canonical section digest remains controlling",
+    "file_sha256": "3ff29dcdd44d9cf71cd9fce1c7f26b1efa8332980f01149bf149fec72df2ecc9",
+    "path": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md"
+  },
+  "classification_counts": {
+    "already_covered_by_ordinary_regression_rows": 7,
+    "final_candidate_revalidation_required": 3,
+    "historical_only": 2,
+    "needs_new_rows_or_evidence": 5
+  },
+  "classification_definitions": {
+    "already_covered_by_ordinary_regression_rows": "substantive behavior is covered by existing ordinary regression rows, but those rows still must be rerun and rebound to frozen c3 input before final packaging",
+    "final_candidate_revalidation_required": "the row depends on final migration-mechanism scratch revalidation after exact c3 input freeze",
+    "historical_only": "the row is immutable historical/review/regression provenance; it cannot become foundation-v2 current proof or credit",
+    "needs_new_rows_or_evidence": "ordinary regression rows are insufficient even after rerun; WI2/WI3 must add static, packaging, or scope-matrix evidence rows"
+  },
+  "closure_rules": [
+    "the full scope-matrix regression package must contain exactly these 17 row keys in row-number order with one closure state each",
+    "excluded rows require exclusion evidence or final-run boundary proof; exclusion is not automatic absence of implementation",
+    "historical_only rows may be digest-bound and regression-checked but must carry credit none",
+    "no row may be marked proven solely because the scope-matrix document digest recomputes",
+    "aggregate remains not_proven if any include row lacks required c3 evidence or any exclude row lacks required exclusion evidence"
+  ],
+  "credit_emitted": false,
+  "date": "2026-12-17",
+  "rows": [
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "classification_rationale": "ordinary contracts coverage exists but final mechanism behavior must be revalidated against frozen c3 input",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_contracts",
+        "v29.migrations.accept_via_test_contracts"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "数据驱动 migration catalog / registry",
+      "object_path_or_family": "v29/migrations.py、v29/cordis/migrations.py、v29/exec/migrations.py",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "final apply/replay plus fail-closed negative revalidation; data-driven registry equality for versions 1-5",
+      "row_number": 1
+    },
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "classification_rationale": "sparse/missing/unknown dependency behavior is migration mechanism behavior requiring final scratch evidence",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_contracts",
+        "v29.migrations.accept_via_test_contracts"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "稀疏 ledger / dependency topology",
+      "object_path_or_family": "v29/migrations.py _validate_ledger/_application_order/dependency metadata; v29/cordis/migrations.py; v29/exec/migrations.py",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "missing_dependency, unknown_version, digest mismatch, object/marker negatives with exact durable-write checks",
+      "row_number": 2
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "classification_rationale": "static schema tests exist but final foundation-v2 payload/partition was missing until this c3 design",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.validation.test_fv2_validation",
+        "v29.tests.test_contracts"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "receipt/coverage/profile/evidence separation",
+      "object_path_or_family": "v29/migrations.py receipt/coverage logic + fv2 evidence profile schemas",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "implement and validate c3 vector coverage payload; package final evidence rows without reusing G1 5/8/35",
+      "row_number": 3
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "classification_rationale": "c2 ordinary contract regression directly covers the policy; c3 must rerun it after final input freeze",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_contracts"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "versioned stub policy",
+      "object_path_or_family": "v29/migrations.py versioned stub policy and companion validator checks",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "no new specialized evidence beyond c3-bound ordinary regression packaging",
+      "row_number": 4
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "classification_rationale": "runner identity and closed vector registry are covered by contract and runner regression rows",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_contracts",
+        "v29.tests.test_g1_vector_runner"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "frozen runner registry",
+      "object_path_or_family": "v29/g1_vector_runner.py and frozen runner registry metadata",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "package c3-bound outputs with fixed runner identity and no credit upgrade",
+      "row_number": 5
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "classification_rationale": "both required profiles were rerun and machine-packaged in c2 ordinary regression evidence",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_session.profile_g1_default",
+        "v29.tests.test_session.profile_g1_r_structural"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "session G1/G1-R test profile",
+      "object_path_or_family": "v29/tests/test_session.py default and --profile g1-r",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "rerun both after final c3 freeze and package exact commands/output digests",
+      "row_number": 6
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "classification_rationale": "contract static checks and ordinary migration acceptance are direct regression coverage",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_contracts"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "contract / companion validator regression tests",
+      "object_path_or_family": "v29/tests/test_contracts.py",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "rerun after final c3 freeze and bind canonical evidence digest",
+      "row_number": 7
+    },
+    {
+      "c3_classification": "historical_only",
+      "classification_rationale": "the row is included as a historical regression gate; even a current rerun is evidence of historical behavior, never foundation-v2 vector credit",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_g1_vector_runner"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "G1 vector runner regression gate",
+      "object_path_or_family": "v29/tests/test_g1_vector_runner.py / v29/g1_vector_runner.py",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "label evidence_class historical_regression and credit none; exclude from foundation-v2 credit-bearing pass count",
+      "row_number": 8
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "classification_rationale": "session profiles check exact pure Protocol method sets and inert runtime skeleton constraints",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_session.profile_g1_default",
+        "v29.tests.test_session.profile_g1_r_structural"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "Cordis 四 Protocols",
+      "object_path_or_family": "v29/cordis/ports.py and v29/runtime/cordis/*.py skeletons",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "rerun both profiles after final c3 freeze",
+      "row_number": 9
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "classification_rationale": "README is a scoped candidate document but digest drift and non-signoff semantics are not covered by ordinary regression assertions",
+      "existing_c2_ordinary_runner_rows": [],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "README",
+      "object_path_or_family": "v29/README.md",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "bind current digest and add static scope-matrix evidence that it is documentation/provenance only, not signoff/credit",
+      "row_number": 10
+    },
+    {
+      "c3_classification": "historical_only",
+      "classification_rationale": "the listed review artifacts are immutable historical/review inputs; they are not behavior to re-execute",
+      "existing_c2_ordinary_runner_rows": [],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "include",
+      "object": "G1-R review artifacts",
+      "object_path_or_family": "docs/reviews/v29-g1-r-conformance.md; docs/reviews/v29-g1-r-conformance-matrix.md; docs/reviews/v29-g1-r-deviation-ledger.md",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "digest-bind canonical/public artifacts and preserve exact limitations; no credit transfer",
+      "row_number": 11
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "classification_rationale": "exclusion must be machine-demonstrated rather than inferred from sparse-registry negative tests",
+      "existing_c2_ordinary_runner_rows": [],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "exclude",
+      "object": "schema_v2.sql",
+      "object_path_or_family": "v29/cordis/schema_v2.sql and schema artifact version 7",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "add absence/exclusion evidence: no real schema_v2.sql or version-7 artifact exists in scoped input; test-only fake files remain scratch-only",
+      "row_number": 12
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "classification_rationale": "session inertness checks are partial; no dedicated scope-matrix evidence row currently proves absence of G2 business implementation",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_session.profile_g1_default",
+        "v29.tests.test_session.profile_g1_r_structural"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "exclude",
+      "object": "G2 business implementation",
+      "object_path_or_family": "runtime/cordis business implementation rows",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "add static exclusion evidence tying inert runtime checks and no-business-implementation scan to this row",
+      "row_number": 13
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "classification_rationale": "companion digest/contract regression covers exact existing bytes and seam/contract behavior as historical regression input",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_contracts"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "exclude modification",
+      "object": "已签 schema/contract business semantics",
+      "object_path_or_family": "v29/cordis/schema_v1.sql、v29/exec/schema_v1.sql、contract/envelope/seam rows",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "rerun after final c3 freeze; do not treat coverage as permission to modify signed business semantics",
+      "row_number": 14
+    },
+    {
+      "c3_classification": "already_covered_by_ordinary_regression_rows",
+      "classification_rationale": "session profiles explicitly assert runtime files remain inert/structural and no G4 implementation exists",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_session.profile_g1_default",
+        "v29.tests.test_session.profile_g1_r_structural"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "exclude",
+      "object": "runtime business implementation",
+      "object_path_or_family": "v29/runtime/** live worker/operator implementation",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "rerun after final c3 freeze",
+      "row_number": 15
+    },
+    {
+      "c3_classification": "needs_new_rows_or_evidence",
+      "classification_rationale": "ordinary tests cover deferred/stub behavior but do not package a dedicated absence/exclusion proof for future tree artifacts",
+      "existing_c2_ordinary_runner_rows": [
+        "v29.tests.test_contracts"
+      ],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "exclude",
+      "object": "Wasm artifact / executor",
+      "object_path_or_family": "v29/wasm/**, 0006 executable artifact/executor, output commitment implementation",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "add static exclusion evidence for absent v29/wasm executable/artifact and no version-6 target apply",
+      "row_number": 16
+    },
+    {
+      "c3_classification": "final_candidate_revalidation_required",
+      "classification_rationale": "the boundary can only be evidenced by final migration revalidation lifecycle/prohibition proof in disposable scratch",
+      "existing_c2_ordinary_runner_rows": [],
+      "foundation_v2_credit_rule": "no current_gate_credit label and no G2+ transfer; final evidence remains prerequisite evidence until separate signoff",
+      "matrix_inclusion": "exclude",
+      "object": "production/manual target modification",
+      "object_path_or_family": "live/managed/persistent/manual target rows",
+      "provenance": "docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md canonical section digest a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460 row lines 26-42",
+      "required_c3_action": "final migration revalidation must prove scratch-only target class, environment scrubbing, cleanup, and zero production/manual target mutation",
+      "row_number": 17
+    }
+  ],
+  "schema_id": "v29-fv2-c3-scope-matrix-row-inventory-r1",
+  "v": 1
+}

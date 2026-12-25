@@ -1,0 +1,119 @@
+{
+  "$id": "https://pg-agent.local/v29/validation/fv2-owner-signoff-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Schema-only exact-scope owner-signoff artifact shape. Creating or validating this schema does not create, claim, or imply any actual signoff. The opaque $id is never remotely resolved.",
+  "properties": {
+    "artifact_kind": {
+      "const": "owner_signoff"
+    },
+    "credit_emitted": {
+      "const": false
+    },
+    "decision": {
+      "enum": [
+        "approved_exact_scope",
+        "rejected_exact_scope"
+      ]
+    },
+    "domain": {
+      "const": "v29.foundation-v2.owner-signoff.v1"
+    },
+    "exact_scope": {
+      "additionalProperties": false,
+      "properties": {
+        "scope_statement": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "worktree_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "input_bundle_digest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        }
+      },
+      "required": [
+        "scope_statement",
+        "worktree_digest",
+        "input_bundle_digest"
+      ],
+      "type": "object"
+    },
+    "non_transferability": {
+      "additionalProperties": false,
+      "properties": {
+        "exact_scope_only": {
+          "const": true
+        },
+        "not_g2_plus_credit": {
+          "const": true
+        },
+        "not_transferable_to_other_input": {
+          "const": true
+        }
+      },
+      "required": [
+        "exact_scope_only",
+        "not_g2_plus_credit",
+        "not_transferable_to_other_input"
+      ],
+      "type": "object"
+    },
+    "profile_id": {
+      "const": "foundation-v2"
+    },
+    "schema_id": {
+      "const": "v29-foundation-v2-owner-signoff-v1"
+    },
+    "signoff_id": {
+      "$ref": "fv2-common-v1.schema.json#/$defs/nonempty_string"
+    },
+    "subject": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_manifest": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "coverage": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "g1r_mechanism_acceptance_input": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "receipt": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        },
+        "recomputable_evidence_index": {
+          "$ref": "fv2-common-v1.schema.json#/$defs/digest_ref"
+        }
+      },
+      "required": [
+        "baseline_manifest",
+        "receipt",
+        "coverage",
+        "g1r_mechanism_acceptance_input",
+        "recomputable_evidence_index"
+      ],
+      "type": "object"
+    },
+    "v": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_id",
+    "v",
+    "domain",
+    "profile_id",
+    "artifact_kind",
+    "signoff_id",
+    "subject",
+    "decision",
+    "exact_scope",
+    "non_transferability",
+    "credit_emitted"
+  ],
+  "title": "foundation-v2 owner-signoff schema-only artifact shape",
+  "type": "object"
+}

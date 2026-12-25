@@ -1,0 +1,75 @@
+{
+  "all_ok": true,
+  "case_count": 3,
+  "cases": [
+    {
+      "case_id": "c5-acceptance-ordinary-evidence-substituted-for-final",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        "missing_digest_reference",
+        "wrong_candidate_binding"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-acceptance-static-evidence-substituted-for-final",
+      "expected": "wrong_candidate_binding",
+      "observed": [
+        "missing_digest_reference",
+        "wrong_candidate_binding"
+      ],
+      "ok": true
+    },
+    {
+      "case_id": "c5-migration-evidence-mislabeled-static",
+      "expected": "migration_evidence_mislabeled",
+      "observed": [
+        {
+          "case": "evidence_domain_mismatch",
+          "code": "wrong_domain",
+          "message": "evidence canonical result domain does not match its evidence class/id"
+        },
+        {
+          "case": "evidence_class_mismatch",
+          "code": "schema_shape_invalid",
+          "message": "evidence class does not match its static/ordinary classification"
+        },
+        {
+          "case": "static_evidence_id_mismatch",
+          "code": "schema_shape_invalid",
+          "message": "static validation evidence id does not use the c5-static-validation prefix"
+        },
+        {
+          "case": "migration_evidence_mislabeled",
+          "code": "schema_shape_invalid",
+          "message": "final migration revalidation evidence is mislabeled as static or ordinary regression evidence"
+        },
+        {
+          "case": "canonical_result_digest_mismatch",
+          "code": "digest_mismatch",
+          "message": "c5 evidence canonical result digest does not recompute under its declared domain"
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "credit_emitted": false,
+  "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+  "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+  "limitations": [
+    "supplemental in-memory validator negative evidence generated after the primary manifest audit; it does not replace or mutate the primary negative matrix",
+    "no migration/database execution performed"
+  ],
+  "matrix_id": "c5-wi2-packaging-negative-matrix-substitution-supplement",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not migration authorization",
+    "not final migration execution evidence"
+  ],
+  "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+  "supplement_to": "v29/validation/candidate/c5-packaging-negative-matrix.c5-r1.json",
+  "v": 1,
+  "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+}

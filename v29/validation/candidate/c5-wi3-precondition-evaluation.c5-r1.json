@@ -1,0 +1,283 @@
+{
+  "all_preconditions_pass": true,
+  "artifact_status": "c5_wi3_precondition_evaluation",
+  "attempt_budget": 1,
+  "canonical_final_migration_artifact_path": "v29/validation/candidate/c5-final-migration-mechanism-revalidation.c5-r1.json",
+  "credit_emitted": false,
+  "execution_decision": "execute_once_permitted",
+  "forbidden_duplicate_paths": [
+    "v29/validation/candidate/c5-migration-mechanism-revalidation.c5-r1.json"
+  ],
+  "identity_recomputation": {
+    "actual": {
+      "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+      "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+      "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+      "validator_implementation_digest": "57a9f31c2347795e299e23bf98b78ab356dabea346a4181ddf9c18107cd52179",
+      "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+    },
+    "all_match": true,
+    "expected": {
+      "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+      "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+      "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+      "validator_implementation_digest": "57a9f31c2347795e299e23bf98b78ab356dabea346a4181ddf9c18107cd52179",
+      "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+    }
+  },
+  "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+  "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+  "input_provenance_transition": {
+    "agent_treatment": "do not overwrite, revert, or reclassify; current committed bytes are c5 scoped input provenance",
+    "classification": "user_controlled_input_provenance",
+    "commit": "ded4b63b318d93944a3a06319ae6879c07291dd8",
+    "commit_subject": "v29: unfreeze the migration ladder with a sparse G2 registry profile",
+    "commit_time": "2026-12-18T01:17:01+08:00",
+    "observed_current_file_sha256": {
+      "v29/README.md": "3f81430fe814e10dbab464c891c74291b04b10146715eb7fde9881be74bc5f90",
+      "v29/migrations.py": "d7822cfbf9a9b6673ac483f645d1222dddfa3ad414445f5f2e7701c62dc6e9fe"
+    },
+    "observed_intermediate_facts": [
+      "the first c5 packaging attempt failed closed with stale_input_bundle/c5 input bundle mutation after v29/migrations.py and v29/README.md changed during execution",
+      "partial outputs from that failed attempt were removed by the packaging rollback path; no failed-attempt evidence object was represented as successful",
+      "the successful second packaging attempt started after the user-controlled bytes were present and verified the input bundle unchanged before/after evidence generation"
+    ]
+  },
+  "limitations": [
+    "precondition evaluation permits one attempt but does not require or predict success",
+    "POST-run cleanup/environment/redaction evidence remains mandatory and failure makes the outcome not_proven",
+    "the red fv2 validation regression remains a limitation and README row 10 remains continued_not_closed",
+    "host/toolchain provenance remains non-hermetic and environment scrub proof is not independent third-party verification"
+  ],
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not production authorization",
+    "not final migration mechanism evidence by itself"
+  ],
+  "planned_run_id": "c5-wi3-r1",
+  "preconditions": [
+    {
+      "artifact_sha256": {
+        "v29/validation/candidate/c5-migration-revalidation-preconditions.c5-r1.json": "23e16248a37de74c72cd1e402a0b632c138f9810c0c49fa36953e7529535c0a6",
+        "v29/validation/candidate/c5-vector-receipt-coverage-decision-inventory.c5-r1.json": "9266e2cfd8e671e290255b910a261c62335a4901aa386a18758aeafdc553aa70",
+        "v29/validation/candidate/c5-wi1-correction-design.c5-r1.json": "6bb270d1203cd01458a4a3e9d14546fe32ddbf8695363bb73bfe76826e9c4f56"
+      },
+      "evidence": "three WI1 artifact sha256 values recomputed and matched orchestrator-verified hashes",
+      "id": "PRE-C5-001",
+      "status": "pass"
+    },
+    {
+      "evidence": "corrected harness/validator/schema are frozen; fail-closed negative matrix is 55/55 plus 3/3 supplement",
+      "id": "PRE-C5-002",
+      "negative_matrix_all_ok": true,
+      "status": "pass",
+      "supplement_all_ok": true
+    },
+    {
+      "actual_identity": {
+        "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+        "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+        "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+        "validator_implementation_digest": "57a9f31c2347795e299e23bf98b78ab356dabea346a4181ddf9c18107cd52179",
+        "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+      },
+      "evidence": "current recomputation exactly matches frozen c5 scope/rule/worktree/input/validator identity",
+      "id": "PRE-C5-003",
+      "status": "pass"
+    },
+    {
+      "evidence": "implementation freeze binds harness/schema/validator/fixture/input identity and states WI2 final migration not attempted",
+      "freeze_sha256": "2eb8ebb46db25e184939b15fdbd1c0af818dbf862bd48da0e041ec5eaadd0c2d",
+      "id": "PRE-C5-004",
+      "status": "pass"
+    },
+    {
+      "canonical_state": {
+        "canonical_exists": false,
+        "canonical_path": "v29/validation/candidate/c5-final-migration-mechanism-revalidation.c5-r1.json",
+        "forbidden_duplicate_paths": [
+          "v29/validation/candidate/c5-migration-mechanism-revalidation.c5-r1.json"
+        ],
+        "forbidden_duplicates_existing": []
+      },
+      "evidence": "canonical final path is intentionally absent and forbidden duplicate path is absent before WI3",
+      "id": "PRE-C5-005",
+      "status": "pass"
+    },
+    {
+      "evidence": "planned harness invocation uses offline uv flags, network_policy forbidden, and disposable scratch-only PostgreSQL target policy",
+      "id": "PRE-C5-006",
+      "status": "pass"
+    },
+    {
+      "evidence": "all required WI2 ordinary/static commands were run and packaged; the fv2 validation regression exit 1 is preserved openly rather than hidden",
+      "id": "PRE-C5-007",
+      "judgment": "requirement is satisfied as honest execution/packaging evidence; the red static regression is a limitation and does not invalidate the migration-specific frozen input because the frozen input intentionally binds the current user-controlled README bytes and the harness/schema/validator digests recompute exactly",
+      "ordinary_regression": {
+        "contracts": {
+          "canonical_result_digest": "f0b3697481ffe6118a7e70e268e6bd71b8369d346cac298b10d25d7278f56c2d",
+          "exit_code": 0,
+          "path": "v29/validation/candidate/c5-ordinary-regression-evidence-contracts.c5-r1.json",
+          "sha256": "4e5566148428cbee76cac44129c3acacd58384def856b3d734f0001a7e047ef2"
+        },
+        "g1-vector-runner": {
+          "canonical_result_digest": "f28343e02273dfeb0f38c6236e6160965f84311329a36ba10c866f81189ed5fc",
+          "exit_code": 0,
+          "path": "v29/validation/candidate/c5-ordinary-regression-evidence-g1-vector-runner.c5-r1.json",
+          "sha256": "d67a87bc27d7d2571ea80ea9f302ac435e8625fce02baca58ebe86475fd0b450"
+        },
+        "session-g1-default": {
+          "canonical_result_digest": "ecf474562b94b4a71a64b827eec33be6e401e510d70617d87d15bc056b2f5783",
+          "exit_code": 0,
+          "path": "v29/validation/candidate/c5-ordinary-regression-evidence-session-g1-default.c5-r1.json",
+          "sha256": "86951285878ea0b77d16200df132a808cfafcb301b2c166f4dd76f38d1297e2f"
+        },
+        "session-g1-r-structural": {
+          "canonical_result_digest": "c04faf16e41337bd8400920728945dee59ade9520b33164bed95595ead115dcc",
+          "exit_code": 0,
+          "path": "v29/validation/candidate/c5-ordinary-regression-evidence-session-g1-r-structural.c5-r1.json",
+          "sha256": "86bb583ed36c85d0212d9361467c693349b7a4a9a47fb9170b5ff71b26f953f8"
+        }
+      },
+      "red_regression_limitation": {
+        "cause_class": "immutable historical evidence-index skeleton expects old README digest while c5 scoped input intentionally binds user-controlled current README bytes",
+        "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_fv2_validation.py",
+        "current_scoped_readme_digest": "3f81430fe814e10dbab464c891c74291b04b10146715eb7fde9881be74bc5f90",
+        "exit_code": 1,
+        "historical_skeleton_readme_digest": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2",
+        "readme_row_10_state": "continued_not_closed",
+        "result_classification": "nonzero_exit",
+        "stderr_byte_length": 2910,
+        "stderr_sha256": "6a439f8fd7c5be23df3dd39bb05fc92855b2c25d41a72f0cdf5b0c86d811655a",
+        "stdout_byte_length": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "user_controlled_transition_commit": "ded4b63b318d93944a3a06319ae6879c07291dd8"
+      },
+      "static_validation": {
+        "static-fv2-validation": {
+          "canonical_result_digest": "7800bf3797913423f9fbe7b9c6a13891c9e2cf69c4480e3275082a1711b81b25",
+          "exit_code": 1,
+          "path": "v29/validation/candidate/c5-static-validation-evidence-fv2-validation-regression.c5-r1.json",
+          "sha256": "e26b984eaccab8538111f36b1ce62ebb91717807b5fc2e06103179b8e3b6ab3c"
+        },
+        "static-non-file": {
+          "canonical_result_digest": "f0510cb2e22d6f7fdbff5b32cf95fcc4a7e571283bc39a5a8c03b7fea4fdbd00",
+          "exit_code": 0,
+          "path": "v29/validation/candidate/c5-static-validation-evidence-non-file-keys-scope-matrix.c5-r1.json",
+          "sha256": "9749cf6e4abe424698a9e25505d647927960873cfbe278e34dcff8ebf173c0bc"
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "case_count": 55,
+      "evidence": "negative matrix all_ok true with 55 cases and substitution supplement all_ok true with 3 cases",
+      "id": "PRE-C5-008",
+      "status": "pass",
+      "supplement_case_count": 3
+    },
+    {
+      "attempt_budget": 1,
+      "evidence": "planned run id c5-wi3-r1 is distinct from c3/c4/retry/mig_dryrun identities and exactly one attempt is budgeted for this input revision",
+      "id": "PRE-C5-009",
+      "planned_run_id": "c5-wi3-r1",
+      "status": "pass"
+    },
+    {
+      "evidence": "frozen harness uses unique per-case scratch labels, preflights Unix socket path length, destroys only harness-created clusters, captures logs before destruction, and pg scratch currently has zero pre-existing cluster entries",
+      "id": "PRE-C5-010",
+      "post_execution_verification_required": true,
+      "pre_existing_pg_scratch_entry_count": 0,
+      "pre_existing_pg_scratch_listing_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "pre_existing_scratch_listing_sha256": "32126005ded1bdaf83e6c2c7191ee69efc556757721818a304dfcc0010a4a16d",
+      "pre_existing_scratch_top_entry_count": 29,
+      "status": "pass"
+    },
+    {
+      "evidence": "frozen harness invokes shared environment scrub before child/database work and validator requires enforced/zero-survivor/no-key-copy proof",
+      "id": "PRE-C5-011",
+      "post_execution_verification_required": true,
+      "status": "pass"
+    },
+    {
+      "evidence": "corrected frozen harness measures replay writes against fixture_baseline; negative matrix rejects pre-fixture/miscount/contradiction representations",
+      "id": "PRE-C5-012",
+      "status": "pass"
+    },
+    {
+      "evidence": "positive APPLY remains explicitly not_measured with null count by frozen harness/validator contract",
+      "id": "PRE-C5-013",
+      "status": "pass"
+    },
+    {
+      "evidence": "validator pre/post comparison uses fixed digest values and negative matrix rejects object-identity comparison",
+      "id": "PRE-C5-014",
+      "status": "pass"
+    },
+    {
+      "evidence": "dedicated final migration schema/binding is required; historical mig_dryrun and ordinary/static substitution are rejected",
+      "id": "PRE-C5-015",
+      "status": "pass"
+    },
+    {
+      "evidence": "frozen matrix contains two positive and five negative cases and requires list-valued applied_versions on every row",
+      "id": "PRE-C5-016",
+      "status": "pass"
+    },
+    {
+      "evidence": "frozen harness captures private diagnostics/PostgreSQL logs before scratch destruction; public output is digest/count/mode only",
+      "id": "PRE-C5-017",
+      "post_execution_verification_required": true,
+      "status": "pass"
+    },
+    {
+      "evidence": "validator separates process exit mechanics from data-driven outcome and rejects nonzero/not-proven-as-pass representations",
+      "id": "PRE-C5-018",
+      "status": "pass"
+    },
+    {
+      "evidence": "public artifact shape omits private absolute paths, DSNs, hosts, ports, secrets, connection values, prompt/content/reasoning, and business data",
+      "id": "PRE-C5-019",
+      "post_execution_redaction_scan_required": true,
+      "status": "pass"
+    },
+    {
+      "evidence": "vector universe/partition/receipt/coverage contracts remain explicitly missing and README row 10 continued_not_closed; no credit inferred from G1/G1-R or ordinary/static evidence",
+      "id": "PRE-C5-020",
+      "status": "pass"
+    },
+    {
+      "evidence": "WI3 writes use new c5-r1 append-only O_EXCL artifact paths; no c1-c4 or historical artifact is overwritten or reclassified",
+      "id": "PRE-C5-021",
+      "status": "pass"
+    },
+    {
+      "evidence": "PRE-C5-001 through PRE-C5-021 pass under the stated honest-packaging interpretation; exactly one execution is permitted, not required to succeed, and even a raw pass remains candidate mechanism evidence only",
+      "execution_decision": "execute_once_permitted",
+      "id": "PRE-C5-022",
+      "status": "pass"
+    }
+  ],
+  "red_regression_limitation": {
+    "cause_class": "immutable historical evidence-index skeleton expects old README digest while c5 scoped input intentionally binds user-controlled current README bytes",
+    "command": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_fv2_validation.py",
+    "current_scoped_readme_digest": "3f81430fe814e10dbab464c891c74291b04b10146715eb7fde9881be74bc5f90",
+    "exit_code": 1,
+    "historical_skeleton_readme_digest": "61060169a8c54105333ff1206591f54ceece08af2d8a065de3aeef9bb8be10b2",
+    "readme_row_10_state": "continued_not_closed",
+    "result_classification": "nonzero_exit",
+    "stderr_byte_length": 2910,
+    "stderr_sha256": "6a439f8fd7c5be23df3dd39bb05fc92855b2c25d41a72f0cdf5b0c86d811655a",
+    "stdout_byte_length": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "user_controlled_transition_commit": "ded4b63b318d93944a3a06319ae6879c07291dd8"
+  },
+  "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+  "v": 1,
+  "validator_implementation_digest": "57a9f31c2347795e299e23bf98b78ab356dabea346a4181ddf9c18107cd52179",
+  "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+}

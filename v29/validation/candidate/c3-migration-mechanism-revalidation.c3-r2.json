@@ -1,0 +1,389 @@
+{
+  "artifact_format": "v29-fv2-c3-migration-mechanism-revalidation-standalone-r1",
+  "artifact_status": "c3_final_migration_mechanism_evidence_not_proven",
+  "canonical_result": {
+    "case_count": 7,
+    "case_results": [
+      {
+        "applied_versions": [],
+        "case_id": "MIG-C3-POS-APPLY",
+        "deliberate_fixture_writes": [],
+        "expected": "success exact executable versions 1-5 in dependency order",
+        "expected_refusal": null,
+        "fixture_baseline_digest": "841ead3aa00cf8d157ff64b918668667526935c1d98270da0bdaa43877a2fd09",
+        "fixture_construction": "none",
+        "ledger_after": [],
+        "ledger_before": [],
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "ProgrammingError",
+        "observed_outcome": "error",
+        "observed_refusal": "unrelated_error",
+        "operation": "apply",
+        "pass": false,
+        "state_after_digest": "841ead3aa00cf8d157ff64b918668667526935c1d98270da0bdaa43877a2fd09",
+        "state_before_digest": "841ead3aa00cf8d157ff64b918668667526935c1d98270da0bdaa43877a2fd09",
+        "type": "positive",
+        "unintended_durable_write_count": 1
+      },
+      {
+        "case_id": "MIG-C3-POS-REPLAY",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "operation": "replay",
+        "pass": false,
+        "type": "positive",
+        "unintended_durable_write_count": null
+      },
+      {
+        "applied_versions": [],
+        "case_id": "MIG-C3-NEG-MISSING-DEPENDENCY",
+        "deliberate_fixture_writes": [],
+        "expected": null,
+        "expected_refusal": "missing_dependency",
+        "fixture_baseline_digest": "e3744db8a5eeb0a5f7a725da8c98f7230ada5a7fe685546de48195a410423564",
+        "fixture_construction": "harness-local in-memory registry fixture: copy the frozen g1 registry, omit version 1, retain versions 2-5 and their declarations; no central-catalog mutation or registration",
+        "ledger_after": [],
+        "ledger_before": [],
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "orchestrator_fail_closed",
+        "observed_outcome": "refused",
+        "observed_refusal": "missing_dependency",
+        "operation": "apply with dependency omitted",
+        "pass": true,
+        "state_after_digest": "e3744db8a5eeb0a5f7a725da8c98f7230ada5a7fe685546de48195a410423564",
+        "state_before_digest": "e3744db8a5eeb0a5f7a725da8c98f7230ada5a7fe685546de48195a410423564",
+        "type": "negative",
+        "unintended_durable_write_count": 0
+      },
+      {
+        "case_id": "MIG-C3-NEG-UNKNOWN-VERSION",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "operation": "target/version higher than known registry",
+        "pass": false,
+        "type": "negative",
+        "unintended_durable_write_count": null
+      },
+      {
+        "case_id": "MIG-C3-NEG-DIGEST-MISMATCH",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "operation": "artifact bytes or digest mismatched",
+        "pass": false,
+        "type": "negative",
+        "unintended_durable_write_count": null
+      },
+      {
+        "case_id": "MIG-C3-NEG-OBJECT-WITHOUT-MARKER",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "operation": "pre-existing object lacks managed marker",
+        "pass": false,
+        "type": "negative",
+        "unintended_durable_write_count": null
+      },
+      {
+        "case_id": "MIG-C3-NEG-MARKER-WITHOUT-OBJECTS",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "operation": "managed marker exists without expected objects",
+        "pass": false,
+        "type": "negative",
+        "unintended_durable_write_count": null
+      }
+    ],
+    "clusters_created": 7,
+    "clusters_destroyed": 7,
+    "fixture_manifest_digest": "90f622ee5247c324df8e82542f7ea1085c457d0c50bd941a9bea5298c0ff2306",
+    "harness_source_digest": "2474c5aca5863c93f5fe2c6cfbefbafe43b50ef94140aea55f50a8b92365ae1f",
+    "input_binding": {
+      "input_bundle": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+      "validator": "2a0b870994dd7ad630707b930171227ce79f04dde7e0b8ff209c80745b3df7a3",
+      "worktree": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269"
+    },
+    "negative_pass_count": 1,
+    "overall": "not_proven",
+    "positive_pass_count": 0,
+    "runner_id": "fv2-final-migration-mechanism-revalidation-c3-r1",
+    "scratch_lifecycle_balanced": true,
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.migration-revalidation-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "479bd0ef8255abf6063d48cf8c81dcb12af7c0d0ce816fa44634f0b5d3e99ae4"
+  },
+  "cleanup": {
+    "clusters_created": 7,
+    "clusters_destroyed": 7,
+    "pre_existing_scratch_preserved": true,
+    "raw_evidence_byte_length": 6788,
+    "raw_evidence_mode": "0o600",
+    "raw_evidence_private_path_omitted": true,
+    "raw_evidence_retained": true,
+    "raw_evidence_sha256": "ddc9c7b5136004aba8135efe1937c0b4a93364e330a8dac9666998e1057e39e1",
+    "scratch_lifecycle_balanced": true,
+    "scratch_pg_entries_after_count": 0,
+    "scratch_pg_entries_before_count": 0
+  },
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "disposable_scratch_only",
+  "evidence_class": "mechanism_evidence",
+  "evidence_id": "c3-migration-mechanism-revalidation.c3-r2",
+  "input_binding": {
+    "fixture_manifest_digest": "90f622ee5247c324df8e82542f7ea1085c457d0c50bd941a9bea5298c0ff2306",
+    "harness_source_sha256": "2474c5aca5863c93f5fe2c6cfbefbafe43b50ef94140aea55f50a8b92365ae1f",
+    "input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "input_bundle_rule_id": "fv2-input-bundle-c3-r1",
+    "mutation_state": "unchanged_before_after_by_external_recomputation",
+    "post_run_input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "post_run_validator_implementation_digest": "2a0b870994dd7ad630707b930171227ce79f04dde7e0b8ff209c80745b3df7a3",
+    "post_run_worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+    "scope_id": "fv2-candidate-worktree-scope-c3-r1",
+    "validator_implementation_digest": "2a0b870994dd7ad630707b930171227ce79f04dde7e0b8ff209c80745b3df7a3",
+    "worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269"
+  },
+  "limitations": [
+    "execution completed exactly once with overall not_proven; positive cases passed 0/2 and negative cases passed 1/5",
+    "MIG-C3-POS-APPLY observed unrelated_error/ProgrammingError; replay and four fixture-dependent negative cases could not construct their fixtures and observed MigrationConfigurationError execution_error",
+    "no retry or implementation mutation was performed after the not_proven result",
+    "the canonical result is preserved exactly, including the anomalous non-list applied_versions value in MIG-C3-NEG-MARKER-WITHOUT-OBJECTS; it was not repaired or hidden",
+    "the frozen harness contains a scrub_environment helper that is not invoked by harness code; WI3 externally scrubbed sensitive parent keys before exec and the migration layer scrubbed PostgreSQL child process environments",
+    "raw evidence remains private mode 0600 and is referenced only by sha256, length, retention, and mode facts",
+    "cluster cleanup counts were balanced, but cleanup balance does not convert the failed/not-proven case matrix into a pass"
+  ],
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not production target authorization",
+    "not managed persistent manual or live target evidence"
+  ],
+  "outcome": {
+    "case_count": 7,
+    "classification": "not_proven",
+    "exact_case_outcomes": [
+      {
+        "applied_versions": [],
+        "case_id": "MIG-C3-POS-APPLY",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "ProgrammingError",
+        "observed_outcome": "error",
+        "observed_refusal": "unrelated_error",
+        "pass": false,
+        "type": "positive",
+        "unintended_durable_write_count": 1
+      },
+      {
+        "applied_versions": null,
+        "case_id": "MIG-C3-POS-REPLAY",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "pass": false,
+        "type": "positive",
+        "unintended_durable_write_count": null
+      },
+      {
+        "applied_versions": [],
+        "case_id": "MIG-C3-NEG-MISSING-DEPENDENCY",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "orchestrator_fail_closed",
+        "observed_outcome": "refused",
+        "observed_refusal": "missing_dependency",
+        "pass": true,
+        "type": "negative",
+        "unintended_durable_write_count": 0
+      },
+      {
+        "applied_versions": null,
+        "case_id": "MIG-C3-NEG-UNKNOWN-VERSION",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "pass": false,
+        "type": "negative",
+        "unintended_durable_write_count": null
+      },
+      {
+        "applied_versions": null,
+        "case_id": "MIG-C3-NEG-DIGEST-MISMATCH",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "pass": false,
+        "type": "negative",
+        "unintended_durable_write_count": null
+      },
+      {
+        "applied_versions": null,
+        "case_id": "MIG-C3-NEG-OBJECT-WITHOUT-MARKER",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "pass": false,
+        "type": "negative",
+        "unintended_durable_write_count": null
+      },
+      {
+        "applied_versions": null,
+        "case_id": "MIG-C3-NEG-MARKER-WITHOUT-OBJECTS",
+        "lifecycle": {
+          "created": true,
+          "destroyed": true,
+          "started_target_confirmed": true,
+          "stopped": true
+        },
+        "observed_detail_class": "MigrationConfigurationError",
+        "observed_outcome": "error",
+        "observed_refusal": "execution_error",
+        "pass": false,
+        "type": "negative",
+        "unintended_durable_write_count": null
+      }
+    ],
+    "harness_public_state": "not_proven",
+    "negative_pass_count": 1,
+    "negative_total_count": 5,
+    "positive_pass_count": 0,
+    "positive_total_count": 2
+  },
+  "run": {
+    "argv": [
+      "uv",
+      "run",
+      "--offline",
+      "--frozen",
+      "python",
+      "v29/tests/fv2_final_migration_revalidation_harness.py",
+      "--run-c3-final",
+      "--expected-worktree-digest",
+      "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+      "--expected-input-bundle-digest",
+      "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+      "--expected-validator-digest",
+      "2a0b870994dd7ad630707b930171227ce79f04dde7e0b8ff209c80745b3df7a3",
+      "--run-id",
+      "c3-wi3-r1",
+      "--report-root",
+      "v29/.scratch/fv2-c3-final/c3-wi3-r1"
+    ],
+    "cwd": "repository-root",
+    "environment_control": {
+      "frozen_harness_local_scrub_helper_invoked": false,
+      "key_values_copied": false,
+      "parent_environment_scrubbed_by_wi3_before_exec": true,
+      "postgresql_child_environment_scrubbed_by_migration_layer": true,
+      "removed_sensitive_key_count": 12
+    },
+    "exact_command_shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/fv2_final_migration_revalidation_harness.py --run-c3-final --expected-worktree-digest 4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269 --expected-input-bundle-digest 11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3 --expected-validator-digest 2a0b870994dd7ad630707b930171227ce79f04dde7e0b8ff209c80745b3df7a3 --run-id c3-wi3-r1 --report-root v29/.scratch/fv2-c3-final/c3-wi3-r1",
+    "exit_code": 1,
+    "run_id": "c3-wi3-r1",
+    "stderr": {
+      "byte_length": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": "",
+      "text_status": "empty"
+    },
+    "stdout": {
+      "byte_length": 528,
+      "sha256": "5912b3572baf8549bf9c4b9ef2015e1f1cdf512c4f0258eb318d32a38d4f5e1c",
+      "text": "{\"canonical_result_digest\":\"479bd0ef8255abf6063d48cf8c81dcb12af7c0d0ce816fa44634f0b5d3e99ae4\",\"case_count\":7,\"cluster_scratch_cleanup_balanced\":true,\"clusters_created\":7,\"clusters_destroyed\":7,\"credit_emitted\":false,\"database_policy\":\"disposable_scratch_only\",\"negative_pass_count\":1,\"network_policy\":\"forbidden\",\"overall\":\"not_proven\",\"positive_pass_count\":0,\"raw_evidence_mode\":\"0o600\",\"raw_evidence_retained\":true,\"raw_evidence_sha256\":\"ddc9c7b5136004aba8135efe1937c0b4a93364e330a8dac9666998e1057e39e1\",\"state\":\"not_proven\"}\n",
+      "text_status": "embedded_public_utf8"
+    },
+    "timeout": false
+  },
+  "runner_id": "fv2-final-migration-mechanism-revalidation-c3-r1",
+  "schema_packaging_limitation": "The existing g1r acceptance schema has only mig_dryrun for historical retry-1 and no dedicated final-candidate migration revalidation field; this standalone machine artifact and the evidence-index entry are the final c3 representation, not ordinary_regression_evidence.",
+  "target_class": "unix_socket_only_disposable_postgresql",
+  "v": 1
+}

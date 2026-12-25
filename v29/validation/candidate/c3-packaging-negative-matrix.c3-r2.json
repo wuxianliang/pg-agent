@@ -1,0 +1,274 @@
+{
+  "all_cases_passed": true,
+  "artifact_status": "c3_machine_packaging_negative_matrix",
+  "canonical_matrix_digest": {
+    "algorithm": "sha256",
+    "detail": "packaging negative matrix digest under v29.foundation-v2.packaging-negative-matrix.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "f9f85072da5ef2c680a0dca96a94240a79c343f4fa420888508ab47780a7764c"
+  },
+  "credit_emitted": false,
+  "matrix": {
+    "cases": [
+      {
+        "case_id": "c3-scoped-ordering-invariance",
+        "details": {},
+        "expected": "input ordering canonicalized",
+        "observed": "invariant hold",
+        "ok": true
+      },
+      {
+        "case_id": "c3-scoped-mutation-fail-closed",
+        "details": {},
+        "expected": "mutated scoped input rejected",
+        "observed": "input_mutation",
+        "ok": true
+      },
+      {
+        "case_id": "c3-scoped-missing-fail-closed",
+        "details": {},
+        "expected": "missing input rejected",
+        "observed": "missing_input",
+        "ok": true
+      },
+      {
+        "case_id": "c3-scoped-symlink-fail-closed",
+        "details": {},
+        "expected": "symlink input rejected",
+        "observed": "symlink_input",
+        "ok": true
+      },
+      {
+        "case_id": "c3-scoped-path-escape-duplicate-fail-closed",
+        "details": {
+          "duplicate": "duplicate_path",
+          "invalid": {
+            "../outside": "path_escape",
+            "/absolute": "wrong_case:invalid_posix_path",
+            "a/../b": "path_escape",
+            "a//b": "wrong_case:invalid_posix_path",
+            "a\\b": "wrong_case:invalid_posix_path"
+          }
+        },
+        "expected": "path escape, normalization, and duplicate paths rejected",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-scoped-excluded-generated-fail-closed",
+        "details": {},
+        "expected": "generated candidate output excluded even if selected",
+        "observed": "excluded_input",
+        "ok": true
+      },
+      {
+        "case_id": "c3-stale-c2-scope-id-rejected",
+        "details": {},
+        "expected": "stale c2 scope id rejected as current c3 identity",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-stale-c2-scoped-digest-rejected",
+        "details": {},
+        "expected": "stale c2 scoped digest rejected as current c3 identity",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-domain-substitution-fail-closed",
+        "details": {},
+        "expected": "derived-set domain substitution cannot validate",
+        "observed": "substituted digest differs",
+        "ok": true
+      },
+      {
+        "case_id": "c3-input-bundle-missing-scoped-entry",
+        "details": {},
+        "expected": "missing scoped input entry rejected",
+        "observed": "scoped_worktree_entry_count",
+        "ok": true
+      },
+      {
+        "case_id": "c3-input-bundle-duplicate-input-id",
+        "details": {},
+        "expected": "duplicate logical input id rejected",
+        "observed": "duplicate_input_id",
+        "ok": true
+      },
+      {
+        "case_id": "c3-input-bundle-placeholder-as-real",
+        "details": {},
+        "expected": "placeholder digest status rejected as real input",
+        "observed": "forbidden_input_digest_status",
+        "ok": true
+      },
+      {
+        "case_id": "c3-stale-c2-input-in-current-evidence-rejected",
+        "details": [
+          {
+            "case": "stale_c2_identity",
+            "code": "stale_input_bundle",
+            "message": "c2 digest is presented as current c3 evidence identity"
+          },
+          {
+            "case": "wrong_candidate_binding",
+            "code": "stale_input_bundle",
+            "message": "evidence is bound to a stale or wrong c3 input identity"
+          }
+        ],
+        "expected": "stale c2 binding rejected in current evidence",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-static-validation-domain-mismatch-rejected",
+        "details": [
+          {
+            "case": "canonical_result_digest_mismatch",
+            "code": "digest_mismatch",
+            "message": "c3 evidence canonical result digest does not recompute under its declared domain"
+          }
+        ],
+        "expected": "static result digest must use static-validation domain",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-static-validation-class-mismatch-rejected",
+        "details": [
+          {
+            "case": "evidence_class_mismatch",
+            "code": "schema_shape_invalid",
+            "message": "evidence class does not match its static/ordinary/migration classification"
+          }
+        ],
+        "expected": "static evidence class cannot be ordinary/current regression",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-final-migration-mislabeled-ordinary-rejected",
+        "details": [
+          {
+            "case": "evidence_domain_mismatch",
+            "code": "wrong_domain",
+            "message": "evidence canonical result domain does not match its evidence class/id"
+          },
+          {
+            "case": "evidence_class_mismatch",
+            "code": "schema_shape_invalid",
+            "message": "evidence class does not match its static/ordinary/migration classification"
+          },
+          {
+            "case": "ordinary_evidence_id_mismatch",
+            "code": "schema_shape_invalid",
+            "message": "ordinary regression evidence id does not use the c3-ordinary-regression prefix"
+          },
+          {
+            "case": "migration_evidence_mislabeled",
+            "code": "schema_shape_invalid",
+            "message": "final migration revalidation evidence is mislabeled as static or ordinary regression evidence"
+          },
+          {
+            "case": "canonical_result_digest_mismatch",
+            "code": "digest_mismatch",
+            "message": "c3 evidence canonical result digest does not recompute under its declared domain"
+          }
+        ],
+        "expected": "final migration evidence cannot be labeled ordinary regression",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-retry1-historical-as-final-candidate-rejected",
+        "details": [
+          {
+            "case": "evidence_class_mismatch",
+            "code": "schema_shape_invalid",
+            "message": "evidence class does not match its static/ordinary/migration classification"
+          },
+          {
+            "case": "historical_as_final_candidate",
+            "code": "schema_shape_invalid",
+            "message": "retry-1 or historical evidence cannot be represented as final-candidate evidence"
+          }
+        ],
+        "expected": "retry-1 or historical evidence cannot be final-candidate evidence",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-nonzero-exit-as-success-rejected",
+        "details": [
+          {
+            "case": "nonzero_exit_as_success",
+            "code": "schema_shape_invalid",
+            "message": "a nonzero exit cannot be represented as successful evidence"
+          }
+        ],
+        "expected": "nonzero exit cannot be represented as success",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-vector-partition-shape-negative",
+        "details": [
+          "vector_payload_invented"
+        ],
+        "expected": "missing/not-proven vector payload cannot be invented or inferred",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-accepted-deviation-shape-negative",
+        "details": [
+          "accepted_deviation_set_not_empty"
+        ],
+        "expected": "historical deviations cannot silently enter the explicitly empty c3 set",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-scope-matrix-coverage-shape-negative",
+        "details": [
+          "scope_matrix_row_count_or_shape"
+        ],
+        "expected": "incomplete scope-matrix coverage is rejected",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-owner-signoff-schema-negative",
+        "details": {},
+        "expected": "owner-signoff schema rejects credit emission or invalid exact-scope shape",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-supersession-schema-negative",
+        "details": {},
+        "expected": "supersession schema rejects non-first null previous digest or embedded self-digest",
+        "observed": "rejected",
+        "ok": true
+      },
+      {
+        "case_id": "c3-historical-lineage-shape-negative",
+        "details": {},
+        "expected": "historical lineage cannot claim an original machine manifest",
+        "observed": "rejected",
+        "ok": true
+      }
+    ],
+    "input_bundle_digest": "11cd27ca5e0ed1ce2d7fbe791f1135ddb187f3c099e1156c0c696aa37ff6bae3",
+    "matrix_id": "fv2-c3-packaging-negative-matrix-r1",
+    "scoped_worktree_digest": "4116f2040325642f935752175cbd7b09dd9babad68634ff9ff313966fe30c269",
+    "summary": {
+      "fail_count": 0,
+      "pass_count": 24,
+      "total_cases": 24
+    },
+    "v": 1
+  }
+}

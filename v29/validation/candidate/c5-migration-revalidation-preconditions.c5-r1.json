@@ -1,0 +1,344 @@
+{
+  "artifact_format": "v29-fv2-c5-migration-revalidation-preconditions-r1",
+  "artifact_id": "c5-migration-revalidation-preconditions.c5-r1",
+  "artifact_revision": "c5-r1",
+  "artifact_status": "precondition_design_only_not_authorization_not_execution",
+  "blocking_user_inputs_before_wi2": [],
+  "boundary_compliance": {
+    "credit_emitted": false,
+    "git_operation_performed": false,
+    "offline_only": true,
+    "wi1_execution_performed": false,
+    "wi1_implementation_edit_performed": false
+  },
+  "c5_identity_design_reference": {
+    "input_bundle_digest": null,
+    "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+    "note": "c5 identifiers are design/precondition references only. WI1 did not recompute the scoped worktree or input bundle and does not claim a c5 implementation freeze.",
+    "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+    "status": "design_reference_only_not_computed_not_frozen",
+    "validator_implementation_digest": null,
+    "worktree_digest": null
+  },
+  "canonical_final_migration_artifact_path_precondition": {
+    "artifact_path": "v29/validation/candidate/c5-final-migration-mechanism-revalidation.c5-r1.json",
+    "decision": "freeze_this_single_repository-relative path convention in WI2 before any c5 migration execution",
+    "non_controlling_duplicate_examples_forbidden_for_c5": [
+      "v29/validation/candidate/c5-migration-mechanism-revalidation.c5-r1.json",
+      "any historical c1/c2/c3/c4 final or dry-run artifact path represented as c5 controlling evidence"
+    ],
+    "rationale": "one frozen input revision permits at most one final migration attempt, so one revision-scoped canonical artifact path is sufficient; no byte-identical controlling/non-controlling pair is needed",
+    "status": "design_frozen_for_correction_not_execution_evidence"
+  },
+  "controlling_non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not production authorization",
+    "not final migration mechanism execution evidence",
+    "not a c5 implementation freeze"
+  ],
+  "created_in_work_item": "c5-wi1",
+  "credit_emitted": false,
+  "deferred_user_inputs_not_blocking_correction_but_blocking_credit_or_row_closure": [
+    "authoritative foundation-v2 vector universe and row identifiers",
+    "authoritative vector partition enum/rule and credit-bearing row assignments",
+    "authoritative receipt payload contract and closure arithmetic",
+    "authoritative coverage payload contract and row-level evidence reference rules",
+    "authoritative final validation-separation matrix and execution-evidence contract",
+    "authoritative README row-10 evidence disposition if row closure is attempted",
+    "optional reviewer-controlled environment witness capture contract if stronger assurance is required"
+  ],
+  "environment_witness_precondition": {
+    "decision": "either implement an explicitly supplied reviewer-controlled offline capture honestly or record independent witness absence as a limitation",
+    "independent_third_party_verification_available_from_existing_repo_contract": false,
+    "limitation": "same-host/reviewer-controlled capture is not hermetic and does not prove external toolchain supply-chain integrity"
+  },
+  "minimum_public_result_fields": [
+    "artifact_format and artifact_status",
+    "credit_emitted=false",
+    "runner_id and fresh c5 run identity",
+    "exact command metadata with redacted private path shape",
+    "c5 input binding and post-run recomputation",
+    "network/database/target policy",
+    "environment scrub proof plus witness or explicit limitation",
+    "canonical result digest",
+    "schema validation digest/result",
+    "case count and exact outcomes",
+    "fixture/write-measurement fields",
+    "cleanup evidence",
+    "private raw evidence digest/length/mode/retention",
+    "canonical-only artifact path binding",
+    "limitations",
+    "non_claims"
+  ],
+  "preconditions": [
+    {
+      "evidence_required": [
+        "c5 WI1 artifact paths",
+        "sha256 values",
+        "no implementation-edit statement"
+      ],
+      "id": "PRE-C5-001",
+      "requirement": "The three c5 WI1 design/inventory artifacts must exist append-only before WI2. WI1 must not edit implementation, execute migration revalidation, recompute c5 input identity, or claim a freeze.",
+      "status": "required",
+      "topic": "wi1_completion_boundary"
+    },
+    {
+      "evidence_required": [
+        "file-level diff inventory inside WI2 packaging",
+        "offline validation regression evidence"
+      ],
+      "id": "PRE-C5-002",
+      "requirement": "WI2 must implement the positive-replay fixture-baseline correction, validator digest-value comparison, canonical final-migration path enforcement, packaging not_proven derivation, and fail-closed negative matrix before any c5 freeze.",
+      "status": "required",
+      "topic": "root_caused_corrections_before_freeze"
+    },
+    {
+      "evidence_required": [
+        "c5 input inventory",
+        "c5 input bundle",
+        "pre/post recomputation",
+        "stale-c4 rejection evidence"
+      ],
+      "id": "PRE-C5-003",
+      "requirement": "After WI2 edits, create a new c5 input inventory and recompute scoped worktree/input bundle under scope id fv2-candidate-worktree-scope-c5-r1 and rule id fv2-input-bundle-c5-r1. Include the three c5 WI1 artifacts as design inputs. Do not reuse c4 digests or identifiers as current c5 identity.",
+      "status": "required",
+      "topic": "c5_scope_input_reentry"
+    },
+    {
+      "evidence_required": [
+        "c5 implementation freeze artifact",
+        "harness sha256",
+        "schema sha256",
+        "validator implementation digest",
+        "fixture manifest digest"
+      ],
+      "id": "PRE-C5-004",
+      "requirement": "A c5 WI2 implementation freeze artifact must bind harness source, final migration schema, validator implementation subset, fixture manifest, scoped worktree digest, input bundle digest, and ordinary/static evidence identities. It must state final migration revalidation not attempted in WI2.",
+      "status": "required",
+      "topic": "implementation_freeze_before_execution"
+    },
+    {
+      "evidence_required": [
+        "acceptance binding exact path",
+        "evidence index exact path",
+        "scope matrix exact path",
+        "packaging manifest exact path",
+        "negative path rejection evidence"
+      ],
+      "id": "PRE-C5-005",
+      "requirement": "Before any execution, enforce exactly `v29/validation/candidate/c5-final-migration-mechanism-revalidation.c5-r1.json` as the controlling final-migration artifact path for the c5 input revision. Do not create a byte-identical non-controlling duplicate; reject duplicate/ambiguous controlling paths.",
+      "status": "required",
+      "topic": "canonical_final_migration_path"
+    },
+    {
+      "evidence_required": [
+        "network_policy",
+        "database_policy",
+        "target_class",
+        "command environment prefix"
+      ],
+      "id": "PRE-C5-006",
+      "requirement": "All commands remain offline. No network or provider access is permitted. The only database target is a newly created disposable scratch PostgreSQL cluster owned by the harness run. No production, managed, persistent, manual, or live target may be used.",
+      "status": "required",
+      "topic": "offline_scope"
+    },
+    {
+      "evidence_required": [
+        "exact commands",
+        "cwd class",
+        "exit codes",
+        "stdout/stderr digests and lengths",
+        "runner identities",
+        "input bindings",
+        "limitations"
+      ],
+      "id": "PRE-C5-007",
+      "requirement": "WI2 must run and package the required ordinary/static offline commands for contracts, G1 vector runner, session default, session g1-r structural, fv2 validation regression, and non-file/scope-matrix checks. Failures must be honestly packaged rather than hidden.",
+      "status": "required",
+      "topic": "ordinary_static_regression_before_wi3"
+    },
+    {
+      "evidence_required": [
+        "negative matrix artifact",
+        "case_count",
+        "all_ok",
+        "per-case refusal classes"
+      ],
+      "id": "PRE-C5-008",
+      "requirement": "Before WI3, the c5 negative matrix must cover every fail-closed case inventoried in c5 WI1, including pre-fixture replay measurement, fixture-write miscounting, digest/count contradiction, object-vs-value digest comparison, duplicate path, incorrect schema binding, stale c4 identity, and all c4 fail-closed classes rebound to c5.",
+      "status": "required",
+      "topic": "negative_validation_matrix"
+    },
+    {
+      "evidence_required": [
+        "run identity",
+        "attempt_count=1",
+        "retry_of_run_id=null",
+        "stale identity rejection"
+      ],
+      "id": "PRE-C5-009",
+      "requirement": "Execute at most one final migration revalidation attempt for the frozen c5 input revision, using a fresh distinct run id such as c5-wi3-r1. Never reuse c3-wi3-r1, c4-wi3-r1, retry-1, mig-dryrun, or any c4/c3 digest as c5 current identity. If the attempt fails or is not_proven, do not retry under the same input revision/run id.",
+      "status": "required",
+      "topic": "one_attempt_fresh_run_id"
+    },
+    {
+      "evidence_required": [
+        "clusters_created",
+        "clusters_destroyed",
+        "scratch_lifecycle_balanced",
+        "pre_existing_scratch_preserved",
+        "per-case cleanup"
+      ],
+      "id": "PRE-C5-010",
+      "requirement": "Use unique per-case scratch labels, preflight actual Unix socket path lengths, preserve pre-existing scratch entries, destroy only harness-created clusters, capture PostgreSQL logs before destruction, and prove created/destroyed counts balance.",
+      "status": "required",
+      "topic": "target_isolation_cleanup"
+    },
+    {
+      "evidence_required": [
+        "enforcement_state=enforced",
+        "forbidden_surviving_count=0",
+        "key_values_copied=false",
+        "key_names_copied=false",
+        "proof digest"
+      ],
+      "id": "PRE-C5-011",
+      "requirement": "Before any child process or database connection, enforce the shared environment allowlist/denylist and fail closed on forbidden survivors. Record only counts, classes, booleans, and proof digests; never copy key names or values.",
+      "status": "required",
+      "topic": "environment_scrub_proof"
+    },
+    {
+      "evidence_required": [
+        "state_before",
+        "fixture_baseline",
+        "state_after",
+        "measurement baseline",
+        "count",
+        "digest consistency validation"
+      ],
+      "id": "PRE-C5-012",
+      "requirement": "Positive replay unintended durable writes must be measured against the post-fixture baseline, not the pre-fixture baseline. Replay pass requires a measured zero count and fixture/after state equality. Any contradiction or missing measurement is not_proven/fail-closed.",
+      "status": "required",
+      "topic": "positive_replay_measurement"
+    },
+    {
+      "evidence_required": [
+        "state=not_measured",
+        "count=null",
+        "precise attribution limitation"
+      ],
+      "id": "PRE-C5-013",
+      "requirement": "Positive APPLY durable-write attribution remains explicitly not_measured with null count unless a real expected-write exclusion measurement is separately designed and implemented. WI1 does not define that measurement.",
+      "status": "required",
+      "topic": "positive_apply_not_measured"
+    },
+    {
+      "evidence_required": [
+        "pre/post fixed digest refs",
+        "value equality validation",
+        "mutation_state",
+        "negative matrix proof"
+      ],
+      "id": "PRE-C5-014",
+      "requirement": "Validator and harness pre/post input comparison must compare fixed sha256 digest values, not whole digest-reference objects. Malformed references, placeholders, digest-value mismatch, or mutation_state other than unchanged_before_after fail closed.",
+      "status": "required",
+      "topic": "digest_value_prepost_comparison"
+    },
+    {
+      "evidence_required": [
+        "schema path/digest",
+        "binding_state",
+        "artifact class",
+        "separation negative matrix"
+      ],
+      "id": "PRE-C5-015",
+      "requirement": "Final migration evidence must use the dedicated final migration schema/binding and must not be represented through historical mig_dryrun, ordinary regression evidence, static validation evidence, receipt payload, or coverage payload.",
+      "status": "required",
+      "topic": "dedicated_schema_and_separation"
+    },
+    {
+      "evidence_required": [
+        "exact_case_outcomes",
+        "applied_versions arrays",
+        "fixture_setup_state",
+        "expected refusal comparison",
+        "diagnostics"
+      ],
+      "id": "PRE-C5-016",
+      "requirement": "The final matrix must include positive apply, positive replay, and the five negative fixture classes with explicit fixture/invocation/outcome classification. Every row must carry list-valued applied_versions or a schema-defined not-invoked state without omitting or nulling the list contract.",
+      "status": "required",
+      "topic": "case_matrix_and_applied_versions"
+    },
+    {
+      "evidence_required": [
+        "private raw evidence digest/length/mode",
+        "log capture state",
+        "redaction statement"
+      ],
+      "id": "PRE-C5-017",
+      "requirement": "Before destroying any scratch cluster, capture private diagnostics and PostgreSQL log material sufficient to explain failure. Public artifacts contain only redacted classes, counts, lengths, digests, modes, and retention facts.",
+      "status": "required",
+      "topic": "diagnostics_before_cleanup"
+    },
+    {
+      "evidence_required": [
+        "exit_code",
+        "outcome classification",
+        "packaging validation result"
+      ],
+      "id": "PRE-C5-018",
+      "requirement": "Exit code reports harness mechanics, not logical proof by itself. Canonical outcome is data-driven. Nonzero exit, schema failure, cleanup imbalance, unproven scrub, input mutation, or inconsistent measurement is packaging-invalid for pass.",
+      "status": "required",
+      "topic": "exit_outcome_separation"
+    },
+    {
+      "evidence_required": [
+        "public redaction scan result",
+        "private_path_copied=false",
+        "raw evidence mode"
+      ],
+      "id": "PRE-C5-019",
+      "requirement": "Public artifacts must not contain private absolute paths, DSNs, connection values, hosts, ports, secrets, prompt/content/reasoning material, or business data.",
+      "status": "required",
+      "topic": "public_redaction"
+    },
+    {
+      "evidence_required": [
+        "decision inventory",
+        "scope matrix unresolved rows",
+        "acceptance unresolved items"
+      ],
+      "id": "PRE-C5-020",
+      "requirement": "Unless authoritative contracts are supplied and frozen, c5 artifacts must keep the foundation-v2 vector universe, partition rule, receipt payload, and coverage payload explicitly missing/not_proven and README row 10 continued_not_closed. No pass/credit may be inferred from G1/G1-R or ordinary/static evidence.",
+      "status": "required",
+      "topic": "vector_receipt_coverage_readme_honesty"
+    },
+    {
+      "evidence_required": [
+        "append-only paths",
+        "O_EXCL creation or equivalent evidence",
+        "historical artifacts unchanged"
+      ],
+      "id": "PRE-C5-021",
+      "requirement": "Do not overwrite, delete, repair, or reclassify c1/c2/c3/c4 artifacts or historical evidence. Corrections and re-entry use new c5 revision artifacts only.",
+      "status": "required",
+      "topic": "append_only_evidence"
+    },
+    {
+      "evidence_required": [
+        "precondition matrix result",
+        "single attempt or not_attempted record",
+        "explicit non-claims"
+      ],
+      "id": "PRE-C5-022",
+      "requirement": "WI3 may execute only after all prior preconditions pass. If any precondition fails, package not_attempted/not_proven rather than improvising. Even a raw pass is candidate mechanism evidence only, never signoff/gate/credit/authorization.",
+      "status": "required",
+      "topic": "wi3_execution_gate"
+    }
+  ],
+  "purpose": "Fail-closed preconditions for a future c5 migration mechanism revalidation. These are design requirements only; WI1 did not execute migration validation, edit implementation, recompute c5 input identity, or authorize execution."
+}

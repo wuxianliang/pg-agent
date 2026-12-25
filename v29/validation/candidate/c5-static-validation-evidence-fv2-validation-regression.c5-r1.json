@@ -1,0 +1,104 @@
+{
+  "artifact_status": "c5_machine_packaged_static_validation_evidence",
+  "canonical_result": {
+    "command": {
+      "argv": [
+        "uv",
+        "run",
+        "--offline",
+        "--frozen",
+        "python",
+        "v29/tests/test_fv2_validation.py"
+      ],
+      "cwd": "repository-root",
+      "environment_prefix": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "shell": "PYTHONDONTWRITEBYTECODE=1 uv run --offline --frozen python v29/tests/test_fv2_validation.py"
+    },
+    "evidence_class": "static_validation",
+    "evidence_id": "c5-static-validation-fv2-validation-regression",
+    "exit_code": 1,
+    "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "mutation_check": "before_after_passed",
+    "result_classification": "nonzero_exit",
+    "result_domain": "v29.foundation-v2.static-validation-result.v1",
+    "runner_id": "v29/tests/test_fv2_validation.py",
+    "runner_source_digest_basis": [
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/tests/test_fv2_validation.py",
+        "sha256": "51ac02677b24f52854fd4088c6bd1ed86defbb331f387c1837e13d5a9849926d"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_core.py",
+        "sha256": "1e9ae5105393c25ca7c53fcab105c74f78a80721654ba735fa8c5764273d46eb"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/fv2_validator.py",
+        "sha256": "78d7abcb7531b37153629b92964e11973d174fe3c5630de8bce3e2de21142c9a"
+      },
+      {
+        "digest_basis": "raw_bytes",
+        "path": "v29/validation/schemas/fv2-final-migration-revalidation-v1.schema.json",
+        "sha256": "0e89813b88c1817cac1dde3d35d0f0f9ecc72500a3e30a607540095fe91b4314"
+      }
+    ],
+    "scoped_worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d",
+    "stderr": {
+      "byte_length": 2910,
+      "sha256": "6a439f8fd7c5be23df3dd39bb05fc92855b2c25d41a72f0cdf5b0c86d811655a",
+      "text": null,
+      "text_status": "digest_only_not_embedded_uv_environment_noise"
+    },
+    "stdout": {
+      "byte_length": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": "",
+      "text_status": "embedded_utf8"
+    },
+    "v": 1
+  },
+  "canonical_result_digest": {
+    "algorithm": "sha256",
+    "detail": "canonical result digest under v29.foundation-v2.static-validation-result.v1",
+    "kind": "canonical_domain",
+    "status": "fixed",
+    "value": "7800bf3797913423f9fbe7b9c6a13891c9e2cf69c4480e3275082a1711b81b25"
+  },
+  "credit": {
+    "class": "candidate_input",
+    "scope": "foundation-v2",
+    "transferable_to_g2_plus": false
+  },
+  "credit_emitted": false,
+  "database_policy": "none",
+  "environment_limitations": [
+    "repository-relative scoped bytes are bound, but host OS, Python executable, uv executable, installed wheel contents, and external pgembed/PostgreSQL binaries are outside repository scope",
+    "stderr bytes are digested but not embedded because uv local synchronization/deprecation noise may contain nonessential local environment detail",
+    "stdout is embedded only when it is public UTF-8 without sensitive or private-path material; otherwise only its digest and length are public",
+    "static validation evidence is offline shape/provenance validation only and is not migration execution evidence"
+  ],
+  "evidence_class": "static_validation",
+  "evidence_id": "c5-static-validation-fv2-validation-regression",
+  "input_binding": {
+    "input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "input_bundle_rule_id": "fv2-input-bundle-c5-r1",
+    "mutation_state": "unchanged_before_after",
+    "post_run_input_bundle_digest": "f33784a74ada9c498bba3b672940f7a11a852a4fd4585544fbf11bda8d7b4b7a",
+    "post_run_worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d",
+    "scope_id": "fv2-candidate-worktree-scope-c5-r1",
+    "worktree_digest": "034f999bec63fb72e7885c0e78f1af49a67c48797ca30d4361a438bb30dda00d"
+  },
+  "network_policy": "forbidden",
+  "non_claims": [
+    "not owner signoff",
+    "not gate pass",
+    "not foundation-v2 credit",
+    "not G2+ credit",
+    "not migration authorization",
+    "not final-candidate migration mechanism revalidation"
+  ]
+}
