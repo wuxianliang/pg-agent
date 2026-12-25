@@ -1200,4 +1200,254 @@ CREATE TRIGGER artifact_admission_rejections_no_delete
 CREATE TRIGGER artifact_admission_rejections_no_truncate
   BEFORE TRUNCATE ON pgagent_wasm.artifact_admission_rejections
   FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change();
+
+-- Readers and the contract-pin writer. artifact_admission_verify stays out of this step.
+CREATE FUNCTION pgagent_wasm.expected_contract_register(envelope bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pgagent_wasm, pg_catalog
+AS $reg$
+<<fn>>
+DECLARE
+  body text;
+  doc jsonb;
+  keys text[];
+  contract_id text;
+  package text;
+  version_text text;
+  world text;
+  wit text;
+  surface text;
+  document_digest text;
+  parser_text text;
+  existing record;
+BEGIN
+  IF envelope IS NULL OR octet_length(envelope) = 0 OR octet_length(envelope) > 1048576 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    body := convert_from(envelope, 'UTF8');
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  BEGIN
+    doc := body::jsonb;
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  IF jsonb_typeof(doc) <> 'object'
+     OR pgagent_wasm.declaration_has_duplicate_key(body)
+     OR pgagent_wasm.canonical_json(doc) IS DISTINCT FROM body THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+    INTO keys
+    FROM jsonb_object_keys(doc) AS object_key;
+  IF keys IS DISTINCT FROM ARRAY[
+    'contract_document_digest', 'contract_id', 'expected_surface_digest',
+    'expected_wit_source_digest', 'package', 'parser_coordinate',
+    'surface_model_version', 'v', 'version', 'world'
+  ]::text[] THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  IF jsonb_typeof(doc -> 'v') <> 'number' OR (doc ->> 'v') <> '1'
+     OR jsonb_typeof(doc -> 'contract_document_digest') <> 'string'
+     OR jsonb_typeof(doc -> 'contract_id') <> 'string'
+     OR jsonb_typeof(doc -> 'expected_surface_digest') <> 'string'
+     OR jsonb_typeof(doc -> 'expected_wit_source_digest') <> 'string'
+     OR jsonb_typeof(doc -> 'package') <> 'string'
+     OR jsonb_typeof(doc -> 'parser_coordinate') <> 'string'
+     OR jsonb_typeof(doc -> 'version') <> 'string'
+     OR jsonb_typeof(doc -> 'world') <> 'string' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  IF jsonb_typeof(doc -> 'surface_model_version') <> 'number' OR (doc ->> 'surface_model_version') <> '1' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'unsupported_surface_model_version'));
+  END IF;
+  parser_text := doc ->> 'parser_coordinate';
+  IF parser_text <> 'wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'unsupported_parser_coordinate'));
+  END IF;
+  contract_id := doc ->> 'contract_id';
+  package := doc ->> 'package';
+  version_text := doc ->> 'version';
+  world := doc ->> 'world';
+  wit := doc ->> 'expected_wit_source_digest';
+  surface := doc ->> 'expected_surface_digest';
+  document_digest := doc ->> 'contract_document_digest';
+  IF wit !~ '^[0-9a-f]{64}$'
+     OR surface !~ '^[0-9a-f]{64}$'
+     OR document_digest !~ '^[0-9a-f]{64}$'
+     OR contract_id <> package || '@' || version_text || '#' || world
+     OR package !~ '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$'
+     OR version_text !~ '^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$'
+     OR world !~ '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  PERFORM pg_advisory_xact_lock(829051014, hashtext('pin:' || fn.contract_id));
+  SELECT * INTO existing
+    FROM pgagent_wasm.expected_wit_contracts AS pin
+   WHERE pin.contract_id = fn.contract_id;
+  IF FOUND THEN
+    IF existing.expected_wit_source_digest = fn.wit
+       AND existing.expected_surface_digest = fn.surface
+       AND existing.parser_coordinate = fn.parser_text
+       AND existing.surface_model_version = 1
+       AND existing.package = fn.package
+       AND existing.version = fn.version_text
+       AND existing.world = fn.world
+       AND existing.contract_document_digest = fn.document_digest THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('contract_id', fn.contract_id, 'disposition', 'replay'));
+    END IF;
+    RETURN pgagent_wasm.closed_response(jsonb_build_object(
+      'contract_id', fn.contract_id,
+      'disposition', 'conflict',
+      'reason_code', 'expected_contract_mismatch'
+    ));
+  END IF;
+  BEGIN
+    INSERT INTO pgagent_wasm.expected_wit_contracts (
+      contract_id, expected_wit_source_digest, expected_surface_digest, parser_coordinate,
+      surface_model_version, package, version, world, contract_document_digest, registered_by
+    ) VALUES (
+      fn.contract_id, fn.wit, fn.surface, fn.parser_text,
+      1, fn.package, fn.version_text, fn.world, fn.document_digest, session_user::text
+    );
+  EXCEPTION
+    WHEN unique_violation THEN
+      SELECT * INTO existing
+        FROM pgagent_wasm.expected_wit_contracts AS pin
+       WHERE pin.contract_id = fn.contract_id;
+      IF FOUND
+         AND existing.expected_wit_source_digest = fn.wit
+         AND existing.expected_surface_digest = fn.surface
+         AND existing.parser_coordinate = fn.parser_text
+         AND existing.surface_model_version = 1
+         AND existing.package = fn.package
+         AND existing.version = fn.version_text
+         AND existing.world = fn.world
+         AND existing.contract_document_digest = fn.document_digest THEN
+        RETURN pgagent_wasm.closed_response(jsonb_build_object('contract_id', fn.contract_id, 'disposition', 'replay'));
+      END IF;
+      RETURN pgagent_wasm.closed_response(jsonb_build_object(
+        'contract_id', fn.contract_id,
+        'disposition', 'conflict',
+        'reason_code', 'expected_contract_mismatch'
+      ));
+  END;
+  RETURN pgagent_wasm.closed_response(jsonb_build_object('contract_id', fn.contract_id, 'disposition', 'committed'));
+END;
+$reg$;
+
+CREATE FUNCTION pgagent_wasm.artifact_admission_get(envelope bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pgagent_wasm, pg_catalog
+AS $get$
+<<fn>>
+DECLARE
+  body text;
+  doc jsonb;
+  keys text[];
+  admission uuid;
+  existing record;
+BEGIN
+  IF envelope IS NULL OR octet_length(envelope) = 0 OR octet_length(envelope) > 1048576 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    body := convert_from(envelope, 'UTF8');
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  BEGIN
+    doc := body::jsonb;
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  IF jsonb_typeof(doc) <> 'object'
+     OR pgagent_wasm.declaration_has_duplicate_key(body)
+     OR pgagent_wasm.canonical_json(doc) IS DISTINCT FROM body THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+    INTO keys
+    FROM jsonb_object_keys(doc) AS object_key;
+  IF keys IS DISTINCT FROM ARRAY['admission_id', 'v']::text[] THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  IF jsonb_typeof(doc -> 'v') <> 'number' OR (doc ->> 'v') <> '1'
+     OR jsonb_typeof(doc -> 'admission_id') <> 'string'
+     OR (doc ->> 'admission_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  admission := (doc ->> 'admission_id')::uuid;
+  SELECT * INTO existing
+    FROM pgagent_wasm.artifact_admissions AS pin
+   WHERE pin.admission_id = fn.admission;
+  IF NOT FOUND THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'admission_absent'));
+  END IF;
+  RETURN pgagent_wasm.closed_response(jsonb_build_object(
+    'abi_coordinate', existing.abi_coordinate,
+    'admission_context_digest', existing.admission_context_digest,
+    'admission_id', existing.admission_id::text,
+    'admitted_at', to_char(existing.admitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+    'admitted_by', existing.admitted_by,
+    'artifact_digest', existing.artifact_digest,
+    'component_package', existing.component_package,
+    'component_version', existing.component_version,
+    'component_world', existing.component_world,
+    'expected_contract_id', existing.expected_contract_id,
+    'expected_wit_source_digest', existing.expected_wit_source_digest,
+    'parser_coordinate', existing.parser_coordinate,
+    'profile_id', existing.profile_id,
+    'resolver_coordinate', existing.resolver_coordinate,
+    'resolver_digest', existing.resolver_digest,
+    'schema_id', existing.schema_id,
+    'schema_version', existing.schema_version,
+    'section_digests', existing.section_digests,
+    'surface_digest', existing.surface_digest,
+    'surface_model_version', existing.surface_model_version
+  ));
+END;
+$get$;
+
+CREATE FUNCTION pgagent_wasm.artifact_admission_rules()
+RETURNS bytea
+LANGUAGE sql
+IMMUTABLE
+SECURITY DEFINER
+SET search_path = pgagent_wasm, pg_catalog
+AS $rules$
+  SELECT pgagent_wasm.closed_response(jsonb_build_object(
+    'binary_limit', 65536,
+    'contract_id', 'pgagent:fiber-core@1.0.0#fiber',
+    'count_limit', 64,
+    'declaration_limit', 4096,
+    'parser_coordinate', 'wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0',
+    'profile_id', 'v29-wasm-admission-profile-v1',
+    'schema_id', 'v29-wasm-admission-declaration-v1',
+    'schema_version', 1,
+    'string_limit', 256,
+    'surface_model_version', 1,
+    'v', 1
+  ));
+$rules$;
+
+ALTER FUNCTION pgagent_wasm.expected_contract_register(bytea) OWNER TO v29_wasm_extension_owner;
+ALTER FUNCTION pgagent_wasm.artifact_admission_get(bytea) OWNER TO v29_wasm_extension_owner;
+ALTER FUNCTION pgagent_wasm.artifact_admission_rules() OWNER TO v29_wasm_extension_owner;
+REVOKE ALL ON FUNCTION pgagent_wasm.expected_contract_register(bytea) FROM PUBLIC;
+REVOKE ALL ON FUNCTION pgagent_wasm.artifact_admission_get(bytea) FROM PUBLIC;
+REVOKE ALL ON FUNCTION pgagent_wasm.artifact_admission_rules() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.expected_contract_register(bytea) TO v29_migration_admin;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.artifact_admission_get(bytea) TO v29_loader_admin, v29_readonly;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.artifact_admission_rules() TO v29_readonly, v29_loader_admin, v29_migration_admin, v29_wasm_executor, v29_cordis_executor;
 -- v29-migration-step-end: 0014_wasm_admission

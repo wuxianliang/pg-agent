@@ -6,7 +6,7 @@
     1,
     7
   ],
-  "step_sha256": "1d8c9a800a3ddfda0c7538ba3f49a27e8c2a3781ac2a351141972a2199c84a9a",
+  "step_sha256": "e00eacb02f18d1107f5ece5e933a5a85da2d4e6cb4f3145bd8779f577171db1a",
   "owner": "v29_wasm_extension_owner",
   "functions": [
     {
@@ -16,6 +16,14 @@
     {
       "name": "pgagent_wasm.array_span",
       "signature": "array_span(text, text)"
+    },
+    {
+      "name": "pgagent_wasm.artifact_admission_get",
+      "signature": "artifact_admission_get(bytea)"
+    },
+    {
+      "name": "pgagent_wasm.artifact_admission_rules",
+      "signature": "artifact_admission_rules()"
     },
     {
       "name": "pgagent_wasm.artifact_admit",
@@ -44,6 +52,10 @@
     {
       "name": "pgagent_wasm.declaration_has_duplicate_key",
       "signature": "declaration_has_duplicate_key(text)"
+    },
+    {
+      "name": "pgagent_wasm.expected_contract_register",
+      "signature": "expected_contract_register(bytea)"
     },
     {
       "name": "pgagent_wasm.json_quote",
