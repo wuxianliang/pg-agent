@@ -326,7 +326,7 @@ def check_static_response_closure() -> None:
         check(raw == raw_ready, f"{label}: valid v2 reply is published byte-for-byte after commit")
         check(connection.commit_count == 1 and connection.rollback_count == 0, f"{label}: valid v2 reply commits")
 
-    for detail in ({}, {"reason": "install_payload"}):
+    for detail in ({}, {"reason": "install_payload"}, {"reason": "pin_drift", "key": "svc.test"}):
         raw_error = canonical_json_bytes({"v": 1, "error": {"code": "invalid_args", "detail": detail}})
         port, connection = static_port(raw_error)
         raw = static_execute(port)
@@ -350,6 +350,11 @@ def check_static_response_closure() -> None:
         ("negative revision", canonical_json_bytes(dict(base_response, revision=-1))),
         ("unknown error code", canonical_json_bytes({"v": 1, "error": {"code": "not_real", "detail": {}}})),
         ("detail wrong shape", canonical_json_bytes({"v": 1, "error": {"code": "invalid_args", "detail": {"x": 1}}})),
+        ("detail reason wrong type", canonical_json_bytes({"v": 1, "error": {"code": "receipt_conflict", "detail": {"reason": 1, "key": "svc.test"}}})),
+        ("detail key wrong type", canonical_json_bytes({"v": 1, "error": {"code": "receipt_conflict", "detail": {"reason": "pin_drift", "key": 1}}})),
+        ("detail key empty", canonical_json_bytes({"v": 1, "error": {"code": "receipt_conflict", "detail": {"reason": "pin_drift", "key": ""}}})),
+        ("detail key extra field", canonical_json_bytes({"v": 1, "error": {"code": "receipt_conflict", "detail": {"reason": "pin_drift", "key": "svc.test", "x": 1}}})),
+        ("detail key missing reason", canonical_json_bytes({"v": 1, "error": {"code": "receipt_conflict", "detail": {"key": "svc.test"}}})),
         ("ready_effects null", ready_reply(None)),
         ("ready_effects wrong type", ready_reply({})),
         ("ready_effects item wrong type", ready_reply(["x"], emitted=[ready_one])),

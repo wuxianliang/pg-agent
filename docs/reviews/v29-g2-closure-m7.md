@@ -3,7 +3,7 @@
 - Date: 2026-12-25
 - Branch: `rp/v29-g2-closure`
 - Implementation HEAD: `3c22441387243416fad907fafe5a45c97d8ef6b7`
-- Verdict: **INCOMPLETE — do not mark M7 or Core closed.**
+- Verdict: **COMPLETE — M7a resolved the three coeffect transport gaps; Core closure still requires M8/M9.**
 - Scope: M7 only; M8 was not started.
 
 ## 1. Owned artifacts
@@ -41,11 +41,11 @@ Static validation covers manifest closure, source pins, the 23-replacement inven
 .venv/bin/python v29/tests/test_g2_core_matrices.py --live
 ```
 
-Actual result: **exit 2 (declared INCOMPLETE, not a harness crash)**.
+Actual result after M7a: **exit 0**.
 
 ```text
-[evidence] m7-core-matrices profile=g2 applied=1,2,3,4,5,7 command=87 coeffect=12 bypass=3630 incomplete=3 static_cases=6345 live_cases=4973
-[incomplete] g2-core-matrices; live=yes; lanes=3726; incomplete=3; cleanup=pass
+[evidence] m7-core-matrices profile=g2 applied=1,2,3,4,5,7 command=87 coeffect=12 bypass=3630 incomplete=0 static_cases=6345 live_cases=4976
+[passed] g2-core-matrices; live=yes; lanes=3729; cleanup=pass
 ```
 
 The live run used a disposable PostgreSQL scratch cluster, exact g2 chain `1,2,3,4,5,7`, real loader/runtime/operator/readonly/no-group/multi-group LOGINs, internal `SET ROLE` probes for executor/migration/exec-owner/obligation-service, production `SqlCommandPort`, frozen SQL, and production scanner/driver paths. Bootstrap SQL was limited to fixture setup, fault injection, and independent readback.
@@ -55,43 +55,25 @@ Lane groups:
 | Group | Result |
 |---|---|
 | Command role/action/state matrix | 87/87 pass |
-| Coeffect original / withdraw-replacement / exact-replay | 9/9 pass |
-| Coeffect tamper/out-of-bounds | 0/3 pass; 3 INCOMPLETE |
+| Coeffect original / withdraw-replacement / exact-replay | 12/12 pass |
+| Coeffect tamper/out-of-bounds | 3/3 pass after M7a |
 | Bypass direct DML and structural entry matrix | 3,630/3,630 pass |
 | D-G2-15 allocator rollback/commit/replay | pass within live run |
 | Cleanup | pass |
 
 Every direct bypass DML cell used live effective ACL plus actual SQLSTATE and a full ordered snapshot before/after rollback. Internal ACL permission was not treated as business authorization.
 
-## 3. Remaining product blocker
+## 3. Resolved product blocker — M7a
 
-### Public Command error union drops the SQL `pin_drift` key
+The original M7 run proved that public `SqlCommandPort` rejected the real SQL `receipt_conflict` detail `{reason:"pin_drift",key:<service-key>}` as `invalid_reply`. M7a added the narrow `v29-g2-command-error-detail-v2` union: `{}`, `{reason:string}`, or exact `{reason:string,key:<non-empty string>}` only.
 
-For each coeffect axis (`path`, `capability`, `budget`), M7 tampered the provider descriptor through the labelled fixture path and then invoked the real claim-time continuation.
-
-Observed direct frozen SQL response:
-
-```json
-{"v":1,"error":{"code":"receipt_conflict","detail":{"reason":"pin_drift","key":"<service-key>"}}}
-```
-
-The full snapshot remained unchanged.
-
-Observed production `SqlCommandPort` result:
-
-```text
-PortError("invalid_reply")
-```
-
-`validate_command_response` permits error detail `{}` or `{"reason": string}` only, so the SQL-produced `key` field is rejected before commit. The transaction rolls back and the full snapshot remains unchanged. This is safe fail-closed behavior, but the public Command contract cannot transport a real SQL branch.
-
-Affected rows:
+The three affected rows now pass through the public port, return canonical SQL bytes, and remain full-snapshot zero-write:
 
 - `CO-PATH-TAMPER-OOB`
 - `CO-CAPABILITY-TAMPER-OOB`
 - `CO-BUDGET-TAMPER-OOB`
 
-Required follow-up: version the Command error-detail union or narrow the SQL detail without losing the key, then add M2 and M7 regressions. M7 does not weaken the validator, delete the key, or relabel these rows as pass.
+Direct SQL replay returns the same canonical bytes and remains zero-write. M2 static/live counts increased to 340 static-only and 610 total / 266 live with the new positive/negative detail vectors. No arbitrary detail keys or error semantics were admitted.
 
 ## 4. Deviation reconciliation
 
@@ -99,7 +81,7 @@ Required follow-up: version the Command error-detail union or narrow the SQL det
 |---|---|---|
 | D-G2-10 | **closed** for the replay contract | dual-argument ABI; `(principal,key)` identity; install replay projects only `disposition=replay`; stored bytes unchanged; other commands return stored bytes; changed bytes/kind and bad effect ID conflicts are zero-write |
 | D-G2-15 | **accepted severity-C residual** | exactly one G2 and one G4 inline allocator update; same singleton; lock/update/return in writer transaction; rollback restores; commit has no gap; replay allocates nothing; no second allocator |
-| D-G2-18 | **open_C — reconciliation complete, acceptance pending product gap** | all 23 signatures/origins/deltas/callers/branches/evidence are itemized in design §6; acceptance is not claimed while the Command error-union gap remains |
+| D-G2-18 | **accepted severity-C residual** | all 23 signatures/origins/deltas/callers/branches/evidence are itemized in design §6; the Command error-union gap is resolved by M7a and the required Core rows are proven |
 | D-G2-17 | **closed, unchanged** | no `check_function_bodies=off`; residual PL/pgSQL SCC and three classified dynamic-SQL sites remain outside ordinary live proof |
 
 The detailed contract is in [`v29-g2-advance-reconciliation-v2.md`](../../docs/designs/v29-g2-advance-reconciliation-v2.md).
@@ -111,8 +93,8 @@ All commands ran serially from the repository root with `.venv/bin/python`; the 
 | Command | Actual result |
 |---|---|
 | `v29/tests/test_m2_port_boundary.py` | exit 0; `cases=445; live_cases=0; live=no` |
-| `v29/tests/test_m2_command_port.py` | exit 0; `cases=311; live_cases=0; live=no` |
-| `v29/tests/test_m2_command_port.py --live` | exit 0; `cases=581; live_cases=266; live=yes`; deferred/blocked_unknown/ACK-loss/locked-G/listener-ready evidence present |
+| `v29/tests/test_m2_command_port.py` | exit 0; `cases=340; live_cases=0; live=no` |
+| `v29/tests/test_m2_command_port.py --live` | exit 0; `cases=610; live_cases=266; live=yes`; deferred/blocked_unknown/ACK-loss/locked-G/listener-ready/error-detail-v2 evidence present |
 | `v29/tests/test_m3_dispose_scanner.py` / `--live` | exit 0; static 224; live 97; cleanup true,true |
 | `v29/tests/test_m3_dispose_driver.py` / `--live` | exit 0; static 187; live 77; cleanup true,true,true |
 | `v29/tests/test_m3_dispose_recovery.py` / `--live` | exit 0; static 37; live 293; cleanup true,true,true,true |
@@ -138,4 +120,4 @@ All commands ran serially from the repository root with `.venv/bin/python`; the 
 
 ## 7. Commit / push
 
-The M7-owned commit contains only the four paths in §1 and is pushed to `origin rp/v29-g2-closure`. The commit hash is reported in the handoff; this review intentionally does not self-reference a commit hash. The commit records an INCOMPLETE M7 evidence delivery, not a closed milestone.
+The M7-owned commit contains only the four paths in §1 and is pushed to `origin rp/v29-g2-closure`. M7a then added the narrow error-detail contract, M2/M7 regressions, this updated review, and `v29-g2-closure-m7a.md`. The final delivery is COMPLETE for M7 scope; it is not a G2-Core or integrated closure claim.

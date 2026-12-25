@@ -996,23 +996,17 @@ def run_coeffect_live(world: World) -> None:
             ("UPDATE v29_cordis.contributions SET descriptor=descriptor||%s::jsonb WHERE contribution_id=%s::uuid",
              (json.dumps(patch), pin["contribution_id"]))])
         before = fx.snapshot(world.chain.bootstrap)
-        try:
-            execute(world.loader, "command_reconcile", pending.payload, pending.request_key)
-        except PortError as exc:
-            check_live(exc.code == "invalid_reply", f"CO-{axis.upper()}-TAMPER-OOB: port fail-closed code")
-        else:
-            check_live(False, f"CO-{axis.upper()}-TAMPER-OOB: port accepted tampered pin")
+        raw, response = execute(world.loader, "command_reconcile", pending.payload, pending.request_key)
+        check_live(response.get("error", {}).get("code") == "receipt_conflict"
+                   and response["error"].get("detail", {}).get("reason") == "pin_drift"
+                   and response["error"].get("detail", {}).get("key") == pin["key"],
+                   f"CO-{axis.upper()}-TAMPER-OOB: public port transports canonical pin_drift with key")
         check_live(fx.snapshot(world.chain.bootstrap) == before, f"CO-{axis.upper()}-TAMPER-OOB: port zero-write")
-        raw, sql_response = direct_advance(world.chain.login_connection, pending.effect_id, pending.envelope)
-        check_live(sql_response.get("error", {}).get("code") == "receipt_conflict"
-                   and sql_response["error"].get("detail", {}).get("reason") == "pin_drift"
-                   and sql_response["error"].get("detail", {}).get("key") == pin["key"],
-                   f"CO-{axis.upper()}-TAMPER-OOB: SQL canonical pin_drift with key")
-        check_live(fx.snapshot(world.chain.bootstrap) == before, f"CO-{axis.upper()}-TAMPER-OOB: SQL zero-write")
-        mark_lane(f"CO-{axis.upper()}-TAMPER-OOB", incomplete=(
-            "SqlCommandPort.validate_command_response rejects SQL receipt_conflict detail "
-            "{reason:pin_drift,key:<service-key>} as invalid_reply; SQL path is correct and zero-write, "
-            "but the public Command error union cannot carry this branch"))
+        sql_raw, sql_response = direct_advance(world.chain.login_connection, pending.effect_id, pending.envelope)
+        check_live(sql_raw == raw and sql_response == response,
+                   f"CO-{axis.upper()}-TAMPER-OOB: public reply equals direct SQL canonical bytes")
+        check_live(fx.snapshot(world.chain.bootstrap) == before, f"CO-{axis.upper()}-TAMPER-OOB: SQL replay zero-write")
+        mark_lane(f"CO-{axis.upper()}-TAMPER-OOB")
         check_live(one(world.chain.bootstrap, "SELECT * FROM v29_cordis.pins WHERE pin_id=%s::uuid", (pin["pin_id"],)) == pin,
                    f"CO-{axis.upper()}-TAMPER-OOB: frozen pin row remains byte-identical")
 

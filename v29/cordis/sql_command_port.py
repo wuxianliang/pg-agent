@@ -283,6 +283,12 @@ def validate_command_response(raw: bytes, *, expected_effect_id: uuid.UUID) -> d
         valid_detail = type(detail) is dict and (
             detail == {}
             or (set(detail) == {"reason"} and type(detail["reason"]) is str)
+            or (
+                set(detail) == {"reason", "key"}
+                and type(detail["reason"]) is str
+                and type(detail["key"]) is str
+                and bool(detail["key"])
+            )
         )
         if not valid_detail:
             raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
