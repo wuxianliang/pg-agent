@@ -1,0 +1,30 @@
+"""Wasm admission migration registrations.
+
+This module performs no I/O and imports no database driver. The migration
+orchestrator owns execution.
+"""
+
+from typing import NamedTuple
+
+
+class MigrationStep(NamedTuple):
+    """Immutable declaration of one executable migration step."""
+
+    version: int
+    step_name: str
+    schema_filename: str
+    domain: str
+    depends_on: tuple[int, ...]
+
+
+MIGRATION_STEPS: tuple[MigrationStep, ...] = (
+    MigrationStep(
+        version=14,
+        step_name="0014_wasm_admission",
+        schema_filename="sql/schema.sql",
+        domain="wasm",
+        depends_on=(1, 7),
+    ),
+)
+
+__all__ = ["MIGRATION_STEPS", "MigrationStep"]

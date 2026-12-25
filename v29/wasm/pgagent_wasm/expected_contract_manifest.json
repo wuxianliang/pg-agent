@@ -1,0 +1,17 @@
+{
+  "contracts": [
+    {
+      "contract_id": "pgagent:fiber-core@1.0.0#fiber",
+      "directory": "contracts/pgagent-fiber-core-1.0.0-fiber",
+      "expected_surface_digest": "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334",
+      "expected_wit_source_digest": "88347c0fd803bad0fbf0e07a64d70850905af5e590fac377048aec1d3b5d7bfc",
+      "files": {
+        "contract.json": "fa9624e702404e3dda2e613ec8ec5f6029f1b7c5769a70277d4a6e7e2cbaf048",
+        "expected.wit": "03ee295b1c3d593e064eae1180acf58c052cee21f6a311bc47b1aef989cfde90",
+        "provenance.md": "4853ec0f778b134bf9cbe9854b72745936ec5381d1f760361120b90a1ecc2675"
+      }
+    }
+  ],
+  "parser_coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
+  "schema": "v29-g5-expected-contract-manifest-v1"
+}

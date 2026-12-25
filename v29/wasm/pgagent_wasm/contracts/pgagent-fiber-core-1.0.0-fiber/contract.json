@@ -1,0 +1,13 @@
+{
+  "abi_coordinate": "pgagent:fiber-core@1.0.0#fiber",
+  "contract_id": "pgagent:fiber-core@1.0.0#fiber",
+  "expected_surface_digest": "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334",
+  "expected_wit_source_digest": "88347c0fd803bad0fbf0e07a64d70850905af5e590fac377048aec1d3b5d7bfc",
+  "limits_profile_digest": "64caeed6600d237afb298d411434683550df55d6a476b1387630fc377359b592",
+  "package": "pgagent:fiber-core",
+  "parser_coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
+  "profile_id": "v29-wasm-admission-profile-v1",
+  "surface_model_version": 1,
+  "version": "1.0.0",
+  "world": "fiber"
+}
