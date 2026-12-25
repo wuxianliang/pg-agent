@@ -1,8 +1,8 @@
 {
   "schema_id": "v29-g2-source-bindings-v2",
   "v": 2,
-  "reviewed_at_head": "50b93d3ab60c52c83aad733aba73c11ff444a9ba",
-  "head_tree_digest": "ca7e5cf11101a9d3bbaf1e14b949a21a2997ef671d70383a3fcc69255be0bdc4",
+  "reviewed_at_head": "9a1c5d41b678220367ef2ed3b73bca1a24f87675",
+  "head_tree_digest": "75d77340ab009e985c338863c8ce584887ff0ac88987cdeddad7589d6f0119d1",
   "selector": {
     "exact": [
       "docs/reviews/v29-g2-core-scope-v1.json",
@@ -36,7 +36,7 @@
       "v29/.scratch/"
     ]
   },
-  "binding_set_digest": "c04ce299830b0b1d86559544f7402bf83f2c5f27edfa128c69afb7a4211093fe",
+  "binding_set_digest": "819a94f1b3b91c40209aacb3db4bbfb2cd08c35c364f2c138f2ceed947f09f03",
   "candidate_source_digest": "80464a230f01c86dca641242f797013ead8442872c9438785f4dc859892018b2",
   "dependencies": [
     {
@@ -407,8 +407,8 @@
       "path": "v29/README.md",
       "type": "file",
       "mode": "0o644",
-      "size": 55801,
-      "sha256": "416f9d28e782ddd5cedfda151722b5e3536b8705c49f0cbf4dedc68885f95f81"
+      "size": 57938,
+      "sha256": "269a5fc96d3bd930b40f90119f4783194618910ee646aeba7607413837e6df04"
     },
     {
       "path": "v29/__init__.py",
@@ -1905,7 +1905,7 @@
     {
       "path": "v29/g2_cross_coverage_v2.py",
       "size": 45174,
-      "sha256": "316146caaa16fb973d5de14ee707cef4e3f09ba47e797480f358c9da52a925c5",
+      "sha256": "1845ab60bee39a7ca02f95911cc583da8e313b01f13fcb48e443d231202a7aed",
       "digest_role": "separate_self_record_not_in_binding_or_candidate_digest"
     },
     {
@@ -1917,5 +1917,5 @@
   ],
   "m8": "explicitly excluded: untracked red gate; never read or executed",
   "supply_chain_attestation": false,
-  "manifest_digest": "aa40c9d552465cd91c5b6a4ce81577ff8692a1d231b06c61dc65525f537f376e"
+  "manifest_digest": "a308fda92bd36e76d0d3a938cfe5fbfdd520a61da3b51e78bda760a911302791"
 }
