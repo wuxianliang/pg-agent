@@ -27,6 +27,7 @@
 | M5 durable upgrade，依赖 M5a 边界与 M3 locked primitive | `v29/cordis/upgrade_switch.py`, `v29/tests/test_g2_upgrade_switch.py` | §4 全链从新进程仅用 DB 恢复；确认真正 `disposed`，旧地址释放不算退役；没有 stale write。依赖 M6 通用 scanner 前，测试可调用 M5 的生产 step，不能手写 reducer。 |
 | M6 本地 lifecycle/recovery，依赖 M5，并复用 M3 | `v29/cordis/lifecycle_scanner.py`, `v29/cordis/lifecycle_driver.py`, `v29/tests/test_g2_lifecycle_recovery.py` | §5 事件和自产债务闭环；生产有界 `run_once` 可推进已授权 phase，不靠测试脚本拼续步。 |
 | M7 command/coeffect/bypass 与偏差对账，依赖 M6 | `v29/tests/test_g2_core_matrices.py`, `v29/tests/vectors/g2-core-matrices-v2.json`, `docs/designs/v29-g2-advance-reconciliation-v2.md` | §5 矩阵无未分类格、§7 各偏差有技术处置；测试用实际 port/SQL。若发现产品缺口，按 §1 单列修复，不把 gate-only 提交说成里程碑完成。 |
+| M7a command error-detail prerequisite，依赖 M7 | `docs/designs/v29-g2-command-error-detail-v2.md`, `v29/cordis/sql_command_port.py`, `v29/tests/test_m2_command_port.py`, `v29/tests/test_g2_core_matrices.py`, `docs/reviews/v29-g2-closure-m7a.md` | 对账 SQL 真实 `receipt_conflict/pin_drift` 的 `{reason,key}` detail；严格扩展 error-detail union，3 条 coeffect lane 与 M2/M7 回归全绿。 |
 | M8 integrated successor 两行，依赖 M6/M7 | `v29/tests/test_g2_integrated_successor.py` | §6 28 格与双序竞争；四项 deferred 不进本阶段 writer。若未通过，可显式把 M8 移至 Core closeout 之后：M9 登记未满足或有证据的 scoped partial，不让 integrated 阻塞 Core；补交时另发 successor binding revision 并重跑，不能后台绕过失败。 |
 | M9 cross-coverage v2/closeout，依赖 M4–M7；M8 为 integrated 增量 | `v29/g2_cross_coverage_v2.py`, `v29/tests/test_g2_cross_coverage_v2.py`, `docs/reviews/v29-g2-core-scope-v2.json`, `docs/reviews/v29-g2-source-bindings-v2.json`, `docs/reviews/v29-g2-closure-result-v2-2026-12-25.md`, `docs/reviews/v29-g2-conformance-matrix.md`（仅非 marked 附录）, `docs/reviews/v29-g2-deviation-ledger.md`（仅追加）, `v29/README.md` | §8–9 当前源码再跑、独立重读派生；公开附件标清 base/Core/integrated。M8 未交付时不把 M8 设为可静默跳过的 gate：须在冻结 v2 binding 前显式选未纳入的 scope 版本并保留两行未闭合。 |
 
@@ -104,6 +105,12 @@ M8 固定 **39** live lanes：28 readiness + 4 debt/barrier 竞争 + 3 dual stee
 - **D-G2-18**（M7）：逐一列 **23** 项：`role_family, advance, install_payload_valid, install_preflight, install_delta, validate_delta, validate_install_domain, target_refs, lock_closure, delta_write_closure_ok, validate_and_apply_delta, assert_delta_applied, closing_delta, pin_readable, activation_consistent, dispatch_fold, activation_event_plan, event_delta, validate_event_domain, event_payload_valid, fiber_live_state, reconcile_branch, debt_resolve`。按 `schema_v2_adaptations.sql` 的真实签名逐项记录机械原版/override、v29 delta、实际可达 caller、重要分支和 live/negative lane 或剩余理由；`debt_resolve` 标明替换 G1 stub、不是 v24 机械移植。只在当前 required 行都证实、其余未证分支有准确边界时把未完成对账留 accepted C；不得用 C 盖住缺失 Core behavior。
 - **D-G2-17 保持 closed**；默认 body checking，`ensure_branch`/`reconcile_branch` PL/pgSQL SCC 与三处 classified dynamic SQL（`contributions.prev_contribution_id`, `installs.policy_ref`, `installs.overlay`）在原证明边界外；不把普通 live 覆盖宣称为全分支编译证明。禁止重新开启 `check_function_bodies=off`，保持 G3 active v3 保护口径。
 - **D-M2-01/02** 保留原生产缺口，公开标注 §3 v2 修订；**D-M3-03** 的 v1 限制是历史事实，v2 首次绑定后仅追加「由 v2 提供覆盖」，不回填旧结果。M3 同 actor、未知物理 blocker 和 unsupported 边界仍有效。旧 B4/Stage-0 台账不批量改写。
+
+## 7a. M7a：command error-detail 合同 prerequisite
+
+M7 实证三条 coeffect tamper/out-of-bounds lane 的真实 SQL 结果为 `receipt_conflict`，detail 为 `{reason: "pin_drift", key: <service-key>}`，且完整 snapshot 零写；M2 `validate_command_response` 只允许 `{}` 或 `{reason}`，因此公开 Command port 无法运输该已存在分支。
+
+M7a 发布 `v29-g2-command-error-detail-v2`：error detail 在原有 `{}`、`{reason:string}` 之外，仅增加精确 `{reason:string,key:string}`；`key` 必须非空字符串，不得增加其它键或类型。错误码、disposition、claim、replay 与事务语义不变。M2 增加正例和 wrong type/missing/extra/empty key 负例；M7 三条 lane 改为通过公开 port 验证 canonical SQL error 和零写，不再直接绕过 port。不得用任意 detail 或吞错来求绿。
 
 ## 8. M9：cross-coverage v2 的可重算合同
 
