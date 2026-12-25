@@ -142,6 +142,7 @@ G4_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "runtime" / "guarded_ddl_manifest.
 G4V2_GUARDED_PROJECTION_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_projection_manifest.json"
 G4R_GUARDED_READY_MANIFEST_PATH = PACKAGE_ROOT / "runtime" / "guarded_ready_manifest.json"
 G4R_GUARDED_STEP_SHA256 = "0e967bf28170900d699f3af3c6c08a452964fd54ad60ae906f3f9e720812e3e7"
+G5_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "ddl_manifest.json"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
 # PostgreSQL refuses a Unix socket path longer than 103 bytes.  A checkout under a
 # RepoPrompt worktree easily exceeds that, so sockets live in a short, per-run
@@ -177,6 +178,8 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(11, "0011_exec_new_attempt_policy", "exec", "registrar_file", ("schema_v3_retry.sql",), (10,), True, False, False),
     MigrationCatalogEntry(12, "0012_cordis_settlement_projection_v2", "cordis", "registrar_file", ("schema_v3_projection.sql",), (7, 8), True, False, False),
     MigrationCatalogEntry(13, "0013_runtime_successor_ready", "runtime", "registrar_file", ("schema_v2_ready.sql",), (9, 11, 12), True, False, False),
+    # Version 14 is wasm admission. 13 was already taken by the G4R runtime successor.
+    MigrationCatalogEntry(14, "0014_wasm_admission", "wasm", "registrar_file", ("sql/schema.sql",), (1, 7), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -201,6 +204,9 @@ G4V2_REQUIRED_VERSIONS = tuple(sorted(set(G4_REQUIRED_VERSIONS) | {10, 11, 12}))
 # G4R adds successor-readiness/debt serialization to the complete G4V2 product
 # chain.  It is a registry profile only, not an accept profile or base gate.
 G4R_REQUIRED_VERSIONS = tuple(sorted(set(G4V2_REQUIRED_VERSIONS) | {13}))
+# G5 is the production admission chain: the complete G4R chain plus wasm
+# admission version 14. It is a separate profile so g1..g4r keep their sets.
+G5_REQUIRED_VERSIONS = tuple(sorted(set(G4R_REQUIRED_VERSIONS) | {14}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -210,6 +216,7 @@ REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g3v2": G3V2_REQUIRED_VERSIONS,
     "g4v2": G4V2_REQUIRED_VERSIONS,
     "g4r": G4R_REQUIRED_VERSIONS,
+    "g5": G5_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
@@ -219,6 +226,7 @@ REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g3v2": frozenset(G3V2_REQUIRED_VERSIONS),
     "g4v2": frozenset(G4V2_REQUIRED_VERSIONS),
     "g4r": frozenset(G4R_REQUIRED_VERSIONS),
+    "g5": frozenset(G5_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -847,13 +855,22 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         if missing:
             raise MigrationConfigurationError(f"G4R profile requires versions {sorted(required)}; missing {missing}")
         return
+    if profile == "g5":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        required = {7, 8, 9, 10, 11, 12, 13, 14}
+        missing = sorted(required - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G5 profile requires versions {sorted(required)}; missing {missing}")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r"}:
+    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -1518,10 +1535,13 @@ def _check_step5_catalog_and_step6_absence(registry: StepRegistry, stats: dict[s
         _static_check(6 not in registry.steps, "G1 registry contains step 6 while wasm registrar is absent")
     executable_text = "\n".join(step.buffer for step in registry.steps.values() if step.version <= 5)
     _static_check(not re.search(r"(?i)CREATE\s+SCHEMA\s+pgagent_wasm\b", executable_text), "G1 executable SQL creates pgagent_wasm")
-    # G4 adds the version-9 runtime registrar and schema file; the frozen G1
-    # profile view must still contain exactly 1..5 and must not load step 9.
+    # Later profiles may keep a v29/wasm tree on disk. The frozen G1 profile view
+    # still contains exactly 1..5 and must not load the runtime successor or the
+    # wasm admission step. The old directory-absence predicate is retired.
+    _static_check(tuple(sorted(registry.steps)) == tuple(G1_REQUIRED_VERSIONS), "G1 profile registry is not exactly versions 1..5")
     _static_check(9 not in registry.steps, "version 9 must not be in the G1 profile registry")
-    _static_check(not (PACKAGE_ROOT / "wasm").exists(), "v29/wasm must not exist in G1")
+    _static_check(13 not in registry.steps, "version 13 must not be in the G1 profile registry")
+    _static_check(14 not in registry.steps, "version 14 must not be in the G1 profile registry")
     stats["step6_executable_buffers"] = 0 if not registry.wasm_registrar_present else 1
 
 
@@ -2011,6 +2031,11 @@ def _validate_cross_schema_dependency(cursor, version: int) -> None:
         cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'v29_runtime')")
         if not cursor.fetchone()[0]:
             raise MigrationApplyError("missing_dependency", "step 5 requires role v29_runtime")
+    if version == 14:
+        for role_name in ("v29_wasm_extension_owner", "v29_wasm_executor", "v29_cordis_executor"):
+            cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
+            if not cursor.fetchone()[0]:
+                raise MigrationApplyError("missing_dependency", f"step 14 requires role {role_name}")
 
 
 def _validate_ledger_readonly(connection, registry: StepRegistry) -> list[tuple[int, str, str]]:
@@ -2079,6 +2104,11 @@ def _apply_one_step(
                     # Step 13 is guarded unconditionally: even a variant with every
                     # function removed must not fall into the non-function exemption.
                     _validate_g4r_guarded_step(step)
+                elif step.version == 14:
+                    # Step 14 is guarded unconditionally. The wasm scanner, not the
+                    # v29_-only scanner, is what makes an empty observed set fail
+                    # when pgagent_wasm functions are present.
+                    _validate_g5_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -5284,6 +5314,96 @@ def _validate_g4v2_guarded_step(step: ExecutableStep) -> None:
         raise MigrationApplyError("guard_artifact_invalid", "projection DDL contains a forbidden direct terminal-write or frozen-writer replacement")
 
 
+G5_GUARDED_SCHEMA_ID = "v29-g5-guarded-admission-manifest-v1"
+G5_GUARDED_STEP_VERSION = 14
+G5_GUARDED_STEP_NAME = "0014_wasm_admission"
+G5_GUARDED_OWNER = "v29_wasm_extension_owner"
+G5_GUARDED_DEPENDS_ON = (1, 7)
+_G5_FUNCTION_RE = re.compile(
+    r"CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+((?:pgagent_wasm|v29_\w+)\.\w+)\s*\(([^)]*)\)",
+    re.IGNORECASE,
+)
+
+
+def _scan_g5_guarded_step_functions(buffer: str) -> list[tuple[str, str]]:
+    """Inventory step-14 functions in both pgagent_wasm and v29_* namespaces.
+
+    The legacy guarded scanner only matches ``v29_<schema>.<fn>``. A step that
+    also creates ``pgagent_wasm`` functions would otherwise look empty and could
+    pass a manifest comparison that never saw those functions.
+    """
+    found: list[tuple[str, str]] = []
+    for match in _G5_FUNCTION_RE.finditer(buffer):
+        name = match.group(1).lower()
+        types: list[str] = []
+        for part in match.group(2).split(","):
+            part = part.strip()
+            if not part:
+                continue
+            pieces = part.split()
+            if not pieces:
+                raise MigrationConfigurationError("guarded wasm step function argument is malformed")
+            types.append(pieces[-1].lower())
+        found.append((name, f"{name.split('.', 1)[1]}({', '.join(types)})"))
+    return found
+
+
+def _load_g5_guarded_manifest() -> dict[str, Any]:
+    """Load the reviewed function inventory for the wasm admission step."""
+    try:
+        raw = G5_GUARDED_MANIFEST_PATH.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise MigrationConfigurationError("G5 guarded admission manifest is absent") from exc
+    try:
+        manifest = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise MigrationConfigurationError("G5 guarded admission manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != G5_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("G5 guarded admission manifest schema is unsupported")
+    if manifest.get("version") != G5_GUARDED_STEP_VERSION or manifest.get("step_name") != G5_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("G5 guarded admission manifest version or step is unsupported")
+    if tuple(manifest.get("depends_on") or ()) != G5_GUARDED_DEPENDS_ON:
+        raise MigrationConfigurationError("G5 guarded admission manifest depends_on is unsupported")
+    digest = manifest.get("step_sha256")
+    if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        raise MigrationConfigurationError("G5 guarded admission manifest digest is malformed")
+    if manifest.get("owner") != G5_GUARDED_OWNER:
+        raise MigrationConfigurationError("G5 guarded admission manifest owner is not the wasm extension owner")
+    functions = manifest.get("functions")
+    if not isinstance(functions, list):
+        raise MigrationConfigurationError("G5 guarded admission manifest functions inventory is malformed")
+    for entry in functions:
+        if not isinstance(entry, dict):
+            raise MigrationConfigurationError("G5 guarded admission manifest function entry is malformed")
+        name = entry.get("name")
+        signature = entry.get("signature")
+        if not isinstance(name, str) or not isinstance(signature, str) or not signature.strip():
+            raise MigrationConfigurationError("G5 guarded admission manifest function entry is malformed")
+        lowered = name.lower()
+        if not (lowered.startswith("pgagent_wasm.") or lowered.startswith("v29_cordis.")):
+            raise MigrationConfigurationError("G5 guarded admission manifest function is outside the wasm step namespaces")
+    return manifest
+
+
+def _validate_g5_guarded_step(step: ExecutableStep) -> None:
+    """Admit step 14 only when its bytes and function inventory match the manifest."""
+    manifest = _load_g5_guarded_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded wasm step identity does not match the manifest")
+    if _sha256_text(step.buffer) != manifest["step_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded wasm step bytes differ from the manifest digest")
+    expected = sorted(
+        (str(entry["name"]).lower(), str(entry["signature"]).lower())
+        for entry in manifest["functions"]
+    )
+    observed = sorted(_scan_g5_guarded_step_functions(step.buffer))
+    if observed != expected:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"guarded wasm function set differs from the manifest: {len(observed)} observed vs {len(expected)} declared",
+        )
+
+
 G4R_GUARDED_READY_SCHEMA_ID = "v29-g4r-guarded-ready-manifest-v1"
 G4R_GUARDED_READY_STEP_VERSION = 13
 G4R_GUARDED_READY_STEP_NAME = "0013_runtime_successor_ready"
@@ -6384,8 +6504,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-13 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (14, '0014_unknown', %s)",
+                # Versions 10-14 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (15, '0015_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -7445,12 +7565,56 @@ def _accept_g2_registry() -> int:
     return 0
 
 
+def _accept_g5_registry() -> int:
+    """Apply the g5 chain on a scratch cluster and prove cleanup.
+
+    This path does not run G1/G2 vectors and does not claim guest execution.
+    """
+    started_at = _utc_now()
+    run_id = str(uuid.uuid4())
+    try:
+        registry = _load_step_registry(profile="g5")
+    except MigrationConfigurationError as exc:
+        print(f"g5_accept=fail reason=registry:{exc}")
+        return 1
+    expected = list(G5_REQUIRED_VERSIONS)
+    try:
+        with ScratchCluster.create(run_id, "g5-registry") as cluster:
+            connection = cluster.connect()
+            try:
+                _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != expected:
+                    raise MigrationApplyError("apply_incomplete", f"applied versions were {applied}")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g5 replay applied versions")
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g5 scratch cluster cleanup proof failed")
+    except PostgreSQLUnavailable as exc:
+        print(f"g5_accept=not_run reason={exc}")
+        return 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        print(f"g5_accept=fail {_failure_evidence(exc)}")
+        return 1
+    print(
+        "g5_accept=pass applied={applied} cleanup=pass started={started}".format(
+            applied=",".join(str(version) for version in expected),
+            started=started_at,
+        )
+    )
+    return 0
+
+
 def accept(profile: str = "g1") -> int:
     """Run the migration conformance acceptance path.  This is never invoked on import."""
+    if profile == "g5":
+        return _accept_g5_registry()
     if profile == "g2":
         return _accept_g2_registry()
     if profile not in {"g1", "g1-r"}:
-        print("usage: python -m v29.migrations accept [--profile g1-r|g2]", file=sys.stderr)
+        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5]", file=sys.stderr)
         return 2
     started_at = _utc_now()
     try:
@@ -7642,7 +7806,9 @@ def main(argv: list[str] | None = None) -> int:
         return accept("g1-r")
     if args == ["accept", "--profile", "g2"] or args == ["accept", "--profile=g2"]:
         return accept("g2")
-    print("usage: python -m v29.migrations accept [--profile g1-r|g2]", file=sys.stderr)
+    if args == ["accept", "--profile", "g5"] or args == ["accept", "--profile=g5"]:
+        return accept("g5")
+    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5]", file=sys.stderr)
     return 2
 
 

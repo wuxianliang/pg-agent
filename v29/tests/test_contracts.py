@@ -1504,16 +1504,16 @@ def check_sparse_migration_registry_policy() -> None:
                 profile=profile,
             )
 
-        # Version 13 is a real step since G4R; the probe uses a version no catalog names.
+        # Versions 13 and 14 are real steps; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 14 rejected in current profile",
-            "unknown version 14",
-            lambda: load_with((step7._replace(version=14),) + base_cordis[1:]),
+            "unknown registrar version 15 rejected in current profile",
+            "unknown version 15",
+            lambda: load_with((step7._replace(version=15),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 14 rejected in frozen G1 profile",
-            "unknown version 14",
-            lambda: load_with((step7._replace(version=14),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 15 rejected in frozen G1 profile",
+            "unknown version 15",
+            lambda: load_with((step7._replace(version=15),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1564,9 +1564,9 @@ def check_sparse_migration_registry_policy() -> None:
 
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(14, "0014_unknown", "0" * 64)]
+        unknown_probe.rows = [(15, "0015_unknown", "0" * 64)]
         expect_apply_rejection(
-            "ledger version 14 remains unknown and rejected",
+            "ledger version 15 remains unknown and rejected",
             "unknown_higher_version",
             lambda: migrations._validate_ledger(unknown_probe.cursor(), registry),
         )
@@ -1636,7 +1636,18 @@ def check_g4r_successor_ready_policy() -> None:
     g4 = migrations._load_step_registry(profile="g4")
     check(13 not in g4.steps and 12 not in g4.steps, "legal version 13 is filtered out of the g4 profile")
     current = migrations._load_step_registry()
-    check(13 in current.steps and tuple(sorted(current.steps)) == required, "current profile discovers version 13 through the real registrar")
+    if 14 in current.steps:
+        check(
+            13 in current.steps
+            and tuple(sorted(current.steps)) == migrations.G5_REQUIRED_VERSIONS
+            and current.declarations[14].domain == "wasm",
+            "current profile discovers version 13 and wasm admission version 14",
+        )
+    else:
+        check(
+            13 in current.steps and tuple(sorted(current.steps)) == required,
+            "current profile discovers version 13 through the real registrar",
+        )
     import contextlib
     import io
 

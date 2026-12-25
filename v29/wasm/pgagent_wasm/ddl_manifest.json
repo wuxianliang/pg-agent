@@ -1,0 +1,9 @@
+{
+  "schema": "v29-g5-guarded-admission-manifest-v1",
+  "version": 14,
+  "step_name": "0014_wasm_admission",
+  "depends_on": [1, 7],
+  "step_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "owner": "v29_wasm_extension_owner",
+  "functions": []
+}
