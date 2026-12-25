@@ -1450,4 +1450,728 @@ REVOKE ALL ON FUNCTION pgagent_wasm.artifact_admission_rules() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION pgagent_wasm.expected_contract_register(bytea) TO v29_migration_admin;
 GRANT EXECUTE ON FUNCTION pgagent_wasm.artifact_admission_get(bytea) TO v29_loader_admin, v29_readonly;
 GRANT EXECUTE ON FUNCTION pgagent_wasm.artifact_admission_rules() TO v29_readonly, v29_loader_admin, v29_migration_admin, v29_wasm_executor, v29_cordis_executor;
+
+-- Cross-schema read for the cordis approval writer. No table grant is added.
+CREATE FUNCTION pgagent_wasm.admission_binding(admission uuid, payload bytea)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pgagent_wasm, pg_catalog
+AS $bind$
+<<fn>>
+DECLARE
+  existing record;
+  artifact text;
+  idx integer;
+  section_id integer;
+  section_size integer;
+  size_leb bytea;
+  body bytea;
+  rec bytea;
+  imports bytea[] := ARRAY[]::bytea[];
+  exports bytea[] := ARRAY[]::bytea[];
+  declarations bytea[] := ARRAY[]::bytea[];
+  decl_json bytea;
+  decl_count integer := 0;
+  name_len integer;
+  name_end integer;
+  section_name bytea;
+  reason text;
+  decl jsonb;
+  package text;
+  version_text text;
+  world text;
+  abi text;
+  span bytea;
+  sections jsonb;
+BEGIN
+  SELECT * INTO existing
+    FROM pgagent_wasm.artifact_admissions AS pin
+   WHERE pin.admission_id = admission;
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('status', 'admission_required');
+  END IF;
+  IF payload IS NULL OR octet_length(payload) = 0 OR octet_length(payload) > 65536 THEN
+    RETURN jsonb_build_object('status', 'admission_digest_mismatch');
+  END IF;
+  artifact := encode(sha256(payload), 'hex');
+  IF artifact <> existing.artifact_digest THEN
+    RETURN jsonb_build_object('status', 'admission_digest_mismatch');
+  END IF;
+  BEGIN
+    idx := 8;
+    IF octet_length(payload) < 8
+       OR substring(payload FROM 1 FOR 4) <> '\x0061736d'::bytea
+       OR substring(payload FROM 5 FOR 4) <> '\x0d000100'::bytea THEN
+      RAISE EXCEPTION 'malformed_component' USING ERRCODE = '22000';
+    END IF;
+    WHILE idx < octet_length(payload) LOOP
+      SELECT decoded.val, decoded.nxt INTO section_id, idx
+      FROM pgagent_wasm.read_leb128(payload, idx) AS decoded;
+      SELECT decoded.val, decoded.nxt, decoded.leb INTO section_size, idx, size_leb
+      FROM pgagent_wasm.read_leb128(payload, idx) AS decoded;
+      IF section_id < 0 OR section_id > 255 OR section_size < 0 OR idx + section_size > octet_length(payload) THEN
+        RAISE EXCEPTION 'malformed_component' USING ERRCODE = '22000';
+      END IF;
+      body := substring(payload FROM idx + 1 FOR section_size);
+      idx := idx + section_size;
+      rec := set_byte('\x00'::bytea, 0, section_id) || size_leb || body;
+      IF section_id = 10 THEN
+        imports := imports || rec;
+      ELSIF section_id = 11 THEN
+        exports := exports || rec;
+      ELSIF section_id = 0 THEN
+        SELECT decoded.val, decoded.nxt INTO name_len, name_end
+        FROM pgagent_wasm.read_leb128(body, 0) AS decoded;
+        IF name_len < 0 OR name_end + name_len > octet_length(body) THEN
+          RAISE EXCEPTION 'malformed_component' USING ERRCODE = '22000';
+        END IF;
+        section_name := substring(body FROM name_end + 1 FOR name_len);
+        IF section_name = convert_to('pgagent:component', 'UTF8') THEN
+          decl_count := decl_count + 1;
+          declarations := declarations || rec;
+          decl_json := substring(body FROM name_end + name_len + 1);
+        END IF;
+      END IF;
+    END LOOP;
+  EXCEPTION
+    WHEN SQLSTATE '22000' THEN
+      RETURN jsonb_build_object('status', 'admission_digest_mismatch');
+  END;
+  IF decl_count <> 1 THEN
+    RETURN jsonb_build_object('status', 'admission_digest_mismatch');
+  END IF;
+  reason := pgagent_wasm.classify_declaration(decl_json);
+  IF reason IS NOT NULL THEN
+    RETURN jsonb_build_object('status', 'admission_digest_mismatch');
+  END IF;
+  decl := convert_from(decl_json, 'UTF8')::jsonb;
+  package := decl #>> '{component,package}';
+  version_text := decl #>> '{component,version}';
+  world := decl #>> '{component,world}';
+  abi := package || '@' || version_text || '#' || world;
+  span := pgagent_wasm.array_span(convert_from(decl_json, 'UTF8'), 'capabilities');
+  IF span IS NULL OR abi <> existing.abi_coordinate THEN
+    RETURN jsonb_build_object('status', 'admission_digest_mismatch');
+  END IF;
+  sections := jsonb_build_object(
+    'capabilities', pgagent_wasm.section_digest('capabilities', ARRAY[span]),
+    'exports', pgagent_wasm.section_digest('exports', exports),
+    'imports', pgagent_wasm.section_digest('imports', imports),
+    'pgagent_component', pgagent_wasm.section_digest('pgagent_component', declarations)
+  );
+  IF sections <> existing.section_digests THEN
+    RETURN jsonb_build_object('status', 'admission_digest_mismatch');
+  END IF;
+  RETURN jsonb_build_object(
+    'abi_coordinate', existing.abi_coordinate,
+    'admission_context_digest', existing.admission_context_digest,
+    'admission_id', existing.admission_id::text,
+    'artifact_digest', existing.artifact_digest,
+    'expected_contract_id', existing.expected_contract_id,
+    'expected_wit_source_digest', existing.expected_wit_source_digest,
+    'parser_coordinate', existing.parser_coordinate,
+    'profile_id', existing.profile_id,
+    'schema_id', existing.schema_id,
+    'schema_version', existing.schema_version,
+    'section_digests', existing.section_digests,
+    'status', 'ok',
+    'surface_digest', existing.surface_digest,
+    'surface_model_version', existing.surface_model_version
+  );
+END;
+$bind$;
+
+ALTER FUNCTION pgagent_wasm.admission_binding(uuid, bytea) OWNER TO v29_wasm_extension_owner;
+REVOKE ALL ON FUNCTION pgagent_wasm.admission_binding(uuid, bytea) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.admission_binding(uuid, bytea) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.canonical_json(jsonb) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.closed_response(jsonb) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.declaration_has_duplicate_key(text) TO v29_cordis_executor;
+
+CREATE FUNCTION v29_cordis.wasm_approval_uuid5(name text)
+RETURNS uuid
+LANGUAGE plpgsql
+IMMUTABLE
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $au5$
+DECLARE
+  hashed bytea;
+BEGIN
+  hashed := public.digest(decode('6ba7b8119dad11d180b400c04fd430c8', 'hex') || convert_to(name, 'UTF8'), 'sha1');
+  hashed := set_byte(hashed, 6, (get_byte(hashed, 6) & 15) | 80);
+  hashed := set_byte(hashed, 8, (get_byte(hashed, 8) & 63) | 128);
+  RETURN encode(substring(hashed FROM 1 FOR 16), 'hex')::uuid;
+END;
+$au5$;
+
+CREATE FUNCTION v29_cordis.wasm_approval_sections_closed(doc jsonb)
+RETURNS boolean
+LANGUAGE sql
+IMMUTABLE
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $asc$
+  SELECT doc IS NOT NULL
+    AND jsonb_typeof(doc) = 'object'
+    AND (
+      SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+      FROM jsonb_object_keys(doc) AS object_key
+    ) = ARRAY['capabilities', 'exports', 'imports', 'pgagent_component']::text[]
+    AND (
+      SELECT coalesce(bool_and(value ~ '^[0-9a-f]{64}$'), false)
+      FROM jsonb_each_text(doc)
+    );
+$asc$;
+
+CREATE FUNCTION v29_cordis.wasm_artifact_approval_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $agd$
+BEGIN
+  IF TG_OP = 'DELETE' OR TG_OP = 'TRUNCATE' THEN
+    RAISE EXCEPTION 'wasm artifact approval is append-only' USING ERRCODE = '55000';
+  END IF;
+  IF NEW.approval_id IS DISTINCT FROM OLD.approval_id
+     OR NEW.admission_id IS DISTINCT FROM OLD.admission_id
+     OR NEW.grant_seq IS DISTINCT FROM OLD.grant_seq
+     OR NEW.admission_context_digest IS DISTINCT FROM OLD.admission_context_digest
+     OR NEW.profile_id IS DISTINCT FROM OLD.profile_id
+     OR NEW.schema_id IS DISTINCT FROM OLD.schema_id
+     OR NEW.schema_version IS DISTINCT FROM OLD.schema_version
+     OR NEW.parser_coordinate IS DISTINCT FROM OLD.parser_coordinate
+     OR NEW.surface_model_version IS DISTINCT FROM OLD.surface_model_version
+     OR NEW.artifact_digest IS DISTINCT FROM OLD.artifact_digest
+     OR NEW.expected_contract_id IS DISTINCT FROM OLD.expected_contract_id
+     OR NEW.expected_wit_source_digest IS DISTINCT FROM OLD.expected_wit_source_digest
+     OR NEW.abi_coordinate IS DISTINCT FROM OLD.abi_coordinate
+     OR NEW.surface_digest IS DISTINCT FROM OLD.surface_digest
+     OR NEW.section_digests IS DISTINCT FROM OLD.section_digests
+     OR NEW.approved_by IS DISTINCT FROM OLD.approved_by
+     OR NEW.approved_at IS DISTINCT FROM OLD.approved_at THEN
+    RAISE EXCEPTION 'wasm artifact approval binding is immutable' USING ERRCODE = '55000';
+  END IF;
+  IF NEW.state IS NOT DISTINCT FROM OLD.state
+     AND NEW.state_changed_at IS NOT DISTINCT FROM OLD.state_changed_at
+     AND NEW.state_reason IS NOT DISTINCT FROM OLD.state_reason
+     AND NEW.superseded_by IS NOT DISTINCT FROM OLD.superseded_by
+     AND NEW.revoked_by IS NOT DISTINCT FROM OLD.revoked_by THEN
+    RETURN NEW;
+  END IF;
+  IF OLD.state = 'active' AND NEW.state = 'revoked'
+     AND NEW.state_reason = 'revoked'
+     AND NEW.revoked_by IS NOT NULL
+     AND NEW.superseded_by IS NULL
+     AND NEW.state_changed_at IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+  IF OLD.state = 'active' AND NEW.state = 'superseded'
+     AND NEW.state_reason = 'superseded'
+     AND NEW.superseded_by IS NOT NULL
+     AND NEW.revoked_by IS NULL
+     AND NEW.state_changed_at IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'wasm artifact approval state transition is closed' USING ERRCODE = '55000';
+END;
+$agd$;
+
+CREATE TABLE v29_cordis.wasm_artifact_approvals (
+  approval_id uuid NOT NULL,
+  admission_id uuid NOT NULL,
+  grant_seq integer NOT NULL,
+  admission_context_digest text NOT NULL,
+  profile_id text NOT NULL,
+  schema_id text NOT NULL,
+  schema_version integer NOT NULL,
+  parser_coordinate text NOT NULL,
+  surface_model_version integer NOT NULL,
+  artifact_digest text NOT NULL,
+  expected_contract_id text NOT NULL,
+  expected_wit_source_digest text NOT NULL,
+  abi_coordinate text NOT NULL,
+  surface_digest text NOT NULL,
+  section_digests jsonb NOT NULL,
+  approved_by text NOT NULL,
+  approved_at timestamptz NOT NULL DEFAULT now(),
+  state text NOT NULL DEFAULT 'active',
+  state_changed_at timestamptz,
+  state_reason text,
+  superseded_by uuid,
+  revoked_by text,
+  CONSTRAINT wasm_artifact_approvals_pkey PRIMARY KEY (approval_id),
+  CONSTRAINT wasm_artifact_approvals_grant_positive CHECK (grant_seq >= 1),
+  CONSTRAINT wasm_artifact_approvals_profile CHECK (
+    profile_id = 'v29-wasm-admission-profile-v1'
+    AND schema_id = 'v29-wasm-admission-declaration-v1'
+    AND schema_version = 1
+    AND surface_model_version = 1
+    AND parser_coordinate = 'wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0'
+  ),
+  CONSTRAINT wasm_artifact_approvals_context CHECK (
+    admission_context_digest = '3fdd25bf1a224773603176c93c6ed80693a3fe5a6b6bcc6150a8ff08988b0700'
+  ),
+  CONSTRAINT wasm_artifact_approvals_hex CHECK (
+    artifact_digest ~ '^[0-9a-f]{64}$'
+    AND expected_wit_source_digest ~ '^[0-9a-f]{64}$'
+    AND surface_digest ~ '^[0-9a-f]{64}$'
+  ),
+  CONSTRAINT wasm_artifact_approvals_sections CHECK (v29_cordis.wasm_approval_sections_closed(section_digests)),
+  CONSTRAINT wasm_artifact_approvals_id CHECK (
+    approval_id = v29_cordis.wasm_approval_uuid5('v29-wasm-approval:' || admission_id::text || ':' || grant_seq::text)
+  ),
+  CONSTRAINT wasm_artifact_approvals_state CHECK (
+    (state = 'active' AND state_reason IS NULL AND state_changed_at IS NULL AND superseded_by IS NULL AND revoked_by IS NULL)
+    OR (state = 'revoked' AND state_reason = 'revoked' AND revoked_by IS NOT NULL AND superseded_by IS NULL AND state_changed_at IS NOT NULL)
+    OR (state = 'superseded' AND state_reason = 'superseded' AND superseded_by IS NOT NULL AND revoked_by IS NULL AND state_changed_at IS NOT NULL AND superseded_by <> approval_id)
+  )
+);
+CREATE UNIQUE INDEX wasm_artifact_approvals_one_active
+  ON v29_cordis.wasm_artifact_approvals (admission_id)
+  WHERE state = 'active';
+ALTER TABLE v29_cordis.wasm_artifact_approvals OWNER TO v29_cordis_executor;
+REVOKE ALL ON TABLE v29_cordis.wasm_artifact_approvals FROM PUBLIC;
+GRANT SELECT ON TABLE v29_cordis.wasm_artifact_approvals TO v29_readonly;
+CREATE TRIGGER wasm_artifact_approvals_guard
+  BEFORE UPDATE ON v29_cordis.wasm_artifact_approvals
+  FOR EACH ROW EXECUTE FUNCTION v29_cordis.wasm_artifact_approval_guard();
+CREATE TRIGGER wasm_artifact_approvals_no_delete
+  BEFORE DELETE ON v29_cordis.wasm_artifact_approvals
+  FOR EACH ROW EXECUTE FUNCTION v29_cordis.wasm_artifact_approval_guard();
+CREATE TRIGGER wasm_artifact_approvals_no_truncate
+  BEFORE TRUNCATE ON v29_cordis.wasm_artifact_approvals
+  FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.wasm_artifact_approval_guard();
+
+CREATE FUNCTION v29_cordis.wasm_artifact_approve(envelope bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $appr$
+<<fn>>
+DECLARE
+  body text;
+  doc jsonb;
+  keys text[];
+  admission uuid;
+  surface text;
+  raw bytea;
+  binding jsonb;
+  existing record;
+  seq integer;
+  approval uuid;
+BEGIN
+  IF envelope IS NULL OR octet_length(envelope) = 0 OR octet_length(envelope) > 1048576 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    body := convert_from(envelope, 'UTF8');
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  BEGIN
+    doc := body::jsonb;
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  IF jsonb_typeof(doc) <> 'object'
+     OR pgagent_wasm.declaration_has_duplicate_key(body)
+     OR pgagent_wasm.canonical_json(doc) IS DISTINCT FROM body THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+    INTO keys
+    FROM jsonb_object_keys(doc) AS object_key;
+  IF keys IS DISTINCT FROM ARRAY['admission_id', 'artifact_b64', 'surface_digest', 'v']::text[] THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  IF jsonb_typeof(doc -> 'v') <> 'number' OR (doc ->> 'v') <> '1'
+     OR jsonb_typeof(doc -> 'admission_id') <> 'string'
+     OR jsonb_typeof(doc -> 'artifact_b64') <> 'string'
+     OR jsonb_typeof(doc -> 'surface_digest') <> 'string'
+     OR (doc ->> 'admission_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+     OR (doc ->> 'surface_digest') !~ '^[0-9a-f]{64}$' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    raw := decode(doc ->> 'artifact_b64', 'base64');
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  admission := (doc ->> 'admission_id')::uuid;
+  surface := doc ->> 'surface_digest';
+  binding := pgagent_wasm.admission_binding(fn.admission, raw);
+  IF binding ->> 'status' <> 'ok' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', binding ->> 'status'));
+  END IF;
+  IF surface <> (binding ->> 'surface_digest') THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'admission_digest_mismatch'));
+  END IF;
+  PERFORM pg_advisory_xact_lock(829051014, hashtext('apr:' || fn.admission::text));
+  SELECT * INTO existing
+    FROM v29_cordis.wasm_artifact_approvals AS pin
+   WHERE pin.admission_id = fn.admission AND pin.state = 'active';
+  IF FOUND THEN
+    IF existing.artifact_digest = (binding ->> 'artifact_digest')
+       AND existing.surface_digest = (binding ->> 'surface_digest')
+       AND existing.admission_context_digest = (binding ->> 'admission_context_digest')
+       AND existing.expected_contract_id = (binding ->> 'expected_contract_id')
+       AND existing.expected_wit_source_digest = (binding ->> 'expected_wit_source_digest')
+       AND existing.abi_coordinate = (binding ->> 'abi_coordinate')
+       AND existing.section_digests = (binding -> 'section_digests')
+       AND existing.parser_coordinate = (binding ->> 'parser_coordinate') THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object(
+        'approval_id', existing.approval_id::text,
+        'disposition', 'replay',
+        'grant_seq', existing.grant_seq
+      ));
+    END IF;
+    RETURN pgagent_wasm.closed_response(jsonb_build_object(
+      'approval_id', existing.approval_id::text,
+      'disposition', 'conflict',
+      'reason_code', 'approval_conflict'
+    ));
+  END IF;
+  SELECT coalesce(max(pin.grant_seq), 0) + 1 INTO seq
+    FROM v29_cordis.wasm_artifact_approvals AS pin
+   WHERE pin.admission_id = fn.admission;
+  approval := v29_cordis.wasm_approval_uuid5('v29-wasm-approval:' || fn.admission::text || ':' || seq::text);
+  INSERT INTO v29_cordis.wasm_artifact_approvals (
+    approval_id, admission_id, grant_seq, admission_context_digest, profile_id, schema_id,
+    schema_version, parser_coordinate, surface_model_version, artifact_digest, expected_contract_id,
+    expected_wit_source_digest, abi_coordinate, surface_digest, section_digests, approved_by
+  ) VALUES (
+    fn.approval, fn.admission, seq,
+    binding ->> 'admission_context_digest',
+    binding ->> 'profile_id',
+    binding ->> 'schema_id',
+    (binding ->> 'schema_version')::integer,
+    binding ->> 'parser_coordinate',
+    (binding ->> 'surface_model_version')::integer,
+    binding ->> 'artifact_digest',
+    binding ->> 'expected_contract_id',
+    binding ->> 'expected_wit_source_digest',
+    binding ->> 'abi_coordinate',
+    binding ->> 'surface_digest',
+    binding -> 'section_digests',
+    session_user::text
+  );
+  RETURN pgagent_wasm.closed_response(jsonb_build_object(
+    'approval_id', fn.approval::text,
+    'disposition', 'committed',
+    'grant_seq', seq
+  ));
+END;
+$appr$;
+
+CREATE FUNCTION v29_cordis.wasm_artifact_approval_get(envelope bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $aget$
+<<fn>>
+DECLARE
+  body text;
+  doc jsonb;
+  keys text[];
+  existing record;
+BEGIN
+  IF envelope IS NULL OR octet_length(envelope) = 0 OR octet_length(envelope) > 1048576 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    body := convert_from(envelope, 'UTF8');
+    doc := body::jsonb;
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  IF jsonb_typeof(doc) <> 'object'
+     OR pgagent_wasm.declaration_has_duplicate_key(body)
+     OR pgagent_wasm.canonical_json(doc) IS DISTINCT FROM body THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+    INTO keys
+    FROM jsonb_object_keys(doc) AS object_key;
+  IF jsonb_typeof(doc -> 'v') <> 'number' OR (doc ->> 'v') <> '1' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  IF keys = ARRAY['approval_id', 'v']::text[] THEN
+    IF (doc ->> 'approval_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+    END IF;
+    SELECT * INTO existing
+      FROM v29_cordis.wasm_artifact_approvals AS pin
+     WHERE pin.approval_id = (doc ->> 'approval_id')::uuid;
+  ELSIF keys = ARRAY['admission_id', 'v']::text[] THEN
+    IF (doc ->> 'admission_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+    END IF;
+    SELECT * INTO existing
+      FROM v29_cordis.wasm_artifact_approvals AS pin
+     WHERE pin.admission_id = (doc ->> 'admission_id')::uuid AND pin.state = 'active';
+  ELSE
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  IF NOT FOUND THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'approval_absent'));
+  END IF;
+  RETURN pgagent_wasm.closed_response(jsonb_build_object(
+    'abi_coordinate', existing.abi_coordinate,
+    'admission_context_digest', existing.admission_context_digest,
+    'admission_id', existing.admission_id::text,
+    'approval_id', existing.approval_id::text,
+    'approved_by', existing.approved_by,
+    'artifact_digest', existing.artifact_digest,
+    'expected_contract_id', existing.expected_contract_id,
+    'expected_wit_source_digest', existing.expected_wit_source_digest,
+    'grant_seq', existing.grant_seq,
+    'parser_coordinate', existing.parser_coordinate,
+    'profile_id', existing.profile_id,
+    'schema_id', existing.schema_id,
+    'schema_version', existing.schema_version,
+    'section_digests', existing.section_digests,
+    'state', existing.state,
+    'surface_digest', existing.surface_digest,
+    'surface_model_version', existing.surface_model_version
+  ));
+END;
+$aget$;
+
+CREATE FUNCTION v29_cordis.wasm_artifact_approval_revoke(envelope bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $arev$
+<<fn>>
+DECLARE
+  body text;
+  doc jsonb;
+  keys text[];
+  approval uuid;
+  existing record;
+BEGIN
+  IF envelope IS NULL OR octet_length(envelope) = 0 OR octet_length(envelope) > 1048576 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    body := convert_from(envelope, 'UTF8');
+    doc := body::jsonb;
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  IF jsonb_typeof(doc) <> 'object'
+     OR pgagent_wasm.declaration_has_duplicate_key(body)
+     OR pgagent_wasm.canonical_json(doc) IS DISTINCT FROM body THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+    INTO keys
+    FROM jsonb_object_keys(doc) AS object_key;
+  IF keys IS DISTINCT FROM ARRAY['approval_id', 'v']::text[]
+     OR jsonb_typeof(doc -> 'v') <> 'number' OR (doc ->> 'v') <> '1'
+     OR (doc ->> 'approval_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  approval := (doc ->> 'approval_id')::uuid;
+  PERFORM pg_advisory_xact_lock(829051014, hashtext('apk:' || fn.approval::text));
+  SELECT * INTO existing
+    FROM v29_cordis.wasm_artifact_approvals AS pin
+   WHERE pin.approval_id = fn.approval
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'approval_absent'));
+  END IF;
+  IF existing.state = 'revoked' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('approval_id', fn.approval::text, 'disposition', 'replay'));
+  END IF;
+  IF existing.state <> 'active' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object(
+      'approval_id', fn.approval::text, 'disposition', 'conflict', 'reason_code', 'approval_inactive'
+    ));
+  END IF;
+  UPDATE v29_cordis.wasm_artifact_approvals
+     SET state = 'revoked',
+         state_reason = 'revoked',
+         state_changed_at = now(),
+         revoked_by = session_user::text
+   WHERE approval_id = fn.approval;
+  RETURN pgagent_wasm.closed_response(jsonb_build_object('approval_id', fn.approval::text, 'disposition', 'committed'));
+END;
+$arev$;
+
+CREATE FUNCTION v29_cordis.wasm_artifact_approval_supersede(envelope bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $asup$
+<<fn>>
+DECLARE
+  body text;
+  doc jsonb;
+  keys text[];
+  approval uuid;
+  successor uuid;
+  existing record;
+  next_row record;
+BEGIN
+  IF envelope IS NULL OR octet_length(envelope) = 0 OR octet_length(envelope) > 1048576 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    body := convert_from(envelope, 'UTF8');
+    doc := body::jsonb;
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END;
+  IF jsonb_typeof(doc) <> 'object'
+     OR pgagent_wasm.declaration_has_duplicate_key(body)
+     OR pgagent_wasm.canonical_json(doc) IS DISTINCT FROM body THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+    INTO keys
+    FROM jsonb_object_keys(doc) AS object_key;
+  IF keys IS DISTINCT FROM ARRAY['approval_id', 'superseded_by', 'v']::text[]
+     OR jsonb_typeof(doc -> 'v') <> 'number' OR (doc ->> 'v') <> '1'
+     OR (doc ->> 'approval_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+     OR (doc ->> 'superseded_by') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  approval := (doc ->> 'approval_id')::uuid;
+  successor := (doc ->> 'superseded_by')::uuid;
+  IF fn.approval = fn.successor THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'malformed_envelope'));
+  END IF;
+  PERFORM pg_advisory_xact_lock(829051014, hashtext('apk:' || fn.approval::text));
+  SELECT * INTO existing
+    FROM v29_cordis.wasm_artifact_approvals AS pin
+   WHERE pin.approval_id = fn.approval
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'approval_absent'));
+  END IF;
+  SELECT * INTO next_row
+    FROM v29_cordis.wasm_artifact_approvals AS pin
+   WHERE pin.approval_id = fn.successor;
+  IF NOT FOUND OR next_row.state <> 'active' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('disposition', 'refused', 'reason_code', 'approval_absent'));
+  END IF;
+  IF existing.state = 'superseded' AND existing.superseded_by = fn.successor THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('approval_id', fn.approval::text, 'disposition', 'replay'));
+  END IF;
+  IF existing.state <> 'active' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object(
+      'approval_id', fn.approval::text, 'disposition', 'conflict', 'reason_code', 'approval_inactive'
+    ));
+  END IF;
+  UPDATE v29_cordis.wasm_artifact_approvals
+     SET state = 'superseded',
+         state_reason = 'superseded',
+         state_changed_at = now(),
+         superseded_by = fn.successor
+   WHERE approval_id = fn.approval;
+  RETURN pgagent_wasm.closed_response(jsonb_build_object('approval_id', fn.approval::text, 'disposition', 'committed'));
+END;
+$asup$;
+
+CREATE FUNCTION v29_cordis.wasm_artifact_approval_require(envelope bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $areq$
+<<fn>>
+DECLARE
+  body text;
+  doc jsonb;
+  keys text[];
+  existing record;
+  claimed_sections jsonb;
+BEGIN
+  IF envelope IS NULL OR octet_length(envelope) = 0 OR octet_length(envelope) > 1048576 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    body := convert_from(envelope, 'UTF8');
+    doc := body::jsonb;
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END;
+  IF jsonb_typeof(doc) <> 'object'
+     OR pgagent_wasm.declaration_has_duplicate_key(body)
+     OR pgagent_wasm.canonical_json(doc) IS DISTINCT FROM body THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END IF;
+  SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+    INTO keys
+    FROM jsonb_object_keys(doc) AS object_key;
+  IF keys IS DISTINCT FROM ARRAY[
+    'abi_coordinate', 'admission_context_digest', 'admission_id', 'artifact_digest',
+    'expected_contract_id', 'expected_wit_source_digest', 'section_digests', 'surface_digest', 'v'
+  ]::text[]
+     OR jsonb_typeof(doc -> 'v') <> 'number' OR (doc ->> 'v') <> '1'
+     OR jsonb_typeof(doc -> 'section_digests') <> 'object'
+     OR (doc ->> 'admission_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END IF;
+  claimed_sections := doc -> 'section_digests';
+  SELECT * INTO existing
+    FROM v29_cordis.wasm_artifact_approvals AS pin
+   WHERE pin.admission_id = (doc ->> 'admission_id')::uuid AND pin.state = 'active';
+  IF NOT FOUND THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'approval_absent'));
+  END IF;
+  IF existing.artifact_digest IS DISTINCT FROM (doc ->> 'artifact_digest')
+     OR existing.surface_digest IS DISTINCT FROM (doc ->> 'surface_digest')
+     OR existing.admission_context_digest IS DISTINCT FROM (doc ->> 'admission_context_digest')
+     OR existing.expected_contract_id IS DISTINCT FROM (doc ->> 'expected_contract_id')
+     OR existing.expected_wit_source_digest IS DISTINCT FROM (doc ->> 'expected_wit_source_digest')
+     OR existing.abi_coordinate IS DISTINCT FROM (doc ->> 'abi_coordinate')
+     OR existing.section_digests IS DISTINCT FROM claimed_sections THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object(
+      'approval_id', existing.approval_id::text, 'verdict', 'denied', 'reason_code', 'admission_digest_mismatch'
+    ));
+  END IF;
+  RETURN pgagent_wasm.closed_response(jsonb_build_object(
+    'approval_id', existing.approval_id::text, 'verdict', 'approved'
+  ));
+END;
+$areq$;
+
+ALTER FUNCTION v29_cordis.wasm_approval_uuid5(text) OWNER TO v29_cordis_executor;
+ALTER FUNCTION v29_cordis.wasm_approval_sections_closed(jsonb) OWNER TO v29_cordis_executor;
+ALTER FUNCTION v29_cordis.wasm_artifact_approval_guard() OWNER TO v29_cordis_executor;
+ALTER FUNCTION v29_cordis.wasm_artifact_approve(bytea) OWNER TO v29_cordis_executor;
+ALTER FUNCTION v29_cordis.wasm_artifact_approval_get(bytea) OWNER TO v29_cordis_executor;
+ALTER FUNCTION v29_cordis.wasm_artifact_approval_revoke(bytea) OWNER TO v29_cordis_executor;
+ALTER FUNCTION v29_cordis.wasm_artifact_approval_supersede(bytea) OWNER TO v29_cordis_executor;
+ALTER FUNCTION v29_cordis.wasm_artifact_approval_require(bytea) OWNER TO v29_cordis_executor;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_approval_uuid5(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_approval_sections_closed(jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_artifact_approval_guard() FROM PUBLIC;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_artifact_approve(bytea) FROM PUBLIC;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_artifact_approval_get(bytea) FROM PUBLIC;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_artifact_approval_revoke(bytea) FROM PUBLIC;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_artifact_approval_supersede(bytea) FROM PUBLIC;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_artifact_approval_require(bytea) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approve(bytea) TO v29_loader_admin;
+GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approval_get(bytea) TO v29_loader_admin, v29_readonly, v29_wasm_executor;
+GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approval_revoke(bytea) TO v29_loader_admin;
+GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approval_supersede(bytea) TO v29_loader_admin;
+GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approval_require(bytea) TO v29_wasm_executor;
+GRANT USAGE ON SCHEMA v29_cordis TO v29_wasm_executor;
 -- v29-migration-step-end: 0014_wasm_admission

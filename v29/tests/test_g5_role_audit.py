@@ -87,12 +87,20 @@ EXECUTE = {
         "v29_cordis_executor",
     }),
     "expected_contract_register": frozenset({"v29_migration_admin"}),
+    "admission_binding": frozenset({"v29_cordis_executor"}),
+    "canonical_json": frozenset({"v29_cordis_executor"}),
+    "closed_response": frozenset({"v29_cordis_executor"}),
+    "declaration_has_duplicate_key": frozenset({"v29_cordis_executor"}),
 }
 SIGNATURES = {
     "artifact_admit": "pgagent_wasm.artifact_admit(bytea)",
     "artifact_admission_get": "pgagent_wasm.artifact_admission_get(bytea)",
     "artifact_admission_rules": "pgagent_wasm.artifact_admission_rules()",
     "expected_contract_register": "pgagent_wasm.expected_contract_register(bytea)",
+    "admission_binding": "pgagent_wasm.admission_binding(uuid, bytea)",
+    "canonical_json": "pgagent_wasm.canonical_json(jsonb)",
+    "closed_response": "pgagent_wasm.closed_response(jsonb)",
+    "declaration_has_duplicate_key": "pgagent_wasm.declaration_has_duplicate_key(text)",
 }
 SELECT_GRANTS = {
     "artifact_admissions": frozenset({"v29_readonly"}),
@@ -238,7 +246,8 @@ def main() -> int:
     observed = sorted(migrations._scan_g5_guarded_step_functions(step.buffer))
     declared = sorted((str(entry["name"]).lower(), str(entry["signature"]).lower()) for entry in guarded["functions"])
     check(observed == declared, "manifest function inventory matches the step")
-    check(len(observed) == 19, f"function inventory count {len(observed)}")
+    wasm_observed = [item for item in observed if item[0].startswith("pgagent_wasm.")]
+    check(len(wasm_observed) == 20, f"wasm function inventory count {len(wasm_observed)}")
     check("BEGIN;" not in step.buffer and "COMMIT;" not in step.buffer, "step owns a transaction delimiter")
     check(6 not in registry.steps and 14 in registry.steps, "g5 loads version 14 and not version 6")
 
@@ -322,7 +331,7 @@ def main() -> int:
                     "WHERE n.nspname = 'pgagent_wasm' AND p.proname = 'artifact_admit'"
                 )
                 admit_source = cursor.fetchone()[0]
-            check(len(functions) == 19, f"pgagent_wasm function count {len(functions)}")
+            check(len(functions) == 20, f"pgagent_wasm function count {len(functions)}")
             for name, definers, config, owner in functions:
                 check(definers is True, f"{name} is SECURITY DEFINER")
                 check(list(config or ()) == ["search_path=pgagent_wasm, pg_catalog"], f"{name} search_path {config}")

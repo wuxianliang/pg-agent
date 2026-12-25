@@ -6,9 +6,13 @@
     1,
     7
   ],
-  "step_sha256": "e00eacb02f18d1107f5ece5e933a5a85da2d4e6cb4f3145bd8779f577171db1a",
+  "step_sha256": "4e99bbe0e992329a4d61e213055646f30ecc40eb2b33d50d45b67569cab88ee7",
   "owner": "v29_wasm_extension_owner",
   "functions": [
+    {
+      "name": "pgagent_wasm.admission_binding",
+      "signature": "admission_binding(uuid, bytea)"
+    },
     {
       "name": "pgagent_wasm.admission_context_digest",
       "signature": "admission_context_digest(text, text, integer, text, integer)"
@@ -84,6 +88,38 @@
     {
       "name": "pgagent_wasm.uuid5_url",
       "signature": "uuid5_url(text)"
+    },
+    {
+      "name": "v29_cordis.wasm_approval_sections_closed",
+      "signature": "wasm_approval_sections_closed(jsonb)"
+    },
+    {
+      "name": "v29_cordis.wasm_approval_uuid5",
+      "signature": "wasm_approval_uuid5(text)"
+    },
+    {
+      "name": "v29_cordis.wasm_artifact_approval_get",
+      "signature": "wasm_artifact_approval_get(bytea)"
+    },
+    {
+      "name": "v29_cordis.wasm_artifact_approval_guard",
+      "signature": "wasm_artifact_approval_guard()"
+    },
+    {
+      "name": "v29_cordis.wasm_artifact_approval_require",
+      "signature": "wasm_artifact_approval_require(bytea)"
+    },
+    {
+      "name": "v29_cordis.wasm_artifact_approval_revoke",
+      "signature": "wasm_artifact_approval_revoke(bytea)"
+    },
+    {
+      "name": "v29_cordis.wasm_artifact_approval_supersede",
+      "signature": "wasm_artifact_approval_supersede(bytea)"
+    },
+    {
+      "name": "v29_cordis.wasm_artifact_approve",
+      "signature": "wasm_artifact_approve(bytea)"
     }
   ]
 }
