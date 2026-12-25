@@ -146,6 +146,27 @@ The G2 artifacts use the distinct schema IDs `v29-g2-receipt-v1` and `v29-g2-cov
 
 The Stage-0 statement that version 7 was a comment-only marker is historical. Current version 7 is the manifest-bound 174-function Cordis port plus the frozen `debt_resolve` replacement. A green B7 receipt proves migration acceptance and evidence generation only; matrix-derived coverage still contains `partial` and `not_run` rows, all §4e.1 parks remain visible, and **G2 is not closed**. The 2026-12-25 confirmation at HEAD `97b562a` re-ran the eight-gate acceptance and M2/M3 focused gates successfully, but G2-Core and integrated closure remain incomplete; see `docs/reviews/v29-g2-closure-confirmation-2026-12-25.md`.
 
+## G2 cross-coverage v2 closeout (2026-12-25)
+
+Run the independent, no-argument live derivation from the repository root:
+
+```bash
+.venv/bin/python -m v29.g2_cross_coverage_v2
+```
+
+The runner accepts no caller-selected profile, gate list, artifact path, or history run ID. It executes the fixed serial base + supplemental order with a scrubbed environment, bounded output/timeouts, no retry, source-byte/mode pins, and a newly created base pair. It writes only private mode-`0600` evidence under ignored `v29/.scratch/g2-cross-coverage-v2/`; public output is one closed status line or a closed stage/reason failure. `pass` means successful derivation/publication, not integrated closure.
+
+At committed implementation HEAD `ee377925a0836e09ae96dc42ebcf4d6968d76f7c`, the fresh run `f4ba9b8a-4826-4364-901a-778178ae3db7` produced:
+
+```text
+g2_cross_coverage_v2=pass run_id=f4ba9b8a-4826-4364-901a-778178ae3db7 base=2/2/11/7 assessed=9/2/4/7 core_verdict=closed integrated_verdict=incomplete document_digest=961762bb6136678b587850988294dc18c20d08ca62eec80a0838fbbdc2f450c8
+```
+
+**G2-Core is closed only under the reviewed Core-v2 scope (9/9 required rows). Integrated G2 remains incomplete.** The two successor parks are scoped `partial`; delivery completion, the outstanding debt-producer matrix, external inverse, and fresh install remain `not_run`. M8 is explicitly deferred and its uncommitted red files are not executed or source-bound. The original full production Driver obligation is not declared complete by the four Core-v2 subclaims.
+
+The normative matrix row digest remains `d127ba7a48119c7cfb0c88a85a981406712fe5d52b3e11d8f26d0944ad171487`; v1 evidence is preserved. Scope v2 digest is `b360070a05ffe93a3e736ac6eace6f5a4d6f60f876f9ac2f1685e6676a0e0e4b`; source-bindings v2 digest is `aa40c9d552465cd91c5b6a4ce81577ff8692a1d231b06c61dc65525f537f376e`. See `docs/reviews/v29-g2-closure-result-v2-2026-12-25.md` for the base pair, all gate counts/digests, protective regressions, and exact remaining conditions. Pure contract tests run with `.venv/bin/python v29/tests/test_g2_cross_coverage_v2.py` (`73` cases, `62` case IDs).
+
+
 ## GC-05 additive contract-v2 / schema-v3 / retry-admission SQL core (partial)
 
 The current tree contains the additive contract-v2 SQL/profile core for GC-05 and

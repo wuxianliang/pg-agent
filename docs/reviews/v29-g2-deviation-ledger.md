@@ -381,3 +381,22 @@ This is an append-only closure. The historical B4 row above remains intact. No m
 The decisive remaining items are: M1 cross-coverage v1 cannot bind M2/M3 evidence; `scanner_driver.upgrade_switch` is not implemented; Driver `prepare`/`finish` remain partial; the other Core rows retain explicit residual matrices; and all six §4e.1 parks remain in the integrated denominator. `D-G2-10`, `D-G2-15` and `D-G2-18` remain open severity-C reconciliation/review debt; `D-G2-17` is closed and is no longer an open item.
 
 Full commands, measured counts, digests, row-by-row reasons and the minimum closure path are recorded in `docs/reviews/v29-g2-closure-confirmation-2026-12-25.md`. This entry changes no production behavior and no normative matrix row result.
+
+## 11. M9 cross-coverage v2 closeout addendum (2026-12-25)
+
+This entry is append-only and does not rewrite the historical §10 verdict. At committed implementation HEAD `ee377925a0836e09ae96dc42ebcf4d6968d76f7c`, the fresh v2 run `f4ba9b8a-4826-4364-901a-778178ae3db7` derived **G2-Core `closed` (9/9 required rows)** and **integrated `incomplete` (9 pass / 2 partial / 4 not_run / 7 not_applicable)**. Document digest: `961762bb6136678b587850988294dc18c20d08ca62eec80a0838fbbdc2f450c8`. The base pair remains `2/2/11/7`, verdict `incomplete`; v1 evidence and the normative matrix digest are unchanged.
+
+Deviation disposition after the M4–M7a evidence binding:
+
+| id | M9 disposition | boundary |
+|---|---|---|
+| D-G2-10 | closed by M7/M7a scoped evidence | Exact install replay projects only `disposition=replay`; other commands preserve stored bytes; conflict/zero-write and public Command reply contracts are bound. |
+| D-G2-15 | accepted severity-C residual | One G2 and one G4 inline allocator update share the singleton; lock/commit/rollback/no-gap evidence is bound. Inline duplication remains; no allocator refactor or second allocator is claimed. |
+| D-G2-18 | accepted severity-C residual after M7a | All 23 replacements are reconciled; required Core branches are covered. Unexercised defensive branches remain bounded review debt and are not represented as full branch coverage. |
+| D-G2-17 | remains closed | Default body checking and the existing PL/pgSQL SCC/classified dynamic-SQL boundary are unchanged. |
+| D-M2-01/02 | production gaps remain | Core-v2 Driver narrowing does not declare the original full production Driver handoff complete. |
+| D-M3-03 | v2 supplies scoped coverage | Historical v1 limits are not rewritten; same-actor, unknown physical blocker, and unsupported boundaries remain. |
+
+Integrated blockers remain explicit: `G2-PARK-SUCCESSOR-READY` and `G2-PARK-SUCCESSOR-CREATION` are `partial` pending the M8 28-cell readiness and concurrency matrices; delivery completion, the four outstanding debt producers, external inverse, and fresh install remain `not_run`. M8's uncommitted red files are excluded from M9 source binding and commit. Its observed `delivery`-kind barrier omission requires a successor migration/pin; no frozen step 9 change was made.
+
+Public-safe details are in `docs/reviews/v29-g2-closure-result-v2-2026-12-25.md`. Protective regressions passed: v2 pure `73` cases / `62` case IDs; G2 evidence `405`, accept `60`, v1 cross-coverage `344`, registry `48`, port rewriter `11`; composer `175` functions; full G3 regression `26` gates / `1318` cases and `19` aggregate commands. Raw evidence remains private under ignored `v29/.scratch/g2-cross-coverage-v2/`.
