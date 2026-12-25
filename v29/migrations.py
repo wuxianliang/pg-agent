@@ -140,6 +140,8 @@ PGINSTALL_SOURCE = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
 G2_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_ddl_manifest.json"
 G4_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "runtime" / "guarded_ddl_manifest.json"
 G4V2_GUARDED_PROJECTION_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_projection_manifest.json"
+G4R_GUARDED_READY_MANIFEST_PATH = PACKAGE_ROOT / "runtime" / "guarded_ready_manifest.json"
+G4R_GUARDED_STEP_SHA256 = "0e967bf28170900d699f3af3c6c08a452964fd54ad60ae906f3f9e720812e3e7"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
 # PostgreSQL refuses a Unix socket path longer than 103 bytes.  A checkout under a
 # RepoPrompt worktree easily exceeds that, so sockets live in a short, per-run
@@ -174,6 +176,7 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(10, "0010_exec_obligation_contract_v2", "exec", "registrar_file", ("schema_v3.sql",), (8,), True, False, False),
     MigrationCatalogEntry(11, "0011_exec_new_attempt_policy", "exec", "registrar_file", ("schema_v3_retry.sql",), (10,), True, False, False),
     MigrationCatalogEntry(12, "0012_cordis_settlement_projection_v2", "cordis", "registrar_file", ("schema_v3_projection.sql",), (7, 8), True, False, False),
+    MigrationCatalogEntry(13, "0013_runtime_successor_ready", "runtime", "registrar_file", ("schema_v2_ready.sql",), (9, 11, 12), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -195,6 +198,9 @@ G3V2_REQUIRED_VERSIONS = tuple(sorted(set(G3_REQUIRED_VERSIONS) | {10, 11}))
 # additive V25 contract successors and the Cordis settlement projection.  It is
 # a distinct profile so G2/G3/G4 legacy acceptance keeps its exact frozen sets.
 G4V2_REQUIRED_VERSIONS = tuple(sorted(set(G4_REQUIRED_VERSIONS) | {10, 11, 12}))
+# G4R adds successor-readiness/debt serialization to the complete G4V2 product
+# chain.  It is a registry profile only, not an accept profile or base gate.
+G4R_REQUIRED_VERSIONS = tuple(sorted(set(G4V2_REQUIRED_VERSIONS) | {13}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -203,6 +209,7 @@ REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g4": G4_REQUIRED_VERSIONS,
     "g3v2": G3V2_REQUIRED_VERSIONS,
     "g4v2": G4V2_REQUIRED_VERSIONS,
+    "g4r": G4R_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
@@ -211,6 +218,7 @@ REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g4": frozenset(G4_REQUIRED_VERSIONS),
     "g3v2": frozenset(G3V2_REQUIRED_VERSIONS),
     "g4v2": frozenset(G4V2_REQUIRED_VERSIONS),
+    "g4r": frozenset(G4R_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -830,13 +838,22 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         if missing:
             raise MigrationConfigurationError(f"G4V2 profile requires versions {sorted(required)}; missing {missing}")
         return
+    if profile == "g4r":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        required = {7, 8, 9, 10, 11, 12, 13}
+        missing = sorted(required - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G4R profile requires versions {sorted(required)}; missing {missing}")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2"}:
+    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -1700,6 +1717,13 @@ def _declared_stub_names() -> frozenset[str]:
     return frozenset(names)
 
 
+def _g4r_excluded_object_functions(version: int) -> frozenset[str]:
+    """Replaced functions already owned by step 9 that step 13 must not probe."""
+    if version == 13:
+        return G4R_REPLACEMENT_FUNCTIONS
+    return frozenset()
+
+
 def _object_names(step: ExecutableStep, exclude_functions: frozenset[str] = frozenset()) -> dict[str, tuple[str, ...]]:
     schemas: list[str] = []
     roles: list[str] = []
@@ -1960,16 +1984,18 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
         if version in registry.steps:
             missing = _required_objects_missing(
                 cursor,
-                _object_names(registry.steps[version], _declared_stub_names()),
+                _object_names(registry.steps[version], _declared_stub_names() | _g4r_excluded_object_functions(version)),
                 loose_function_signature=version > 5,
             )
             if missing:
                 raise MigrationApplyError("object_missing", f"marked version {version} lacks required objects {missing[:3]}")
+            if version == 13:
+                _validate_g4r_marked_catalog(cursor, registry.steps[version])
     for version in sorted(registry.steps):
         if version not in marked:
             if _objects_present(
                 cursor,
-                _object_names(registry.steps[version], _declared_stub_names()),
+                _object_names(registry.steps[version], _declared_stub_names() | _g4r_excluded_object_functions(version)),
                 loose_function_signature=version > 5,
             ):
                 raise MigrationApplyError("object_without_marker", f"objects for unmarked version {version} are already present")
@@ -2049,7 +2075,11 @@ def _apply_one_step(
             committed = {row[0] for row in rows}
             if step.version not in committed:
                 _validate_cross_schema_dependency(cursor, step.version)
-                if step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
+                if step.version == 13:
+                    # Step 13 is guarded unconditionally: even a variant with every
+                    # function removed must not fall into the non-function exemption.
+                    _validate_g4r_guarded_step(step)
+                elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
                     elif step.version == 9:
@@ -2058,7 +2088,11 @@ def _apply_one_step(
                         _validate_g4v2_guarded_step(step)
                     else:
                         _validate_g2_guarded_step(step)
+                if step.version == 13:
+                    _validate_g4r_step9_predecessor(cursor, step)
                 cursor.execute(step.buffer)
+                if step.version == 13:
+                    _validate_g4r_marked_catalog(cursor, step)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
                 cursor.execute(
@@ -5250,6 +5284,643 @@ def _validate_g4v2_guarded_step(step: ExecutableStep) -> None:
         raise MigrationApplyError("guard_artifact_invalid", "projection DDL contains a forbidden direct terminal-write or frozen-writer replacement")
 
 
+G4R_GUARDED_READY_SCHEMA_ID = "v29-g4r-guarded-ready-manifest-v1"
+G4R_GUARDED_READY_STEP_VERSION = 13
+G4R_GUARDED_READY_STEP_NAME = "0013_runtime_successor_ready"
+G4R_GUARDED_READY_OWNER = "v29_cordis_executor"
+G4R_GUARDED_READY_DEPENDS_ON = (9, 11, 12)
+G4R_REPLACEMENT_FUNCTIONS = frozenset({
+    "v29_cordis.g4_barrier_blocking_debts",
+    "v29_cordis.barrier_stage",
+})
+_G4R_MANIFEST_KEYS = frozenset({
+    "schema", "version", "step_name", "depends_on", "step_sha256", "owner",
+    "functions", "replacements", "acl", "object_delta",
+})
+_G4R_FUNCTION_KEYS = frozenset({
+    "name", "signature", "create", "returns", "language", "volatility",
+    "security_definer", "search_path",
+})
+_G4R_REPLACEMENT_KEYS = frozenset({"name", "signature"})
+_G4R_ACL_KEYS = frozenset({"name", "signature", "revoke_public", "execute_grantees"})
+_G4R_OBJECT_DELTA_KEYS = frozenset({"tables", "columns", "triggers", "stub_replacements"})
+_G4R_EXPECTED_FUNCTIONS = (
+    {
+        "name": "v29_cordis.barrier_stage",
+        "signature": "barrier_stage(uuid, text)",
+        "create": "create_or_replace",
+        "returns": "bytea",
+        "language": "plpgsql",
+        "volatility": "volatile",
+        "security_definer": True,
+        "search_path": "v29_cordis,pg_catalog",
+    },
+    {
+        "name": "v29_cordis.g4_barrier_blocking_debts",
+        "signature": "g4_barrier_blocking_debts(uuid)",
+        "create": "create_or_replace",
+        "returns": "jsonb",
+        "language": "sql",
+        "volatility": "stable",
+        "security_definer": False,
+        "search_path": "pg_catalog,v29_cordis,pg_temp",
+    },
+    {
+        "name": "v29_cordis.g4_report_execution_debt",
+        "signature": "g4_report_execution_debt(uuid, uuid, text, text)",
+        "create": "create",
+        "returns": "bytea",
+        "language": "plpgsql",
+        "volatility": "volatile",
+        "security_definer": True,
+        "search_path": "pg_catalog,v29_cordis,pg_temp",
+    },
+)
+_G4R_EXPECTED_REPLACEMENTS = (
+    {"name": "v29_cordis.barrier_stage", "signature": "barrier_stage(uuid, text)"},
+    {"name": "v29_cordis.g4_barrier_blocking_debts", "signature": "g4_barrier_blocking_debts(uuid)"},
+)
+_G4R_EXPECTED_ACL = (
+    {
+        "name": "v29_cordis.barrier_stage",
+        "signature": "barrier_stage(uuid, text)",
+        "revoke_public": True,
+        "execute_grantees": ["v29_runtime"],
+    },
+    {
+        "name": "v29_cordis.g4_barrier_blocking_debts",
+        "signature": "g4_barrier_blocking_debts(uuid)",
+        "revoke_public": True,
+        "execute_grantees": [],
+    },
+    {
+        "name": "v29_cordis.g4_report_execution_debt",
+        "signature": "g4_report_execution_debt(uuid, uuid, text, text)",
+        "revoke_public": True,
+        "execute_grantees": ["v29_operator"],
+    },
+)
+
+
+def _g4r_strict_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if not isinstance(key, str) or key in result:
+            raise MigrationConfigurationError("G4R guarded ready manifest repeats a JSON key")
+        result[key] = value
+    return result
+
+
+def _g4r_reject_json_constant(token: str) -> Any:
+    raise MigrationConfigurationError("G4R guarded ready manifest contains a non-JSON constant")
+
+
+def _g4r_expected_by_name(entries: tuple[dict[str, Any], ...]) -> dict[str, dict[str, Any]]:
+    return {entry["name"]: dict(entry) for entry in entries}
+
+
+def _load_g4r_guarded_ready_manifest() -> dict[str, Any]:
+    """Load the closed successor-ready manifest that admits step 13 DDL.
+
+    The manifest binds the exact step bytes, the three guarded functions, the
+    two step-9 replacements, the fixed owner/ACL surface, and an empty object
+    delta.  Unknown or duplicate keys fail closed.
+    """
+    try:
+        raw = G4R_GUARDED_READY_MANIFEST_PATH.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise MigrationConfigurationError("G4R guarded ready manifest is absent") from exc
+    try:
+        manifest = json.loads(
+            raw,
+            object_pairs_hook=_g4r_strict_json_object,
+            parse_constant=_g4r_reject_json_constant,
+        )
+    except json.JSONDecodeError as exc:
+        raise MigrationConfigurationError("G4R guarded ready manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or set(manifest) != _G4R_MANIFEST_KEYS:
+        raise MigrationConfigurationError("G4R guarded ready manifest field set is unsupported")
+    if manifest["schema"] != G4R_GUARDED_READY_SCHEMA_ID:
+        raise MigrationConfigurationError("G4R guarded ready manifest schema is unsupported")
+    if type(manifest["version"]) is not int or manifest["version"] != G4R_GUARDED_READY_STEP_VERSION:
+        raise MigrationConfigurationError("G4R guarded ready manifest version is not 13")
+    if manifest["step_name"] != G4R_GUARDED_READY_STEP_NAME:
+        raise MigrationConfigurationError("G4R guarded ready manifest step name is unsupported")
+    depends_on = manifest["depends_on"]
+    if (
+        not isinstance(depends_on, list)
+        or any(type(item) is not int for item in depends_on)
+        or tuple(depends_on) != G4R_GUARDED_READY_DEPENDS_ON
+    ):
+        raise MigrationConfigurationError("G4R guarded ready manifest depends_on is unsupported")
+    if type(manifest["step_sha256"]) is not str or _SHA256_TEXT_RE.fullmatch(manifest["step_sha256"]) is None:
+        raise MigrationConfigurationError("G4R guarded ready manifest step digest is malformed")
+    if manifest["step_sha256"] != G4R_GUARDED_STEP_SHA256:
+        raise MigrationConfigurationError("G4R guarded ready manifest step digest differs from the fixed pin")
+    if manifest["owner"] != G4R_GUARDED_READY_OWNER:
+        raise MigrationConfigurationError("G4R guarded ready manifest owner is not the cordis executor")
+    functions = manifest["functions"]
+    if not isinstance(functions, list) or len(functions) != len(_G4R_EXPECTED_FUNCTIONS):
+        raise MigrationConfigurationError("G4R guarded ready manifest must declare exactly three functions")
+    seen_names: set[str] = set()
+    seen_signatures: set[str] = set()
+    for entry in functions:
+        if not isinstance(entry, dict) or set(entry) != _G4R_FUNCTION_KEYS:
+            raise MigrationConfigurationError("G4R guarded ready manifest function entry shape is unsupported")
+        if type(entry["name"]) is not str or type(entry["signature"]) is not str:
+            raise MigrationConfigurationError("G4R guarded ready manifest function entry is malformed")
+        if type(entry["security_definer"]) is not bool:
+            raise MigrationConfigurationError("G4R guarded ready manifest function security flag is malformed")
+        for key in ("create", "returns", "language", "volatility", "search_path"):
+            if type(entry[key]) is not str or not entry[key]:
+                raise MigrationConfigurationError("G4R guarded ready manifest function attribute is malformed")
+        if entry["name"] in seen_names or entry["signature"] in seen_signatures:
+            raise MigrationConfigurationError("G4R guarded ready manifest repeats a function")
+        seen_names.add(entry["name"])
+        seen_signatures.add(entry["signature"])
+    if {entry["name"]: entry for entry in functions} != _g4r_expected_by_name(_G4R_EXPECTED_FUNCTIONS):
+        raise MigrationConfigurationError("G4R guarded ready manifest functions differ from the pinned contract")
+    replacements = manifest["replacements"]
+    if not isinstance(replacements, list) or len(replacements) != len(_G4R_EXPECTED_REPLACEMENTS):
+        raise MigrationConfigurationError("G4R guarded ready manifest replacement count is unsupported")
+    replacement_map: dict[str, dict[str, Any]] = {}
+    for entry in replacements:
+        if not isinstance(entry, dict) or set(entry) != _G4R_REPLACEMENT_KEYS:
+            raise MigrationConfigurationError("G4R guarded ready manifest replacement entry shape is unsupported")
+        if type(entry["name"]) is not str or type(entry["signature"]) is not str:
+            raise MigrationConfigurationError("G4R guarded ready manifest replacement entry is malformed")
+        if entry["name"] in replacement_map:
+            raise MigrationConfigurationError("G4R guarded ready manifest repeats a replacement")
+        replacement_map[entry["name"]] = dict(entry)
+    if replacement_map != _g4r_expected_by_name(_G4R_EXPECTED_REPLACEMENTS):
+        raise MigrationConfigurationError("G4R guarded ready manifest replacements differ from the pinned contract")
+    acl_entries = manifest["acl"]
+    if not isinstance(acl_entries, list) or len(acl_entries) != len(_G4R_EXPECTED_ACL):
+        raise MigrationConfigurationError("G4R guarded ready manifest acl count is unsupported")
+    acl_map: dict[str, dict[str, Any]] = {}
+    for entry in acl_entries:
+        if not isinstance(entry, dict) or set(entry) != _G4R_ACL_KEYS:
+            raise MigrationConfigurationError("G4R guarded ready manifest acl entry shape is unsupported")
+        if type(entry["name"]) is not str or type(entry["signature"]) is not str:
+            raise MigrationConfigurationError("G4R guarded ready manifest acl entry is malformed")
+        if type(entry["revoke_public"]) is not bool:
+            raise MigrationConfigurationError("G4R guarded ready manifest acl revoke flag is malformed")
+        grantees = entry["execute_grantees"]
+        if (
+            not isinstance(grantees, list)
+            or any(type(grantee) is not str or re.fullmatch(r"v29_[a-z_][a-z0-9_]*", grantee) is None for grantee in grantees)
+            or len(set(grantees)) != len(grantees)
+        ):
+            raise MigrationConfigurationError("G4R guarded ready manifest acl grantees are malformed")
+        if entry["name"] in acl_map:
+            raise MigrationConfigurationError("G4R guarded ready manifest repeats an acl entry")
+        acl_map[entry["name"]] = dict(entry)
+    if acl_map != _g4r_expected_by_name(_G4R_EXPECTED_ACL):
+        raise MigrationConfigurationError("G4R guarded ready manifest acl differs from the pinned contract")
+    delta = manifest["object_delta"]
+    if not isinstance(delta, dict) or set(delta) != _G4R_OBJECT_DELTA_KEYS:
+        raise MigrationConfigurationError("G4R guarded ready manifest object delta shape is unsupported")
+    if any(delta[key] != [] for key in _G4R_OBJECT_DELTA_KEYS):
+        raise MigrationConfigurationError("G4R guarded ready manifest must declare a zero object delta")
+    return manifest
+
+
+_G4R_FUNCTION_HEADER_RE = re.compile(
+    r"^CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+(v29_cordis\.\w+)\s*\(([^)]*)\)\s*"
+    r"RETURNS\s+(\w+)\s+LANGUAGE\s+(\w+)\s+(VOLATILE|STABLE|IMMUTABLE)(\s+SECURITY\s+DEFINER)?\s+"
+    r"SET\s+search_path\s*=\s*(.*?)\s+AS\s+(\$[A-Za-z_0-9]*\$)",
+    re.IGNORECASE,
+)
+_G4R_VOLATILITY_MAP = {"volatile": "v", "stable": "s", "immutable": "i"}
+_G4R_LOCK_STATEMENT = (
+    "LOCK TABLE v29_cordis.runs, v29_cordis.debts, v29_cordis.successor_readiness IN EXCLUSIVE MODE"
+)
+_G4R_BARRIER_BLOCK_ANCHOR = "blocking := v29_cordis.g4_barrier_blocking_debts(p_run);"
+_G4R_BARRIER_ALLOWED_DIFF = (
+    "IF current_setting('transaction_isolation') <> 'read committed' THEN "
+    "RAISE EXCEPTION 'g4r ready publication requires read committed' USING ERRCODE = '25000'; "
+    "END IF; "
+    "PERFORM d.debt_id FROM v29_cordis.debts d "
+    "WHERE d.run_id = p_run ORDER BY d.debt_id::text FOR UPDATE; "
+)
+_G4R_BLOCKING_KINDS_STEP9 = "('dispatch','inverse','compensation','execution','settlement','cleanup')"
+_G4R_BLOCKING_KINDS_STEP13 = "('delivery','dispatch','inverse','compensation','execution','settlement','cleanup')"
+_G4R_STEP9_NAME = "0009_runtime_agent_run"
+_G4R_FUNCTION_CATALOG_SQL = (
+    "SELECT p.oid::text, pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile, "
+    "p.proconfig, p.prosrc, pg_get_function_identity_arguments(p.oid), "
+    "pg_get_function_result(p.oid), "
+    "CASE WHEN acl.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(acl.grantee) END, "
+    "acl.privilege_type, acl.is_grantable, "
+    "CASE WHEN acl.grantor IS NULL THEN NULL ELSE pg_get_userbyid(acl.grantor) END "
+    "FROM pg_proc p "
+    "LEFT JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl ON TRUE "
+    "WHERE p.oid = to_regprocedure(%s)"
+)
+
+
+def _g4r_normalize_search_path(value: str) -> str:
+    return ",".join(part.strip() for part in str(value).split(","))
+
+
+def _g4r_parse_function_statement(normalized: str) -> dict[str, Any]:
+    """Parse one normalized CREATE FUNCTION statement into its guarded spec."""
+    match = _G4R_FUNCTION_HEADER_RE.match(normalized)
+    if match is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R function header is unsupported")
+    or_replace, name, raw_args, returns, language, volatility, security, search_path, tag = match.groups()
+    body = normalized[match.end():]
+    if not body.endswith(tag):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R function body terminator is malformed")
+    body = body[:-len(tag)]
+    names: list[str] = []
+    types: list[str] = []
+    for part in raw_args.split(","):
+        piece = part.strip()
+        if not piece:
+            continue
+        tokens = piece.split()
+        if len(tokens) < 2:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded G4R function argument is malformed")
+        names.append(tokens[0])
+        types.append(" ".join(tokens[1:]).lower())
+    return {
+        "qualified_name": name.lower(),
+        "functionshort": name.rsplit(".", 1)[-1].lower(),
+        "create": "create_or_replace" if or_replace else "create",
+        "argument_types": types,
+        "identity_arguments": ", ".join(f"{arg} {type_}" for arg, type_ in zip(names, types)),
+        "returns": returns.lower(),
+        "language": language.lower(),
+        "volatility": _G4R_VOLATILITY_MAP[volatility.lower()],
+        "security_definer": bool(security),
+        "search_path": _g4r_normalize_search_path(search_path),
+        "prosrc": body,
+        "normalized": normalized,
+    }
+
+
+def _g4r_manifest_function_specs(manifest: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    specs: dict[str, dict[str, Any]] = {}
+    acl_by_name = {entry["name"]: entry for entry in manifest["acl"]}
+    for entry in manifest["functions"]:
+        acl = acl_by_name.get(entry["name"])
+        if acl is None or acl["signature"] != entry["signature"]:
+            raise MigrationConfigurationError("G4R guarded ready manifest acl does not cover every function")
+        args = entry["signature"][entry["signature"].find("(") + 1:-1]
+        argument_types = [item.strip().lower() for item in args.split(",") if item.strip()]
+        specs[entry["name"]] = {
+            "qualified_name": entry["name"].lower(),
+            "argument_types": argument_types,
+            "create": entry["create"],
+            "returns": entry["returns"].lower(),
+            "language": entry["language"].lower(),
+            "volatility": _G4R_VOLATILITY_MAP[entry["volatility"].lower()],
+            "security_definer": bool(entry["security_definer"]),
+            "search_path": _g4r_normalize_search_path(entry["search_path"]),
+            "owner": manifest["owner"],
+            "revoke_public": bool(acl["revoke_public"]),
+            "execute_grantees": tuple(acl["execute_grantees"]),
+        }
+    return specs
+
+
+def _g4r_function_signature_text(spec: Mapping[str, Any]) -> str:
+    return f"{spec['qualified_name']}({', '.join(spec['argument_types'])})"
+
+
+def _g4r_function_call_text(spec: Mapping[str, Any]) -> str:
+    return f"{spec['qualified_name']}({', '.join(spec['argument_types'])})"
+
+
+def _g4r_validate_statement_sequence(manifest: Mapping[str, Any], statements: list[str]) -> None:
+    """Enforce the closed step-13 statement set derived from the manifest."""
+    specs = _g4r_manifest_function_specs(manifest)
+    function_entries = manifest["functions"]
+    count = len(function_entries)
+    if len(statements) < 2 + 2 * count + 1:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step is missing required statements")
+    if statements[0] != _G4R_LOCK_STATEMENT:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step must begin with the fixed three-table EXCLUSIVE lock")
+    do_statement = statements[1]
+    if not (do_statement.startswith("DO $$") and do_statement.endswith("$$")):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step must contain exactly one static DO validation block")
+    do_body = do_statement[len("DO $$"):-2]
+    if re.search(r"\bEXECUTE\b", do_body, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R DO block must not use dynamic SQL")
+    order: list[str] = []
+    cursor = 2
+    for _index in range(count):
+        if cursor >= len(statements):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step is missing a function statement")
+        parsed = _g4r_parse_function_statement(statements[cursor])
+        name = parsed["qualified_name"]
+        if name in order or name not in specs:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step declares an unexpected or repeated function")
+        spec = specs[name]
+        if parsed["create"] != spec["create"]:
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded G4R function {name} uses the wrong create form")
+        if parsed["argument_types"] != spec["argument_types"]:
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded G4R function {name} signature differs from the manifest")
+        if parsed["returns"] != spec["returns"]:
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded G4R function {name} return type differs from the manifest")
+        if parsed["language"] != spec["language"]:
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded G4R function {name} language differs from the manifest")
+        if parsed["volatility"] != spec["volatility"]:
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded G4R function {name} volatility differs from the manifest")
+        if parsed["security_definer"] != spec["security_definer"]:
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded G4R function {name} security mode differs from the manifest")
+        if parsed["search_path"] != spec["search_path"]:
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded G4R function {name} search_path differs from the manifest")
+        if re.search(r"\bEXECUTE\b", parsed["prosrc"], re.IGNORECASE):
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded G4R function {name} must not use dynamic SQL")
+        order.append(name)
+        cursor += 1
+    if set(order) != set(specs):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R function set differs from the manifest")
+    for name in order:
+        spec = specs[name]
+        expected = f"ALTER FUNCTION {_g4r_function_call_text(spec)} OWNER TO {spec['owner']}"
+        if cursor >= len(statements) or statements[cursor] != expected:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded G4R owner statement differs from the manifest")
+        cursor += 1
+    for name in order:
+        spec = specs[name]
+        if not spec["revoke_public"]:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded G4R manifest must revoke PUBLIC on every function")
+        expected = f"REVOKE ALL ON FUNCTION {_g4r_function_call_text(spec)} FROM PUBLIC"
+        if cursor >= len(statements) or statements[cursor] != expected:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded G4R revoke statement differs from the manifest")
+        cursor += 1
+    expected_grants: list[str] = []
+    for name in order:
+        spec = specs[name]
+        for grantee in spec["execute_grantees"]:
+            expected_grants.append(f"GRANT EXECUTE ON FUNCTION {_g4r_function_call_text(spec)} TO {grantee}")
+    if statements[cursor:] != expected_grants:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step declares unexpected or missing grants")
+
+
+def _g4r_step9_buffer() -> str:
+    """Return the frozen step-9 buffer bound by the G4 guarded runtime manifest."""
+    try:
+        manifest = json.loads(G4_GUARDED_DDL_MANIFEST_PATH.read_text(encoding="utf-8"))
+        digest = manifest["step_sha256"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+        raise MigrationApplyError("guard_artifact_invalid", "G4 guarded runtime manifest is unavailable") from exc
+    schema_path = G4_GUARDED_DDL_MANIFEST_PATH.parent / "schema_v1.sql"
+    text = _read_package_file(schema_path, G4_GUARDED_DDL_MANIFEST_PATH.parent)
+    sections = _extract_delimited_sections(text, str(schema_path))
+    buffer = sections.get(_G4R_STEP9_NAME)
+    if buffer is None or _sha256_text(buffer) != digest:
+        raise MigrationApplyError("guard_artifact_invalid", "frozen step 9 bytes differ from the G4 manifest pin")
+    return buffer
+
+
+def _g4r_step9_functions() -> dict[str, str]:
+    """Return the normalized frozen step-9 definitions of the two replaced functions."""
+    found: dict[str, str] = {}
+    name_re = re.compile(r"(?i)^CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(v29_cordis\.\w+)\s*\(")
+    for statement in _split_sql_statements(_g4r_step9_buffer()):
+        normalized = _normalize_sql(statement)
+        name_match = name_re.match(normalized)
+        if name_match is None:
+            continue
+        qualified = name_match.group(1).lower()
+        if qualified not in G4R_REPLACEMENT_FUNCTIONS:
+            continue
+        parsed = _g4r_parse_function_statement(normalized)
+        if parsed["qualified_name"] in found:
+            raise MigrationApplyError("guard_artifact_invalid", "frozen step 9 repeats a replaced function")
+        found[parsed["qualified_name"]] = normalized
+    if set(found) != set(G4R_REPLACEMENT_FUNCTIONS):
+        raise MigrationApplyError("guard_artifact_invalid", "frozen step 9 is missing a replaced function")
+    return found
+
+
+def _g4r_validate_step9_delta(function_specs: Mapping[str, Mapping[str, Any]]) -> None:
+    """Allow only the contracted differences between frozen step 9 and step 13."""
+    reference = _g4r_step9_functions()
+    helper_name = "v29_cordis.g4_barrier_blocking_debts"
+    barrier_name = "v29_cordis.barrier_stage"
+    helper_9 = reference[helper_name]
+    if not helper_9.startswith("CREATE FUNCTION "):
+        raise MigrationApplyError("guard_artifact_invalid", "frozen step 9 helper is not a CREATE FUNCTION")
+    helper_expected = "CREATE OR REPLACE FUNCTION " + helper_9[len("CREATE FUNCTION "):]
+    if helper_expected.count(_G4R_BLOCKING_KINDS_STEP9) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "frozen step 9 helper blocking kind list is not unique")
+    helper_expected = helper_expected.replace(_G4R_BLOCKING_KINDS_STEP9, _G4R_BLOCKING_KINDS_STEP13, 1)
+    if function_specs[helper_name]["normalized"] != helper_expected:
+        raise MigrationApplyError("guard_artifact_invalid", "step 13 helper differs from step 9 beyond the delivery kind addition")
+    barrier_9 = reference[barrier_name]
+    if not barrier_9.startswith("CREATE FUNCTION "):
+        raise MigrationApplyError("guard_artifact_invalid", "frozen step 9 barrier is not a CREATE FUNCTION")
+    barrier_base = "CREATE OR REPLACE FUNCTION " + barrier_9[len("CREATE FUNCTION "):]
+    barrier_13 = function_specs[barrier_name]["normalized"]
+    if barrier_base.count(_G4R_BARRIER_BLOCK_ANCHOR) != 1 or barrier_13.count(_G4R_BARRIER_BLOCK_ANCHOR) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "barrier blocking call anchor is not unique")
+    prefix_9, suffix_9 = barrier_base.split(_G4R_BARRIER_BLOCK_ANCHOR, 1)
+    prefix_13, suffix_13 = barrier_13.split(_G4R_BARRIER_BLOCK_ANCHOR, 1)
+    if suffix_13 != suffix_9:
+        raise MigrationApplyError("guard_artifact_invalid", "step 13 barrier changed bytes beyond the allowed ready block")
+    if not prefix_13.startswith(prefix_9):
+        raise MigrationApplyError("guard_artifact_invalid", "step 13 barrier changed bytes beyond the allowed ready block")
+    inserted = prefix_13[len(prefix_9):]
+    if _normalize_sql(inserted) != _normalize_sql(_G4R_BARRIER_ALLOWED_DIFF):
+        raise MigrationApplyError("guard_artifact_invalid", "step 13 barrier ready block differs from the contracted isolation and debt-lock checks")
+
+
+_G4R_RAW_BODY_RE = re.compile(r"(?is)\bAS\s+(\$[A-Za-z_][A-Za-z_0-9]*\$|\$\$)")
+
+
+def _g4r_raw_function_body(statement: str) -> str:
+    """Return the exact stored prosrc text of one CREATE FUNCTION statement."""
+    match = _G4R_RAW_BODY_RE.search(statement)
+    if match is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R function body tag is absent")
+    tag = match.group(1)
+    start = match.end()
+    end = statement.rfind(tag)
+    if end < start:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R function body terminator is malformed")
+    return statement[start:end]
+
+
+def _g4r_step_function_specs(buffer: str, manifest: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Merge manifest contracts with the parsed definitions of one guarded buffer."""
+    specs = _g4r_manifest_function_specs(manifest)
+    parsed: dict[str, dict[str, Any]] = {}
+    for statement in _split_sql_statements(buffer):
+        normalized = _normalize_sql(statement)
+        if not re.match(r"(?i)^CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+", normalized):
+            continue
+        item = _g4r_parse_function_statement(normalized)
+        item["prosrc"] = _g4r_raw_function_body(statement)
+        if item["qualified_name"] in parsed:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded G4R buffer repeats a function definition")
+        parsed[item["qualified_name"]] = item
+    if set(parsed) != set(specs):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R buffer function set differs from the manifest")
+    merged: dict[str, dict[str, Any]] = {}
+    for name, item in parsed.items():
+        contract = dict(specs[name])
+        contract["prosrc"] = item["prosrc"]
+        contract["normalized"] = item["normalized"]
+        contract["identity_arguments"] = item["identity_arguments"]
+        contract["argument_types"] = item["argument_types"]
+        merged[name] = contract
+    return merged
+
+
+def _validate_g4r_guarded_step(step: ExecutableStep) -> None:
+    """Admit step 13 only through the closed successor-ready manifest."""
+    manifest = _load_g4r_guarded_ready_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step identity does not match the manifest")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step buffer or digest is malformed")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step digest does not cover its exact buffer")
+    if actual != G4R_GUARDED_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded G4R step bytes differ from the fixed pin")
+    expected = sorted((entry["name"].lower(), entry["signature"].lower()) for entry in manifest["functions"])
+    observed = sorted(_scan_guarded_step_functions(step.buffer))
+    if set(observed) != set(expected) or len(observed) != len(expected):
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"guarded G4R function set differs from the manifest: {len(observed)} observed vs {len(expected)} declared",
+        )
+    statements = [statement for statement in (_normalize_sql(item) for item in _split_sql_statements(step.buffer)) if statement]
+    _g4r_validate_statement_sequence(manifest, statements)
+    function_specs = _g4r_step_function_specs(step.buffer, manifest)
+    _g4r_validate_step9_delta(function_specs)
+
+
+def _g4r_function_catalog_row(cursor, spec: Mapping[str, Any]):
+    cursor.execute(_G4R_FUNCTION_CATALOG_SQL, (_g4r_function_signature_text(spec),))
+    rows = cursor.fetchall()
+    if not rows:
+        return None
+    header = rows[0]
+    acl_entries: list[tuple[str, str, bool, str | None]] = []
+    for row in rows:
+        if row[8] is None:
+            continue
+        acl_entries.append((
+            str(row[8]),
+            str(row[9]),
+            bool(row[10]),
+            None if row[11] is None else str(row[11]),
+        ))
+    return {
+        "oid": str(header[0]),
+        "owner": str(header[1]),
+        "security_definer": bool(header[2]),
+        "provolatile": str(header[3]),
+        "proconfig": [str(item) for item in (header[4] or [])],
+        "prosrc": str(header[5] or ""),
+        "identity_arguments": str(header[6]),
+        "returns": str(header[7]).lower(),
+        "acl": acl_entries,
+    }
+
+
+def _g4r_function_matches_catalog(catalog: Mapping[str, Any], spec: Mapping[str, Any]) -> bool:
+    if catalog["owner"] != spec["owner"]:
+        return False
+    if catalog["security_definer"] is not bool(spec["security_definer"]):
+        return False
+    if catalog["provolatile"] != spec["volatility"]:
+        return False
+    expected_config = "search_path=" + _g4r_normalize_search_path(spec["search_path"])
+    observed_config = [_g4r_normalize_search_path(item) for item in catalog["proconfig"]]
+    if observed_config != [expected_config]:
+        return False
+    if catalog["identity_arguments"] != spec["identity_arguments"]:
+        return False
+    if catalog["returns"] != spec["returns"]:
+        return False
+    if catalog["prosrc"] != spec["prosrc"]:
+        return False
+    expected_grantees = set(spec["execute_grantees"])
+    observed_grantees: set[str] = set()
+    for grantee_name, privilege, grantable, grantor in catalog["acl"]:
+        if privilege != "EXECUTE" or grantable:
+            return False
+        if grantee_name == "PUBLIC":
+            return False
+        if grantor is not None and grantor != spec["owner"]:
+            return False
+        if grantee_name == spec["owner"]:
+            continue
+        observed_grantees.add(grantee_name)
+    return observed_grantees == expected_grantees
+
+
+def _validate_g4r_catalog_functions(cursor, step_buffer: str, manifest: Mapping[str, Any], *, missing_reason: str) -> None:
+    specs = _g4r_step_function_specs(step_buffer, manifest)
+    for name, spec in sorted(specs.items()):
+        catalog = _g4r_function_catalog_row(cursor, spec)
+        if catalog is None:
+            raise MigrationApplyError(missing_reason, f"guarded G4R function {name} is absent")
+        if not _g4r_function_matches_catalog(catalog, spec):
+            raise MigrationApplyError(
+                "guard_artifact_invalid",
+                f"guarded G4R function {name} definition, owner or effective ACL differs from the guarded step",
+            )
+
+
+def _validate_g4r_step9_predecessor(cursor, step: ExecutableStep) -> None:
+    """Before applying step 13, the two replaced functions must still be the frozen step-9 definitions."""
+    manifest = _load_g4r_guarded_ready_manifest()
+    step13_specs = _g4r_step_function_specs(step.buffer, manifest)
+    step9_specs: dict[str, dict[str, Any]] = {}
+    name_re = re.compile(r"(?i)^CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(v29_cordis\.\w+)\s*\(")
+    for statement in _split_sql_statements(_g4r_step9_buffer()):
+        normalized = _normalize_sql(statement)
+        name_match = name_re.match(normalized)
+        if name_match is None or name_match.group(1).lower() not in G4R_REPLACEMENT_FUNCTIONS:
+            continue
+        parsed = _g4r_parse_function_statement(normalized)
+        step9_specs[parsed["qualified_name"]] = {
+            "qualified_name": parsed["qualified_name"],
+            "argument_types": parsed["argument_types"],
+            "returns": parsed["returns"],
+            "language": parsed["language"],
+            "volatility": parsed["volatility"],
+            "security_definer": parsed["security_definer"],
+            "search_path": parsed["search_path"],
+            "owner": G4R_GUARDED_READY_OWNER,
+            "execute_grantees": ("v29_runtime",) if parsed["qualified_name"] == "v29_cordis.barrier_stage" else (),
+            "prosrc": parsed["prosrc"],
+            "identity_arguments": parsed["identity_arguments"],
+        }
+    if set(step9_specs) != set(G4R_REPLACEMENT_FUNCTIONS):
+        raise MigrationApplyError("guard_artifact_invalid", "frozen step 9 is missing a replaced function")
+    for name in sorted(G4R_REPLACEMENT_FUNCTIONS):
+        catalog = _g4r_function_catalog_row(cursor, step9_specs[name])
+        if catalog is None:
+            raise MigrationApplyError("missing_dependency", f"step 13 requires the step-9 predecessor function {name}")
+        if _g4r_function_matches_catalog(catalog, step9_specs[name]):
+            continue
+        if _g4r_function_matches_catalog(catalog, step13_specs[name]):
+            raise MigrationApplyError(
+                "object_without_marker",
+                f"step 13 replacement function {name} is already present without its ledger marker",
+            )
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"step 9 predecessor function {name} differs from the frozen definition or ACL",
+        )
+
+
+def _validate_g4r_marked_catalog(cursor, step: ExecutableStep) -> None:
+    """Re-verify the three step-13 functions from the live catalog when 13 is marked."""
+    manifest = _load_g4r_guarded_ready_manifest()
+    _validate_g4r_catalog_functions(cursor, step.buffer, manifest, missing_reason="object_missing")
+
+
 def _validate_g2_guarded_step(step: ExecutableStep) -> None:
     """Admit a post-G1 function-bearing step only when it matches the manifest exactly."""
     manifest = _load_g2_guarded_ddl_manifest()
@@ -5713,8 +6384,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-12 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (13, '0013_unknown', %s)",
+                # Versions 10-13 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (14, '0014_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",

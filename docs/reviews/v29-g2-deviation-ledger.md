@@ -404,3 +404,57 @@ Public-safe details are in `docs/reviews/v29-g2-closure-result-v2-2026-12-25.md`
 ## 12. M9 final source re-pin and authoritative rerun (2026-12-25)
 
 Final review found that the README evidence commit changed an exact source dependency after the prior run. M9 re-pinned all 265 dependency records to the committed README bytes (`269a5fc96d3bd930b40f90119f4783194618910ee646aeba7607413837e6df04`), committed the re-pin as `c00581a3ac85077cd737e399dda4d7d023f59dfe`, and reran the complete v2 derivation at that HEAD. The authoritative run is `5769843d-db20-49fa-a42f-5bcc3cdcf952`; binding-set digest `819a94f1b3b91c40209aacb3db4bbfb2cd08c35c364f2c138f2ceed947f09f03`; source-bindings manifest digest `a308fda92bd36e76d0d3a938cfe5fbfdd520a61da3b51e78bda760a911302791`; document digest `439a65eefa5f8c244f5a39020b3b29a6f2cc3b5e184078cbd6bc775d3e5cb3f1`. The verdict remains Core `closed` 9/9 and integrated `incomplete` at `9/2/4/7`. No pinned source byte changed after this run; only this append-only ledger note, the non-pinned matrix appendix, and the public result report were updated.
+
+
+## 13. M8-R successor-ready addition (2026-12-26)
+
+Append-only. This entry records the M8-R milestone closeout (`docs/reviews/v29-g2-closure-m8-r.md`)
+and does not rewrite §1–§12 or the historical M9 v2 result.
+
+**Two narrow addenda** (both authorized 2026-12-26; neither is an M9 runner/pin change):
+
+| id | scope | change | reason |
+|---|---|---|---|
+| A | `v29/tests/vectors/g2-core-matrices-v2.json` | `source_pins["v29/migrations.py"]` `e1761f58…0e01` → `9edfac00911bdbb6ccdf77eca736b505587503f77145a5efaab492e2d4bbe009` | R1 legitimately edits `v29/migrations.py`; `test_g2_core_matrices.py` failed on `source pin drift: v29/migrations.py`. 28 pins checked, only this one drifted; no cells/counts/oracle/M9 runner/pins changed. |
+| B | `v29/tests/fv2_final_migration_revalidation_harness.py` | `_prepare_negative_fixture` unknown probe changed from fixed `(8, "0008_unknown", ZERO_DIGEST)` to dynamic `max(migrations.MIGRATION_CATALOG)+1` / `f"{unknown_version:04d}_unknown"`, with matching writes text and `FIXTURE_DEFINITIONS["unknown_higher_version"]["construction"]` | the `2a794e1` harness used registered version 8 (`0008_exec_obligations`, registered since `0d8fdbf`) as an unknown-version probe, failing G3-S8 `test_g3_registry_catalog.py` at the production baseline; after the fix it passes (`cases=13; stage=G3-S8`). No historical candidate JSON/evidence modified. |
+
+`test_fv2_validation.py` passed `595` cases when its referenced untracked historical docs
+were temporarily present for local validation; those main-repo untracked files were
+temporarily copied into the worktree and deleted afterward and are NOT part of the
+milestone write set.
+
+**32-lane evidence** (`v29/tests/test_g2_successor_ready.py --live`, worktree HEAD
+`7be919d9183cae066bb1eb67a0158b01eebf6c3a`): 32 unique `[lane]` in exact R01–R32 order
+(first `ready.delivery.open`, last `debt_barrier.barrier_before_resolve`); final line
+`[passed] g2-successor-ready; live=yes; lanes=32; cleanup=pass`. R01–R28 = 21 B + 7 P plus
+mixed-debt subtest in the exact plan §5 order. R29–R32 = real two-participant competition
+lanes on `v29_cordis.runs` / `v29_cordis.debts` with S0→S1→S2 ordering proved by an
+independent read-only observer. Cluster A `g4r-upgrade` (g4v2→g4r applies `[13]`, exact
+ledger, bad-ready rejected `g4r_upgrade_invalid`, pre-marker rollback, no-op reapply `[]`);
+Cluster B `g4r-fresh` (fresh g4r applies 12 steps, exact ledger, reapply `[]`,
+ACL/execution-dispute/debt_resolve contract, R01–R28, competition). Both clusters
+created and destroyed; all cleanup proofs true. R31/R32 precondition provenance is
+`production_dispute_after_r29`: the contract §6.1 preferred `production_debt_run` path was
+diagnosed unreachable (`session_refresh_run` leaves the run at `blocked_unknown` with
+`ended_at NULL`), so per the contract's fallback clause the open debt was seeded on another
+clean stage-5 run through the same production `g4_report_execution_debt` entry after R29;
+no fixture fallback, no open question.
+
+Protective regressions all exit 0: evidence 405, accept 60, cross-coverage 344, cross-coverage
+v2 73/62, registry 48, port rewriter 11, contracts 399 (`migration_accept=pass_green
+vectors_pass=5`), role audit 4565, M2 command 610/266, M2 driver 128/74, settlement 130,
+terminal barrier 9/43, lifecycle recovery 50/43785, core matrices 6345/4976, accept
+`--profile g2` (`g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6`, `g2_evidence=pass
+gates=8 cases=2585`), and G3 regression 26 gates / 1318 cases with 19 aggregate commands
+(`execution_sha256_unchanged=true`, G1 SHA unchanged).
+
+**Four remaining deferred parks** stay deferred/not_run, not NA, denominator unchanged:
+`G2-PARK-DELIVERY-COMPLETION`, `G2-PARK-DEBT-MATRIX`, `G2-PARK-EXTERNAL-INVERSE`,
+`G2-PARK-FRESH-INSTALL`. M8-C's 7 cells (`dual_steer.*`, `steer_order.*`) remain `not_run`,
+excluded; no `session_steer` change, no `--skip-steer`, no 39-lane rerun.
+
+**M9 is not recomputed.** Historical 22 rows, marked rows, v1/v2 scope and `9/2/4/7` remain
+unchanged; binding-set `819a94f1b3b91c40209aacb3db4bbfb2cd08c35c364f2c138f2ceed947f09f03`
+and manifest `a308fda92bd36e76d0d3a938cfe5fbfdd520a61da3b51e78bda760a911302791` do not
+cover the new tree (`v29/README.md` is an EXACT dependency and now has new bytes). A separate
+M9 successor binding revision is required. M8-R does not claim integrated/full G2 closed.

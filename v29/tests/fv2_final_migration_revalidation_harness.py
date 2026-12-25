@@ -59,7 +59,7 @@ CASE_MATRIX = (
 FIXTURE_DEFINITIONS = {
     "missing_dependency": {"construction": "harness-local in-memory registry fixture: copy the frozen g1 registry, omit version 1, retain versions 2-5 and their declarations; no central-catalog mutation or registration", "central_catalog_mutation": False},
     "object_without_marker": {"construction": "apply version 1, commit, delete only the version-1 ledger marker, commit, then rerun full apply while durable version-1 objects remain", "central_catalog_mutation": False},
-    "unknown_higher_version": {"construction": "apply version 1, then deliberately insert a committed version-8 ledger marker with zero digest", "central_catalog_mutation": False},
+    "unknown_higher_version": {"construction": "apply version 1, then deliberately insert a committed ledger marker at max(migrations.MIGRATION_CATALOG)+1, the first version beyond the current catalog, with zero digest", "central_catalog_mutation": False},
     "digest_mismatch": {"construction": "apply version 1, then deliberately update only its committed ledger digest to a fixed zero digest after proving it differs", "central_catalog_mutation": False},
     "marker_without_objects": {"construction": "apply version 1, then deliberately drop one required version-1 table with CASCADE and commit", "central_catalog_mutation": False},
 }
@@ -178,8 +178,13 @@ def _prepare_negative_fixture(connection, registry: migrations.StepRegistry, cas
     writes: list[str] = []
     with connection.cursor() as cursor:
         if case_id == "MIG-C5-NEG-UNKNOWN-VERSION":
-            cursor.execute("INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (%s, %s, %s)", (8, "0008_unknown", ZERO_DIGEST))
-            writes.append("inserted deliberate unknown version-8 ledger marker")
+            # The unknown-version probe is always the first version beyond the
+            # current catalog, so catalog growth cannot turn it into a
+            # registered-version probe.
+            unknown_version = max(migrations.MIGRATION_CATALOG) + 1
+            unknown_name = f"{unknown_version:04d}_unknown"
+            cursor.execute("INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (%s, %s, %s)", (unknown_version, unknown_name, ZERO_DIGEST))
+            writes.append(f"inserted deliberate unknown version-{unknown_version} ledger marker")
         elif case_id == "MIG-C5-NEG-DIGEST-MISMATCH":
             real_digest = registry.steps[1].digest
             if real_digest == ZERO_DIGEST:

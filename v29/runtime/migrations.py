@@ -28,6 +28,16 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="runtime",
         depends_on=(5, 7, 8),
     ),
+    # G4R serializes successor readiness with all seven debt kinds and adds the
+    # narrow operator execution-dispute authority.  The full G4V2 product chain
+    # is an explicit prerequisite; version 6 remains a reserved deferred hole.
+    MigrationStep(
+        version=13,
+        step_name="0013_runtime_successor_ready",
+        schema_filename="schema_v2_ready.sql",
+        domain="runtime",
+        depends_on=(9, 11, 12),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]
