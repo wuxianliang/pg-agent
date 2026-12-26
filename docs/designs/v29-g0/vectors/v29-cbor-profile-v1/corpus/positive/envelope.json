@@ -1,0 +1,70 @@
+{
+  "schema_id": "v29-cbor-golden-positive-envelope-v1",
+  "profile_id": "v29-cbor-profile-v1",
+  "layer": "envelope",
+  "schema": "synthetic-envelope-v1",
+  "cases": [
+    {
+      "id": "pos-env-v-only",
+      "description": "synthetic envelope {v:1}",
+      "layer": "envelope",
+      "input": {
+        "hex": "a1617601"
+      },
+      "input_len": 4,
+      "input_sha256": "1a192210cda38666a0d04cb15e6afd2b27bc097c1bc872240329e11bbfb4c1cb",
+      "expected_canonical": {
+        "hex": "a1617601"
+      },
+      "expected_canonical_len": 4,
+      "expected_canonical_sha256": "1a192210cda38666a0d04cb15e6afd2b27bc097c1bc872240329e11bbfb4c1cb",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "required-v"
+      ]
+    },
+    {
+      "id": "pos-env-v-x-true",
+      "description": "synthetic envelope {v:1, x:true}",
+      "layer": "envelope",
+      "input": {
+        "hex": "a26176016178f5"
+      },
+      "input_len": 7,
+      "input_sha256": "b3655e3f69630d8ac2f0e9a3ef5c41dcfe1f407e17dd46684d8d566f1157afb6",
+      "expected_canonical": {
+        "hex": "a26176016178f5"
+      },
+      "expected_canonical_len": 7,
+      "expected_canonical_sha256": "b3655e3f69630d8ac2f0e9a3ef5c41dcfe1f407e17dd46684d8d566f1157afb6",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "optional-x",
+        "x-true"
+      ]
+    },
+    {
+      "id": "pos-env-v-x-false",
+      "description": "synthetic envelope {v:1, x:false} normalizes to omit x",
+      "layer": "envelope",
+      "input": {
+        "hex": "a26176016178f4"
+      },
+      "input_len": 7,
+      "input_sha256": "44645eaca84337f76b1c9a9d22a9ca0117de7e075997e3ffaeb213b17640019d",
+      "expected_canonical": {
+        "hex": "a1617601"
+      },
+      "expected_canonical_len": 4,
+      "expected_canonical_sha256": "1a192210cda38666a0d04cb15e6afd2b27bc097c1bc872240329e11bbfb4c1cb",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "optional-x",
+        "default-normalization"
+      ]
+    }
+  ]
+}

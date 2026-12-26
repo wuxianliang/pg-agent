@@ -131,9 +131,9 @@ SECTION10_BEGIN_LINE_RE = re.compile(
 )
 SECTION10_END_LINE = b"<!-- END AUTHORITATIVE SECTION 10 SCHEMA TEXT -->"
 
-FREEZE_INDEX_SHA256 = "b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc"
-VALIDATOR_SHA256 = "ad9210011415d7ab76b59cb12b2f4fc962ece08acdd64a1fa26e48b7030556ce"
-VALIDATION_SUMMARY_SHA256 = "cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8eb50d0ad8c7c6"
+FREEZE_INDEX_SHA256 = "94711e900dd40f1854ccff42a5fad1fba5930140b22c6a7075cb4baf8b07fc07"
+VALIDATOR_SHA256 = "6d86548f73543c3d60c6c7eb4f1b425a6d0d18bb370ba462401366aa3eeb952e"
+VALIDATION_SUMMARY_SHA256 = "72f2dad39857f33655b3fbd3bb3d23a274caead4fef989cff469ae07d2856e93"
 
 ADVISORY_LOCK_KEY = 829051001
 PGINSTALL_SOURCE = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
@@ -1314,7 +1314,7 @@ def _run_freeze_validation(stats: dict[str, int]) -> None:
     stats["validator_runs"] = 1
 
     digest_rows = _parse_freeze_index_digests()
-    _static_check(len(digest_rows) == 25, "freeze index digest inventory is not exactly 25 artifacts")
+    _static_check(len(digest_rows) == 42, "freeze index digest inventory is not exactly 42 artifacts")
     for relative, expected in sorted(digest_rows.items()):
         path = ROOT / relative
         _static_check(path.is_file(), f"freeze artifact missing {relative}")

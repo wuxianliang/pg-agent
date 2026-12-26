@@ -1,6 +1,42 @@
 {
   "artifact_class": "validation_support_not_freeze_contract",
   "checks": {
+    "cbor_profile_artifacts": {
+      "details": {
+        "case_counts": {
+          "constructed_cases": 25,
+          "equivalent_groups": 1,
+          "equivalent_members": 2,
+          "manual_cases": 174,
+          "negative_envelope": 33,
+          "negative_profile": 106,
+          "negative_total": 139,
+          "non_equivalent_pairs": 1,
+          "positive_envelope": 3,
+          "positive_profile": 57,
+          "positive_total": 60,
+          "rejected_counterexamples": 3,
+          "total_cases": 199
+        },
+        "corpus": {
+          "digest": "2b8d46060058f2713b4fa9cbf971e0b0404f479273aa83b6d43b5549dae74b0f",
+          "files": 7
+        },
+        "manifest": {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/manifest.json",
+          "sha256": "6029bd1e8fe1d94ed7fba238318747f6fcfc4a37e5709b8ff6a7ee38f40056a2"
+        },
+        "profile": {
+          "bytes": 15244,
+          "path": "docs/designs/v29-g0/v29-cbor-profile-v1.md",
+          "sha256": "6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7"
+        }
+      },
+      "failures": [],
+      "status": "pass",
+      "summary": "CBOR profile 15244 bytes / 6d6ad3a2cc3d…; corpus 7 files / 2b8d46060058…; 15 manifest files; 0 failures"
+    },
     "freeze_index_digests": {
       "details": [
         {
@@ -177,11 +213,130 @@
           "indexed_sha256": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b",
           "matches": true,
           "path": "docs/designs/v29-g0/sql/security_definer_api.sql"
+        },
+        {
+          "actual_sha256": "6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7",
+          "exists": true,
+          "indexed_sha256": "6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7",
+          "matches": true,
+          "path": "docs/designs/v29-g0/v29-cbor-profile-v1.md"
+        },
+        {
+          "actual_sha256": "6029bd1e8fe1d94ed7fba238318747f6fcfc4a37e5709b8ff6a7ee38f40056a2",
+          "exists": true,
+          "indexed_sha256": "6029bd1e8fe1d94ed7fba238318747f6fcfc4a37e5709b8ff6a7ee38f40056a2",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/manifest.json"
+        },
+        {
+          "actual_sha256": "7cc6a70de74ec1a581312b0abc316b2992b5db76fd0eb10945b336b2f54a1b31",
+          "exists": true,
+          "indexed_sha256": "7cc6a70de74ec1a581312b0abc316b2992b5db76fd0eb10945b336b2f54a1b31",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/README.md"
+        },
+        {
+          "actual_sha256": "a1917f1df4b3fc2caae8e3291659742a1c033714d36f34145b82710e9c95c837",
+          "exists": true,
+          "indexed_sha256": "a1917f1df4b3fc2caae8e3291659742a1c033714d36f34145b82710e9c95c837",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/README.md"
+        },
+        {
+          "actual_sha256": "fdcf105e9ff9f00f6df1157ead05898922d378caa83495084a1ade058a7bf1f1",
+          "exists": true,
+          "indexed_sha256": "fdcf105e9ff9f00f6df1157ead05898922d378caa83495084a1ade058a7bf1f1",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/equivalent/envelope.json"
+        },
+        {
+          "actual_sha256": "ce2509dfa78dae3d967211541afb81c6e716ac25073af57fbe2a89d754ea13ce",
+          "exists": true,
+          "indexed_sha256": "ce2509dfa78dae3d967211541afb81c6e716ac25073af57fbe2a89d754ea13ce",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/error-categories.json"
+        },
+        {
+          "actual_sha256": "6fbf5ca070334db1e9166902eb55230853d9b3dcfaa1c238eca053cfc6497199",
+          "exists": true,
+          "indexed_sha256": "6fbf5ca070334db1e9166902eb55230853d9b3dcfaa1c238eca053cfc6497199",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/negative/envelope.json"
+        },
+        {
+          "actual_sha256": "86bae1c7420dea1ba07cddbecf02d371fe53323032eb59271ada832860ede0d1",
+          "exists": true,
+          "indexed_sha256": "86bae1c7420dea1ba07cddbecf02d371fe53323032eb59271ada832860ede0d1",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/negative/profile.json"
+        },
+        {
+          "actual_sha256": "94ee81131b00fb5647304e5bb2404f441b13beadf41b9e10cf6c662b988daa81",
+          "exists": true,
+          "indexed_sha256": "94ee81131b00fb5647304e5bb2404f441b13beadf41b9e10cf6c662b988daa81",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/positive/envelope.json"
+        },
+        {
+          "actual_sha256": "6a861dd85572f51e87e22b078b4b7ae3e8b7be457169a6049c3e66651e9a6000",
+          "exists": true,
+          "indexed_sha256": "6a861dd85572f51e87e22b078b4b7ae3e8b7be457169a6049c3e66651e9a6000",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/positive/profile.json"
+        },
+        {
+          "actual_sha256": "ecf8f3288c844913f1b02423687c0343b9f19275e059e1cd632a6e73c9bf87f2",
+          "exists": true,
+          "indexed_sha256": "ecf8f3288c844913f1b02423687c0343b9f19275e059e1cd632a6e73c9bf87f2",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/fixtures/synthetic-envelope-v1.md"
+        },
+        {
+          "actual_sha256": "b6cc472cc69646e7fe19b7154421d393a8819b876629a0e192a8664775caee9f",
+          "exists": true,
+          "indexed_sha256": "b6cc472cc69646e7fe19b7154421d393a8819b876629a0e192a8664775caee9f",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/oracle/reference.py"
+        },
+        {
+          "actual_sha256": "7c8087677ff01eedb8a0f5340d1dd01045c3e1958d8be53fdf211d3a0a8c3bc4",
+          "exists": true,
+          "indexed_sha256": "7c8087677ff01eedb8a0f5340d1dd01045c3e1958d8be53fdf211d3a0a8c3bc4",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/Cargo.lock"
+        },
+        {
+          "actual_sha256": "0e7a2e20d3cc8acf92eabc69d25f7fbe3ff391caa11e916eb100870e48fc189f",
+          "exists": true,
+          "indexed_sha256": "0e7a2e20d3cc8acf92eabc69d25f7fbe3ff391caa11e916eb100870e48fc189f",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/Cargo.toml"
+        },
+        {
+          "actual_sha256": "66c11139d40f587d5d600e241b2c03b39cecd34954b2d5afac97cab8d0db1895",
+          "exists": true,
+          "indexed_sha256": "66c11139d40f587d5d600e241b2c03b39cecd34954b2d5afac97cab8d0db1895",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/cbor.rs"
+        },
+        {
+          "actual_sha256": "00cd8fd5151e1530ca0a227217ff61f32fe61f2ea86fd3adb9ae1ce7f71fccb3",
+          "exists": true,
+          "indexed_sha256": "00cd8fd5151e1530ca0a227217ff61f32fe61f2ea86fd3adb9ae1ce7f71fccb3",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/main.rs"
+        },
+        {
+          "actual_sha256": "307c51499b9189c9188f0b5cbfbb0f78c410e647481afef7274efd2d709eae01",
+          "exists": true,
+          "indexed_sha256": "307c51499b9189c9188f0b5cbfbb0f78c410e647481afef7274efd2d709eae01",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/sha256.rs"
         }
       ],
       "missing_from_index": [],
       "status": "pass",
-      "summary": "25/25 required indexed artifact digests match; freeze index self-indexed=False",
+      "summary": "42/42 required indexed artifact digests match; freeze index self-indexed=False",
       "unexpected_in_index": []
     },
     "json_validity_and_encoding": {
@@ -516,6 +671,27 @@
   },
   "command": "python3 docs/designs/v29-g0/validate_g0_artifacts.py --write-summary",
   "digests": {
+    "cbor_profile": {
+      "docs/designs/v29-g0/v29-cbor-profile-v1.md": "6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7"
+    },
+    "cbor_vectors": {
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/README.md": "7cc6a70de74ec1a581312b0abc316b2992b5db76fd0eb10945b336b2f54a1b31",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/README.md": "a1917f1df4b3fc2caae8e3291659742a1c033714d36f34145b82710e9c95c837",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/equivalent/envelope.json": "fdcf105e9ff9f00f6df1157ead05898922d378caa83495084a1ade058a7bf1f1",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/error-categories.json": "ce2509dfa78dae3d967211541afb81c6e716ac25073af57fbe2a89d754ea13ce",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/negative/envelope.json": "6fbf5ca070334db1e9166902eb55230853d9b3dcfaa1c238eca053cfc6497199",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/negative/profile.json": "86bae1c7420dea1ba07cddbecf02d371fe53323032eb59271ada832860ede0d1",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/positive/envelope.json": "94ee81131b00fb5647304e5bb2404f441b13beadf41b9e10cf6c662b988daa81",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/positive/profile.json": "6a861dd85572f51e87e22b078b4b7ae3e8b7be457169a6049c3e66651e9a6000",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/fixtures/synthetic-envelope-v1.md": "ecf8f3288c844913f1b02423687c0343b9f19275e059e1cd632a6e73c9bf87f2",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/manifest.json": "6029bd1e8fe1d94ed7fba238318747f6fcfc4a37e5709b8ff6a7ee38f40056a2",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/oracle/reference.py": "b6cc472cc69646e7fe19b7154421d393a8819b876629a0e192a8664775caee9f",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/Cargo.lock": "7c8087677ff01eedb8a0f5340d1dd01045c3e1958d8be53fdf211d3a0a8c3bc4",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/Cargo.toml": "0e7a2e20d3cc8acf92eabc69d25f7fbe3ff391caa11e916eb100870e48fc189f",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/cbor.rs": "66c11139d40f587d5d600e241b2c03b39cecd34954b2d5afac97cab8d0db1895",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/main.rs": "00cd8fd5151e1530ca0a227217ff61f32fe61f2ea86fd3adb9ae1ce7f71fccb3",
+      "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/sha256.rs": "307c51499b9189c9188f0b5cbfbb0f78c410e647481afef7274efd2d709eae01"
+    },
     "contracts": {
       "docs/designs/v29-authority-matrix.md": "cddc0a19cae86710251ce0515656f3c81ae89cff47482ac13132ed898ef4a48b",
       "docs/designs/v29-exec-seam-v1.md": "4080541eb9d8e27ca522070d54c08f8dc1290bd797ac603fe2e41251161638e6",
@@ -525,7 +701,7 @@
     },
     "freeze_index_excluded_from_freeze_inventory": {
       "path": "docs/reviews/v29-g0-reference-freeze.md",
-      "sha256": "b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc"
+      "sha256": "94711e900dd40f1854ccff42a5fad1fba5930140b22c6a7075cb4baf8b07fc07"
     },
     "reviews": {
       "docs/reviews/v29-g0-conformance.md": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
@@ -558,6 +734,7 @@
     "PostgreSQL parsing or execution of SQL",
     "migration execution",
     "runtime vector execution or gate pass",
+    "CBOR corpus execution against the Python/Rust implementations (covered by v29/tests/test_g5_cbor_profile.py)",
     "owner approval",
     "vendored V25 per-file digest closure"
   ],
@@ -570,6 +747,7 @@
     "vector-ID coverage against the five contract documents",
     "per-vector SHA-256 digests, exact five-entry executable closed-set invariants, golden provenance, non-executable invariants for the other 43 entries, and vector schema contract consistency",
     "freeze-index artifact coverage and SHA-256 digests, with the freeze index excluded from itself",
+    "CBOR profile contract digest, vector manifest file/corpus digests, 199-case corpus counts, error-category coverage, and the test-only synthetic-envelope declaration",
     "static SQL file existence, migration-shape, SECURITY DEFINER, privilege, and forbidden-shape checks"
   ]
 }

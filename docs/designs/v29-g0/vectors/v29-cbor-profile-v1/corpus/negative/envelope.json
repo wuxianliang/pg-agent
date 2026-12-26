@@ -1,0 +1,542 @@
+{
+  "schema_id": "v29-cbor-golden-negative-envelope-v1",
+  "profile_id": "v29-cbor-profile-v1",
+  "layer": "envelope",
+  "schema": "synthetic-envelope-v1",
+  "cases": [
+    {
+      "id": "neg-env-missing-v-empty-map",
+      "description": "empty map missing v",
+      "layer": "envelope",
+      "input": {
+        "hex": "a0"
+      },
+      "input_len": 1,
+      "input_sha256": "c19a797fa1fd590cd2e5b42d1cf5f246e29b91684e2f87404b81dc345c7a56a0",
+      "expected_error": "schema_missing_required",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "missing-required"
+      ]
+    },
+    {
+      "id": "neg-env-missing-v-only-x",
+      "description": "map with x:false but missing v",
+      "layer": "envelope",
+      "input": {
+        "hex": "a16178f4"
+      },
+      "input_len": 4,
+      "input_sha256": "9905bcfc12b72ffe22975dde25bbceb7c5a66e4d8dcdb9747e062009e53676dd",
+      "expected_error": "schema_missing_required",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "missing-required"
+      ]
+    },
+    {
+      "id": "neg-env-missing-v-x-true",
+      "description": "map with x:true but missing v",
+      "layer": "envelope",
+      "input": {
+        "hex": "a16178f5"
+      },
+      "input_len": 4,
+      "input_sha256": "4fa661d75406af3a6afde553d8b058703c8e8c0e868f70481c1aba36f6c7c787",
+      "expected_error": "schema_missing_required",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "missing-required"
+      ]
+    },
+    {
+      "id": "neg-env-unknown-field-v-y",
+      "description": "map with v and unknown y",
+      "layer": "envelope",
+      "input": {
+        "hex": "a26176016179f4"
+      },
+      "input_len": 7,
+      "input_sha256": "154775a46fda85535eb6fd055b38909ebc740b89351a337e677614e13784d3ad",
+      "expected_error": "schema_unknown_field",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "unknown-field"
+      ]
+    },
+    {
+      "id": "neg-env-unknown-field-v-handle",
+      "description": "map with v and a Store-local handle field",
+      "layer": "envelope",
+      "input": {
+        "hex": "a26176016668616e646c6500"
+      },
+      "input_len": 12,
+      "input_sha256": "3916f6b2aaffa8eb871c8b31fbb8bbb7f8b6c73aa4e74b48f05ae45f48349cf2",
+      "expected_error": "schema_unknown_field",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "unknown-field",
+        "store-local-handle"
+      ]
+    },
+    {
+      "id": "neg-env-unknown-field-v-ptr",
+      "description": "map with v and a pointer-like field",
+      "layer": "envelope",
+      "input": {
+        "hex": "a26176016370747200"
+      },
+      "input_len": 9,
+      "input_sha256": "9540f12743d1dfbebb3e202f2914e63cca2f1110beab4cfcb9f8a6593e7f1c7d",
+      "expected_error": "schema_unknown_field",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "unknown-field",
+        "pointer"
+      ]
+    },
+    {
+      "id": "neg-env-unknown-field-v-x-y",
+      "description": "map with v, x, and unknown y",
+      "layer": "envelope",
+      "input": {
+        "hex": "a36176016178f5617900"
+      },
+      "input_len": 10,
+      "input_sha256": "52653e3f4d3df0e71b47b3a4e17949c7b3e6c886305aa470015cee34c3b32218",
+      "expected_error": "schema_unknown_field",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "unknown-field"
+      ]
+    },
+    {
+      "id": "neg-env-root-array",
+      "description": "envelope root is an array",
+      "layer": "envelope",
+      "input": {
+        "hex": "80"
+      },
+      "input_len": 1,
+      "input_sha256": "76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71",
+      "expected_error": "schema_root_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "root-type"
+      ]
+    },
+    {
+      "id": "neg-env-root-int",
+      "description": "envelope root is an integer",
+      "layer": "envelope",
+      "input": {
+        "hex": "01"
+      },
+      "input_len": 1,
+      "input_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+      "expected_error": "schema_root_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "root-type"
+      ]
+    },
+    {
+      "id": "neg-env-root-text",
+      "description": "envelope root is text",
+      "layer": "envelope",
+      "input": {
+        "hex": "6161"
+      },
+      "input_len": 2,
+      "input_sha256": "961b6dd3ede3cb8ecbaacbd68de040cd78eb2ed5889130cceb4c49268ea4d506",
+      "expected_error": "schema_root_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "root-type"
+      ]
+    },
+    {
+      "id": "neg-env-root-bytes",
+      "description": "envelope root is bytes",
+      "layer": "envelope",
+      "input": {
+        "hex": "4100"
+      },
+      "input_len": 2,
+      "input_sha256": "e61c21ca716b3b1aefb7d1198f83679c4ca4d596e5792275dd6203b49216237d",
+      "expected_error": "schema_root_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "root-type"
+      ]
+    },
+    {
+      "id": "neg-env-root-bool",
+      "description": "envelope root is boolean",
+      "layer": "envelope",
+      "input": {
+        "hex": "f5"
+      },
+      "input_len": 1,
+      "input_sha256": "27abdeddfe8503496adeb623466caa47da5f63abd2bc6fa19f6cfcb73ecfed70",
+      "expected_error": "schema_root_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "root-type"
+      ]
+    },
+    {
+      "id": "neg-env-root-null",
+      "description": "envelope root is null",
+      "layer": "envelope",
+      "input": {
+        "hex": "f6"
+      },
+      "input_len": 1,
+      "input_sha256": "b0b2988b6bbe724bacda5e9e524736de0bc7dae41c46b4213c50e1d35d4e5f13",
+      "expected_error": "schema_root_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "root-type"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-type-text",
+      "description": "v is text",
+      "layer": "envelope",
+      "input": {
+        "hex": "a161766131"
+      },
+      "input_len": 5,
+      "input_sha256": "dca76012e487be18cfb60f92b2776fc22f555fe151893cf5a510dd56d6fbd722",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-type-bool",
+      "description": "v is boolean",
+      "layer": "envelope",
+      "input": {
+        "hex": "a16176f5"
+      },
+      "input_len": 4,
+      "input_sha256": "4d67c76ad2ebf19f3f422f51229a88a202e92f6b9db3d2d26345df1807ad7fd4",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-type-negative",
+      "description": "v is negative integer",
+      "layer": "envelope",
+      "input": {
+        "hex": "a1617620"
+      },
+      "input_len": 4,
+      "input_sha256": "d58e26b61af29f907c2ead4c4482e75e37118d04b2188fc2ed90e5727d1ced38",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-type-null",
+      "description": "v is null",
+      "layer": "envelope",
+      "input": {
+        "hex": "a16176f6"
+      },
+      "input_len": 4,
+      "input_sha256": "d0679ef37690e97871094c32392046fa773f8f8f98672bf573e49b4065abcf57",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-type-bytes",
+      "description": "v is bytes",
+      "layer": "envelope",
+      "input": {
+        "hex": "a161764101"
+      },
+      "input_len": 5,
+      "input_sha256": "a138091ce5b499f086c7f726c93a5713b0446e31491460cd52b771f931b45f67",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-type-array",
+      "description": "v is an array",
+      "layer": "envelope",
+      "input": {
+        "hex": "a1617680"
+      },
+      "input_len": 4,
+      "input_sha256": "c5956a310e779d49e81ea8447c024f23e3233585fd8c7c2314c5dd1470e34c28",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-type-map",
+      "description": "v is a map",
+      "layer": "envelope",
+      "input": {
+        "hex": "a16176a0"
+      },
+      "input_len": 4,
+      "input_sha256": "a627cd05f65d29bf446d32edf65bc12c6b0967422df9043005eb91a8fe2134e5",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-value-0",
+      "description": "v is 0",
+      "layer": "envelope",
+      "input": {
+        "hex": "a1617600"
+      },
+      "input_len": 4,
+      "input_sha256": "cde8fc77539eb9b0918d455ee7e52085944073a8bdd968c095ba722f695cd5de",
+      "expected_error": "schema_value_mismatch",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-value"
+      ]
+    },
+    {
+      "id": "neg-env-v-wrong-value-2",
+      "description": "v is 2",
+      "layer": "envelope",
+      "input": {
+        "hex": "a1617602"
+      },
+      "input_len": 4,
+      "input_sha256": "87889cb37108658153a499b4f8860699bd5d409c0b9de25bae70fe72ab41a484",
+      "expected_error": "schema_value_mismatch",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-value"
+      ]
+    },
+    {
+      "id": "neg-env-x-wrong-type-int",
+      "description": "x is integer",
+      "layer": "envelope",
+      "input": {
+        "hex": "a2617601617800"
+      },
+      "input_len": 7,
+      "input_sha256": "ab5611756f2b35ea9fb9d606fcde4ed655d71f949d60776ea3434b6489c151aa",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-x-wrong-type-null",
+      "description": "x is null",
+      "layer": "envelope",
+      "input": {
+        "hex": "a26176016178f6"
+      },
+      "input_len": 7,
+      "input_sha256": "17cf96cc03c82e5c5ed19f245815d2093be419586616352ea1a5d511c5e42886",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-x-wrong-type-text",
+      "description": "x is text",
+      "layer": "envelope",
+      "input": {
+        "hex": "a261760161786178"
+      },
+      "input_len": 8,
+      "input_sha256": "16995d87145f1cd3fb3a2685ad4c2ce739f8794f89b015a0b9e0f2ce56e2a30d",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-x-wrong-type-array",
+      "description": "x is an array",
+      "layer": "envelope",
+      "input": {
+        "hex": "a2617601617880"
+      },
+      "input_len": 7,
+      "input_sha256": "f451be7e8f50f2202e05dd4497ea568636c1021a482153c6f962bdb6be9efb7a",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-x-wrong-type-map",
+      "description": "x is a map",
+      "layer": "envelope",
+      "input": {
+        "hex": "a26176016178a0"
+      },
+      "input_len": 7,
+      "input_sha256": "1c7895a35ab428c99303a8b55aa840e523e93c547ed81ed3bb90b219b0e342bd",
+      "expected_error": "schema_wrong_type",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "neg-env-dup-v",
+      "description": "duplicate v key",
+      "layer": "envelope",
+      "input": {
+        "hex": "a2617601617601"
+      },
+      "input_len": 7,
+      "input_sha256": "e032d2e09fb49e6f4cf988c09964d4658b1e90bdff1fd7d75811e757cddd6796",
+      "expected_error": "duplicate_key",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "duplicate"
+      ]
+    },
+    {
+      "id": "neg-env-nonshortest-v",
+      "description": "v encoded as non-shortest integer",
+      "layer": "envelope",
+      "input": {
+        "hex": "a161761801"
+      },
+      "input_len": 5,
+      "input_sha256": "77abc90fc8a23b3b5ea4cfdef99dad804e60048d75c860ab72fadd2c760270ff",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-env-map-order-x-before-v",
+      "description": "map keys x before v",
+      "layer": "envelope",
+      "input": {
+        "hex": "a26178f4617601"
+      },
+      "input_len": 7,
+      "input_sha256": "189676434a53425d27b7afc8352501a72f6050315eabea085e0acaa079573c99",
+      "expected_error": "map_key_order",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "key-order"
+      ]
+    },
+    {
+      "id": "neg-env-trailing",
+      "description": "envelope followed by trailing byte",
+      "layer": "envelope",
+      "input": {
+        "hex": "a161760100"
+      },
+      "input_len": 5,
+      "input_sha256": "5b8b1bd7da353c62121fc524869e619d00465db1d70be1b6ee4fb6273bc1bf65",
+      "expected_error": "trailing_bytes",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "trailing"
+      ]
+    },
+    {
+      "id": "neg-env-truncated",
+      "description": "truncated envelope map",
+      "layer": "envelope",
+      "input": {
+        "hex": "a1"
+      },
+      "input_len": 1,
+      "input_sha256": "8a8950f7623663222542c9469c73be3c4c81bbdf019e2c577590a61f2ce9a157",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "envelope",
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-env-res-input-over-1MiB",
+      "description": "envelope input size 1,048,577 bytes (1 MiB + 1)",
+      "layer": "envelope",
+      "input": {
+        "construct": "raw_prefix_plus_repeat",
+        "prefix_hex": "a1617601",
+        "repeat_byte_hex": "00",
+        "repeat_count": 1048573
+      },
+      "input_len": 1048577,
+      "input_sha256": "05224a0f3b3eb5a11be91de24b42ae5f1ccafebc0244e8c5b0a4f6a19651b345",
+      "expected_error": "resource_input_size",
+      "provenance": "constructed_independent",
+      "coverage": [
+        "envelope",
+        "resource",
+        "input-size"
+      ]
+    }
+  ]
+}

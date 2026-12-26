@@ -1,0 +1,210 @@
+{
+  "case_counts": {
+    "constructed_cases": 25,
+    "equivalent_groups": 1,
+    "equivalent_members": 2,
+    "manual_cases": 174,
+    "negative_envelope": 33,
+    "negative_profile": 106,
+    "negative_total": 139,
+    "non_equivalent_pairs": 1,
+    "positive_envelope": 3,
+    "positive_profile": 57,
+    "positive_total": 60,
+    "rejected_counterexamples": 3,
+    "total_cases": 199
+  },
+  "contract": {
+    "bytes": 15244,
+    "digest_scope": "SHA-256 over exact contract file bytes (UTF-8/LF/no BOM/final newline); not rendered Markdown and not re-serialized JSON",
+    "path": "docs/designs/v29-g0/v29-cbor-profile-v1.md",
+    "path_change": "byte-identical relocation; digest unchanged",
+    "sha256": "6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7",
+    "source_candidate_path": "v29/.scratch/g5-spikes/cbor-golden/candidate/v29-cbor-profile-v1.md",
+    "source_candidate_sha256": "6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7"
+  },
+  "corpus": {
+    "digest": "2b8d46060058f2713b4fa9cbf971e0b0404f479273aa83b6d43b5549dae74b0f",
+    "digest_algorithm": "SHA-256 over sorted 'vector_relative_path\\0file_sha256\\n' lines",
+    "files": [
+      {
+        "bytes": 2805,
+        "path": "corpus/README.md",
+        "sha256": "a1917f1df4b3fc2caae8e3291659742a1c033714d36f34145b82710e9c95c837"
+      },
+      {
+        "bytes": 1366,
+        "path": "corpus/equivalent/envelope.json",
+        "sha256": "fdcf105e9ff9f00f6df1157ead05898922d378caa83495084a1ade058a7bf1f1"
+      },
+      {
+        "bytes": 2726,
+        "path": "corpus/error-categories.json",
+        "sha256": "ce2509dfa78dae3d967211541afb81c6e716ac25073af57fbe2a89d754ea13ce"
+      },
+      {
+        "bytes": 14742,
+        "path": "corpus/negative/envelope.json",
+        "sha256": "6fbf5ca070334db1e9166902eb55230853d9b3dcfaa1c238eca053cfc6497199"
+      },
+      {
+        "bytes": 45754,
+        "path": "corpus/negative/profile.json",
+        "sha256": "86bae1c7420dea1ba07cddbecf02d371fe53323032eb59271ada832860ede0d1"
+      },
+      {
+        "bytes": 2041,
+        "path": "corpus/positive/envelope.json",
+        "sha256": "94ee81131b00fb5647304e5bb2404f441b13beadf41b9e10cf6c662b988daa81"
+      },
+      {
+        "bytes": 36735,
+        "path": "corpus/positive/profile.json",
+        "sha256": "6a861dd85572f51e87e22b078b4b7ae3e8b7be457169a6049c3e66651e9a6000"
+      }
+    ],
+    "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus",
+    "source_spike_digest": "2b8d46060058f2713b4fa9cbf971e0b0404f479273aa83b6d43b5549dae74b0f"
+  },
+  "created": "2026-12-26",
+  "error_categories": {
+    "count": 22,
+    "path": "corpus/error-categories.json"
+  },
+  "files": [
+    {
+      "bytes": 6618,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/README.md",
+      "sha256": "7cc6a70de74ec1a581312b0abc316b2992b5db76fd0eb10945b336b2f54a1b31"
+    },
+    {
+      "bytes": 2805,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/README.md",
+      "sha256": "a1917f1df4b3fc2caae8e3291659742a1c033714d36f34145b82710e9c95c837"
+    },
+    {
+      "bytes": 1366,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/equivalent/envelope.json",
+      "sha256": "fdcf105e9ff9f00f6df1157ead05898922d378caa83495084a1ade058a7bf1f1"
+    },
+    {
+      "bytes": 2726,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/error-categories.json",
+      "sha256": "ce2509dfa78dae3d967211541afb81c6e716ac25073af57fbe2a89d754ea13ce"
+    },
+    {
+      "bytes": 14742,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/negative/envelope.json",
+      "sha256": "6fbf5ca070334db1e9166902eb55230853d9b3dcfaa1c238eca053cfc6497199"
+    },
+    {
+      "bytes": 45754,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/negative/profile.json",
+      "sha256": "86bae1c7420dea1ba07cddbecf02d371fe53323032eb59271ada832860ede0d1"
+    },
+    {
+      "bytes": 2041,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/positive/envelope.json",
+      "sha256": "94ee81131b00fb5647304e5bb2404f441b13beadf41b9e10cf6c662b988daa81"
+    },
+    {
+      "bytes": 36735,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/positive/profile.json",
+      "sha256": "6a861dd85572f51e87e22b078b4b7ae3e8b7be457169a6049c3e66651e9a6000"
+    },
+    {
+      "bytes": 3715,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/fixtures/synthetic-envelope-v1.md",
+      "sha256": "ecf8f3288c844913f1b02423687c0343b9f19275e059e1cd632a6e73c9bf87f2"
+    },
+    {
+      "bytes": 12997,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/oracle/reference.py",
+      "sha256": "b6cc472cc69646e7fe19b7154421d393a8819b876629a0e192a8664775caee9f"
+    },
+    {
+      "bytes": 159,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/Cargo.lock",
+      "sha256": "7c8087677ff01eedb8a0f5340d1dd01045c3e1958d8be53fdf211d3a0a8c3bc4"
+    },
+    {
+      "bytes": 184,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/Cargo.toml",
+      "sha256": "0e7a2e20d3cc8acf92eabc69d25f7fbe3ff391caa11e916eb100870e48fc189f"
+    },
+    {
+      "bytes": 21084,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/cbor.rs",
+      "sha256": "66c11139d40f587d5d600e241b2c03b39cecd34954b2d5afac97cab8d0db1895"
+    },
+    {
+      "bytes": 1903,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/main.rs",
+      "sha256": "00cd8fd5151e1530ca0a227217ff61f32fe61f2ea86fd3adb9ae1ce7f71fccb3"
+    },
+    {
+      "bytes": 4886,
+      "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/sha256.rs",
+      "sha256": "307c51499b9189c9188f0b5cbfbb0f78c410e647481afef7274efd2d709eae01"
+    }
+  ],
+  "implementations": {
+    "python_reference": {
+      "dependencies": "standard library only",
+      "entrypoint": "python3 oracle/reference.py <profile|envelope> <input-file> <canonical-output-file>",
+      "language": "python",
+      "path": "oracle/reference.py",
+      "sha256": "b6cc472cc69646e7fe19b7154421d393a8819b876629a0e192a8664775caee9f"
+    },
+    "rust_host_style": {
+      "crate_manifest": "rust/Cargo.toml",
+      "dependencies": "std only",
+      "language": "rust",
+      "lockfile": "rust/Cargo.lock",
+      "lockfile_sha256": "7c8087677ff01eedb8a0f5340d1dd01045c3e1958d8be53fdf211d3a0a8c3bc4",
+      "sources": [
+        "rust/src/main.rs",
+        "rust/src/cbor.rs",
+        "rust/src/sha256.rs"
+      ],
+      "toolchain_pins": {
+        "cargo": "1.96.0",
+        "network_required": false,
+        "offline": true,
+        "postgresql_required": false,
+        "rust": "1.96.0",
+        "wasm32_target_required": false,
+        "wasm_tools_required": false
+      }
+    }
+  },
+  "notes": [
+    "Candidate freeze artifact only; no owner signoff, activation record, or production enablement.",
+    "The profile contract is byte-identical to the 2026-12-25 candidate; its internal candidate status line is historical.",
+    "synthetic-envelope-v1 is a test-only fixture, not a V29 envelope definition.",
+    "Corpus bytes are byte-identical to the spike candidate; corpus digest is unchanged.",
+    "manifest.json does not hash itself; the root freeze index pins it.",
+    "Formal V29 envelope schema and receipt/evidence digest domain remain undefined."
+  ],
+  "profile_id": "v29-cbor-profile-v1",
+  "schema_id": "v29-cbor-profile-vectors-manifest-v1",
+  "source_head": "8d7e9eb926646b19dd2c366013bc370d7db38790",
+  "source_spike": {
+    "manifest_sha256": "6abc690596fcc687eb846ce6eb4d4424962a342adaf93f81939c0e49ee6f0a50",
+    "path": "v29/.scratch/g5-spikes/cbor-golden",
+    "report": "docs/reviews/v29-g5-spike-cbor-golden-report.md",
+    "source_head": "6eb59089f0d422aebb1739b7ae87610e4020f961"
+  },
+  "source_worktree": "dirty; freeze artifacts uncommitted at authoring",
+  "status": "g0_candidate_frozen_not_signed",
+  "synthetic_envelope": {
+    "bytes": 3715,
+    "path": "docs/designs/v29-g0/vectors/v29-cbor-profile-v1/fixtures/synthetic-envelope-v1.md",
+    "path_change": "byte-identical relocation; digest unchanged",
+    "sha256": "ecf8f3288c844913f1b02423687c0343b9f19275e059e1cd632a6e73c9bf87f2",
+    "source_candidate_path": "v29/.scratch/g5-spikes/cbor-golden/candidate/synthetic-envelope-v1.md",
+    "source_candidate_sha256": "ecf8f3288c844913f1b02423687c0343b9f19275e059e1cd632a6e73c9bf87f2",
+    "status": "test-only fixture; not a V29 envelope definition; not a G0 contract artifact"
+  },
+  "test_driver": "v29/tests/test_g5_cbor_profile.py"
+}

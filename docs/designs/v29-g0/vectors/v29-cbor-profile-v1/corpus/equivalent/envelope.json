@@ -1,0 +1,44 @@
+{
+  "schema_id": "v29-cbor-golden-equivalent-envelope-v1",
+  "profile_id": "v29-cbor-profile-v1",
+  "layer": "envelope",
+  "groups": [
+    {
+      "id": "eq-env-default-x-false",
+      "description": "schema-valid optional default x=false is omitted; absent x and explicit x=false canonicalize identically",
+      "canonical_hex": "a1617601",
+      "canonical_len": 4,
+      "canonical_sha256": "1a192210cda38666a0d04cb15e6afd2b27bc097c1bc872240329e11bbfb4c1cb",
+      "members": [
+        {
+          "case_ref": "pos-env-v-only"
+        },
+        {
+          "case_ref": "pos-env-v-x-false"
+        }
+      ]
+    }
+  ],
+  "non_equivalent_pairs": [
+    {
+      "id": "neq-nfc-nfd",
+      "left": "pos-text-utf8-2byte",
+      "right": "pos-text-nfd",
+      "reason": "Unicode normalization is forbidden; NFC and NFD must remain distinct canonical values and digests."
+    }
+  ],
+  "rejected_counterexamples": [
+    {
+      "case_ref": "neg-env-nonshortest-v",
+      "reason": "Non-shortest integer encoding must reject; it must not enter the equivalence relation."
+    },
+    {
+      "case_ref": "neg-env-dup-v",
+      "reason": "Duplicate key must reject; last-write-wins is forbidden."
+    },
+    {
+      "case_ref": "neg-env-map-order-x-before-v",
+      "reason": "Non-canonical map order must reject; the host must not reorder it into equivalence."
+    }
+  ]
+}

@@ -1,0 +1,1696 @@
+{
+  "schema_id": "v29-cbor-golden-negative-profile-v1",
+  "profile_id": "v29-cbor-profile-v1",
+  "layer": "profile",
+  "cases": [
+    {
+      "id": "neg-nonshortest-uint0-1byte",
+      "description": "0 encoded in uint8",
+      "layer": "profile",
+      "input": {
+        "hex": "1800"
+      },
+      "input_len": 2,
+      "input_sha256": "78a23af8da46b1b37e8767921a2d3f528fdc8eca37cea8aea775fd2b283d3776",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint0-2byte",
+      "description": "0 encoded in uint16",
+      "layer": "profile",
+      "input": {
+        "hex": "190000"
+      },
+      "input_len": 3,
+      "input_sha256": "0f15901405295bc40cb6d4964db541af0ccc8692dfe06f81c6182404ed8fffd2",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint0-4byte",
+      "description": "0 encoded in uint32",
+      "layer": "profile",
+      "input": {
+        "hex": "1a00000000"
+      },
+      "input_len": 5,
+      "input_sha256": "6de81a8597d8da343cb67cd0ec8da93b4a1d75fafd559d79022ebb880f07eece",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint0-8byte",
+      "description": "0 encoded in uint64",
+      "layer": "profile",
+      "input": {
+        "hex": "1b0000000000000000"
+      },
+      "input_len": 9,
+      "input_sha256": "1ee8f6decf498fafb8cb04792f7876e55a51a03be81eb0dc721cbe6c50c485ba",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint23-1byte",
+      "description": "23 encoded in uint8",
+      "layer": "profile",
+      "input": {
+        "hex": "1817"
+      },
+      "input_len": 2,
+      "input_sha256": "39bf521a8d4b506198f78cfe94c16dd53d39d745ca35e38562bcdb85e43a71e7",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint24-2byte",
+      "description": "24 encoded in uint16",
+      "layer": "profile",
+      "input": {
+        "hex": "190018"
+      },
+      "input_len": 3,
+      "input_sha256": "703e0541f8d4a7b9f62351bdf47a9beefac015f63401b17b1e9b291af0a9bb45",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint255-2byte",
+      "description": "255 encoded in uint16",
+      "layer": "profile",
+      "input": {
+        "hex": "1900ff"
+      },
+      "input_len": 3,
+      "input_sha256": "e7e51d67336e10a79c84b7134ad0f235c3b76794113f127ce42c73827b8b0fca",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint256-4byte",
+      "description": "256 encoded in uint32",
+      "layer": "profile",
+      "input": {
+        "hex": "1a00000100"
+      },
+      "input_len": 5,
+      "input_sha256": "6c8e840a1e739137a989136c5b808a5476901bd0f3510ab7d318313f50babf8a",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint65535-4byte",
+      "description": "65535 encoded in uint32",
+      "layer": "profile",
+      "input": {
+        "hex": "1a0000ffff"
+      },
+      "input_len": 5,
+      "input_sha256": "00e71062c043b6799c288b945b1e2116135f23600b2cacad4682a82e5b650174",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint65536-8byte",
+      "description": "65536 encoded in uint64",
+      "layer": "profile",
+      "input": {
+        "hex": "1b0000000000010000"
+      },
+      "input_len": 9,
+      "input_sha256": "55898b45919f75ce4ab6754fe5908bbe98e3627cc8048140d22d7876337b572f",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-uint2pow32minus1-8byte",
+      "description": "2^32-1 encoded in uint64",
+      "layer": "profile",
+      "input": {
+        "hex": "1b00000000ffffffff"
+      },
+      "input_len": 9,
+      "input_sha256": "cc2d793cd4c1d6f4ee0b7563976f876928e54aeab5768dcd12c15adae8be4908",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint1-1byte",
+      "description": "-1 encoded in uint8",
+      "layer": "profile",
+      "input": {
+        "hex": "3800"
+      },
+      "input_len": 2,
+      "input_sha256": "0c59629d81806b2b169bcd633f8a9cb7da43a8d692dbc95bc201d0f5cf5e08d5",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint1-2byte",
+      "description": "-1 encoded in uint16",
+      "layer": "profile",
+      "input": {
+        "hex": "390000"
+      },
+      "input_len": 3,
+      "input_sha256": "54fe9ff3666ec3b4ca39f1e01497a9a1888a3223849d698b391482fe9ece8941",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint1-4byte",
+      "description": "-1 encoded in uint32",
+      "layer": "profile",
+      "input": {
+        "hex": "3a00000000"
+      },
+      "input_len": 5,
+      "input_sha256": "5bb97d343140dbd2d88b438d0ff749ae869a5b4b1cb5570841f011f359aec2c1",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint1-8byte",
+      "description": "-1 encoded in uint64",
+      "layer": "profile",
+      "input": {
+        "hex": "3b0000000000000000"
+      },
+      "input_len": 9,
+      "input_sha256": "de451ebff0eb9f7b9218923a2b3f978e27575a8380bb220ef9ae01793ac125c8",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint24-1byte",
+      "description": "-24 encoded in uint8",
+      "layer": "profile",
+      "input": {
+        "hex": "3817"
+      },
+      "input_len": 2,
+      "input_sha256": "26e381db899439807f0d27a68b7745f19771357c0f98f6bb226fae6803dc4ace",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint25-2byte",
+      "description": "-25 encoded in uint16",
+      "layer": "profile",
+      "input": {
+        "hex": "390018"
+      },
+      "input_len": 3,
+      "input_sha256": "62b72ebab41e1aa883574c6174412690155167e587bf1dec0dc6c9a72c820007",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint256-2byte",
+      "description": "-256 encoded in uint16",
+      "layer": "profile",
+      "input": {
+        "hex": "3900ff"
+      },
+      "input_len": 3,
+      "input_sha256": "c1de80bcfef8091cc1a2647ce24089454d5f2bc31893333403c73fde9e9b842c",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint257-4byte",
+      "description": "-257 encoded in uint32",
+      "layer": "profile",
+      "input": {
+        "hex": "3a00000100"
+      },
+      "input_len": 5,
+      "input_sha256": "4811c8959fe68f107f54c7ce7dc71c9fd69a388ab1db0049629df6d53df23b3c",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint65536-4byte",
+      "description": "-65536 encoded in uint32",
+      "layer": "profile",
+      "input": {
+        "hex": "3a0000ffff"
+      },
+      "input_len": 5,
+      "input_sha256": "adf9c0d35683d89aa2610ee0eb17d7002829b58140dc2a1d48afe9a52293fe76",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-nint65537-8byte",
+      "description": "-65537 encoded in uint64",
+      "layer": "profile",
+      "input": {
+        "hex": "3b0000000000010000"
+      },
+      "input_len": 9,
+      "input_sha256": "c7e9488d07c79be6498ae497b85a957645100fe016c45d4c5a13024c857884f0",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-bstr-len1-uint8",
+      "description": "byte string length 1 encoded in uint8",
+      "layer": "profile",
+      "input": {
+        "hex": "580100"
+      },
+      "input_len": 3,
+      "input_sha256": "4e439e9e9c8143b2270d2006a5b9da3facf0eb66f3f89abaddc600a90878bd4d",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "length",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-tstr-len1-uint8",
+      "description": "text string length 1 encoded in uint8",
+      "layer": "profile",
+      "input": {
+        "hex": "780161"
+      },
+      "input_len": 3,
+      "input_sha256": "cb20bdfbfb0f205c42b2ad8dabceebe2c7de58980682d0d0d185a792d4f09316",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "length",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-array-len1-uint8",
+      "description": "array length 1 encoded in uint8",
+      "layer": "profile",
+      "input": {
+        "hex": "980100"
+      },
+      "input_len": 3,
+      "input_sha256": "45311fa015a658ca810c5b75492fd31e7cd9fd1f6cc722a6fb98fb0b4d699887",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "length",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nonshortest-map-len1-uint8",
+      "description": "map length 1 encoded in uint8",
+      "layer": "profile",
+      "input": {
+        "hex": "b801616100"
+      },
+      "input_len": 5,
+      "input_sha256": "3c493fdcf91b37fabf7257aa14ee03f328f7cf8e8bbd6ca3affab580ec23d59d",
+      "expected_error": "non_shortest_encoding",
+      "provenance": "manual",
+      "coverage": [
+        "length",
+        "nonshortest"
+      ]
+    },
+    {
+      "id": "neg-nint-below-min",
+      "description": "negative integer below -2^63",
+      "layer": "profile",
+      "input": {
+        "hex": "3b8000000000000000"
+      },
+      "input_len": 9,
+      "input_sha256": "8df933e785a0b518cf55b79b3f8507a6cf13a14464ab137ab644622d0abed50d",
+      "expected_error": "integer_out_of_range",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "range"
+      ]
+    },
+    {
+      "id": "neg-nint-min-u64",
+      "description": "negative integer -2^64",
+      "layer": "profile",
+      "input": {
+        "hex": "3bffffffffffffffff"
+      },
+      "input_len": 9,
+      "input_sha256": "fe8908232e288502601792e108c3d65f2aa3b2b226090851b224aee4175f020c",
+      "expected_error": "integer_out_of_range",
+      "provenance": "manual",
+      "coverage": [
+        "integer",
+        "range"
+      ]
+    },
+    {
+      "id": "neg-indef-bstr",
+      "description": "indefinite-length byte string",
+      "layer": "profile",
+      "input": {
+        "hex": "5f4100ff"
+      },
+      "input_len": 4,
+      "input_sha256": "f467296b3c3bc007a60f625725f795907af2acf866d162ba83134951318fe691",
+      "expected_error": "indefinite_length",
+      "provenance": "manual",
+      "coverage": [
+        "indefinite"
+      ]
+    },
+    {
+      "id": "neg-indef-tstr",
+      "description": "indefinite-length text string",
+      "layer": "profile",
+      "input": {
+        "hex": "7f6161ff"
+      },
+      "input_len": 4,
+      "input_sha256": "cff60d2b554de2a9359194e7d231c85a6819783352363304f746784e12dca9fb",
+      "expected_error": "indefinite_length",
+      "provenance": "manual",
+      "coverage": [
+        "indefinite"
+      ]
+    },
+    {
+      "id": "neg-indef-array",
+      "description": "indefinite-length array",
+      "layer": "profile",
+      "input": {
+        "hex": "9f00ff"
+      },
+      "input_len": 3,
+      "input_sha256": "589da4f671f78804e9e5342b1c8598e8a28e543b32b3146bedd0d6496a696954",
+      "expected_error": "indefinite_length",
+      "provenance": "manual",
+      "coverage": [
+        "indefinite"
+      ]
+    },
+    {
+      "id": "neg-indef-map",
+      "description": "indefinite-length map",
+      "layer": "profile",
+      "input": {
+        "hex": "bf616100ff"
+      },
+      "input_len": 5,
+      "input_sha256": "637eb0641ba785792f1917533054ab1a0d42090101a40e9284885e9ab69e2681",
+      "expected_error": "indefinite_length",
+      "provenance": "manual",
+      "coverage": [
+        "indefinite"
+      ]
+    },
+    {
+      "id": "neg-dup-key-adjacent",
+      "description": "adjacent duplicate map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a2616101616102"
+      },
+      "input_len": 7,
+      "input_sha256": "a1ba48ece6f0b8d1f923c6877447b05e05b8fbba65be9f1ee2e9817af34a0526",
+      "expected_error": "duplicate_key",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "duplicate"
+      ]
+    },
+    {
+      "id": "neg-dup-key-nonadjacent",
+      "description": "non-adjacent duplicate map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a3616101616202616103"
+      },
+      "input_len": 10,
+      "input_sha256": "bed7caa58f411c5936e7f1c5337a0af9e5f06a31588a17085b4ac983c5a3eac6",
+      "expected_error": "duplicate_key",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "duplicate"
+      ]
+    },
+    {
+      "id": "neg-dup-key-envelope-v",
+      "description": "duplicate v key in envelope-shaped map",
+      "layer": "profile",
+      "input": {
+        "hex": "a2617601617601"
+      },
+      "input_len": 7,
+      "input_sha256": "e032d2e09fb49e6f4cf988c09964d4658b1e90bdff1fd7d75811e757cddd6796",
+      "expected_error": "duplicate_key",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "duplicate"
+      ]
+    },
+    {
+      "id": "neg-map-order-aa-before-b",
+      "description": "map key aa before b (wrong encoded order)",
+      "layer": "profile",
+      "input": {
+        "hex": "a262616100616200"
+      },
+      "input_len": 8,
+      "input_sha256": "8e360d8164c15acac9837219a53d29e692059754589852a9afb4ea6612f018fa",
+      "expected_error": "map_key_order",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-order"
+      ]
+    },
+    {
+      "id": "neg-map-order-x-before-v",
+      "description": "map key x before v",
+      "layer": "profile",
+      "input": {
+        "hex": "a2617801617601"
+      },
+      "input_len": 7,
+      "input_sha256": "821d605c65521dbd1a69432bb70429d148b11ef9b8abdc7af22b40dca38154b9",
+      "expected_error": "map_key_order",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-order"
+      ]
+    },
+    {
+      "id": "neg-map-order-a-aa-b",
+      "description": "map keys a, aa, b (wrong encoded order)",
+      "layer": "profile",
+      "input": {
+        "hex": "a361610162616103616202"
+      },
+      "input_len": 11,
+      "input_sha256": "e58491aefb472b471365101b00dfee618021af7b58b300efdc2c446b2b9733f0",
+      "expected_error": "map_key_order",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-order"
+      ]
+    },
+    {
+      "id": "neg-map-order-eacute-before-z",
+      "description": "map key e-acute before z",
+      "layer": "profile",
+      "input": {
+        "hex": "a262c3a900617a00"
+      },
+      "input_len": 8,
+      "input_sha256": "9c1d2052c7ec3492948fa3081ac3a61d506d6fb8ef6563ae9347a1d8154e33d7",
+      "expected_error": "map_key_order",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-order",
+        "utf8"
+      ]
+    },
+    {
+      "id": "neg-map-order-envelope-x-before-v",
+      "description": "envelope-shaped map x before v",
+      "layer": "profile",
+      "input": {
+        "hex": "a26178f4617601"
+      },
+      "input_len": 7,
+      "input_sha256": "189676434a53425d27b7afc8352501a72f6050315eabea085e0acaa079573c99",
+      "expected_error": "map_key_order",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-order"
+      ]
+    },
+    {
+      "id": "neg-map-key-int",
+      "description": "integer map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a10102"
+      },
+      "input_len": 3,
+      "input_sha256": "e8b11aaf3cb969b8987fcb10fdb473a6f0969c7b0b2bf166b47988f135cd2b4e",
+      "expected_error": "map_key_type",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-type"
+      ]
+    },
+    {
+      "id": "neg-map-key-bytes",
+      "description": "byte-string map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a1416102"
+      },
+      "input_len": 4,
+      "input_sha256": "c7e73062b027ae156afce1a260ded537580ac15f04c2b4a05c4f9d5b56301756",
+      "expected_error": "map_key_type",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-type"
+      ]
+    },
+    {
+      "id": "neg-map-key-array",
+      "description": "array map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a18002"
+      },
+      "input_len": 3,
+      "input_sha256": "dd280a1b921ebf4513d3c78f7424822a41227be4d8cd783533b82f9f6d8ff4e9",
+      "expected_error": "map_key_type",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-type"
+      ]
+    },
+    {
+      "id": "neg-map-key-negative",
+      "description": "negative-integer map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a12002"
+      },
+      "input_len": 3,
+      "input_sha256": "82b1401264167ca48bcad1ef4bf5f75572ff74b8750b2f5c09b806057e63448b",
+      "expected_error": "map_key_type",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-type"
+      ]
+    },
+    {
+      "id": "neg-map-key-bool",
+      "description": "boolean map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a1f402"
+      },
+      "input_len": 3,
+      "input_sha256": "8edb4448272a0ee5608d0dc0d718816f023dfe0fc3a2f54a0676e467daa44442",
+      "expected_error": "map_key_type",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-type"
+      ]
+    },
+    {
+      "id": "neg-map-key-null",
+      "description": "null map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a1f602"
+      },
+      "input_len": 3,
+      "input_sha256": "b4d8784fc409f5b0ddd94b6c012795e6762a3d57d7577cabbc3302ce6fabd5af",
+      "expected_error": "map_key_type",
+      "provenance": "manual",
+      "coverage": [
+        "map",
+        "key-type"
+      ]
+    },
+    {
+      "id": "neg-utf8-invalid-continuation",
+      "description": "text byte ff",
+      "layer": "profile",
+      "input": {
+        "hex": "61ff"
+      },
+      "input_len": 2,
+      "input_sha256": "8dd06b5ab6b594257e41b7d8dd440a4062eddc67fdab5c13b4dc300176896f6e",
+      "expected_error": "invalid_utf8",
+      "provenance": "manual",
+      "coverage": [
+        "text",
+        "utf8"
+      ]
+    },
+    {
+      "id": "neg-utf8-overlong",
+      "description": "overlong UTF-8 encoding",
+      "layer": "profile",
+      "input": {
+        "hex": "62c0af"
+      },
+      "input_len": 3,
+      "input_sha256": "b762f66e74e262795277c81369c3e164506ac8f413e36a692944d05957799a68",
+      "expected_error": "invalid_utf8",
+      "provenance": "manual",
+      "coverage": [
+        "text",
+        "utf8"
+      ]
+    },
+    {
+      "id": "neg-utf8-surrogate",
+      "description": "UTF-8 surrogate code point",
+      "layer": "profile",
+      "input": {
+        "hex": "63eda080"
+      },
+      "input_len": 4,
+      "input_sha256": "177734908469c8b1011633be6815ec0e50a7f1ac3e6b7c99f3311db89b48c6ca",
+      "expected_error": "invalid_utf8",
+      "provenance": "manual",
+      "coverage": [
+        "text",
+        "utf8"
+      ]
+    },
+    {
+      "id": "neg-utf8-out-of-range",
+      "description": "UTF-8 above U+10FFFF",
+      "layer": "profile",
+      "input": {
+        "hex": "64f4908080"
+      },
+      "input_len": 5,
+      "input_sha256": "bdcea5951c76e5f6ba0d1720f4ebd493eaf7041c40eceb2b56d1ded727efb48b",
+      "expected_error": "invalid_utf8",
+      "provenance": "manual",
+      "coverage": [
+        "text",
+        "utf8"
+      ]
+    },
+    {
+      "id": "neg-utf8-bad-continuation",
+      "description": "bad UTF-8 continuation byte",
+      "layer": "profile",
+      "input": {
+        "hex": "62c328"
+      },
+      "input_len": 3,
+      "input_sha256": "b479efce69f02f9b6537470d517aad50fe7299f3b91785db3fee36ba85e6fbf8",
+      "expected_error": "invalid_utf8",
+      "provenance": "manual",
+      "coverage": [
+        "text",
+        "utf8"
+      ]
+    },
+    {
+      "id": "neg-utf8-key",
+      "description": "invalid UTF-8 in map key",
+      "layer": "profile",
+      "input": {
+        "hex": "a161ff00"
+      },
+      "input_len": 4,
+      "input_sha256": "655a45741c9e0ab68b526fb366a2f7321f092cdab91e934f7047b4368b2926cd",
+      "expected_error": "invalid_utf8",
+      "provenance": "manual",
+      "coverage": [
+        "text",
+        "utf8",
+        "map-key"
+      ]
+    },
+    {
+      "id": "neg-float16-one",
+      "description": "float16 1.0",
+      "layer": "profile",
+      "input": {
+        "hex": "f93c00"
+      },
+      "input_len": 3,
+      "input_sha256": "d823dcdc2d6aaab28aef32ce978988f5108ff31130f79d7f77117826d2cebc15",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float16"
+      ]
+    },
+    {
+      "id": "neg-float16-nan",
+      "description": "float16 NaN",
+      "layer": "profile",
+      "input": {
+        "hex": "f97e00"
+      },
+      "input_len": 3,
+      "input_sha256": "510364a22f07e10b06ba37c25de66e4b549ed7a63394eb73388b36d8deed536a",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float16",
+        "nan"
+      ]
+    },
+    {
+      "id": "neg-float16-negzero",
+      "description": "float16 -0.0",
+      "layer": "profile",
+      "input": {
+        "hex": "f98000"
+      },
+      "input_len": 3,
+      "input_sha256": "e95873bb6549017f8cd72cc8af178667d65261077ca89caf09a330742965f851",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float16",
+        "negzero"
+      ]
+    },
+    {
+      "id": "neg-float16-posinf",
+      "description": "float16 +Infinity",
+      "layer": "profile",
+      "input": {
+        "hex": "f97c00"
+      },
+      "input_len": 3,
+      "input_sha256": "33198540d806815f249ae78851dafcb865dbff2fdae12608808a95fdd68a9857",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float16",
+        "infinity"
+      ]
+    },
+    {
+      "id": "neg-float16-neginf",
+      "description": "float16 -Infinity",
+      "layer": "profile",
+      "input": {
+        "hex": "f9fc00"
+      },
+      "input_len": 3,
+      "input_sha256": "737f0b59f0006eb69b6d9ed56efe6df7667fe1c0921ad3097a76cb2e86a847b2",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float16",
+        "infinity"
+      ]
+    },
+    {
+      "id": "neg-float32-one",
+      "description": "float32 1.0",
+      "layer": "profile",
+      "input": {
+        "hex": "fa3f800000"
+      },
+      "input_len": 5,
+      "input_sha256": "d7b6f18ee10d10b31160f7cd0514d0a358f45fccc2dd8da51bce9d8e4392d1cd",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float32"
+      ]
+    },
+    {
+      "id": "neg-float32-nan",
+      "description": "float32 NaN",
+      "layer": "profile",
+      "input": {
+        "hex": "fa7fc00000"
+      },
+      "input_len": 5,
+      "input_sha256": "b2daee8371a0a6e62f1300611e5950fcbddea44e9ead56c738db3cc4382102fd",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float32",
+        "nan"
+      ]
+    },
+    {
+      "id": "neg-float32-negzero",
+      "description": "float32 -0.0",
+      "layer": "profile",
+      "input": {
+        "hex": "fa80000000"
+      },
+      "input_len": 5,
+      "input_sha256": "e4583ad6a35c728bafe4420c6c7834c3a24865b3171adb904064bdf85875d873",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float32",
+        "negzero"
+      ]
+    },
+    {
+      "id": "neg-float64-one",
+      "description": "float64 1.0",
+      "layer": "profile",
+      "input": {
+        "hex": "fb3ff0000000000000"
+      },
+      "input_len": 9,
+      "input_sha256": "f3bffba2b0bbc80a1c4ba39c789bb8e1eef08dc2792e4beb0fbaff1369b7a035",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float64"
+      ]
+    },
+    {
+      "id": "neg-float64-nan",
+      "description": "float64 NaN",
+      "layer": "profile",
+      "input": {
+        "hex": "fb7ff8000000000000"
+      },
+      "input_len": 9,
+      "input_sha256": "c7a0b2fb24a887e3b99385cc27fd23546d12a29b9e719f532e039a16acaeef07",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float64",
+        "nan"
+      ]
+    },
+    {
+      "id": "neg-float64-negzero",
+      "description": "float64 -0.0",
+      "layer": "profile",
+      "input": {
+        "hex": "fb8000000000000000"
+      },
+      "input_len": 9,
+      "input_sha256": "c1b87f1bc08c6f5d3fe249f93e226942489ede06de1b58eaf7d99f8207bf1974",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float64",
+        "negzero"
+      ]
+    },
+    {
+      "id": "neg-float64-posinf",
+      "description": "float64 +Infinity",
+      "layer": "profile",
+      "input": {
+        "hex": "fb7ff0000000000000"
+      },
+      "input_len": 9,
+      "input_sha256": "6cdec179976a412f59a2f158ccd5a8d85755b1a00f5975264510030c3f2426c4",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float64",
+        "infinity"
+      ]
+    },
+    {
+      "id": "neg-float64-neginf",
+      "description": "float64 -Infinity",
+      "layer": "profile",
+      "input": {
+        "hex": "fbfff0000000000000"
+      },
+      "input_len": 9,
+      "input_sha256": "e539158e5cc0c246cbc3fdbef808ec59a2f7f45e939ec45c53f4ce01e0a0a49f",
+      "expected_error": "float_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "float",
+        "float64",
+        "infinity"
+      ]
+    },
+    {
+      "id": "neg-tag-0",
+      "description": "tag 0",
+      "layer": "profile",
+      "input": {
+        "hex": "c000"
+      },
+      "input_len": 2,
+      "input_sha256": "e9aff84fdb699ca706c0a1fed47bb095cb25e3c95aa5d1c5d216ff2cfbcd4998",
+      "expected_error": "tag_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "tag"
+      ]
+    },
+    {
+      "id": "neg-tag-1",
+      "description": "tag 1",
+      "layer": "profile",
+      "input": {
+        "hex": "c100"
+      },
+      "input_len": 2,
+      "input_sha256": "e27d01d81618d33a6ca12257f8b23a6e24ae7a2dbe05a1a8f98416efa174e35b",
+      "expected_error": "tag_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "tag"
+      ]
+    },
+    {
+      "id": "neg-tag-32",
+      "description": "tag 32",
+      "layer": "profile",
+      "input": {
+        "hex": "d82000"
+      },
+      "input_len": 3,
+      "input_sha256": "38cf36cc2d8d39fca950c56734f4044b6eb1695c86e1c89dab6aa372bf4fc43c",
+      "expected_error": "tag_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "tag"
+      ]
+    },
+    {
+      "id": "neg-bignum-2",
+      "description": "bignum tag 2",
+      "layer": "profile",
+      "input": {
+        "hex": "c24101"
+      },
+      "input_len": 3,
+      "input_sha256": "99fba1135d8655851490d39b04b2286c07039808e890b87eaa1adb262a304106",
+      "expected_error": "bignum_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "tag",
+        "bignum"
+      ]
+    },
+    {
+      "id": "neg-bignum-3",
+      "description": "bignum tag 3",
+      "layer": "profile",
+      "input": {
+        "hex": "c34101"
+      },
+      "input_len": 3,
+      "input_sha256": "f847d836df501b2392aeebd6e71546acf5d89282268a14666e2897f6ffad0134",
+      "expected_error": "bignum_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "tag",
+        "bignum"
+      ]
+    },
+    {
+      "id": "neg-bignum-2-empty",
+      "description": "bignum tag 2 with empty payload",
+      "layer": "profile",
+      "input": {
+        "hex": "c240"
+      },
+      "input_len": 2,
+      "input_sha256": "cc5807a3ed39f116e1c51802b84cda89bbd6d4a6eecd65757d49ab24ee93c764",
+      "expected_error": "bignum_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "tag",
+        "bignum"
+      ]
+    },
+    {
+      "id": "neg-simple-undefined",
+      "description": "undefined",
+      "layer": "profile",
+      "input": {
+        "hex": "f7"
+      },
+      "input_len": 1,
+      "input_sha256": "50868f20258bbc9cce0da2719e8654c108733dd2f663b8737c574ec0ead93eb3",
+      "expected_error": "simple_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "simple",
+        "undefined"
+      ]
+    },
+    {
+      "id": "neg-simple-16",
+      "description": "simple value 16",
+      "layer": "profile",
+      "input": {
+        "hex": "f0"
+      },
+      "input_len": 1,
+      "input_sha256": "fde502858306c235a3121e42326b53228b7ef4690eeed92a2b2eafe73c03a3ef",
+      "expected_error": "simple_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "simple"
+      ]
+    },
+    {
+      "id": "neg-simple-32",
+      "description": "simple value 32",
+      "layer": "profile",
+      "input": {
+        "hex": "f820"
+      },
+      "input_len": 2,
+      "input_sha256": "184aeb6e09e2b1399d7adbf444b5beb6f53cb6c25752342fa6a25acaf55c817a",
+      "expected_error": "simple_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "simple"
+      ]
+    },
+    {
+      "id": "neg-simple-255",
+      "description": "simple value 255",
+      "layer": "profile",
+      "input": {
+        "hex": "f8ff"
+      },
+      "input_len": 2,
+      "input_sha256": "abc4b998a3a6e9ea57053e8feba47af7ea00b524264c6395bf269c60f03bfa9a",
+      "expected_error": "simple_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "simple"
+      ]
+    },
+    {
+      "id": "neg-simple-break",
+      "description": "stray break",
+      "layer": "profile",
+      "input": {
+        "hex": "ff"
+      },
+      "input_len": 1,
+      "input_sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+      "expected_error": "simple_forbidden",
+      "provenance": "manual",
+      "coverage": [
+        "simple",
+        "break"
+      ]
+    },
+    {
+      "id": "neg-ai-28-uint",
+      "description": "major 0 additional information 28",
+      "layer": "profile",
+      "input": {
+        "hex": "1c"
+      },
+      "input_len": 1,
+      "input_sha256": "bd4fc42a21f1f860a1030e6eba23d53ecab71bd19297ab6c074381d4ecee0018",
+      "expected_error": "invalid_additional_info",
+      "provenance": "manual",
+      "coverage": [
+        "additional-info"
+      ]
+    },
+    {
+      "id": "neg-ai-29-bstr",
+      "description": "major 2 additional information 29",
+      "layer": "profile",
+      "input": {
+        "hex": "5d"
+      },
+      "input_len": 1,
+      "input_sha256": "cfae0d4248f7142f7b17f826cd7a519280e312577690e957830d23dcf35a3fff",
+      "expected_error": "invalid_additional_info",
+      "provenance": "manual",
+      "coverage": [
+        "additional-info"
+      ]
+    },
+    {
+      "id": "neg-ai-30-array",
+      "description": "major 4 additional information 30",
+      "layer": "profile",
+      "input": {
+        "hex": "9e"
+      },
+      "input_len": 1,
+      "input_sha256": "35af2d15ebde4d67b29569ec19749e813c76f02286afc5a2a9871c2bfbdaab32",
+      "expected_error": "invalid_additional_info",
+      "provenance": "manual",
+      "coverage": [
+        "additional-info"
+      ]
+    },
+    {
+      "id": "neg-ai-31-uint",
+      "description": "major 0 additional information 31",
+      "layer": "profile",
+      "input": {
+        "hex": "1f"
+      },
+      "input_len": 1,
+      "input_sha256": "ffe679bb831c95b67dc17819c63c5090d221aac6f4c7bf530f594ab43d21fa1e",
+      "expected_error": "invalid_additional_info",
+      "provenance": "manual",
+      "coverage": [
+        "additional-info"
+      ]
+    },
+    {
+      "id": "neg-ai-31-nint",
+      "description": "major 1 additional information 31",
+      "layer": "profile",
+      "input": {
+        "hex": "3f"
+      },
+      "input_len": 1,
+      "input_sha256": "8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1",
+      "expected_error": "invalid_additional_info",
+      "provenance": "manual",
+      "coverage": [
+        "additional-info"
+      ]
+    },
+    {
+      "id": "neg-ai-31-tag",
+      "description": "major 6 additional information 31",
+      "layer": "profile",
+      "input": {
+        "hex": "df"
+      },
+      "input_len": 1,
+      "input_sha256": "2ea970ff63aec5d7a014ca6447ec743d3ba37450b85ebdcbb582b089b0194fa2",
+      "expected_error": "invalid_additional_info",
+      "provenance": "manual",
+      "coverage": [
+        "additional-info"
+      ]
+    },
+    {
+      "id": "neg-ai-28-simple",
+      "description": "major 7 additional information 28",
+      "layer": "profile",
+      "input": {
+        "hex": "fc"
+      },
+      "input_len": 1,
+      "input_sha256": "98722e2ebed8ed3d3652e11e4181f0dccc1ce7d192d8f1db370af8ec4a4e174a",
+      "expected_error": "invalid_additional_info",
+      "provenance": "manual",
+      "coverage": [
+        "additional-info"
+      ]
+    },
+    {
+      "id": "neg-trunc-empty",
+      "description": "empty input",
+      "layer": "profile",
+      "input": {
+        "hex": ""
+      },
+      "input_len": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-uint8",
+      "description": "truncated uint8 argument",
+      "layer": "profile",
+      "input": {
+        "hex": "18"
+      },
+      "input_len": 1,
+      "input_sha256": "452ba1ddef80246c48be7690193c76c1d61185906be9401014fe14f1be64b74f",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-uint16",
+      "description": "truncated uint16 argument",
+      "layer": "profile",
+      "input": {
+        "hex": "1900"
+      },
+      "input_len": 2,
+      "input_sha256": "4cab73ce2a7e6220975001c8a354143267a3c1ce8bf7692313e654481e616a93",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-uint32",
+      "description": "truncated uint32 argument",
+      "layer": "profile",
+      "input": {
+        "hex": "1a000000"
+      },
+      "input_len": 4,
+      "input_sha256": "3ef3bd3d6658c0dfdfdd7aa65e3d92bf1da9a04678a4ed2a5d84ed824ec91775",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-uint64",
+      "description": "truncated uint64 argument",
+      "layer": "profile",
+      "input": {
+        "hex": "1b00000000000000"
+      },
+      "input_len": 8,
+      "input_sha256": "4d159113222bfeb85fbe717cc2393ee8a6a85b7ce5ac1791c4eade5e3dd6de41",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-bstr-header",
+      "description": "byte string with missing content",
+      "layer": "profile",
+      "input": {
+        "hex": "42"
+      },
+      "input_len": 1,
+      "input_sha256": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-bstr-content",
+      "description": "byte string content shorter than declared",
+      "layer": "profile",
+      "input": {
+        "hex": "430001"
+      },
+      "input_len": 3,
+      "input_sha256": "b1ccedfadaf76d32d3e5d569d56ad00447085253da6b68118c15011e62ae42d6",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-tstr-content",
+      "description": "text string content shorter than declared",
+      "layer": "profile",
+      "input": {
+        "hex": "6261"
+      },
+      "input_len": 2,
+      "input_sha256": "970f519c2cadbcefb1e81694f904bc6229dd2a8300e98c6d0d4fc4bfca584140",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-array-element",
+      "description": "array with missing element",
+      "layer": "profile",
+      "input": {
+        "hex": "81"
+      },
+      "input_len": 1,
+      "input_sha256": "591b7cc95037822dec5a4d593a2e2e8b19c07ddd2570e5699003d17f14c440a6",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-map-pair",
+      "description": "map with missing pair",
+      "layer": "profile",
+      "input": {
+        "hex": "a1"
+      },
+      "input_len": 1,
+      "input_sha256": "8a8950f7623663222542c9469c73be3c4c81bbdf019e2c577590a61f2ce9a157",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-map-key",
+      "description": "map with missing key",
+      "layer": "profile",
+      "input": {
+        "hex": "a161"
+      },
+      "input_len": 2,
+      "input_sha256": "dabd59bbff263b6074c7f5d4ac96de89b659a3099092f6d3fdcf16eb27a93248",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-map-value",
+      "description": "map with missing value",
+      "layer": "profile",
+      "input": {
+        "hex": "a16161"
+      },
+      "input_len": 3,
+      "input_sha256": "dd6bc896e35467ea6ec29f79457edf1bab24d38055900b02c309c4c9b3cc7110",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated"
+      ]
+    },
+    {
+      "id": "neg-trunc-array-declared-100",
+      "description": "array declares 100 elements but has none",
+      "layer": "profile",
+      "input": {
+        "hex": "9864"
+      },
+      "input_len": 2,
+      "input_sha256": "5af19457380a1b8995a8ffda0b5f5a8d9105829aa0993eb52d1a814b9a4e1a91",
+      "expected_error": "truncated",
+      "provenance": "manual",
+      "coverage": [
+        "truncated",
+        "declared-length"
+      ]
+    },
+    {
+      "id": "neg-trailing-two-uint",
+      "description": "two top-level unsigned integers",
+      "layer": "profile",
+      "input": {
+        "hex": "0000"
+      },
+      "input_len": 2,
+      "input_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "expected_error": "trailing_bytes",
+      "provenance": "manual",
+      "coverage": [
+        "trailing"
+      ]
+    },
+    {
+      "id": "neg-trailing-envelope",
+      "description": "envelope followed by trailing zero",
+      "layer": "profile",
+      "input": {
+        "hex": "a161760100"
+      },
+      "input_len": 5,
+      "input_sha256": "5b8b1bd7da353c62121fc524869e619d00465db1d70be1b6ee4fb6273bc1bf65",
+      "expected_error": "trailing_bytes",
+      "provenance": "manual",
+      "coverage": [
+        "trailing"
+      ]
+    },
+    {
+      "id": "neg-trailing-text",
+      "description": "text followed by trailing zero",
+      "layer": "profile",
+      "input": {
+        "hex": "616100"
+      },
+      "input_len": 3,
+      "input_sha256": "b5ac633ccf621312e238cce0487a228d5b28a5e226457dfcc118848ef75c4d2d",
+      "expected_error": "trailing_bytes",
+      "provenance": "manual",
+      "coverage": [
+        "trailing"
+      ]
+    },
+    {
+      "id": "neg-trailing-two-items",
+      "description": "two top-level items",
+      "layer": "profile",
+      "input": {
+        "hex": "0102"
+      },
+      "input_len": 2,
+      "input_sha256": "a12871fee210fb8619291eaea194581cbd2531e4b23759d225f6806923f63222",
+      "expected_error": "trailing_bytes",
+      "provenance": "manual",
+      "coverage": [
+        "trailing"
+      ]
+    },
+    {
+      "id": "neg-trailing-empty-array",
+      "description": "empty array followed by trailing zero",
+      "layer": "profile",
+      "input": {
+        "hex": "8000"
+      },
+      "input_len": 2,
+      "input_sha256": "8509b81230019d2ad970d970f791dfbdc8caf54f5c594fcd327cef9feed206c1",
+      "expected_error": "trailing_bytes",
+      "provenance": "manual",
+      "coverage": [
+        "trailing"
+      ]
+    },
+    {
+      "id": "neg-res-input-over-1MiB",
+      "description": "input size 1,048,577 bytes (1 MiB + 1)",
+      "layer": "profile",
+      "input": {
+        "construct": "raw_prefix_plus_repeat",
+        "prefix_hex": "5a000ffffc",
+        "repeat_byte_hex": "00",
+        "repeat_count": 1048572
+      },
+      "input_len": 1048577,
+      "input_sha256": "105efc3f5df8cb6a51dc0140a96bf803131a5b4ed8103decb012f621326a79fe",
+      "expected_error": "resource_input_size",
+      "provenance": "constructed_independent",
+      "coverage": [
+        "resource",
+        "input-size"
+      ]
+    },
+    {
+      "id": "neg-res-depth-33",
+      "description": "array nesting depth 33",
+      "layer": "profile",
+      "input": {
+        "construct": "nested_arrays",
+        "depth": 33,
+        "leaf_hex": "00"
+      },
+      "input_len": 34,
+      "input_sha256": "fd042da871e00a808667891ad5249c631acd89c5490d06c9ca8065a1bd3314f4",
+      "expected_error": "resource_depth",
+      "provenance": "constructed_independent",
+      "coverage": [
+        "resource",
+        "depth"
+      ]
+    },
+    {
+      "id": "neg-res-node-array-65536",
+      "description": "array with 65,536 elements = 65,537 nodes",
+      "layer": "profile",
+      "input": {
+        "construct": "raw_prefix_plus_repeat",
+        "prefix_hex": "9a00010000",
+        "repeat_byte_hex": "00",
+        "repeat_count": 65536
+      },
+      "input_len": 65541,
+      "input_sha256": "47ea6001c910095989d465bd4b5eff7e57f03fe18f3a06a13b2a4ed85a802d24",
+      "expected_error": "resource_node_limit",
+      "provenance": "constructed_independent",
+      "coverage": [
+        "resource",
+        "node-count"
+      ]
+    },
+    {
+      "id": "neg-res-node-map-32768",
+      "description": "map with 32,768 scalar entries = 65,537 nodes including keys",
+      "layer": "profile",
+      "input": {
+        "construct": "map_utf8_keys",
+        "header_hex": "b98000",
+        "count": 32768,
+        "key_start_codepoint": 2048
+      },
+      "input_len": 163843,
+      "input_sha256": "3dc16ec68b790c863cf39b94355b1460dffbcf73080d081b9f218a8cba239fe4",
+      "expected_error": "resource_node_limit",
+      "provenance": "constructed_independent",
+      "coverage": [
+        "resource",
+        "node-count",
+        "map-key-count"
+      ]
+    },
+    {
+      "id": "neg-res-node-array-declared-65536-truncated",
+      "description": "array declares 65,536 elements with no content; node precheck wins",
+      "layer": "profile",
+      "input": {
+        "hex": "9a00010000"
+      },
+      "input_len": 5,
+      "input_sha256": "561d1fe456c270427171026233801c9e48b0b7b0631432208ddf3f666fcc25e4",
+      "expected_error": "resource_node_limit",
+      "provenance": "manual",
+      "coverage": [
+        "resource",
+        "node-count",
+        "declared-length"
+      ]
+    },
+    {
+      "id": "neg-res-node-map-declared-32768-truncated",
+      "description": "map declares 32,768 entries with no content; node precheck wins",
+      "layer": "profile",
+      "input": {
+        "hex": "b98000"
+      },
+      "input_len": 3,
+      "input_sha256": "de488fb9a71ed37ee297076b76752f74ce3c7e0821381b80e18e985c127c54ef",
+      "expected_error": "resource_node_limit",
+      "provenance": "manual",
+      "coverage": [
+        "resource",
+        "node-count",
+        "map-key-count",
+        "declared-length"
+      ]
+    }
+  ]
+}

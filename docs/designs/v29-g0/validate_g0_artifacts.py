@@ -52,6 +52,50 @@ INTERNAL_HELPERS = {
     "v29_exec.restore_epoch_record_check",
 }
 
+CBOR_PROFILE = "docs/designs/v29-g0/v29-cbor-profile-v1.md"
+CBOR_VECTOR_DIR = "docs/designs/v29-g0/vectors/v29-cbor-profile-v1"
+CBOR_VECTOR_MANIFEST = CBOR_VECTOR_DIR + "/manifest.json"
+CBOR_CORPUS_FILES = [
+    "corpus/README.md",
+    "corpus/equivalent/envelope.json",
+    "corpus/error-categories.json",
+    "corpus/negative/envelope.json",
+    "corpus/negative/profile.json",
+    "corpus/positive/envelope.json",
+    "corpus/positive/profile.json",
+]
+CBOR_VECTOR_FILES = [
+    CBOR_VECTOR_DIR + "/README.md",
+    *[CBOR_VECTOR_DIR + "/" + path for path in CBOR_CORPUS_FILES],
+    CBOR_VECTOR_DIR + "/fixtures/synthetic-envelope-v1.md",
+    CBOR_VECTOR_DIR + "/oracle/reference.py",
+    CBOR_VECTOR_DIR + "/rust/Cargo.lock",
+    CBOR_VECTOR_DIR + "/rust/Cargo.toml",
+    CBOR_VECTOR_DIR + "/rust/src/cbor.rs",
+    CBOR_VECTOR_DIR + "/rust/src/main.rs",
+    CBOR_VECTOR_DIR + "/rust/src/sha256.rs",
+]
+CBOR_PROFILE_BYTES = 15244
+CBOR_PROFILE_SHA256 = "6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7"
+CBOR_CORPUS_DIGEST = "2b8d46060058f2713b4fa9cbf971e0b0404f479273aa83b6d43b5549dae74b0f"
+CBOR_CASE_COUNTS = {
+    "positive_profile": 57,
+    "positive_envelope": 3,
+    "positive_total": 60,
+    "negative_profile": 106,
+    "negative_envelope": 33,
+    "negative_total": 139,
+    "total_cases": 199,
+    "manual_cases": 174,
+    "constructed_cases": 25,
+    "equivalent_groups": 1,
+    "equivalent_members": 2,
+    "non_equivalent_pairs": 1,
+    "rejected_counterexamples": 3,
+}
+CBOR_ERROR_CATEGORY_COUNT = 22
+CBOR_TEST_DRIVER = "v29/tests/test_g5_cbor_profile.py"
+
 CLOSED_G1_VECTOR_IDS = [
     "AM-MIG-001",
     "AM-MIG-002",
@@ -682,6 +726,290 @@ def check_vector_schema_contract(schema):
     }
 
 
+def check_cbor_profile_artifacts():
+    """Static closure checks for the frozen CBOR profile and its vector tree.
+
+    This check recomputes digests from repository bytes and inspects the manifest
+    and corpus counts. It does not execute the Python/Rust implementations; that
+    is the job of v29/tests/test_g5_cbor_profile.py.
+    """
+    failures = []
+    details = {}
+
+    profile_path = ROOT / CBOR_PROFILE
+    if not profile_path.is_file():
+        return {
+            "status": "fail",
+            "summary": "CBOR profile artifact is missing",
+            "failures": [f"missing_profile:{CBOR_PROFILE}"],
+            "details": details,
+        }
+    profile_bytes = profile_path.read_bytes()
+    profile_digest = sha256_bytes(profile_bytes)
+    details["profile"] = {
+        "path": CBOR_PROFILE,
+        "bytes": len(profile_bytes),
+        "sha256": profile_digest,
+    }
+    if len(profile_bytes) != CBOR_PROFILE_BYTES:
+        failures.append(f"profile_bytes:{len(profile_bytes)}!={CBOR_PROFILE_BYTES}")
+    if profile_digest != CBOR_PROFILE_SHA256:
+        failures.append(f"profile_sha256:{profile_digest}!={CBOR_PROFILE_SHA256}")
+    if profile_bytes.startswith(b"\xef\xbb\xbf"):
+        failures.append("profile_has_utf8_bom")
+    if b"\r" in profile_bytes:
+        failures.append("profile_has_cr")
+    if not profile_bytes.endswith(b"\n"):
+        failures.append("profile_missing_final_lf")
+    try:
+        profile_text = profile_bytes.decode("utf-8", errors="strict")
+    except UnicodeDecodeError:
+        profile_text = ""
+        failures.append("profile_not_utf8")
+    if "v29-cbor-profile-v1" not in profile_text:
+        failures.append("profile_id_missing")
+    for token in ("1,048,576", "65,536", "32"):
+        if token not in profile_text:
+            failures.append(f"profile_limit_token_missing:{token}")
+
+    manifest_path = ROOT / CBOR_VECTOR_MANIFEST
+    if not manifest_path.is_file():
+        failures.append(f"missing_manifest:{CBOR_VECTOR_MANIFEST}")
+        return {
+            "status": "fail",
+            "summary": "CBOR profile manifest is missing",
+            "failures": failures,
+            "details": details,
+        }
+    try:
+        manifest = load_json(manifest_path)
+    except Exception as exc:
+        failures.append(f"manifest_unreadable:{exc}")
+        return {
+            "status": "fail",
+            "summary": "CBOR profile manifest is unreadable",
+            "failures": failures,
+            "details": details,
+        }
+
+    manifest_text = manifest_path.read_text(encoding="utf-8")
+    deterministic = manifest_text == (
+        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    )
+    details["manifest"] = {
+        "path": CBOR_VECTOR_MANIFEST,
+        "sha256": sha256_file(manifest_path),
+        "deterministic_encoding": deterministic,
+    }
+    if not deterministic:
+        failures.append("manifest_not_deterministic_json")
+    if manifest.get("schema_id") != "v29-cbor-profile-vectors-manifest-v1":
+        failures.append("manifest_schema_id_mismatch")
+    if manifest.get("profile_id") != "v29-cbor-profile-v1":
+        failures.append("manifest_profile_id_mismatch")
+    if manifest.get("status") != "g0_candidate_frozen_not_signed":
+        failures.append("manifest_status_mismatch")
+    if manifest.get("test_driver") != CBOR_TEST_DRIVER:
+        failures.append("manifest_test_driver_mismatch")
+    if not (ROOT / CBOR_TEST_DRIVER).is_file():
+        failures.append(f"missing_test_driver:{CBOR_TEST_DRIVER}")
+
+    contract = manifest.get("contract", {})
+    if contract.get("path") != CBOR_PROFILE:
+        failures.append("manifest_contract_path_mismatch")
+    if contract.get("bytes") != CBOR_PROFILE_BYTES:
+        failures.append("manifest_contract_bytes_mismatch")
+    if contract.get("sha256") != CBOR_PROFILE_SHA256:
+        failures.append("manifest_contract_sha256_mismatch")
+    if contract.get("source_candidate_sha256") != CBOR_PROFILE_SHA256:
+        failures.append("manifest_source_candidate_sha256_mismatch")
+    if contract.get("source_candidate_path") != (
+        "v29/.scratch/g5-spikes/cbor-golden/candidate/v29-cbor-profile-v1.md"
+    ):
+        failures.append("manifest_source_candidate_path_mismatch")
+
+    envelope = manifest.get("synthetic_envelope", {})
+    envelope_path = envelope.get("path")
+    expected_envelope_path = CBOR_VECTOR_DIR + "/fixtures/synthetic-envelope-v1.md"
+    if envelope_path != expected_envelope_path:
+        failures.append("manifest_synthetic_envelope_path_mismatch")
+    elif not (ROOT / envelope_path).is_file():
+        failures.append(f"missing_synthetic_envelope:{envelope_path}")
+    elif envelope.get("sha256") != sha256_file(ROOT / envelope_path):
+        failures.append("manifest_synthetic_envelope_sha256_mismatch")
+    envelope_status = str(envelope.get("status", ""))
+    if "test-only" not in envelope_status or "not a V29 envelope definition" not in envelope_status:
+        failures.append("manifest_synthetic_envelope_not_marked_test_only")
+
+    entries = manifest.get("files", [])
+    listed = {}
+    if type(entries) is not list:
+        failures.append("manifest_files_not_list")
+        entries = []
+    for entry in entries:
+        if type(entry) is not dict:
+            failures.append("manifest_file_entry_not_object")
+            continue
+        path = entry.get("path")
+        if type(path) is not str:
+            failures.append("manifest_file_path_not_string")
+            continue
+        if path in listed:
+            failures.append(f"duplicate_manifest_file:{path}")
+        listed[path] = entry
+    expected_files = set(CBOR_VECTOR_FILES)
+    if set(listed) != expected_files:
+        failures.append("manifest_file_set_mismatch")
+        details["manifest_missing_files"] = sorted(expected_files - set(listed))
+        details["manifest_unexpected_files"] = sorted(set(listed) - expected_files)
+    if len(entries) != len(CBOR_VECTOR_FILES):
+        failures.append(f"manifest_file_count:{len(entries)}!={len(CBOR_VECTOR_FILES)}")
+    if CBOR_VECTOR_MANIFEST in listed:
+        failures.append("manifest_hashes_itself")
+    for path in sorted(expected_files):
+        entry = listed.get(path)
+        if entry is None:
+            continue
+        file_path = ROOT / path
+        if not file_path.is_file():
+            failures.append(f"missing_manifest_file:{path}")
+            continue
+        actual_sha = sha256_file(file_path)
+        actual_bytes = file_path.stat().st_size
+        if entry.get("sha256") != actual_sha:
+            failures.append(f"manifest_file_sha256_mismatch:{path}")
+        if entry.get("bytes") != actual_bytes:
+            failures.append(f"manifest_file_bytes_mismatch:{path}")
+
+    corpus = manifest.get("corpus", {})
+    if corpus.get("digest") != CBOR_CORPUS_DIGEST:
+        failures.append("manifest_corpus_digest_mismatch")
+    if corpus.get("source_spike_digest") != CBOR_CORPUS_DIGEST:
+        failures.append("manifest_source_spike_corpus_digest_mismatch")
+    corpus_root = ROOT / CBOR_VECTOR_DIR / "corpus"
+    actual_corpus_files = sorted(
+        path for path in corpus_root.rglob("*") if path.is_file()
+    )
+    actual_corpus_rel = [
+        path.relative_to(ROOT / CBOR_VECTOR_DIR).as_posix()
+        for path in actual_corpus_files
+    ]
+    if actual_corpus_rel != CBOR_CORPUS_FILES:
+        failures.append("corpus_file_set_mismatch")
+    chunks = []
+    for relative in actual_corpus_rel:
+        path = ROOT / CBOR_VECTOR_DIR / relative
+        chunks.append(f"{relative}\0{sha256_file(path)}\n".encode("utf-8"))
+    recomputed_corpus_digest = sha256_bytes(b"".join(chunks))
+    details["corpus"] = {
+        "digest": recomputed_corpus_digest,
+        "files": len(actual_corpus_rel),
+    }
+    if recomputed_corpus_digest != CBOR_CORPUS_DIGEST:
+        failures.append(
+            f"corpus_digest:{recomputed_corpus_digest}!={CBOR_CORPUS_DIGEST}"
+        )
+    corpus_entries = corpus.get("files", [])
+    corpus_listed = {}
+    if type(corpus_entries) is not list:
+        failures.append("corpus_files_not_list")
+        corpus_entries = []
+    for entry in corpus_entries:
+        if type(entry) is not dict or type(entry.get("path")) is not str:
+            failures.append("corpus_file_entry_malformed")
+            continue
+        corpus_listed[entry["path"]] = entry
+    if set(corpus_listed) != set(CBOR_CORPUS_FILES) or len(corpus_entries) != len(CBOR_CORPUS_FILES):
+        failures.append("manifest_corpus_file_set_mismatch")
+    for relative in CBOR_CORPUS_FILES:
+        entry = corpus_listed.get(relative)
+        if entry is None:
+            continue
+        path = ROOT / CBOR_VECTOR_DIR / relative
+        if not path.is_file():
+            failures.append(f"missing_corpus_file:{relative}")
+            continue
+        if entry.get("sha256") != sha256_file(path):
+            failures.append(f"manifest_corpus_sha256_mismatch:{relative}")
+        if entry.get("bytes") != path.stat().st_size:
+            failures.append(f"manifest_corpus_bytes_mismatch:{relative}")
+
+    try:
+        positive_profile = load_json(corpus_root / "positive" / "profile.json")["cases"]
+        positive_envelope = load_json(corpus_root / "positive" / "envelope.json")["cases"]
+        negative_profile = load_json(corpus_root / "negative" / "profile.json")["cases"]
+        negative_envelope = load_json(corpus_root / "negative" / "envelope.json")["cases"]
+        equivalent = load_json(corpus_root / "equivalent" / "envelope.json")
+        error_categories = load_json(corpus_root / "error-categories.json")["categories"]
+    except Exception as exc:
+        failures.append(f"corpus_json_unreadable:{exc}")
+    else:
+        all_cases = (
+            positive_profile
+            + positive_envelope
+            + negative_profile
+            + negative_envelope
+        )
+        counts = {
+            "positive_profile": len(positive_profile),
+            "positive_envelope": len(positive_envelope),
+            "positive_total": len(positive_profile) + len(positive_envelope),
+            "negative_profile": len(negative_profile),
+            "negative_envelope": len(negative_envelope),
+            "negative_total": len(negative_profile) + len(negative_envelope),
+            "total_cases": len(all_cases),
+            "manual_cases": sum(1 for case in all_cases if case.get("provenance") == "manual"),
+            "constructed_cases": sum(
+                1 for case in all_cases if case.get("provenance") == "constructed_independent"
+            ),
+            "equivalent_groups": len(equivalent.get("groups", [])),
+            "equivalent_members": sum(
+                len(group.get("members", [])) for group in equivalent.get("groups", [])
+            ),
+            "non_equivalent_pairs": len(equivalent.get("non_equivalent_pairs", [])),
+            "rejected_counterexamples": len(equivalent.get("rejected_counterexamples", [])),
+        }
+        details["case_counts"] = counts
+        if counts != CBOR_CASE_COUNTS:
+            failures.append("corpus_case_counts_mismatch")
+        if manifest.get("case_counts") != counts:
+            failures.append("manifest_case_counts_mismatch")
+        if len(error_categories) != CBOR_ERROR_CATEGORY_COUNT:
+            failures.append(
+                f"error_category_count:{len(error_categories)}!={CBOR_ERROR_CATEGORY_COUNT}"
+            )
+        category_codes = {
+            category.get("code")
+            for category in error_categories
+            if type(category) is dict
+        }
+        negative_codes = {
+            case.get("expected_error")
+            for case in negative_profile + negative_envelope
+            if type(case) is dict
+        }
+        if category_codes != negative_codes:
+            failures.append("negative_error_category_coverage_mismatch")
+
+    implementations = manifest.get("implementations", {})
+    if implementations.get("python_reference", {}).get("path") != "oracle/reference.py":
+        failures.append("manifest_python_reference_path_mismatch")
+    if implementations.get("rust_host_style", {}).get("crate_manifest") != "rust/Cargo.toml":
+        failures.append("manifest_rust_host_style_path_mismatch")
+
+    ok = not failures
+    return {
+        "status": "pass" if ok else "fail",
+        "summary": (
+            f"CBOR profile {len(profile_bytes)} bytes / {profile_digest[:12]}…; "
+            f"corpus {len(actual_corpus_rel)} files / {recomputed_corpus_digest[:12]}…; "
+            f"{len(entries)} manifest files; {len(failures)} failures"
+        ),
+        "failures": failures,
+        "details": details,
+    }
+
+
 def indexed_artifacts():
     artifacts = []
     for path in CONTRACT_DOCS + REVIEW_DOCS:
@@ -700,6 +1028,9 @@ def indexed_artifacts():
         artifacts.append(entry)
     for name in SQL_FILES:
         artifacts.append(f"docs/designs/v29-g0/sql/{name}")
+    artifacts.append(CBOR_PROFILE)
+    artifacts.append(CBOR_VECTOR_MANIFEST)
+    artifacts.extend(CBOR_VECTOR_FILES)
     return artifacts
 
 
@@ -870,6 +1201,10 @@ def collect_digests():
     for name in SQL_FILES:
         path = SQL / name
         result["sql"][rel(path)] = sha256_file(path)
+    result["cbor_profile"] = {CBOR_PROFILE: sha256_file(ROOT / CBOR_PROFILE)}
+    result["cbor_vectors"] = {CBOR_VECTOR_MANIFEST: sha256_file(ROOT / CBOR_VECTOR_MANIFEST)}
+    for path in CBOR_VECTOR_FILES:
+        result["cbor_vectors"][path] = sha256_file(ROOT / path)
     result["freeze_index_excluded_from_freeze_inventory"] = {
         "path": rel(FREEZE),
         "sha256": sha256_file(FREEZE) if FREEZE.is_file() else None,
@@ -893,6 +1228,7 @@ def main():
         "vector_digests_and_invariants": check_vector_digests_and_invariants(manifest, families),
         "vector_schema_contract": check_vector_schema_contract(parsed_json.get("schema/v29-g0-vector-file-v1.schema.json", {})),
         "freeze_index_digests": check_freeze_index(),
+        "cbor_profile_artifacts": check_cbor_profile_artifacts(),
         "sql_static_artifacts": check_sql_artifacts(),
     }
     overall = all(check["status"] == "pass" for check in checks.values())
@@ -908,12 +1244,14 @@ def main():
             "vector-ID coverage against the five contract documents",
             "per-vector SHA-256 digests, exact five-entry executable closed-set invariants, golden provenance, non-executable invariants for the other 43 entries, and vector schema contract consistency",
             "freeze-index artifact coverage and SHA-256 digests, with the freeze index excluded from itself",
+            "CBOR profile contract digest, vector manifest file/corpus digests, 199-case corpus counts, error-category coverage, and the test-only synthetic-envelope declaration",
             "static SQL file existence, migration-shape, SECURITY DEFINER, privilege, and forbidden-shape checks",
         ],
         "not_validated": [
             "PostgreSQL parsing or execution of SQL",
             "migration execution",
             "runtime vector execution or gate pass",
+            "CBOR corpus execution against the Python/Rust implementations (covered by v29/tests/test_g5_cbor_profile.py)",
             "owner approval",
             "vendored V25 per-file digest closure",
         ],

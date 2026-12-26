@@ -1,0 +1,28 @@
+{
+  "schema_id": "v29-cbor-golden-error-categories-v1",
+  "profile_id": "v29-cbor-profile-v1",
+  "categories": [
+    {"code": "resource_input_size", "layer": "format", "description": "Input length exceeds 1 MiB."},
+    {"code": "resource_depth", "layer": "format", "description": "Container nesting depth exceeds 32."},
+    {"code": "resource_node_limit", "layer": "format", "description": "Total decoded nodes exceed 65,536."},
+    {"code": "truncated", "layer": "format", "description": "Input ends before a declared item, length, content, element, key, or value completes."},
+    {"code": "trailing_bytes", "layer": "format", "description": "Bytes remain after the first complete top-level item."},
+    {"code": "indefinite_length", "layer": "format", "description": "Indefinite-length string, array, or map."},
+    {"code": "invalid_additional_info", "layer": "format", "description": "Reserved additional information 28, 29, or 30, or a major type 0/1/6 item with additional information 31."},
+    {"code": "non_shortest_encoding", "layer": "format", "description": "Integer or length uses a wider form than necessary."},
+    {"code": "integer_out_of_range", "layer": "format", "description": "Negative integer is below -2^63."},
+    {"code": "invalid_utf8", "layer": "format", "description": "Text string bytes are not strict UTF-8."},
+    {"code": "map_key_type", "layer": "format", "description": "Map key is not a text string."},
+    {"code": "duplicate_key", "layer": "format", "description": "Map contains a repeated key."},
+    {"code": "map_key_order", "layer": "format", "description": "Map keys are not in ascending unsigned byte order of complete encoded key bytes."},
+    {"code": "float_forbidden", "layer": "format", "description": "Any floating-point item, including NaN, infinity, and negative zero."},
+    {"code": "tag_forbidden", "layer": "format", "description": "Tag other than bignum tag 2 or 3."},
+    {"code": "bignum_forbidden", "layer": "format", "description": "Tag 2 or tag 3."},
+    {"code": "simple_forbidden", "layer": "format", "description": "Undefined, another simple value, or a stray break."},
+    {"code": "schema_root_type", "layer": "schema", "description": "Envelope root is not a map."},
+    {"code": "schema_unknown_field", "layer": "schema", "description": "Envelope contains a field outside the closed schema."},
+    {"code": "schema_missing_required", "layer": "schema", "description": "Envelope is missing a required field."},
+    {"code": "schema_wrong_type", "layer": "schema", "description": "Envelope field has the wrong type."},
+    {"code": "schema_value_mismatch", "layer": "schema", "description": "Envelope field has the right type but an unsupported value."}
+  ]
+}

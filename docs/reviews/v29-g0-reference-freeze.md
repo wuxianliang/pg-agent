@@ -20,9 +20,9 @@
 
 ### 1.2 Digest coverage rule（避免自引用）
 
-本表覆盖且仅覆盖下方 25 个 freeze candidate artifacts：5 份合同、3 份评审记录、9 个 vector artifact files（含 `manifest.json`）、8 个 SQL artifact files（含 SQL README）。本 freeze index 是 root index，**不把本文件自身列为 inventory row**，否则 SHA-256 会发生不可能的 self-digest recursion。本文件的当前 digest 由外部 validation/signoff evidence 单独报告；它不构成本表自证。
+本表覆盖且仅覆盖下方 42 个 freeze candidate artifacts：5 份合同、3 份评审记录、9 个根 vector artifact files（含根 `manifest.json`）、8 个 SQL artifact files（含 SQL README）、1 个 CBOR profile 合同（`docs/designs/v29-g0/v29-cbor-profile-v1.md`）、16 个 CBOR profile vector files（含 `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/manifest.json`）。本 freeze index 是 root index，**不把本文件自身列为 inventory row**，否则 SHA-256 会发生不可能的 self-digest recursion。本文件的当前 digest 由外部 validation/signoff evidence 单独报告；它不构成本表自证。
 
-`vectors/manifest.json` 内部的 `files[].sha256` 只覆盖 8 个非-manifest vector files；本 freeze index 另行 pin `manifest.json` 自身字节。`validation-summary.json`、signoff package、receipt/coverage evidence 不属于 freeze contract inventory，除非 owner 后续走 freeze 变更流程加入。
+`vectors/manifest.json` 内部的 `files[].sha256` 只覆盖 8 个非-manifest 根 vector files；本 freeze index 另行 pin `manifest.json` 自身字节。新增的 `vectors/v29-cbor-profile-v1/manifest.json` 内部的 `files[].sha256` 只覆盖该目录 15 个非-manifest files（corpus、fixtures、oracle、rust、README）；本 freeze index 另行 pin 该 manifest 自身字节。`validation-summary.json`、signoff package、receipt/coverage evidence 不属于 freeze contract inventory，除非 owner 后续走 freeze 变更流程加入。
 
 ### 1.3 Artifact digest table
 
@@ -53,10 +53,37 @@
 | `docs/designs/v29-g0/sql/0005_runtime_projection.sql` | `5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c` | candidate |
 | `docs/designs/v29-g0/sql/0006_wasm.sql` | `62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f` | candidate |
 | `docs/designs/v29-g0/sql/security_definer_api.sql` | `15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b` | candidate |
+| `docs/designs/v29-g0/v29-cbor-profile-v1.md` | `6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/manifest.json` | `6029bd1e8fe1d94ed7fba238318747f6fcfc4a37e5709b8ff6a7ee38f40056a2` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/README.md` | `7cc6a70de74ec1a581312b0abc316b2992b5db76fd0eb10945b336b2f54a1b31` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/README.md` | `a1917f1df4b3fc2caae8e3291659742a1c033714d36f34145b82710e9c95c837` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/equivalent/envelope.json` | `fdcf105e9ff9f00f6df1157ead05898922d378caa83495084a1ade058a7bf1f1` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/error-categories.json` | `ce2509dfa78dae3d967211541afb81c6e716ac25073af57fbe2a89d754ea13ce` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/negative/envelope.json` | `6fbf5ca070334db1e9166902eb55230853d9b3dcfaa1c238eca053cfc6497199` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/negative/profile.json` | `86bae1c7420dea1ba07cddbecf02d371fe53323032eb59271ada832860ede0d1` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/positive/envelope.json` | `94ee81131b00fb5647304e5bb2404f441b13beadf41b9e10cf6c662b988daa81` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/positive/profile.json` | `6a861dd85572f51e87e22b078b4b7ae3e8b7be457169a6049c3e66651e9a6000` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/fixtures/synthetic-envelope-v1.md` | `ecf8f3288c844913f1b02423687c0343b9f19275e059e1cd632a6e73c9bf87f2` | candidate (test-only fixture) |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/oracle/reference.py` | `b6cc472cc69646e7fe19b7154421d393a8819b876629a0e192a8664775caee9f` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/Cargo.lock` | `7c8087677ff01eedb8a0f5340d1dd01045c3e1958d8be53fdf211d3a0a8c3bc4` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/Cargo.toml` | `0e7a2e20d3cc8acf92eabc69d25f7fbe3ff391caa11e916eb100870e48fc189f` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/cbor.rs` | `66c11139d40f587d5d600e241b2c03b39cecd34954b2d5afac97cab8d0db1895` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/main.rs` | `00cd8fd5151e1530ca0a227217ff61f32fe61f2ea86fd3adb9ae1ce7f71fccb3` | candidate |
+| `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/rust/src/sha256.rs` | `307c51499b9189c9188f0b5cbfbb0f78c410e647481afef7274efd2d709eae01` | candidate |
+
+### 1.4 CBOR profile freeze provenance（2026-12-26）
+
+- 候选 profile `v29/.scratch/g5-spikes/cbor-golden/candidate/v29-cbor-profile-v1.md`（15,244 bytes，SHA-256 `6d6ad3a2cc3d468866c2d065c4847fb500c8e1b63031f7692704ba98652e97c7`）逐字节复制到 `docs/designs/v29-g0/v29-cbor-profile-v1.md`，digest 不变。该合同文件内部的 "experimental candidate / not frozen / not a G0 contract artifact" 状态行作为历史 candidate bytes 保留；当前 G0 状态以本 index 的 `candidate / not signed` 记录为准。
+- 候选 synthetic envelope `v29/.scratch/g5-spikes/cbor-golden/candidate/synthetic-envelope-v1.md`（3,715 bytes，SHA-256 `ecf8f3288c844913f1b02423687c0343b9f19275e059e1cd632a6e73c9bf87f2`）逐字节复制到 `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/fixtures/synthetic-envelope-v1.md`。它是 **test-only fixture**，不是正式 V29 envelope，不是 G0 contract artifact，不得用于 production receipt/evidence/admission/step schema。
+- 候选 corpus `v29/.scratch/g5-spikes/cbor-golden/corpus/**` 的 7 个文件逐字节复制到 `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/corpus/**`；corpus digest 保持 `2b8d46060058f2713b4fa9cbf971e0b0404f479273aa83b6d43b5549dae74b0f`。`corpus/README.md` 中历史性的 "not a G0 freeze artifact" 句子由本 index、vector README 和 manifest 的当前状态覆盖，corpus bytes 未修改。
+- 独立 Python reference oracle（`oracle/reference.py`，stdlib only）与 Rust host-style 实现（`rust/`，std only，offline `--locked`）逐字节复制到该 vector 目录；199-case corpus 的可复现驱动是 `v29/tests/test_g5_cbor_profile.py`。源 spike 报告为 `docs/reviews/v29-g5-spike-cbor-golden-report.md`（源 HEAD `6eb59089f0d422aebb1739b7ae87610e4020f961`）；本次 freeze 基于 HEAD `8d7e9eb926646b19dd2c366013bc370d7db38790`，freeze artifacts 在写报告时未提交。
+- 本次 freeze 是 **candidate freeze**：未创建 owner signoff/activation，未启用 production，未定义正式 V29 envelope schema 或 receipt/evidence digest 域。新增的 CBOR profile/vectors 不改变 §2 的 `candidate / not signed` 判定。
 
 ## 2. Freeze 判定
 
 当前**不能签认**。本轮已把 D3 的 exact-SQL artifact 缺口补到 `closed_artifact`，并用 machine validation 核验 vector/SQL 静态一致性；RP-05 已把五个 G1 closed vectors 的执行契约、golden bytes 与 provenance 原地纳入 candidate，但 deviation ledger 中 D1、D2、D4–D10 仍开放：owner 未最终批准、vector runner 与 runtime gate evidence 尚不存在、V25 vendored 逐文件 digest 未补齐、工作区/reference baseline 未最终锁定、JS/TS unresolved、W9 evidence-only、平台/UID/trusted-root 未定、receipt/coverage schema 未完全展开、无 live PostgreSQL parse/execution 或 runtime gate。
+
+2026-12-26 新增的 CBOR profile/vectors（§1.3 表末 17 rows）同样只作为 **candidate freeze artifact** 入 index；它不关闭 D1、D2、D4–D10，不改变本节的 `candidate / not signed` 判定，也不创建 owner signoff、activation record 或 production enablement。
 
 owner 签认前必须：
 
@@ -135,6 +162,8 @@ receipt/coverage 文件必须 `0600`，不含 secret、prompt/content/reasoning/
 | retention/restore | RR-001..007 |
 
 这些 id 是 closed vector manifest 的候选键；可执行 JSON/golden bytes、runner 或 freeze status 变化不得改名，除非走 freeze 变更流程。
+
+CBOR profile 使用独立的 `docs/designs/v29-g0/vectors/v29-cbor-profile-v1/manifest.json`，不修改根 `vectors/manifest.json` 的 48/48 closed-set，也不把 CBOR case 混入 48 个 contract vector IDs。该 sub-manifest 记录 199 个 case（60 positive / 139 negative）、1 个 equivalence group、1 个 non-equivalent pair、3 个 rejected counterexample 和 22 个 error categories；其可复现执行入口是 `v29/tests/test_g5_cbor_profile.py`。它是 candidate-freeze 的 CBOR vector set，不是 root 48-vector runner 的执行证据，也不改变 §4 的 G0/G5 gate 判定。
 
 ## 7. Sign-off block
 
