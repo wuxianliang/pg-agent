@@ -365,7 +365,7 @@
 
 | ID | Requirement | Contract | Basis | Class | Doc Status | Machine Status | Owner Phase | Positive | Negative | Invariant | Target | Evidence | Deviation |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| LANG-01 | S1 当前语言集为 C17 + Rust；MoonBit NO-GO，不属于 G5H S1；H5b 条件 GO 为并行记录，不作为 H0 S1 准入依据。 | HC §13.1 / HC:888；HC §13.2 / HC:915；HA §1.1 / HA:12 | HC:915；H5B:1-6；HL:8 | hard | INCOMPLETE | PENDING | H0/H2 | C17、Rust 作为 S1 → 通过 | 未独立裁决即把 MoonBit 纳入 S1、用 H5b 关闭 D-G5H-01 → fail | 零未裁决准入 | H0/H2 文档审计；H2:test_cordis_harness.py | 未运行 | D-G5H-01；D-G5H-10 |
+| LANG-01 | S1 语言集为 C17 + Rust + MoonBit；MoonBit 为条件准入（H5b GO + H5c 落地），条件为补丁固化、post-return、升级后重跑 M4b/M5/M7。 | HC §13.1 / HC:888；HC §13.2 / HC:915；HA §1.1 / HA:12 | HC:915；H5B:1-6；H5C:1-10；HL:8；HL:34 | hard | FROZEN | PENDING | H0/H2 | C17、Rust、MoonBit 三语均通过同一 Harness 正负例 | 未满足 H5b/H5c 条件的 MoonBit 进入 S1，或用 fresh-instance 成功替代同实例证明 → fail | 零未满足条件准入 | H0/H2 文档审计；H2:test_cordis_harness.py | 未运行 | D-G5H-01（resolved 条件）；D-G5H-10（resolved） |
 | LANG-02 | C17 与 Rust 必须都能解析相同 Harness v1 request，并产生相同规范化结果。 | HC §13.3 / HC:925；PLAN §6.2 / PLAN:3281 | HC:925；PLAN:3281 | hard | FROZEN | PENDING | H2 | 双语言同一 request → 同解析 | 任一语言拒绝/不同结果 → fail | 零语言分歧 | H2:test_cordis_harness.py | 未运行 | 无 |
 | LANG-03 | 同一业务向量在 C17/Rust 必须产生相同规范化结果；不得用 tool 证据替代 listener 证据。 | PLAN §6.2 / PLAN:3281 | PLAN:3281-3282 | hard | FROZEN | PENDING | H2 | 同向量同结果；tool/listener 分别验证 | 结果不一致、listener 缺证据 → fail | 零跨语言漂移 | H2:test_cordis_harness.py | 未运行 | 无 |
 | LANG-04 | C17/Rust 必须满足 S1 两轮独立 clean build 与关键 digest 一致。 | HC §13.1 / HC:906 | HC:906 | hard | FROZEN | PENDING | H2 | 两轮 clean build 一致 | 单轮、digest 不一致 → fail | 零单轮结论 | H2:test_g5_executor_trust_chain.py | 未运行 | 无 |
@@ -373,6 +373,8 @@
 | LANG-06 | epoch interruption 与 mid-compile interruption 是 coarse；不得宣称 hard wall-clock deadline。 | HC §13.1 / HC:907-908 | HC:907-908 | coarse | FROZEN | PENDING | H2 | epoch/compile 中断可用 | 把 coarse 写成 hard deadline → fail | 零 hard 保证误称 | H2:test_g5_executor_budget.py | 未运行 | 无 |
 | LANG-07 | RSS/native heap 是 observed；只记录，不作为 guest memory 上限证据。 | HC §13.1 / HC:909 | HC:909 | observed | FROZEN | PENDING | H2 | 记录 RSS/heap | 用 RSS 证明 16 MiB 上限 → fail | 零 observed 升级 | H2:test_g5_executor_budget.py | 未运行 | 无 |
 | LANG-08 | S2（大 wasm in-backend）未启用，不改 S1 ceiling；需单独设计与准入 gate。 | HC §13.1 / HC:889 | HC:889 | hard | DOCUMENTED | PENDING | H0 | 明确 S2 deferred | 宣称 S2 可用/改 S1 ceiling → fail | 零 S2 启用 | H0 文档审计 | 未运行 | 无 |
+| LANG-13 | MoonBit 必须通过 `v29/wasm/languages/moonbit/build.sh` 构建：补丁标记 C1/C2 存在、零 import、component ≤64 KiB、两轮独立 build digest 一致；缺标记或手工改 `gen/cabi/cabi.mbt` 必须 fail-closed。 | HC §13.2 / HC:915；H5C:1-10 | H5C:17-61、H5C:109-123 | hard | FROZEN | PENDING | H2 | `bash build.sh` 退出 0；两轮 core/component SHA-256 相同 | 缺补丁标记仍构建、digest 不一致 → fail | 零手工绕过 | H2:test_cordis_harness.py + build.sh | 未运行 | 无 |
+| LANG-14 | MoonBit 同实例重复调用内存必须稳定（M4b）：20×1 MiB 输入 20/20 完成、内存不越 16 MiB、无 `MemoryOutOfBounds`；该证明不得被 fresh Store/Instance 结果替代。 | HC §13.2 / HC:915；H5B:1-6 | H5B 报告 M4b 段；`runs/repeat-final.json` | hard | FROZEN | PENDING | H2 | 20×1 MiB 同实例 20/20、内存恒定 | 任一 OOB、未测、以 fresh-instance 代替 → fail | 零复用缺陷 | H2:test_cordis_harness.py | 未运行 | D-G5H-01 |
 | LANG-09 | S3（V25 one-shot process）仅在 H4 获准后启用；不新增 V25 顶层字段、不把 Harness CBOR 裸字节帧交给 process、不把 reservation 当跨 attempt 去重键、不把任意 stdout 当 response。 | HC §13.3 / HC:923；HC §4 / HC:142 | HC:923；HC:142 | hard | DOCUMENTED | PENDING | H4 | H4 获准后按 descriptor 映射 → 通过 | 未获准启用、改 V25 顶层、裸 CBOR、reservation 当 key、stdout 当 response → fail | 零越权启用 | H4:test_cordis_harness_process.py | 未运行 | 无 |
 | LANG-10 | S4（外部认证 Host）另立项目、独立威胁模型与端口合同；不宣称 Erlang 已成为 S1 wasm guest。 | HC §13.1 / HC:891；HC §13.3 / HC:923 | HC:891；HC:923 | hard | DOCUMENTED | PENDING | H0 | S4 边界清晰 | 宣称 S4 已启用/Erlang 是 S1 → fail | 零 S4 启用 | H0 文档审计 | 未运行 | 无 |
 | LANG-11 | G6 zero-import core 语言矩阵与 G7 host import 不是 H0 完成项；G5 receipt/guest 不能替代 Cordis 结算。 | HC §13.3 / HC:927 | HC:927；T6:212-218 | hard | DOCUMENTED | PENDING | H0 | 明确 G6/G7 非目标 | 宣称 G6/G7 完成 → fail | 零越权宣称 | H0 文档审计 | 未运行 | 无 |
@@ -774,7 +776,7 @@
 | 统计项 | 数值 |
 |---|---:|
 | HM 文件总行数 | 816 |
-| 矩阵行总数 | 335 |
+| 矩阵行总数 | 337 |
 | 行族数 | 19 |
 | ENV 行数 | 30（ENV-01–ENV-30） |
 | CR 行数 | 14（CR-01–CR-14） |
@@ -783,9 +785,9 @@
 | AUTH / DIG / IDEM / MIG / GRD | 12 / 16 / 14 / 14 / 14 |
 | G5 / LANG / CAS / OBS / INV | 21 / 15 / 16 / 10 / 19 |
 | TD / DEBT / BAR / PROC / BOUND | 11 / 13 / 15 / 16 / 15 |
-| Doc Status：FROZEN | 275 |
+| Doc Status：FROZEN | 277 |
 | Doc Status：DOCUMENTED | 36 |
-| Doc Status：INCOMPLETE | 24 |
+| Doc Status：INCOMPLETE | 23 |
 | Machine Status：PENDING | 335 |
 | Machine Status：PASS | 0 |
 | Machine Status：FAIL | 0 |
@@ -796,7 +798,7 @@
 | 未来命令 | 23，全部未运行 |
 | HL 新增偏差 ID | 9（D-G5H-02–D-G5H-10） |
 
-**Doc 状态口径：** FROZEN 表示合同逐字段/逐行为已定界；DOCUMENTED 表示已记录边界、非目标或未来阶段验证项；INCOMPLETE 表示仍有 WP0 前置、retention、锁图、legacy 注入证明、§13.4 路径、H5/H5b 冲突等未闭合项。**Machine 状态口径：** 本文件所有矩阵行均为 PENDING；`PASS` 与 `FAIL` 在矩阵行中均为 0，历史失败条目只出现在历史输入区。
+**Doc 状态口径：** FROZEN 表示合同逐字段/逐行为已定界；DOCUMENTED 表示已记录边界、非目标或未来阶段验证项；INCOMPLETE 表示仍有 WP0 前置、retention、锁图、legacy 注入证明或 §13.4 路径等未闭合项；MoonBit 条件准入已由 2026-12-27 用户裁决关闭（H5b/H5c）。**Machine 状态口径：** 本文件所有矩阵行均为 PENDING；`PASS` 与 `FAIL` 在矩阵行中均为 0，历史失败条目只出现在历史输入区。
 
 ## 29. 变更记录、STOP 条件与结束声明
 

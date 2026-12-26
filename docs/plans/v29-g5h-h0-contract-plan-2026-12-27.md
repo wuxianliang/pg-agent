@@ -3490,6 +3490,8 @@ H0-90 必须逐项核对下表，而不是只检查四个文件是否存在。
 
 ---
 
+> **2026-12-27 裁决更新：** 用户已决定 **MoonBit 作为 S1 第三语言接入**（H5b 条件 GO + H5c 落地）。本计划 §3.7 与 Q11 的 “S1 = C17 + Rust / MoonBit NO-GO” 为编制时口径；现行合同以 `docs/designs/v29-cordis-harness-contract-2026-12-26.md` §13 与 `docs/reviews/v29-g5h-conformance-matrix.md` 的 `LANG-*` 行为准。本计划其余内容不变。
+
 **计划结束状态：`PLAN / NOT IMPLEMENTED`。**
 
 本计划解决的是 H0 如何产出合同、联合附录、验收矩阵和偏差台账。只有实际完成上述四份工件并通过文档一致性验收，才可单独判断 H0 文档冻结状态；本计划本身不能作为该判断的完成证据。

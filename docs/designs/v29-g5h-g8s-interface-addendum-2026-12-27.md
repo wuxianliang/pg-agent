@@ -9,7 +9,7 @@
 | 规范依据 | `docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md`（H0 计划）；`docs/plans/v29-g8-durable-run-streams-deep-plan-2026-12-26.md`（G8-S 草稿，只读） |
 | 证据输入 | `docs/plans/v29-hatchet-streaming-research-2026-12-26.md`；`docs/reviews/v29-cordis-harness-research/t2-dispatch-seam.md`；`docs/reviews/v29-cordis-harness-research/t4-write-migration-surface.md` |
 | 写域 | 本文件只新增 HA；不修改 G8-S 草稿、Hatchet 研究、HC/HM/HL、`v29/**`；不 commit/push；不运行 gate |
-| 语言准入 | S1 = C17 + Rust；MoonBit 当前 NO-GO；S3 仅在 H4 获准后启用；HA 不改变 HC 语言集合 |
+| 语言准入 | S1 = C17 + Rust + MoonBit（MoonBit 条件准入）；S3 仅在 H4 获准后启用；HA 不改变 HC 语言集合 |
 | 证据标记 | **[事实]** 直接观察/既有源码或文档；**[裁决]** 本附录的规范结论；**[推断]** 由事实推出的判断；**[待验证]** 尚未闭合、由 WP0/H1 负责的项 |
 
 > 本文是 H0 的联合接口附录，不是 H0 合同本身，也不是 H1 实施计划。本文只冻结 G5H 与 G8-S 之间的接口边界；任何未来生产写入仍需按主设计 §13.4 逐路径登记和裁决。本文没有运行测试、连接数据库、执行 migration 或产生机器证据。
@@ -561,7 +561,7 @@
 - 外部执行要求持有打开的 PG 事务。
 - 需要自动重发 `send_uncertain`。
 - H3 snapshot CAS 或 inverse 后置条件无法与 writer 原子组合。
-- 需要把 MoonBit 当作已准入的 S1 语言才能完成首版。
+- 需要把未满足 H5b/H5c 条件的 MoonBit 版本当作已准入 S1 才能完成首版。
 - 需要把 17/18 的未知版本 probe 改回已注册号码，或双注册/覆盖 migration。
 - 需要修改 G0 freeze 或 §13.4 才能继续实施。
 - 17 独立安装要求静态依赖 18，或 18 反向依赖形成循环。

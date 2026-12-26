@@ -17,7 +17,7 @@
 
 ## H0 Addendum（2026-12-27）
 
-**H0 口径声明：** H0 合同按更保守的 **S1 = C17 + Rust / MoonBit NO-GO** 冻结。理由：`docs/reviews/v29-h5-moonbit-report.md`（HEAD）仍为 NO-GO，而现有 `D-G5H-01` 行的 `resolved（条件）` 来自 H5b 并行记录（commit `5c2542d3`）；H0 不复用 H5b 结论作为 S1 准入依据，也不关闭 `D-G5H-01`。现有 14 行（含 `D-G5H-01` 及其证据）按指示原样保留，H0 不修改其行文。若用户接受 H5b，按 `D-G5H-10` 的处置只需修订 HC §13、HM `LANG-*` 行与本台账相关条目，不需要重开 H0。
+**H0 口径声明（2026-12-27 更新）：** 用户明确裁决 **MoonBit 作为 harness 语言接入**，S1 语言集为 **C17 + Rust + MoonBit**（MoonBit 条件准入）。证据链：H5 历史 NO-GO（同实例 OOB）→ H5b 修复 allocator 与 `cabi_post_step` 后条件 GO（`docs/reviews/v29-h5b-moonbit-report.md`）→ H5c 落地 `v29/wasm/languages/moonbit/**`，`build.sh` 退出 0、两轮 digest 一致、C1/C2 破坏性校验 fail-closed（`docs/reviews/v29-h5c-moonbit-landing-report.md`）。`D-G5H-01` 记为 resolved（条件），`D-G5H-10` 关闭；H5 报告的 NO-GO 作为历史记录保留，不删除。条件：补丁模板与 `patches/0001-cabi-allocator.patch` 固化在语言目录；MoonBit/上游升级后重跑 M4b/M5/M7。
 
 **本附录范围：** 只登记 H0 已确认的设计差异、证据链冲突与后续关闭条件；不是新发现的机器失败，不是 gate PASS，不制造 evidence；所有新增条目均未运行机器验证。**证据纪律：** 只引用 HC/HA/PLAN 的合同/计划指针与已跟踪报告、提交；不引用未跟踪 scratch 或未提交 H5 改写作为已提交证据。H0 Addendum 表在既有 `ID / 偏差 / 证据 / 处置 / 状态` 基础上增加 `责任阶段` 与 `关闭条件` 两列，以满足 H0-70 的关闭条件要求；既有 14 行保持原表不变。
 
@@ -31,7 +31,7 @@
 | **D-G5H-07** | 主计划与 G8-S 对 17/18/probe 的时间点不同；17 可独立安装，18 依赖 17，probe 随真实注册迁移；共享文件串行。 | `HC §12.1 / HC:800-806`；`HA §10.2 / HA:353-361`；`HA §11.2 / HA:422-435`；`HC §12.4 / HC:878` | 冻结 17→18→19 串行；17 独立、18 显式依赖 17；probe 只在真实注册后迁移；WP1/H1 共享文件串行。 | WP1/H1 | WP1 注册 17、H1 注册 18、两轮 accept、probe 18/19、`g5h` profile；HM `MIG-02`、`MIG-03`、`MIG-10`、`MIG-12`、`MIG-13` 取得合格证据。 | open（WP1/H1） |
 | **D-G5H-08** | `GatewayDispatch` 未显式携带完整 claim token；`settlement_envelope` 只处理 model/tool；G4→V25 通用生产 composition 未证明；不能把现有 Protocol 形状当已接通。 | `HC §3 / HC:110`；`HC §5.3 / HC:185`；`T6:78-86`；`T1:46` | Host 从可信调用上下文绑定原 token；H2 必须证明 writer 接线与原子组合；无完整 token 不结算。 | H2 | H2 composition 证明 token 绑定、无 stale settlement、无复制 permit；HM `AUTH-07`、`AUTH-10` 与 T6 S4 负例取得合格证据。 | open（H2） |
 | **D-G5H-09** | G5 catalog 逻辑 artifact UUID 与主设计 digest 表述不同；HC §5.2 要求 S1 使用实际 catalog UUID，不冒充 SHA-256，不从 UUID 推导 digest。 | `HC §5.2 / HC:166-170`；`HC §6.3 / HC:342`；`G5M:105-122` | 各自保留身份与 digest 域；H2 证明真实 catalog ID、descriptor identity 与 digest 绑定。 | H2 | H2 证明 catalog UUID + descriptor + digest 绑定；HM `DIG-16`、`G5-18` 取得合格证据。 | open（H2） |
-| **D-G5H-10** | H5 报告（HEAD）结论 NO-GO；H5b 报告/台账 `D-G5H-01` 为条件 GO；同一 S1 准入存在两条冲突证据链。 | `docs/reviews/v29-h5-moonbit-report.md`（HEAD，NO-GO）；`docs/reviews/v29-h5b-moonbit-report.md:1-115`；`HL:8`；commit `5c2542d3`；`HC §13.2 / HC:913-919` | H0 按 NO-GO 冻结 S1（C17+Rust）；H5b 条件 GO 为待裁决输入；H0 不关闭 `D-G5H-01`；若用户接受 H5b，只需修订 HC §13、HM `LANG-*` 与 HL 本条，不需要重开 H0。 | 用户/H0 | 用户明确裁决；若接受 H5b，则更新 HC §13 语言集合、HM `LANG-*` 行与 HL `D-G5H-01`/`D-G5H-10`；若维持 NO-GO，则 H5b 记为未准入、S1 不变。 | open（待用户裁决） |
+| **D-G5H-10** | H5 报告（HEAD）结论 NO-GO；H5b 报告/台账 `D-G5H-01` 为条件 GO；同一 S1 准入存在两条冲突证据链。 | `docs/reviews/v29-h5-moonbit-report.md`（历史 NO-GO）；`docs/reviews/v29-h5b-moonbit-report.md:1-115`；`docs/reviews/v29-h5c-moonbit-landing-report.md:1-10`；`HL:8`；commit `5c2542d3`；`HC §13.2 / HC:915` | 2026-12-27 用户裁决：接受 H5b/H5c，**MoonBit 作为 S1 第三语言条件准入**；H0 文档同步修订 HC §13、HA §1.1、HM `LANG-*`；H5 历史 NO-GO 保留为历史记录，不删除、不改写。 | 用户/H0 | 已完成：HC/HA/HM/HL 与主计划统一为 C17+Rust+MoonBit（条件）；后续仅在补丁失效、升级重验失败或同实例 OOB 复现时重新打开。 | resolved（用户裁决 2026-12-27） |
 
 ### 逐条判定
 

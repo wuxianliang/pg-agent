@@ -1,5 +1,7 @@
 # V29 H5 MoonBit T4 报告
 
+> **历史结论说明（2026-12-27 更新）：** 本报告的 NO-GO 是 H5 时点的结论。其后 H5b 修复 allocator 与 `cabi_post_step` 并给出条件 GO，H5c 已把 MoonBit 落地到 `v29/wasm/languages/moonbit/**`；用户已裁决 MoonBit 作为 S1 第三语言接入。本报告保留为历史证据，不删除、不改写其原始结论；现行准入状态见 `docs/reviews/v29-h5b-moonbit-report.md`、`docs/reviews/v29-h5c-moonbit-landing-report.md` 与 `docs/reviews/v29-g5h-deviation-ledger.md`（D-G5H-01/D-G5H-10）。
+
 **日期：** 2026-12-27  
 **范围：** 仅 T4；T1/T2/T3 未重跑  
 **总体结论：** **NO-GO**  

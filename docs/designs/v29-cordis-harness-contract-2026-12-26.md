@@ -8,10 +8,11 @@
 | 计划基线 | `da64d629c78c8dda5c31a82f06eca342e10b44c4`；见 `docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:5` |
 | 编写时只读观察 | 工作区 `HEAD` 为 `5c2542d3eec2314b4a1a1c8e4ea28727309e6ffe`（H0 计划基线之后的独立提交）；本文件不把该后续提交当作 H0 证据、S1 准入依据或合同状态依据 |
 | 文档状态 | `DOCUMENTED`（章节级 FROZEN/DOCUMENTED/INCOMPLETE 见文末“本文件状态”） |
+| 2026-12-27 裁决 | MoonBit 作为 S1 第三语言条件接入（H5b GO + H5c 落地）；见 §13.2 |
 | 上位计划 | `docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md` |
 | 联合接口 | `docs/designs/v29-g5h-g8s-interface-addendum-2026-12-27.md`（HA；本文件只引用，不重复其完整 producer/cursor/terminal 规范） |
 | 写域 | 本文件只新增 HC；不修改 HA、HM、HL、G0 工件、`v29/**`、README、migration、manifest 或语言目录 |
-| 语言准入 | S1 = C17 + Rust；MoonBit 当前 NO-GO；S3 仅在 H4 获准后启用；S2/S4 未启用 |
+| 语言准入 | S1 = C17 + Rust + MoonBit（MoonBit 条件准入，H5b/H5c）；S3 仅在 H4 获准后启用；S2/S4 未启用 |
 | 证据标记 | `[直接观察]` / `[推断]` / `[设计裁决]` / `[待验证]` |
 
 > 本文是 H0 的合同文档，不是 H0 完成证据，不是 H0 `DOCUMENTATION FROZEN` 的证明，不是 gate PASS，不是 G0 freeze，不是 production activation，不是 owner signoff。本文没有运行数据库、gate、测试、provider 或网络；没有创建 activation/signoff；没有 commit、push 或 stage。文中的机器状态一律为 `PENDING`；不得将合同文本当作已执行证据。
@@ -24,7 +25,7 @@
 
 [设计裁决] 适用范围：冻结 `v29-harness-envelope-v1` 协议、七事件 attempt 状态机、append/replay/conflict/stale 语义、episode snapshot 逻辑合同、closed-op inverse/teardown、migration 18 范围与 profile 闭包、S1–S4 语言准入、G8-S 接口引用、正负例索引及后续写域登记。消费者为 H1、H2、H3、H4、G8-S WP0、HM 与 HL。S1 的实际执行路径是 PostgreSQL 后端内的 G5 pure-step；S3 是 V25 one-shot process；两者共享业务 kind、关联、replay、结果和取消语义，但不共享事务模型、wire 格式或资源保证。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2499-2527`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1023-1046`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2225-2245`。
 
-[设计裁决] 非目标：不实现 Harness runtime、codec、gateway、attempt coordinator、SQL、migration、manifest、测试、WIT 或 guest fixture；不新增第二套执行/事件/结算/debt/allocator/offset 权威；不修改 G5 world、native SQL、trust chain、receipt、budget、G6 语言矩阵或 G7 host import；不创建 stream 表、episode snapshot 表、attempt 权威表或关联表；不直接写 `run_stream_entries`；不修改 G0 freeze 工件或主设计 §13.4；不把 §16 的路径登记解释为已获准；不将 MoonBit 纳入 S1；不启用 S2/S4，不宣称 S3 已完成，不宣称 production、activation、signoff 或任何 machine PASS；不在 H0 中运行数据库、gate、测试、provider 或网络；不 commit/push/stage。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:36-55`。
+[设计裁决] 非目标：不实现 Harness runtime、codec、gateway、attempt coordinator、SQL、migration、manifest、测试、WIT 或 guest fixture；不新增第二套执行/事件/结算/debt/allocator/offset 权威；不修改 G5 world、native SQL、trust chain、receipt、budget、G6 语言矩阵或 G7 host import；不创建 stream 表、episode snapshot 表、attempt 权威表或关联表；不直接写 `run_stream_entries`；不修改 G0 freeze 工件或主设计 §13.4；不把 §16 的路径登记解释为已获准；不把 MoonBit 的无条件准入写成已完成；不启用 S2/S4，不宣称 S3 已完成，不宣称 production、activation、signoff 或任何 machine PASS；不在 H0 中运行数据库、gate、测试、provider 或网络；不 commit/push/stage。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:36-55`。
 
 [设计裁决] 权威优先级：已冻结且已发布的 G0/G1–G5 合同、SQL、manifest、receipt 与历史 gate 证据保持原权威，HC 不追溯修改；HC 冻结 Harness v1 新增语义，HA 冻结 G5H/G8-S 联合接口，两者冲突由 H0-50 收敛；HM/HL 只做追踪与偏差台账，不是规范来源；主设计 §13.4 与 G0 freeze 仍是写域权威；任何需要修改既有冻结合同、SQL、manifest 或写域的规则必须停止并进入逐路径裁决。依据：`docs/designs/v29-multilang-cordis-agent-2026-12-09.md:1106-1118`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2637-2711`。
 
@@ -885,7 +886,7 @@ Cordis claim / prepared commit
 
 | 等级 | 执行形态 | 首版语言 | 必须证明 | 后续写域与证据 |
 |---|---|---|---|---|
-| S1 | 小 wasm in-backend | C17、Rust | zero-import、同步、G5 全限额、fresh Store/Instance、两轮 clean build、Wasmtime 44、真实 G5、同一 Harness 正负例与 crash 语义 | H2/H3 runtime 与独立测试；guest 工件路径需单独获批；build/receipt/vector/crash evidence |
+| S1 | 小 wasm in-backend | C17、Rust、MoonBit（条件） | zero-import、同步、G5 全限额、fresh Store/Instance、两轮 clean build、Wasmtime 44、真实 G5、同一 Harness 正负例与 crash 语义 | H2/H3 runtime 与独立测试；guest 工件路径需单独获批；build/receipt/vector/crash evidence |
 | S2 | 大 wasm in-backend | 无 | 新 resource class、内存、冷启动、超时、恢复、权限、成本边界 | 单独设计与准入 gate；不改 S1 ceiling |
 | S3 | V25 one-shot process | Python 或 Node 作为 H4 单一候选；JS/TS、Erlang 后续逐个准入 | 身份、exact wire、可信启动、timeout、cancel、crash、unknown/reconcile、cleanup、零自动重试 | `harness_process.py`、process gate、真实 native owner evidence |
 | S4 | 外部认证 Host | 例如 Erlang/OTP + erlang_wasm | 认证、授权、身份来源、幂等、断连恢复、历史读取隔离 | 单独项目、独立威胁模型与端口合同 |
@@ -912,9 +913,9 @@ Cordis claim / prepared commit
 
 ### 13.2 MoonBit 处置
 
-[设计裁决] S1 当前仅 C17 + Rust；MoonBit 不属于 G5H S1。`D-G5H-01` 保持 open。H5b 是独立重新准入实验，不能以历史 fresh-instance 成功替代同实例安全证明；H5b 不自动修改 H0 语言集合，不关闭 `D-G5H-01`。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2266-2300`。
+[设计裁决] 2026-12-27 用户裁决：**S1 = C17 + Rust + MoonBit**，MoonBit 为**条件准入**的第三门语言。依据：H5 历史 NO-GO（同实例 OOB）→ H5b 修复 allocator 与 `cabi_post_step` 后条件 GO（`docs/reviews/v29-h5b-moonbit-report.md`）→ H5c 落地 `v29/wasm/languages/moonbit/**`，`build.sh` 退出 0、两轮 digest 一致、C1/C2 破坏性校验均 fail-closed（`docs/reviews/v29-h5c-moonbit-landing-report.md`）。条件：补丁模板与 `patches/0001-cabi-allocator.patch` 必须随语言目录固化；MoonBit 或上游升级后必须重跑 M4b/M5/M7；无条件 fresh-instance 成功不得替代同实例证明。`D-G5H-01` 按用户裁决记为 resolved（条件），`D-G5H-10` 关闭。
 
-[直接观察] H5 报告（HEAD）结论为 NO-GO；H5b 报告与 `D-G5H-01` 记录为条件 GO，二者证据链冲突已登记为 `D-G5H-10`，待用户裁决。必须保留：H5 M4 的失败位置与性质；M1/M2/M3/M5/M6/M7/M8 的历史结果与总体 NO-GO 的区别；未证明 post-return、realloc、buffer 生命周期中具体哪一项是根因；不修改 H5 既有 evidence；不自动落地 `v29/wasm/languages/moonbit/**`；不通过 JS 后端或提高限额绕过失败。依据：`docs/reviews/v29-h5-moonbit-report.md:3-11`、`docs/reviews/v29-h5-moonbit-report.md:42-51`、`docs/reviews/v29-h5-moonbit-report.md:285-289`。`D-G5H-01` 的 HL 状态由 H0-70 按本约束登记。
+[直接观察] H5 报告（HEAD）结论为 NO-GO，作为历史记录保留；H5b 修复 allocator 与 `cabi_post_step` 后条件 GO（`D-G5H-01`），H5c 已落地语言目录；2026-12-27 用户裁决接受该证据链，`D-G5H-10` 关闭。必须保留：H5 M4 的失败位置与性质；M1/M2/M3/M5/M6/M7/M8 的历史结果与总体 NO-GO 的区别；不修改 H5 既有 evidence；不通过 JS 后端或提高限额绕过失败；MoonBit 或上游升级后必须重跑 M4b/M5/M7。依据：`docs/reviews/v29-h5-moonbit-report.md:3-11`、`docs/reviews/v29-h5b-moonbit-report.md:1-115`、`docs/reviews/v29-h5c-moonbit-landing-report.md:1-10`、`docs/reviews/v29-g5h-deviation-ledger.md:20,34`。
 
 [设计裁决] 重新准入的最低条件：1) 独立 lane 复现并定位问题；2) 修复 canonical ABI 内存回收/复用；3) 重跑 H5 M4、M5、M7；4) 满足 H5b 追加的 repeat、clean build 和跨语言一致性要求；5) 在独立报告中形成重新准入建议；6) 经独立裁决后再修改 HC 语言集合与 HL 状态。若使用 1 MiB 原始输入进行同实例 memory stress，必须将其与可通过 G5 外层 envelope 和 output cap 的正式向量分开；诊断用超输出 case 不能充当 S1 端到端成功证据。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2272-2300`。
 
@@ -924,7 +925,7 @@ Cordis claim / prepared commit
 
 [设计裁决] 证据责任：H1 负责 migration 18、profile、guard、allocator、validator、attempt gate、legacy 注入拒绝；H2 负责 C17/Rust 双语言 codec、真实 G5、业务 settlement、ENV 系列、crash 语义；H3 负责四 kind 完整验证、snapshot CAS、observe、inverse/teardown、debt/barrier；H4 负责 S3 process profile、真实 V25 owner、timeout/cancel/crash/unknown/reconcile、零自动重试；G8-S WP0/WP1/WP2 负责联合接口、migration 17、stream append/terminal/cursor/retention；H0 文档只负责合同与追踪，不运行机器验证。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:3240-3383`。
 
-[设计裁决] 不得声称 G5H 是 gate PASS，不得声称多语言 harness 已实现或等价；不得声称 MoonBit 已进入 S1，不得声称 H5b 已关闭 `D-G5H-01`；不得声称 G6/G7 完成，不得声称 production activation 已启用，不得声称 S2/S4 可用；不得声称 G5 receipt 能证明幂等、Cordis 结算或跨语言归因。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2225-2300`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:3424-3432`。
+[设计裁决] 不得声称 G5H 是 gate PASS，不得声称多语言 harness 已实现或等价；不得声称 MoonBit 已无条件准入或已完成 H2/H3 机器验证；不得声称 G6/G7 完成，不得声称 production activation 已启用，不得声称 S2/S4 可用；不得声称 G5 receipt 能证明幂等、Cordis 结算或跨语言归因。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2225-2300`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:3424-3432`。
 
 ## 14. 与 G8-S 的接口引用与版本治理
 
@@ -1101,7 +1102,7 @@ Cordis claim / prepared commit
 
 [设计裁决] H0 必须停止完整冻结声明的情况：基线与已提供证据无法对应且无法说明偏移来源；四份文档之外出现必须修改的文件才能完成当前文档任务；HC 与 HA 对 event、terminal 或 allocator 产生互斥定义；同一字段仍有两个不同权威来源；同一个错误既被映射为 `known_not_sent` 又被映射为普通 failure；事件合法转移图无法覆盖某个必须支持的 operation；需要使用无法验证的伪造 claim、principal、step ID 或 producer；G8-S WP0 未能明确 retention class、validator 归属或必要的内部 append 接口；仍有关键负例没有后续 owner 或验证路径；需要修改 G0 freeze 才能继续当前实际写入；发生与 H5b 并行修改同一 ledger 的不可安全合并冲突。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2676-2694`。
 
-[设计裁决] 后续实施必须停止的情况：需要编辑任何已发布的 frozen SQL 或 manifest；17/18 已被其他工作流占用；无法通过同一 run 锁证明 seal 与 append 串行化；需要第二套 event/offset/receipt authority；无法保证普通 event 与 entry 的原子提交；无法证明重复授权只产生一次新执行；新增 validator 使 legacy 调用者可以注入 Harness event；无法建立可信的 claim、pin、artifact 和 receipt 联合身份；S1 正常实现要求放宽 G5 上限或开放 host import；外部执行要求持有打开的 PG 事务；需要自动重发 `send_uncertain`；H3 snapshot CAS 或 inverse 后置条件无法与 writer 原子组合；需要把 MoonBit 当作已准入的 S1 语言才能完成首版。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2696-2711`。
+[设计裁决] 后续实施必须停止的情况：需要编辑任何已发布的 frozen SQL 或 manifest；17/18 已被其他工作流占用；无法通过同一 run 锁证明 seal 与 append 串行化；需要第二套 event/offset/receipt authority；无法保证普通 event 与 entry 的原子提交；无法证明重复授权只产生一次新执行；新增 validator 使 legacy 调用者可以注入 Harness event；无法建立可信的 claim、pin、artifact 和 receipt 联合身份；S1 正常实现要求放宽 G5 上限或开放 host import；外部执行要求持有打开的 PG 事务；需要自动重发 `send_uncertain`；H3 snapshot CAS 或 inverse 后置条件无法与 writer 原子组合；需要把未满足 H5b/H5c 条件的 MoonBit 版本当作已准入 S1 才能完成首版。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2696-2711`。
 
 [设计裁决] §16 的路径登记不等于主设计 §13.4 的 Create/Modify 授权，也不等于 G0 freeze 调整。任何未来生产写入仍需按主设计 §13.4 逐路径登记和裁决；H1/H2/H3/H4 不得以本文件为据直接修改共享文件、G5 native、G8-S 已发布 SQL 或 episode/inverse 扩展 schema。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2627-2629`、`docs/designs/v29-multilang-cordis-agent-2026-12-09.md:1106-1118`。
 
@@ -1123,7 +1124,7 @@ Cordis claim / prepared commit
 | §10 Episode snapshot/CAS/observe | FROZEN | 逻辑状态、CAS、observe 边界已定界；既有持久化承载由 H3 验证（不改变逻辑合同） |
 | §11 Inverse/teardown/pin/debt/barrier | FROZEN | closed-op 首版范围、顺序、pin、debt 与六阶段 barrier 已定界 |
 | §12 Migration 18/profile/guard | FROZEN | 18 范围、17→18→19、profile 闭包、validator/writer/guard 已定界；机器证据 PENDING |
-| §13 S1–S4 准入与 MoonBit | FROZEN | S1=C17+Rust、MoonBit NO-GO、S3/S4 边界已定界；S3/S4 证据 PENDING |
+| §13 S1–S4 准入与 MoonBit | FROZEN | S1=C17+Rust+MoonBit（MoonBit 条件准入）；S3/S4 边界已定界，证据 PENDING |
 | §14 G8-S 接口引用与版本治理 | INCOMPLETE | 规范引用边界已写明，但 HA 的 retention class、mixed writer 锁图、validator/ACL/legacy 注入、terminal trigger/barrier 原子性、17/18 实际注册、联合 profile 跨阶段向量与 HC/HA 最终校对仍未闭合；见 HA 文末 INCOMPLETE 项 |
 | §15 正负例索引与责任 | FROZEN | ENV-01–ENV-30、行族、T1/T6 追踪与 owner 已定界；全部机器状态 PENDING |
 | §16 Future write-boundary appendix 与 STOP | DOCUMENTED | 只登记后续 Create/Modify 路径与 STOP 条件，不构成 §13.4 授权、G0 freeze 调整或实施许可 |
