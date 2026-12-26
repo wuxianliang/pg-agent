@@ -147,7 +147,7 @@ def check_static() -> None:
     check(manifest["step_bytes"] == len(registry.steps[17].buffer.encode("utf-8")), "stream manifest byte count")
     check(manifest["owner"] == "v29_cordis_executor", "stream manifest owner")
     check(manifest["search_path"] == "pg_catalog,v29_cordis,pg_temp", "stream manifest search_path")
-    check(len(manifest["functions"]) == 3, "stream manifest declares three functions")
+    check(len(manifest["functions"]) == 4, "stream manifest declares four functions")
     check(len(manifest["tables"]) == 6, "stream manifest declares six tables")
     check(len(manifest["stream_event_kinds"]) == 6, "stream manifest declares six stream kinds")
     check(manifest["marker"]["event_kind"] == "run_stream_closed", "stream marker event kind")
@@ -193,6 +193,58 @@ def check_static() -> None:
                 "test-only#functionless",
             )
         ),
+    )
+
+    def _guard_rejects_advisory_mutation(label: str, buffer: str, token: str) -> None:
+        digest = migrations._sha256_text(buffer)
+        patched_manifest = dict(manifest)
+        patched_manifest["step_sha256"] = digest
+        patched_manifest["step_bytes"] = len(buffer.encode("utf-8"))
+        original_loader = migrations._load_stream_guarded_manifest
+        original_pin = migrations.G8S_STREAM_GUARDED_STEP_SHA256
+        try:
+            migrations._load_stream_guarded_manifest = lambda: patched_manifest
+            migrations.G8S_STREAM_GUARDED_STEP_SHA256 = digest
+            try:
+                migrations._validate_stream_guarded_step(
+                    dataclasses.replace(step, buffer=buffer, digest=digest)
+                )
+            except migrations.MigrationApplyError as exc:
+                check(exc.reason == "guard_artifact_invalid", f"{label}: reason {exc.reason}")
+                check(token in str(exc), f"{label}: token {token!r} missing from {exc}")
+            else:
+                raise AssertionError(label + " was accepted")
+        finally:
+            migrations._load_stream_guarded_manifest = original_loader
+            migrations.G8S_STREAM_GUARDED_STEP_SHA256 = original_pin
+
+    advisory_line = "  PERFORM pg_advisory_xact_lock(24,1);\n"
+    check(step.buffer.count(advisory_line) == 1, "stream append advisory line is unique")
+    doubled = step.buffer.replace(advisory_line, advisory_line + advisory_line, 1)
+    _guard_rejects_advisory_mutation(
+        "stream guard rejects a second advisory lock", doubled, "advisory"
+    )
+    without_advisory = step.buffer.replace(advisory_line, "", 1)
+    append_start = step.buffer.index("CREATE FUNCTION v29_cordis.run_stream_append")
+    append_part = without_advisory[append_start:]
+    absolute_after_lock = append_start + append_part.index("FOR UPDATE;") + len("FOR UPDATE;") + 1
+    moved_after_lock = (
+        without_advisory[:absolute_after_lock] + advisory_line + without_advisory[absolute_after_lock:]
+    )
+    _guard_rejects_advisory_mutation(
+        "stream guard rejects advisory after a row lock", moved_after_lock, "after a row lock"
+    )
+    seal_revoke = "REVOKE ALL ON FUNCTION v29_cordis.seal_run_stream(uuid) FROM PUBLIC;"
+    seal_end = without_advisory.rindex("END $$;", 0, without_advisory.index(seal_revoke))
+    in_seal = without_advisory[:seal_end] + advisory_line + without_advisory[seal_end:]
+    _guard_rejects_advisory_mutation(
+        "stream guard rejects advisory outside append",
+        in_seal,
+        "only inside run_stream_append",
+    )
+    wrong_key = step.buffer.replace("pg_advisory_xact_lock(24,1)", "pg_advisory_xact_lock(24,2)", 1)
+    _guard_rejects_advisory_mutation(
+        "stream guard rejects a different advisory key", wrong_key, "advisory lock key"
     )
 
     with contextlib.redirect_stderr(io.StringIO()) as stderr_buffer:
@@ -296,10 +348,13 @@ def _assert_acl(cursor) -> None:
         (list(functions),),
     )
     rows = cursor.fetchall()
-    check(len(rows) == 3, "stream function ACL rows count")
+    check(len(rows) == 4, "stream function ACL rows count")
     for name, owner, security_definer, config, source, runtime_execute, loader_execute, public_rows in rows:
         check(owner == "v29_cordis_executor", f"{name} owner is the cordis executor")
-        check(bool(security_definer) == (name == "seal_run_stream"), f"{name} security definer flag")
+        check(
+            bool(security_definer) == (name in {"seal_run_stream", "run_stream_append"}),
+            f"{name} security definer flag",
+        )
         config_text = " ".join(config or ())
         check(
             all(part in config_text for part in ("pg_catalog", "v29_cordis", "pg_temp")),

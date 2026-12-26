@@ -5738,7 +5738,7 @@ G8S_STREAM_GUARDED_STEP_NAME = "0017_cordis_durable_run_streams"
 G8S_STREAM_GUARDED_OWNER = "v29_cordis_executor"
 G8S_STREAM_GUARDED_DEPENDS_ON = (7, 9, 13)
 G8S_STREAM_GUARDED_SEARCH_PATH = "pg_catalog,v29_cordis,pg_temp"
-G8S_STREAM_GUARDED_STEP_SHA256 = "bffb4a09a9444516c74de539fd28cb4446e4690bf3f7ab3de43e9e39da6a1da2"
+G8S_STREAM_GUARDED_STEP_SHA256 = "af4bb55313e297f7c8eb4453624191d8cd6bb5ce0fbadb53db42670c57174d45"
 _G8S_STREAM_MANIFEST_KEYS = frozenset({
     "schema", "version", "step_name", "depends_on", "step_sha256", "step_bytes",
     "owner", "search_path", "functions", "tables", "acl", "table_grants",
@@ -5783,6 +5783,16 @@ _G8S_STREAM_EXPECTED_FUNCTIONS = (
         "security_definer": True,
         "search_path": G8S_STREAM_GUARDED_SEARCH_PATH,
     },
+    {
+        "name": "v29_cordis.run_stream_append",
+        "signature": "run_stream_append(bytea)",
+        "create": "create",
+        "returns": "bytea",
+        "language": "plpgsql",
+        "volatility": "volatile",
+        "security_definer": True,
+        "search_path": G8S_STREAM_GUARDED_SEARCH_PATH,
+    },
 )
 _G8S_STREAM_EXPECTED_TABLES = (
     "v29_cordis.run_stream_event_kinds",
@@ -5808,6 +5818,12 @@ _G8S_STREAM_EXPECTED_ACL = (
     {
         "name": "v29_cordis.seal_run_stream",
         "signature": "seal_run_stream(uuid)",
+        "revoke_public": True,
+        "execute_grantees": [],
+    },
+    {
+        "name": "v29_cordis.run_stream_append",
+        "signature": "run_stream_append(bytea)",
         "revoke_public": True,
         "execute_grantees": [],
     },
@@ -6067,8 +6083,6 @@ def _validate_stream_guarded_step(step: ExecutableStep) -> None:
     if len(step.buffer.encode("utf-8")) != manifest["step_bytes"]:
         raise MigrationApplyError("guard_artifact_invalid", "guarded stream step byte count differs from the manifest")
     normalized_buffer = _normalize_sql(step.buffer)
-    if re.search(r"\bpg_advisory\b", normalized_buffer, re.IGNORECASE):
-        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step must not take an advisory lock after a run lock")
     if re.search(r"\bCREATE\s+(?:OR\s+REPLACE\s+)?TRIGGER\b", normalized_buffer, re.IGNORECASE):
         raise MigrationApplyError("guard_artifact_invalid", "guarded stream step must not attach a terminal trigger")
     if re.search(r"\bINSERT\s+INTO\s+v29_migrations\.schema_migrations\b", normalized_buffer, re.IGNORECASE):
@@ -6184,6 +6198,42 @@ def _validate_stream_guarded_step(step: ExecutableStep) -> None:
             continue
         else:
             raise MigrationApplyError("guard_artifact_invalid", "guarded stream step contains an unexpected statement")
+
+    append_key = _g8s_stream_function_key("v29_cordis.run_stream_append", ("bytea",))
+    append_function = observed_functions.get(append_key)
+    if append_function is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step is missing the run_stream_append seam")
+    advisory_tokens = re.findall(r"\bpg_advisory\w*", _strip_sql_comments(normalized_buffer), re.IGNORECASE)
+    append_body = _strip_sql_comments(append_function["prosrc"])
+    append_advisories = re.findall(r"\bpg_advisory\w*", append_body, re.IGNORECASE)
+    if len(advisory_tokens) != 1 or len(append_advisories) != 1:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            "guarded stream step may take exactly one advisory lock and only inside run_stream_append",
+        )
+    if append_advisories[0].lower() != "pg_advisory_xact_lock":
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step advisory lock kind is unsupported")
+    advisory_match = re.search(
+        r"\bpg_advisory_xact_lock\s*\(\s*24\s*,\s*1\s*\)", append_body, re.IGNORECASE
+    )
+    if advisory_match is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step advisory lock key is unsupported")
+    first_lock_position: int | None = None
+    for lock_pattern in (
+        r"\bFOR\s+NO\s+KEY\s+UPDATE\b",
+        r"\bFOR\s+UPDATE\b",
+        r"\bFOR\s+KEY\s+SHARE\b",
+        r"\bFOR\s+SHARE\b",
+        r"\bUPDATE\s+v29_cordis\.",
+    ):
+        lock_match = re.search(lock_pattern, append_body, re.IGNORECASE)
+        if lock_match is not None and (first_lock_position is None or lock_match.start() < first_lock_position):
+            first_lock_position = lock_match.start()
+    if first_lock_position is not None and advisory_match.start() > first_lock_position:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            "guarded stream step takes its advisory lock after a row lock",
+        )
 
     if set(observed_functions) != set(expected_functions):
         raise MigrationApplyError("guard_artifact_invalid", "guarded stream function set differs from the manifest")
@@ -8483,6 +8533,7 @@ def _assert_stream_contract_loaded(connection) -> None:
             "v29_cordis.run_stream_closed_payload_valid(jsonb)",
             "v29_cordis.run_stream_is_sealed(uuid)",
             "v29_cordis.seal_run_stream(uuid)",
+            "v29_cordis.run_stream_append(bytea)",
         ):
             cursor.execute("SELECT to_regprocedure(%s)", (function,))
             if cursor.fetchone()[0] is None:

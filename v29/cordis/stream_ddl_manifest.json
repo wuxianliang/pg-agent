@@ -7,8 +7,8 @@
     9,
     13
   ],
-  "step_sha256": "bffb4a09a9444516c74de539fd28cb4446e4690bf3f7ab3de43e9e39da6a1da2",
-  "step_bytes": 13668,
+  "step_sha256": "af4bb55313e297f7c8eb4453624191d8cd6bb5ce0fbadb53db42670c57174d45",
+  "step_bytes": 23162,
   "owner": "v29_cordis_executor",
   "search_path": "pg_catalog,v29_cordis,pg_temp",
   "functions": [
@@ -41,6 +41,16 @@
       "volatility": "volatile",
       "security_definer": true,
       "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.run_stream_append",
+      "signature": "run_stream_append(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
     }
   ],
   "tables": [
@@ -67,6 +77,12 @@
     {
       "name": "v29_cordis.seal_run_stream",
       "signature": "seal_run_stream(uuid)",
+      "revoke_public": true,
+      "execute_grantees": []
+    },
+    {
+      "name": "v29_cordis.run_stream_append",
+      "signature": "run_stream_append(bytea)",
       "revoke_public": true,
       "execute_grantees": []
     }
