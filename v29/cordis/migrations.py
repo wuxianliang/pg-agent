@@ -63,6 +63,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 9, 13),
     ),
+    # G5H H1-01: additive Harness event business schema.  Version 18 depends on
+    # the frozen Cordis kernel (7), V25 settlement projection (12), G4R
+    # readiness/debt (13), G5 association reads (16), and the G8-S stream
+    # contract (17).  It does not implement the narrow append writer.
+    MigrationStep(
+        version=18,
+        step_name="0018_cordis_harness_attempts",
+        schema_filename="schema_v4_harness.sql",
+        domain="cordis",
+        depends_on=(7, 12, 13, 16, 17),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

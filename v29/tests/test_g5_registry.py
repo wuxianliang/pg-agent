@@ -2,7 +2,7 @@
 """V29 G5 registry closeout: versions 14 and 15, the g5 profile, and two clean accepts.
 
 Version 13 stays the G4R runtime successor. Version 6 stays the deferred hole.
-The current unknown-version probe is 18 after G8-S registers version 17.
+The current unknown-version probe is 19 after G5H registers version 18.
 Historical admission closeout evidence stopped at version 14 and is left in
 place. These accepts land under the executor scratch.
 """
@@ -76,8 +76,11 @@ def check_catalog_and_profiles() -> None:
     check(17 in migrations.MIGRATION_CATALOG, "version 17 is registered")
     check(migrations.MIGRATION_CATALOG[17].step_name == "0017_cordis_durable_run_streams", "version 17 step name")
     check(migrations.MIGRATION_CATALOG[17].depends_on == (7, 9, 13), "version 17 depends on 7, 9 and 13")
-    check(18 not in migrations.MIGRATION_CATALOG, "probe 18 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 18, "unknown probe is max(catalog)+1")
+    check(18 in migrations.MIGRATION_CATALOG, "version 18 is registered")
+    check(migrations.MIGRATION_CATALOG[18].step_name == "0018_cordis_harness_attempts", "version 18 step name")
+    check(migrations.MIGRATION_CATALOG[18].depends_on == (7, 12, 13, 16, 17), "version 18 depends on 7, 12, 13, 16 and 17")
+    check(19 not in migrations.MIGRATION_CATALOG, "probe 19 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 19, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
@@ -91,6 +94,12 @@ def check_catalog_and_profiles() -> None:
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g8s"] == expected_g8s, "g8s required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"] == frozenset(expected_g8s), "g8s allowed profile exact")
     check(17 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 17")
+    expected_g5h = expected_g8s + (18,)
+    check(migrations.G5H_REQUIRED_VERSIONS == expected_g5h, "g5h required versions are g8s plus 18")
+    check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5h"] == expected_g5h, "g5h required profile exact")
+    check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"] == frozenset(expected_g5h), "g5h allowed profile exact")
+    check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 18")
+    check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow version 18")
     check(migrations.G4R_REQUIRED_VERSIONS == expected[:-3], "g4r required versions stay through 13")
     check(14 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 14")
     check(15 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 15")
@@ -108,6 +117,12 @@ def check_catalog_and_profiles() -> None:
     g4r = migrations._load_step_registry(profile="g4r")
     check(tuple(sorted(g4r.steps)) == migrations.G4R_REQUIRED_VERSIONS, "g4r profile chain is unchanged")
     check(14 not in g4r.steps and 15 not in g4r.steps, "g4r profile does not load versions 14 or 15")
+
+    g5h = migrations._load_step_registry(profile="g5h")
+    check(tuple(sorted(g5h.steps)) == expected_g5h, "g5h profile loads exactly 1-5 and 7-18")
+    check(18 in g5h.steps, "g5h profile loads harness version 18")
+    check(g5h.declarations[18].domain == "cordis", "loaded version 18 stays in the cordis domain")
+    check(g5h.declarations[18].depends_on == (7, 12, 13, 16, 17), "loaded version 18 depends_on")
 
     migrations._check_profile_registration("g5", set(expected))
     check(True, "g5 registration accepts the complete chain")

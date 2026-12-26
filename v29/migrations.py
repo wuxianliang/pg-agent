@@ -144,6 +144,7 @@ G4R_GUARDED_READY_MANIFEST_PATH = PACKAGE_ROOT / "runtime" / "guarded_ready_mani
 G4R_GUARDED_STEP_SHA256 = "0e967bf28170900d699f3af3c6c08a452964fd54ad60ae906f3f9e720812e3e7"
 G5_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "ddl_manifest.json"
 G8S_STREAM_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "stream_ddl_manifest.json"
+G5H_HARNESS_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "harness_ddl_manifest.json"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
 # PostgreSQL refuses a Unix socket path longer than 103 bytes.  A checkout under a
 # RepoPrompt worktree easily exceeds that, so sockets live in a short, per-run
@@ -187,6 +188,10 @@ MIGRATION_CATALOG_ENTRIES = (
     # the G4 runtime authority (9), and the G4R readiness/debt step (13); it is
     # independent of the future migration 18.
     MigrationCatalogEntry(17, "0017_cordis_durable_run_streams", "cordis", "registrar_file", ("schema_v3_streams.sql",), (7, 9, 13), True, False, False),
+    # G5H H1-01 Harness event business schema.  Version 18 depends on the frozen
+    # Cordis kernel (7), the V25 settlement projection (12), the G4R readiness/debt
+    # step (13), the G5 association reads (16), and the G8-S stream contract (17).
+    MigrationCatalogEntry(18, "0018_cordis_harness_attempts", "cordis", "registrar_file", ("schema_v4_harness.sql",), (7, 12, 13, 16, 17), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -219,6 +224,9 @@ G5_REQUIRED_VERSIONS = tuple(sorted(set(G5_EXECUTOR_REQUIRED_VERSIONS) | {16}))
 # G8-S adds the additive durable run stream contract on top of the complete G5
 # chain.  Legacy profiles (g1..g5) keep their exact version sets.
 G8S_REQUIRED_VERSIONS = tuple(sorted(set(G5_REQUIRED_VERSIONS) | {17}))
+# G5H adds the Harness event business schema on top of the complete G8-S chain.
+# Legacy profiles (g1..g5) and g8s keep their exact version sets.
+G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -230,6 +238,7 @@ REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g4r": G4R_REQUIRED_VERSIONS,
     "g5": G5_REQUIRED_VERSIONS,
     "g8s": G8S_REQUIRED_VERSIONS,
+    "g5h": G5H_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
@@ -241,6 +250,7 @@ REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g4r": frozenset(G4R_REQUIRED_VERSIONS),
     "g5": frozenset(G5_REQUIRED_VERSIONS),
     "g8s": frozenset(G8S_REQUIRED_VERSIONS),
+    "g5h": frozenset(G5H_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -887,13 +897,22 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         if missing:
             raise MigrationConfigurationError(f"G8S profile requires versions {sorted(required)}; missing {missing}")
         return
+    if profile == "g5h":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        required = {7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18}
+        missing = sorted(required - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G5H profile requires versions {sorted(required)}; missing {missing}")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s"}:
+    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -1768,6 +1787,13 @@ def _g4r_excluded_object_functions(version: int) -> frozenset[str]:
     return frozenset()
 
 
+def _harness_excluded_object_functions(version: int) -> frozenset[str]:
+    """Replaced validator already owned by step 7 that step 18 must not probe."""
+    if version == 18:
+        return G5H_HARNESS_REPLACEMENT_FUNCTIONS
+    return frozenset()
+
+
 def _object_names(step: ExecutableStep, exclude_functions: frozenset[str] = frozenset()) -> dict[str, tuple[str, ...]]:
     schemas: list[str] = []
     roles: list[str] = []
@@ -2028,18 +2054,30 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
         if version in registry.steps:
             missing = _required_objects_missing(
                 cursor,
-                _object_names(registry.steps[version], _declared_stub_names() | _g4r_excluded_object_functions(version)),
+                _object_names(
+                    registry.steps[version],
+                    _declared_stub_names()
+                    | _g4r_excluded_object_functions(version)
+                    | _harness_excluded_object_functions(version),
+                ),
                 loose_function_signature=version > 5,
             )
             if missing:
                 raise MigrationApplyError("object_missing", f"marked version {version} lacks required objects {missing[:3]}")
             if version == 13:
                 _validate_g4r_marked_catalog(cursor, registry.steps[version])
+            if version == 18:
+                _validate_harness_marked_catalog(cursor, registry.steps[version])
     for version in sorted(registry.steps):
         if version not in marked:
             if _objects_present(
                 cursor,
-                _object_names(registry.steps[version], _declared_stub_names() | _g4r_excluded_object_functions(version)),
+                _object_names(
+                    registry.steps[version],
+                    _declared_stub_names()
+                    | _g4r_excluded_object_functions(version)
+                    | _harness_excluded_object_functions(version),
+                ),
                 loose_function_signature=version > 5,
             ):
                 raise MigrationApplyError("object_without_marker", f"objects for unmarked version {version} are already present")
@@ -2061,6 +2099,11 @@ def _validate_cross_schema_dependency(cursor, version: int) -> None:
             if not cursor.fetchone()[0]:
                 raise MigrationApplyError("missing_dependency", f"step {version} requires role {role_name}")
     if version == 17:
+        for role_name in ("v29_cordis_executor", "v29_runtime", "v29_readonly"):
+            cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
+            if not cursor.fetchone()[0]:
+                raise MigrationApplyError("missing_dependency", f"step {version} requires role {role_name}")
+    if version == 18:
         for role_name in ("v29_cordis_executor", "v29_runtime", "v29_readonly"):
             cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
             if not cursor.fetchone()[0]:
@@ -2146,6 +2189,10 @@ def _apply_one_step(
                     # Step 17 is guarded unconditionally. Even a variant with every
                     # function removed must not fall into the non-function exemption.
                     _validate_stream_guarded_step(step)
+                elif step.version == 18:
+                    # Step 18 is guarded unconditionally. Even a variant with every
+                    # function removed must not fall into the non-function exemption.
+                    _validate_harness_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -2157,9 +2204,13 @@ def _apply_one_step(
                         _validate_g2_guarded_step(step)
                 if step.version == 13:
                     _validate_g4r_step9_predecessor(cursor, step)
+                if step.version == 18:
+                    _validate_harness_predecessor(cursor, step)
                 cursor.execute(step.buffer)
                 if step.version == 13:
                     _validate_g4r_marked_catalog(cursor, step)
+                if step.version == 18:
+                    _validate_harness_marked_catalog(cursor, step)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
                 cursor.execute(
@@ -6303,6 +6354,667 @@ def _validate_stream_guarded_step(step: ExecutableStep) -> None:
         raise MigrationApplyError("guard_artifact_invalid", "guarded stream marker validator is not declared")
 
 
+G5H_HARNESS_GUARDED_SCHEMA_ID = "v29-g5h-harness-ddl-manifest-v1"
+G5H_HARNESS_GUARDED_STEP_VERSION = 18
+G5H_HARNESS_GUARDED_STEP_NAME = "0018_cordis_harness_attempts"
+G5H_HARNESS_GUARDED_OWNER = "v29_cordis_executor"
+G5H_HARNESS_GUARDED_DEPENDS_ON = (7, 12, 13, 16, 17)
+G5H_HARNESS_GUARDED_SEARCH_PATH = "pg_catalog,v29_cordis,pg_temp"
+G5H_HARNESS_GUARDED_STEP_SHA256 = "198506ac0ca4435968ba963fa761fd7f5a2cd2a1f5ef916821828f10e022b86b"
+G5H_HARNESS_PREDECESSOR_DEFINITION_SHA256 = "54aec5aa874e3642ef76a18e3fa2e9026d9864eb592ee2c4e757aaec330b7f43"
+G5H_HARNESS_REPLACEMENT_FUNCTIONS = frozenset({"v29_cordis.event_payload_valid"})
+_G5H_HARNESS_MANIFEST_KEYS = frozenset({
+    "schema", "version", "step_name", "depends_on", "step_sha256", "step_bytes",
+    "owner", "search_path", "predecessor", "functions", "replacements", "acl",
+    "preserved_event_kinds", "added_event_kinds", "direct_table_writes_forbidden",
+    "forbidden_objects",
+})
+_G5H_HARNESS_PREDECESSOR_KEYS = frozenset({
+    "name", "signature", "owner", "language", "volatility", "security_definer",
+    "search_path", "definition_sha256",
+})
+_G5H_HARNESS_FUNCTION_KEYS = frozenset({
+    "name", "signature", "create", "returns", "language", "volatility",
+    "security_definer", "search_path",
+})
+_G5H_HARNESS_REPLACEMENT_KEYS = frozenset({"name", "signature"})
+_G5H_HARNESS_ACL_KEYS = frozenset({"name", "signature", "revoke_public", "execute_grantees"})
+_G5H_HARNESS_PRESERVED_EVENT_KINDS = (
+    "install_created", "install_reused", "fiber_target_requested", "episode_begun",
+    "contributions_appended", "episode_activated", "episode_closing",
+    "contributions_released", "pins_released", "episode_closed",
+    "install_dispose_progress", "run_progress", "run_refused", "dispatch_progress",
+    "receipt",
+)
+_G5H_HARNESS_ADDED_EVENT_KINDS = (
+    "harness.prepared", "harness.dispatched", "harness.settled", "harness.unknown",
+    "harness.inverse_started", "harness.inverse_done", "harness.torn_down",
+)
+_G5H_HARNESS_DIRECT_TABLE_WRITES_FORBIDDEN = (
+    "v29_cordis.compensation_policies", "v29_cordis.contributions",
+    "v29_cordis.debt_resolutions", "v29_cordis.debts", "v29_cordis.effects",
+    "v29_cordis.episodes", "v29_cordis.event_allocator", "v29_cordis.events",
+    "v29_cordis.fibers", "v29_cordis.installs", "v29_cordis.operator_approvals",
+    "v29_cordis.operator_reconcile_windows", "v29_cordis.pins",
+    "v29_cordis.requests", "v29_cordis.runs", "v29_cordis.scopes",
+    "v29_cordis.session_bindings", "v29_cordis.successor_readiness",
+    "v29_cordis.run_stream_event_kinds", "v29_cordis.run_stream_entries",
+    "v29_cordis.run_stream_producers", "v29_cordis.run_stream_state",
+    "v29_cordis.run_stream_payloads", "v29_cordis.run_stream_retention",
+)
+_G5H_HARNESS_FORBIDDEN_OBJECTS = (
+    "table", "trigger", "index", "schema", "role", "sequence", "attempt_table",
+    "allocator", "stream_writer", "debt_writer", "effect_writer", "pin_writer",
+    "readiness_writer", "inverse_descriptor", "episode_snapshot",
+)
+_G5H_HARNESS_EXPECTED_PREDECESSOR = {
+    "name": "v29_cordis.event_payload_valid",
+    "signature": "event_payload_valid(text, jsonb)",
+    "owner": G5H_HARNESS_GUARDED_OWNER,
+    "language": "sql",
+    "volatility": "immutable",
+    "security_definer": False,
+    "search_path": G5H_HARNESS_GUARDED_SEARCH_PATH,
+    "definition_sha256": G5H_HARNESS_PREDECESSOR_DEFINITION_SHA256,
+}
+_G5H_HARNESS_EXPECTED_FUNCTIONS = (
+    {
+        "name": "v29_cordis.event_payload_valid",
+        "signature": "event_payload_valid(text, jsonb)",
+        "create": "create_or_replace",
+        "returns": "boolean",
+        "language": "sql",
+        "volatility": "immutable",
+        "security_definer": False,
+        "search_path": G5H_HARNESS_GUARDED_SEARCH_PATH,
+    },
+)
+_G5H_HARNESS_EXPECTED_REPLACEMENTS = (
+    {"name": "v29_cordis.event_payload_valid", "signature": "event_payload_valid(text, jsonb)"},
+)
+_G5H_HARNESS_EXPECTED_ACL = (
+    {
+        "name": "v29_cordis.event_payload_valid",
+        "signature": "event_payload_valid(text, jsonb)",
+        "revoke_public": True,
+        "execute_grantees": [],
+    },
+)
+_G5H_HARNESS_FUNCTION_HEADER_RE = re.compile(
+    r"^CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+(v29_cordis\.\w+)\s*\(([^)]*)\)\s*"
+    r"RETURNS\s+(\w+)\s+LANGUAGE\s+(\w+)\s+(VOLATILE|STABLE|IMMUTABLE)(\s+SECURITY\s+DEFINER)?\s+"
+    r"SET\s+search_path\s*=\s*(.*?)\s+AS\s+(\$[A-Za-z_0-9]*\$)",
+    re.IGNORECASE,
+)
+_G5H_HARNESS_VOLATILITY_MAP = {
+    "volatile": "volatile",
+    "stable": "stable",
+    "immutable": "immutable",
+}
+_G5H_HARNESS_PROVOLATILE_MAP = {
+    "volatile": "v",
+    "stable": "s",
+    "immutable": "i",
+}
+_G5H_HARNESS_FUNCTION_CATALOG_SQL = (
+    "SELECT pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile, p.proconfig, "
+    "p.prosrc, pg_get_function_identity_arguments(p.oid), pg_get_function_result(p.oid), "
+    "l.lanname, "
+    "CASE WHEN acl.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(acl.grantee) END, "
+    "acl.privilege_type, acl.is_grantable, "
+    "CASE WHEN acl.grantor IS NULL THEN NULL ELSE pg_get_userbyid(acl.grantor) END "
+    "FROM pg_proc p JOIN pg_language l ON l.oid = p.prolang "
+    "LEFT JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl ON TRUE "
+    "WHERE p.oid = to_regprocedure(%s)"
+)
+
+
+def _g5h_harness_strict_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if not isinstance(key, str) or key in result:
+            raise MigrationConfigurationError("G5H harness manifest repeats a JSON key")
+        result[key] = value
+    return result
+
+
+def _g5h_harness_reject_json_constant(token: str) -> Any:
+    raise MigrationConfigurationError("G5H harness manifest contains a non-JSON constant")
+
+
+def _g5h_harness_signature_types(signature: str) -> tuple[str, ...]:
+    if not isinstance(signature, str) or "(" not in signature or not signature.endswith(")"):
+        raise MigrationConfigurationError("G5H harness manifest function signature is malformed")
+    args = signature[signature.find("(") + 1:-1]
+    return tuple(part.strip().lower() for part in args.split(",") if part.strip())
+
+
+def _g5h_harness_function_key(name: str, argument_types: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
+    return (name.lower(), tuple(item.lower() for item in argument_types))
+
+
+def _g5h_harness_expected_function_map() -> dict[tuple[str, tuple[str, ...]], dict[str, Any]]:
+    return {
+        _g5h_harness_function_key(entry["name"], _g5h_harness_signature_types(entry["signature"])): dict(entry)
+        for entry in _G5H_HARNESS_EXPECTED_FUNCTIONS
+    }
+
+
+def _g5h_harness_expected_acl_map() -> dict[tuple[str, tuple[str, ...]], dict[str, Any]]:
+    return {
+        _g5h_harness_function_key(entry["name"], _g5h_harness_signature_types(entry["signature"])): dict(entry)
+        for entry in _G5H_HARNESS_EXPECTED_ACL
+    }
+
+
+def _load_harness_guarded_manifest() -> dict[str, Any]:
+    """Load the closed G5H H1 harness DDL manifest."""
+    path = G5H_HARNESS_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("G5H harness DDL manifest is absent")
+    try:
+        manifest = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=_g5h_harness_strict_json_object,
+            parse_constant=_g5h_harness_reject_json_constant,
+        )
+    except (OSError, json.JSONDecodeError) as exc:
+        raise MigrationConfigurationError("G5H harness DDL manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or set(manifest) != _G5H_HARNESS_MANIFEST_KEYS:
+        raise MigrationConfigurationError("G5H harness DDL manifest field set is unsupported")
+    if manifest["schema"] != G5H_HARNESS_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("G5H harness DDL manifest schema is unsupported")
+    if type(manifest["version"]) is not int or manifest["version"] != G5H_HARNESS_GUARDED_STEP_VERSION:
+        raise MigrationConfigurationError("G5H harness DDL manifest version is not 18")
+    if manifest["step_name"] != G5H_HARNESS_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("G5H harness DDL manifest step name is unsupported")
+    depends_on = manifest["depends_on"]
+    if (
+        not isinstance(depends_on, list)
+        or any(type(item) is not int for item in depends_on)
+        or tuple(depends_on) != G5H_HARNESS_GUARDED_DEPENDS_ON
+    ):
+        raise MigrationConfigurationError("G5H harness DDL manifest depends_on is unsupported")
+    if type(manifest["step_sha256"]) is not str or re.fullmatch(r"[0-9a-f]{64}", manifest["step_sha256"]) is None:
+        raise MigrationConfigurationError("G5H harness DDL manifest step digest is malformed")
+    if manifest["step_sha256"] != G5H_HARNESS_GUARDED_STEP_SHA256:
+        raise MigrationConfigurationError("G5H harness DDL manifest step digest differs from the fixed pin")
+    if type(manifest["step_bytes"]) is not int or manifest["step_bytes"] <= 0:
+        raise MigrationConfigurationError("G5H harness DDL manifest byte count is malformed")
+    if manifest["owner"] != G5H_HARNESS_GUARDED_OWNER:
+        raise MigrationConfigurationError("G5H harness DDL manifest owner is not the cordis executor")
+    if manifest["search_path"] != G5H_HARNESS_GUARDED_SEARCH_PATH:
+        raise MigrationConfigurationError("G5H harness DDL manifest search_path is unsupported")
+
+    predecessor = manifest["predecessor"]
+    if not isinstance(predecessor, dict) or set(predecessor) != _G5H_HARNESS_PREDECESSOR_KEYS:
+        raise MigrationConfigurationError("G5H harness DDL manifest predecessor shape is unsupported")
+    for key in ("name", "signature", "owner", "language", "volatility", "search_path", "definition_sha256"):
+        if type(predecessor[key]) is not str or not predecessor[key]:
+            raise MigrationConfigurationError("G5H harness DDL manifest predecessor attribute is malformed")
+    if type(predecessor["security_definer"]) is not bool:
+        raise MigrationConfigurationError("G5H harness DDL manifest predecessor security flag is malformed")
+    if re.fullmatch(r"[0-9a-f]{64}", predecessor["definition_sha256"]) is None:
+        raise MigrationConfigurationError("G5H harness DDL manifest predecessor digest is malformed")
+    if predecessor != _G5H_HARNESS_EXPECTED_PREDECESSOR:
+        raise MigrationConfigurationError("G5H harness DDL manifest predecessor differs from the pinned contract")
+
+    functions = manifest["functions"]
+    if not isinstance(functions, list) or len(functions) != len(_G5H_HARNESS_EXPECTED_FUNCTIONS):
+        raise MigrationConfigurationError("G5H harness DDL manifest function count is unsupported")
+    function_map: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    for entry in functions:
+        if not isinstance(entry, dict) or set(entry) != _G5H_HARNESS_FUNCTION_KEYS:
+            raise MigrationConfigurationError("G5H harness DDL manifest function entry shape is unsupported")
+        for key in ("name", "signature", "create", "returns", "language", "volatility", "search_path"):
+            if type(entry[key]) is not str or not entry[key]:
+                raise MigrationConfigurationError("G5H harness DDL manifest function attribute is malformed")
+        if type(entry["security_definer"]) is not bool:
+            raise MigrationConfigurationError("G5H harness DDL manifest function security flag is malformed")
+        function_key = _g5h_harness_function_key(entry["name"], _g5h_harness_signature_types(entry["signature"]))
+        if function_key in function_map:
+            raise MigrationConfigurationError("G5H harness DDL manifest repeats a function")
+        function_map[function_key] = dict(entry)
+    if function_map != _g5h_harness_expected_function_map():
+        raise MigrationConfigurationError("G5H harness DDL manifest functions differ from the pinned contract")
+
+    replacements = manifest["replacements"]
+    if not isinstance(replacements, list) or len(replacements) != len(_G5H_HARNESS_EXPECTED_REPLACEMENTS):
+        raise MigrationConfigurationError("G5H harness DDL manifest replacement count is unsupported")
+    replacement_map: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    for entry in replacements:
+        if not isinstance(entry, dict) or set(entry) != _G5H_HARNESS_REPLACEMENT_KEYS:
+            raise MigrationConfigurationError("G5H harness DDL manifest replacement shape is unsupported")
+        if type(entry["name"]) is not str or type(entry["signature"]) is not str:
+            raise MigrationConfigurationError("G5H harness DDL manifest replacement is malformed")
+        replacement_key = _g5h_harness_function_key(
+            entry["name"], _g5h_harness_signature_types(entry["signature"])
+        )
+        if replacement_key in replacement_map:
+            raise MigrationConfigurationError("G5H harness DDL manifest repeats a replacement")
+        replacement_map[replacement_key] = dict(entry)
+    expected_replacements = {
+        _g5h_harness_function_key(entry["name"], _g5h_harness_signature_types(entry["signature"])): dict(entry)
+        for entry in _G5H_HARNESS_EXPECTED_REPLACEMENTS
+    }
+    if replacement_map != expected_replacements:
+        raise MigrationConfigurationError("G5H harness DDL manifest replacements differ from the pinned contract")
+
+    acl = manifest["acl"]
+    if not isinstance(acl, list) or len(acl) != len(_G5H_HARNESS_EXPECTED_ACL):
+        raise MigrationConfigurationError("G5H harness DDL manifest acl count is unsupported")
+    acl_map: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    for entry in acl:
+        if not isinstance(entry, dict) or set(entry) != _G5H_HARNESS_ACL_KEYS:
+            raise MigrationConfigurationError("G5H harness DDL manifest acl entry shape is unsupported")
+        if type(entry["name"]) is not str or type(entry["signature"]) is not str:
+            raise MigrationConfigurationError("G5H harness DDL manifest acl entry is malformed")
+        if type(entry["revoke_public"]) is not bool:
+            raise MigrationConfigurationError("G5H harness DDL manifest acl revoke flag is malformed")
+        grantees = entry["execute_grantees"]
+        if (
+            not isinstance(grantees, list)
+            or any(type(grantee) is not str or re.fullmatch(r"v29_[a-z_][a-z0-9_]*", grantee) is None for grantee in grantees)
+            or len(set(grantees)) != len(grantees)
+        ):
+            raise MigrationConfigurationError("G5H harness DDL manifest acl grantees are malformed")
+        acl_key = _g5h_harness_function_key(entry["name"], _g5h_harness_signature_types(entry["signature"]))
+        if acl_key in acl_map:
+            raise MigrationConfigurationError("G5H harness DDL manifest repeats an acl entry")
+        acl_map[acl_key] = dict(entry)
+    if acl_map != _g5h_harness_expected_acl_map():
+        raise MigrationConfigurationError("G5H harness DDL manifest acl differs from the pinned contract")
+
+    for key, expected in (
+        ("preserved_event_kinds", _G5H_HARNESS_PRESERVED_EVENT_KINDS),
+        ("added_event_kinds", _G5H_HARNESS_ADDED_EVENT_KINDS),
+        ("direct_table_writes_forbidden", _G5H_HARNESS_DIRECT_TABLE_WRITES_FORBIDDEN),
+        ("forbidden_objects", _G5H_HARNESS_FORBIDDEN_OBJECTS),
+    ):
+        value = manifest[key]
+        if not isinstance(value, list) or any(type(item) is not str for item in value):
+            raise MigrationConfigurationError(f"G5H harness DDL manifest {key} is malformed")
+        if tuple(value) != expected:
+            raise MigrationConfigurationError(f"G5H harness DDL manifest {key} differs from the pinned contract")
+    return manifest
+
+
+def _g5h_harness_parse_function_statement(normalized: str) -> dict[str, Any]:
+    match = _G5H_HARNESS_FUNCTION_HEADER_RE.match(normalized)
+    if match is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function header is unsupported")
+    or_replace, name, raw_args, returns, language, volatility, security, search_path, tag = match.groups()
+    body = normalized[match.end():]
+    if not body.endswith(tag):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function body terminator is malformed")
+    body = body[:-len(tag)]
+    names: list[str] = []
+    types: list[str] = []
+    for part in raw_args.split(","):
+        piece = part.strip()
+        if not piece:
+            continue
+        tokens = piece.split()
+        if len(tokens) < 2:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness function argument is malformed")
+        names.append(tokens[0])
+        types.append(" ".join(tokens[1:]).lower())
+    short = name.rsplit(".", 1)[-1].lower()
+    return {
+        "qualified_name": name.lower(),
+        "short_name": short,
+        "create": "create_or_replace" if or_replace else "create",
+        "argument_names": names,
+        "argument_types": types,
+        "identity_arguments": ", ".join(f"{arg} {type_}" for arg, type_ in zip(names, types)),
+        "signature": f"{short}({', '.join(types)})",
+        "returns": returns.lower(),
+        "language": language.lower(),
+        "volatility": _G5H_HARNESS_VOLATILITY_MAP[volatility.lower()],
+        "security_definer": bool(security),
+        "search_path": ",".join(part.strip() for part in search_path.split(",")),
+        "prosrc": body,
+        "normalized": normalized,
+    }
+
+
+def _g5h_harness_validate_function_attributes(parsed: Mapping[str, Any], expected: Mapping[str, Any]) -> None:
+    if parsed["create"] != expected["create"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function create form differs from the manifest")
+    if parsed["returns"] != expected["returns"].lower():
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function return type differs from the manifest")
+    if parsed["language"] != expected["language"].lower():
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function language differs from the manifest")
+    if parsed["volatility"] != expected["volatility"].lower():
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function volatility differs from the manifest")
+    if parsed["security_definer"] != expected["security_definer"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function security mode differs from the manifest")
+    if parsed["search_path"] != expected["search_path"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function search_path differs from the manifest")
+    if parsed["signature"] != expected["signature"].lower():
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function signature differs from the manifest")
+
+
+def _g5h_harness_validate_event_kind_inventory(body: str, manifest: Mapping[str, Any]) -> None:
+    preserved = tuple(manifest["preserved_event_kinds"])
+    added = tuple(manifest["added_event_kinds"])
+    legacy = re.findall(r"WHEN\s+p_kind='([^']+)'", body, re.IGNORECASE)
+    if len(legacy) != len(preserved) or sorted(legacy) != sorted(preserved):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step legacy event-kind branches differ from the manifest")
+    added_lists = re.findall(r"WHEN\s+p_kind\s+IN\s*\(([^)]*)\)", body, re.IGNORECASE)
+    if len(added_lists) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step must add exactly one closed Harness event-kind branch")
+    observed_added = re.findall(r"'([^']+)'", added_lists[0])
+    if len(observed_added) != len(added) or sorted(observed_added) != sorted(added):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step added event kinds differ from the manifest")
+    if len(re.findall(r"WHEN\s+p_kind\b", body, re.IGNORECASE)) != len(preserved) + 1:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step has an unexpected event-kind branch")
+    if re.search(
+        r"WHEN\s+p_kind='receipt'\s+THEN\s+jsonb_typeof\(p_payload\)='object'",
+        body,
+        re.IGNORECASE,
+    ) is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step does not preserve the receipt branch")
+    if re.search(r"ELSE\s+false\s+END,false\)", body, re.IGNORECASE) is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step does not preserve ELSE false")
+    branch_start = body.find("WHEN p_kind IN")
+    branch_end = body.find("ELSE false END", branch_start)
+    if branch_start < 0 or branch_end < 0:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step Harness branch is missing")
+    if "v29_cordis.exact_keys(p_payload," not in body[branch_start:branch_end]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step does not use exact_keys for Harness payloads")
+
+
+def _validate_harness_guarded_step(step: ExecutableStep) -> None:
+    """Admit step 18 only through the closed G5H H1 harness manifest."""
+    manifest = _load_harness_guarded_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step identity does not match the manifest")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step buffer or digest is malformed")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step digest does not cover its exact buffer")
+    if actual != manifest["step_sha256"] or actual != G5H_HARNESS_GUARDED_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step bytes differ from the fixed pin")
+    if len(step.buffer.encode("utf-8")) != manifest["step_bytes"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step byte count differs from the manifest")
+    normalized_buffer = _normalize_sql(step.buffer)
+    if re.search(r"\bINSERT\s+INTO\s+v29_migrations\.schema_migrations\b", normalized_buffer, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step writes its own version marker")
+    for table in manifest["direct_table_writes_forbidden"]:
+        pattern = (
+            r"(?i)\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE(?:\s+TABLE)?)\s+"
+            + re.escape(table) + r"\b"
+        )
+        if re.search(pattern, normalized_buffer):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness step directly writes a forbidden table")
+
+    expected_functions = _g5h_harness_expected_function_map()
+    expected_acl = _g5h_harness_expected_acl_map()
+    expected_replacements = {
+        _g5h_harness_function_key(entry["name"], _g5h_harness_signature_types(entry["signature"])): entry
+        for entry in _G5H_HARNESS_EXPECTED_REPLACEMENTS
+    }
+    observed_functions: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    function_owners: dict[tuple[str, tuple[str, ...]], str] = {}
+    function_revokes: set[tuple[str, tuple[str, ...]]] = set()
+    function_grants: dict[tuple[str, tuple[str, ...]], set[str]] = {}
+    comments: set[tuple[str, tuple[str, ...]]] = set()
+
+    for statement in _split_sql_statements(step.buffer):
+        normalized = _normalize_sql(statement)
+        if not normalized:
+            continue
+        upper = normalized.upper()
+        if upper.startswith(("CREATE FUNCTION ", "CREATE OR REPLACE FUNCTION ")):
+            parsed = _g5h_harness_parse_function_statement(normalized)
+            function_key = _g5h_harness_function_key(parsed["qualified_name"], tuple(parsed["argument_types"]))
+            if function_key in observed_functions:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded harness step repeats a function")
+            observed_functions[function_key] = parsed
+        elif upper.startswith("ALTER FUNCTION "):
+            match = re.match(
+                r"(?i)ALTER\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+OWNER\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded harness step has an unsupported ALTER FUNCTION")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g5h_harness_function_key(match.group(1), types)
+            if function_key in function_owners:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded harness step repeats a function owner")
+            function_owners[function_key] = match.group(3)
+        elif upper.startswith("REVOKE ALL ON FUNCTION "):
+            match = re.match(
+                r"(?i)REVOKE\s+ALL\s+ON\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+FROM\s+PUBLIC$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded harness step has an unsupported function revoke")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g5h_harness_function_key(match.group(1), types)
+            if function_key in function_revokes:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded harness step repeats a function revoke")
+            function_revokes.add(function_key)
+        elif upper.startswith("GRANT EXECUTE ON FUNCTION "):
+            match = re.match(
+                r"(?i)GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded harness step has an unsupported function grant")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g5h_harness_function_key(match.group(1), types)
+            function_grants.setdefault(function_key, set()).add(match.group(3))
+        elif upper.startswith("COMMENT ON FUNCTION "):
+            match = re.match(
+                r"(?i)COMMENT\s+ON\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+IS\s+'[^']*'$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded harness step has an unsupported function comment")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            comments.add(_g5h_harness_function_key(match.group(1), types))
+        elif upper.startswith(("GRANT ", "REVOKE ")):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness step has an unexpected grant or revoke")
+        elif upper.startswith((
+            "CREATE TABLE ", "CREATE TRIGGER ", "CREATE OR REPLACE TRIGGER ",
+            "CREATE INDEX ", "CREATE UNIQUE INDEX ", "CREATE SCHEMA ", "CREATE ROLE ",
+            "CREATE SEQUENCE ", "CREATE TYPE ", "ALTER TABLE ", "ALTER DEFAULT PRIVILEGES ",
+            "DROP ", "TRUNCATE ", "INSERT ", "UPDATE ", "DELETE ",
+        )):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness step contains a forbidden or undeclared object statement")
+        else:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness step contains an unexpected statement")
+
+    if set(observed_functions) != set(expected_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function set differs from the manifest")
+    if set(observed_functions) != set(expected_replacements):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function is not on the replacement allowlist")
+    for function_key, parsed in observed_functions.items():
+        _g5h_harness_validate_function_attributes(parsed, expected_functions[function_key])
+        _g5h_harness_validate_event_kind_inventory(parsed["prosrc"], manifest)
+        body = parsed["prosrc"]
+        for table in manifest["direct_table_writes_forbidden"]:
+            if table.lower() in body.lower():
+                raise MigrationApplyError("guard_artifact_invalid", "guarded harness function references a forbidden table")
+        if re.search(r"\b(?:INSERT|UPDATE|DELETE|TRUNCATE|CREATE|ALTER|DROP|GRANT|REVOKE)\b", body, re.IGNORECASE):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness function body contains forbidden DDL or DML")
+    if set(function_owners) != set(expected_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function owner set differs from the manifest")
+    if any(owner != manifest["owner"] for owner in function_owners.values()):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function owner differs from the manifest")
+    if function_revokes != set(expected_acl):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function PUBLIC revoke set differs from the manifest")
+    if set(function_grants) - set(expected_acl):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step grants an undeclared function")
+    for function_key, entry in expected_acl.items():
+        if not entry["revoke_public"]:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness manifest does not revoke PUBLIC")
+        if function_grants.get(function_key, set()) != set(entry["execute_grantees"]):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness function execute grants differ from the manifest")
+    if comments - set(expected_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step comments on an undeclared function")
+    objects = _object_names(step)
+    if objects["schemas"] or objects["roles"] or objects["tables"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step declares an undeclared schema, role or table")
+    observed_inventory = sorted(_scan_guarded_step_functions(step.buffer))
+    declared_inventory = sorted(
+        (entry["name"].lower(), entry["signature"].lower()) for entry in manifest["functions"]
+    )
+    if observed_inventory != declared_inventory:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function inventory differs from the manifest")
+
+
+def _g5h_harness_catalog_row(cursor) -> dict[str, Any] | None:
+    cursor.execute(_G5H_HARNESS_FUNCTION_CATALOG_SQL, ("v29_cordis.event_payload_valid(text,jsonb)",))
+    rows = cursor.fetchall()
+    if not rows:
+        return None
+    header = rows[0]
+    acl_entries: list[tuple[str, str, bool, str | None]] = []
+    for row in rows:
+        if row[8] is None:
+            continue
+        acl_entries.append((
+            str(row[8]),
+            str(row[9]),
+            bool(row[10]),
+            None if row[11] is None else str(row[11]),
+        ))
+    return {
+        "owner": str(header[0]),
+        "security_definer": bool(header[1]),
+        "provolatile": str(header[2]),
+        "proconfig": [str(item) for item in (header[3] or [])],
+        "prosrc": str(header[4] or ""),
+        "identity_arguments": str(header[5]),
+        "returns": str(header[6]).lower(),
+        "language": str(header[7]),
+        "acl": acl_entries,
+    }
+
+
+def _g5h_harness_normalize_search_path(value: str) -> str:
+    return ",".join(part.strip() for part in str(value).split(","))
+
+
+def _g5h_harness_function_matches_catalog(catalog: Mapping[str, Any], spec: Mapping[str, Any]) -> bool:
+    if catalog["owner"] != spec["owner"]:
+        return False
+    if catalog["security_definer"] is not bool(spec["security_definer"]):
+        return False
+    if catalog["provolatile"] != _G5H_HARNESS_PROVOLATILE_MAP[spec["volatility"]]:
+        return False
+    if catalog["language"] != spec["language"]:
+        return False
+    expected_config = "search_path=" + _g5h_harness_normalize_search_path(spec["search_path"])
+    observed_config = [_g5h_harness_normalize_search_path(item) for item in catalog["proconfig"]]
+    if observed_config != [expected_config]:
+        return False
+    if catalog["identity_arguments"] != spec["identity_arguments"]:
+        return False
+    if catalog["returns"] != spec["returns"].lower():
+        return False
+    if _sha256_text(catalog["prosrc"]) != spec["definition_sha256"]:
+        return False
+    for grantee, privilege, grantable, grantor in catalog["acl"]:
+        if privilege != "EXECUTE" or grantable:
+            return False
+        if grantee == "PUBLIC":
+            return False
+        if grantor is not None and grantor != spec["owner"]:
+            return False
+        if grantee != spec["owner"]:
+            return False
+    return True
+
+
+def _g5h_harness_predecessor_spec(manifest: Mapping[str, Any]) -> dict[str, Any]:
+    predecessor = manifest["predecessor"]
+    return {
+        "name": predecessor["name"],
+        "signature": predecessor["signature"],
+        "identity_arguments": "p_kind text, p_payload jsonb",
+        "owner": predecessor["owner"],
+        "language": predecessor["language"],
+        "volatility": predecessor["volatility"],
+        "security_definer": predecessor["security_definer"],
+        "search_path": predecessor["search_path"],
+        "returns": "boolean",
+        "definition_sha256": predecessor["definition_sha256"],
+    }
+
+
+def _g5h_harness_replacement_spec(step: ExecutableStep) -> dict[str, Any]:
+    manifest = _load_harness_guarded_manifest()
+    parsed_functions: list[dict[str, Any]] = []
+    for statement in _split_sql_statements(step.buffer):
+        normalized = _normalize_sql(statement)
+        if not normalized:
+            continue
+        if normalized.upper().startswith(("CREATE FUNCTION ", "CREATE OR REPLACE FUNCTION ")):
+            parsed_functions.append(_g5h_harness_parse_function_statement(normalized))
+    if len(parsed_functions) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step must declare exactly one function")
+    parsed = parsed_functions[0]
+    function_key = _g5h_harness_function_key(parsed["qualified_name"], tuple(parsed["argument_types"]))
+    expected = _g5h_harness_expected_function_map().get(function_key)
+    if expected is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function is not on the replacement allowlist")
+    _g5h_harness_validate_function_attributes(parsed, expected)
+    return {
+        "name": parsed["qualified_name"],
+        "signature": parsed["signature"],
+        "identity_arguments": parsed["identity_arguments"],
+        "owner": manifest["owner"],
+        "language": parsed["language"],
+        "volatility": parsed["volatility"],
+        "security_definer": parsed["security_definer"],
+        "search_path": parsed["search_path"],
+        "returns": parsed["returns"],
+        "definition_sha256": _sha256_text(parsed["prosrc"]),
+    }
+
+
+def _validate_harness_predecessor(cursor, step: ExecutableStep) -> None:
+    """Before applying step 18, the replaced validator must still be the frozen step-7 definition."""
+    manifest = _load_harness_guarded_manifest()
+    predecessor = _g5h_harness_predecessor_spec(manifest)
+    replacement = _g5h_harness_replacement_spec(step)
+    catalog = _g5h_harness_catalog_row(cursor)
+    if catalog is None:
+        raise MigrationApplyError(
+            "missing_dependency",
+            "step 18 requires the step-7 event_payload_valid predecessor function",
+        )
+    if _g5h_harness_function_matches_catalog(catalog, predecessor):
+        return
+    if _g5h_harness_function_matches_catalog(catalog, replacement):
+        raise MigrationApplyError(
+            "object_without_marker",
+            "step 18 replacement function is already present without its ledger marker",
+        )
+    raise MigrationApplyError(
+        "guard_artifact_invalid",
+        "step 18 predecessor event_payload_valid differs from the frozen definition or ACL",
+    )
+
+
+def _validate_harness_marked_catalog(cursor, step: ExecutableStep) -> None:
+    """Re-verify the replaced validator from the live catalog when 18 is marked."""
+    replacement = _g5h_harness_replacement_spec(step)
+    catalog = _g5h_harness_catalog_row(cursor)
+    if catalog is None:
+        raise MigrationApplyError("object_missing", "marked step 18 event_payload_valid is absent")
+    if not _g5h_harness_function_matches_catalog(catalog, replacement):
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            "marked step 18 event_payload_valid differs from the guarded step",
+        )
+
+
 G4R_GUARDED_READY_SCHEMA_ID = "v29-g4r-guarded-ready-manifest-v1"
 G4R_GUARDED_READY_STEP_VERSION = 13
 G4R_GUARDED_READY_STEP_NAME = "0013_runtime_successor_ready"
@@ -7403,8 +8115,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-17 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (18, '0018_unknown', %s)",
+                # Versions 10-18 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (19, '0019_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -8541,8 +9253,31 @@ def _assert_stream_contract_loaded(connection) -> None:
     connection.rollback()
 
 
+def _assert_harness_contract_loaded(connection, registry: StepRegistry) -> None:
+    step = registry.steps.get(18)
+    if step is None:
+        raise MigrationApplyError("harness_contract_invalid", "harness registry lacks step 18")
+    replacement = _g5h_harness_replacement_spec(step)
+    with connection.cursor() as cursor:
+        catalog = _g5h_harness_catalog_row(cursor)
+        if catalog is None:
+            raise MigrationApplyError("harness_contract_invalid", "event_payload_valid is absent")
+        if not _g5h_harness_function_matches_catalog(catalog, replacement):
+            raise MigrationApplyError("harness_contract_invalid", "event_payload_valid differs from the guarded step")
+        cursor.execute("SELECT v29_cordis.event_payload_valid('receipt', '{}'::jsonb)")
+        if cursor.fetchone()[0] is not True:
+            raise MigrationApplyError("harness_contract_invalid", "receipt validator behavior changed")
+        cursor.execute("SELECT v29_cordis.event_payload_valid('harness.prepared', '{}'::jsonb)")
+        if cursor.fetchone()[0] is not False:
+            raise MigrationApplyError("harness_contract_invalid", "empty harness payload was accepted")
+        cursor.execute("SELECT v29_cordis.event_payload_valid('harness.unknown_kind', '{}'::jsonb)")
+        if cursor.fetchone()[0] is not False:
+            raise MigrationApplyError("harness_contract_invalid", "unknown harness kind was accepted")
+    connection.rollback()
+
+
 def _accept_g8s_registry() -> int:
-    """Apply the g8s chain on a scratch cluster, check probe 18, and prove cleanup."""
+    """Apply the g8s chain on a scratch cluster, check probe 19, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -8566,7 +9301,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (18, '0018_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (19, '0019_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -8576,7 +9311,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 18 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 19 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -8588,7 +9323,63 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=18 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=19 cleanup=pass started={started}".format(
+            applied=",".join(str(version) for version in expected),
+            started=started_at,
+        )
+    )
+    return 0
+
+
+def _accept_g5h_registry() -> int:
+    """Apply the g5h chain on a scratch cluster, check probe 19, and prove cleanup."""
+    started_at = _utc_now()
+    run_id = str(uuid.uuid4())
+    try:
+        registry = _load_step_registry(profile="g5h")
+    except MigrationConfigurationError as exc:
+        print(f"g5h_accept=fail reason=registry:{exc}")
+        return 1
+    expected = list(G5H_REQUIRED_VERSIONS)
+    try:
+        with ScratchCluster.create(run_id, "g5h-registry") as cluster:
+            _stage_g5_executor_extension(cluster.install_dir)
+            connection = cluster.connect()
+            try:
+                _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != expected:
+                    raise MigrationApplyError("apply_incomplete", f"g5h applied versions were {applied}")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g5h replay applied versions")
+                _assert_g5_executor_extension_loaded(connection)
+                _assert_stream_contract_loaded(connection)
+                _assert_harness_contract_loaded(connection, registry)
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (19, '0019_unknown', %s)",
+                        ("0" * 64,),
+                    )
+                connection.commit()
+                try:
+                    _apply_registered_steps(connection, registry)
+                except MigrationApplyError as exc:
+                    if exc.reason != "unknown_higher_version":
+                        raise
+                else:
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 19 was accepted")
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g5h scratch cluster cleanup proof failed")
+    except PostgreSQLUnavailable as exc:
+        print(f"g5h_accept=not_run reason={exc}")
+        return 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        print(f"g5h_accept=fail {_failure_evidence(exc)}")
+        return 1
+    print(
+        "g5h_accept=pass applied={applied} probe=19 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -8598,6 +9389,8 @@ def _accept_g8s_registry() -> int:
 
 def accept(profile: str = "g1") -> int:
     """Run the migration conformance acceptance path.  This is never invoked on import."""
+    if profile == "g5h":
+        return _accept_g5h_registry()
     if profile == "g8s":
         return _accept_g8s_registry()
     if profile == "g5":
@@ -8605,7 +9398,7 @@ def accept(profile: str = "g1") -> int:
     if profile == "g2":
         return _accept_g2_registry()
     if profile not in {"g1", "g1-r"}:
-        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s]", file=sys.stderr)
+        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h]", file=sys.stderr)
         return 2
     started_at = _utc_now()
     try:
@@ -8801,7 +9594,9 @@ def main(argv: list[str] | None = None) -> int:
         return accept("g5")
     if args == ["accept", "--profile", "g8s"] or args == ["accept", "--profile=g8s"]:
         return accept("g8s")
-    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s]", file=sys.stderr)
+    if args == ["accept", "--profile", "g5h"] or args == ["accept", "--profile=g5h"]:
+        return accept("g5h")
+    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h]", file=sys.stderr)
     return 2
 
 

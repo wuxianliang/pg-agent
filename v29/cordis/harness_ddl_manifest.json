@@ -1,0 +1,121 @@
+{
+  "schema": "v29-g5h-harness-ddl-manifest-v1",
+  "version": 18,
+  "step_name": "0018_cordis_harness_attempts",
+  "depends_on": [
+    7,
+    12,
+    13,
+    16,
+    17
+  ],
+  "step_sha256": "198506ac0ca4435968ba963fa761fd7f5a2cd2a1f5ef916821828f10e022b86b",
+  "step_bytes": 23066,
+  "owner": "v29_cordis_executor",
+  "search_path": "pg_catalog,v29_cordis,pg_temp",
+  "predecessor": {
+    "name": "v29_cordis.event_payload_valid",
+    "signature": "event_payload_valid(text, jsonb)",
+    "owner": "v29_cordis_executor",
+    "language": "sql",
+    "volatility": "immutable",
+    "security_definer": false,
+    "search_path": "pg_catalog,v29_cordis,pg_temp",
+    "definition_sha256": "54aec5aa874e3642ef76a18e3fa2e9026d9864eb592ee2c4e757aaec330b7f43"
+  },
+  "functions": [
+    {
+      "name": "v29_cordis.event_payload_valid",
+      "signature": "event_payload_valid(text, jsonb)",
+      "create": "create_or_replace",
+      "returns": "boolean",
+      "language": "sql",
+      "volatility": "immutable",
+      "security_definer": false,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    }
+  ],
+  "replacements": [
+    {
+      "name": "v29_cordis.event_payload_valid",
+      "signature": "event_payload_valid(text, jsonb)"
+    }
+  ],
+  "acl": [
+    {
+      "name": "v29_cordis.event_payload_valid",
+      "signature": "event_payload_valid(text, jsonb)",
+      "revoke_public": true,
+      "execute_grantees": []
+    }
+  ],
+  "preserved_event_kinds": [
+    "install_created",
+    "install_reused",
+    "fiber_target_requested",
+    "episode_begun",
+    "contributions_appended",
+    "episode_activated",
+    "episode_closing",
+    "contributions_released",
+    "pins_released",
+    "episode_closed",
+    "install_dispose_progress",
+    "run_progress",
+    "run_refused",
+    "dispatch_progress",
+    "receipt"
+  ],
+  "added_event_kinds": [
+    "harness.prepared",
+    "harness.dispatched",
+    "harness.settled",
+    "harness.unknown",
+    "harness.inverse_started",
+    "harness.inverse_done",
+    "harness.torn_down"
+  ],
+  "direct_table_writes_forbidden": [
+    "v29_cordis.compensation_policies",
+    "v29_cordis.contributions",
+    "v29_cordis.debt_resolutions",
+    "v29_cordis.debts",
+    "v29_cordis.effects",
+    "v29_cordis.episodes",
+    "v29_cordis.event_allocator",
+    "v29_cordis.events",
+    "v29_cordis.fibers",
+    "v29_cordis.installs",
+    "v29_cordis.operator_approvals",
+    "v29_cordis.operator_reconcile_windows",
+    "v29_cordis.pins",
+    "v29_cordis.requests",
+    "v29_cordis.runs",
+    "v29_cordis.scopes",
+    "v29_cordis.session_bindings",
+    "v29_cordis.successor_readiness",
+    "v29_cordis.run_stream_event_kinds",
+    "v29_cordis.run_stream_entries",
+    "v29_cordis.run_stream_producers",
+    "v29_cordis.run_stream_state",
+    "v29_cordis.run_stream_payloads",
+    "v29_cordis.run_stream_retention"
+  ],
+  "forbidden_objects": [
+    "table",
+    "trigger",
+    "index",
+    "schema",
+    "role",
+    "sequence",
+    "attempt_table",
+    "allocator",
+    "stream_writer",
+    "debt_writer",
+    "effect_writer",
+    "pin_writer",
+    "readiness_writer",
+    "inverse_descriptor",
+    "episode_snapshot"
+  ]
+}

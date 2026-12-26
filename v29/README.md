@@ -769,7 +769,8 @@ The admission section above is the historical closeout. It applies versions
 through 14, probes unknown version 15, and does not execute a guest. The
 executor profile applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16` on a scratch
 cluster. Version 6 stays deferred. At G5 closeout the unknown probe was 17;
-after G8-S WP1 registers version 17, the current probe is 18. Version 16 adds
+after G8-S WP1 registers version 17 the probe moved to 18, and after G5H H1
+registers version 18 the current probe is 19. Version 16 adds
 SELECT-only association reads for the optional G3/G4 references
 (`v29_cordis.effects`, `v29_cordis.runs`, `v29_exec.execution_records`); it
 does not create a second authority.
@@ -820,7 +821,8 @@ protective-regression denominator.
 
 G8-S WP1 registers version 17 (`0017_cordis_durable_run_streams`) and the
 `g8s` registry profile `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17`. Version 6
-stays deferred. The unknown-version probe is 18. The existing `g5` profile
+stays deferred. At WP1 registration the unknown-version probe was 18; after
+G5H H1 registers version 18 the current probe is 19. The existing `g5` profile
 remains exactly through version 16; `g8s` does not add versions to `g1`–`g5`.
 
 Migration 17 installs the stream projection tables
@@ -850,4 +852,48 @@ uv run --frozen python v29/tests/test_g3_registry_catalog.py
 
 `accept --profile g8s` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17` on a
 scratch PostgreSQL 18.4 cluster, proves replay, verifies the stream contract
-and registry rows, proves unknown probe 18 rejection, and records cleanup.
+and registry rows, proves unknown probe 19 rejection, and records cleanup.
+
+## G5H Harness event schema (H1-01 registration)
+
+G5H H1-01 registers version 18 (`0018_cordis_harness_attempts`) and the `g5h`
+registry profile `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18`. Version 6 stays
+deferred. The unknown-version probe is 19. The existing `g5` profile remains
+exactly through version 16, `g8s` remains exactly through version 17, and
+`g5h` contains the complete `g8s` chain plus version 18.
+
+Migration 18 (`v29/cordis/schema_v4_harness.sql`) performs only an additive
+`CREATE OR REPLACE` of `v29_cordis.event_payload_valid(text,jsonb)`. The
+replacement preserves all 15 legacy branches (14 business kinds plus
+`receipt`), preserves unknown-kind `ELSE false`, and adds exactly the seven
+Harness attempt event kinds (`harness.prepared`, `harness.dispatched`,
+`harness.settled`, `harness.unknown`, `harness.inverse_started`,
+`harness.inverse_done`, `harness.torn_down`) with closed `exact_keys` payload
+shapes and HC scalar types. The guard manifest is
+`v29/cordis/harness_ddl_manifest.json`; step 18 is dispatched unconditionally
+to its own guard, which pins the SQL bytes, replacement inventory, owner,
+fixed `search_path`, PUBLIC revoke, legacy branch preservation, and the step-7
+predecessor validator definition digest. The function remains
+`v29_cordis_executor`-owned, `LANGUAGE sql IMMUTABLE`, non-`SECURITY DEFINER`,
+and has no EXECUTE grantee.
+
+This is an installable schema/validator contract only. It does not implement
+`harness_event_append` (H1-02), the append/state machine, an attempt table, a
+new allocator or stream writer, debt/effect/pin/readiness DML, inverse
+descriptor expansion, or episode snapshot schema. It does not modify frozen
+`schema_v1.sql`, `schema_v2.sql`, `schema_v3_projection.sql`,
+`schema_v3_streams.sql`, the G5 executor, or any published 17 manifest/digest.
+
+```bash
+uv run --frozen python -m v29.migrations accept --profile g5h
+uv run --frozen python v29/tests/test_harness_registry.py
+uv run --frozen python v29/tests/test_contracts.py
+uv run --frozen python v29/tests/test_g5_registry.py
+uv run --frozen python v29/tests/test_g5_executor_registry.py
+uv run --frozen python v29/tests/test_g2_successor_ready.py
+```
+
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18`
+on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
+stream and Harness contracts, proves unknown probe 19 rejection, and records
+cleanup.
