@@ -832,6 +832,17 @@ Cordis claim / prepared commit
 
 [设计裁决] Validator replacement 的强制后置条件：函数名、参数、返回类型与既有接口一致；保留既有所有 event kind 的语义；保留既有 `receipt` 行为，不借此扩大 Harness 权限；新增且仅新增七种 Harness event 的严密形状校验；保持未知 kind `ELSE false`；兼容 WP1 之后的有效 predecessor definition；不改变 legacy `advance` 能接受的业务 outcome 或新增对调用者可控的任意 Harness event 注入面。`event_payload_valid` 只是 payload 形状验证，不应承担 principal、claim、状态迁移和历史关联授权。因为现有 `validate_delta` 会调用该函数，H1 必须验证 replacement 不会意外让 legacy `advance` 路径接受调用方构造的 Harness event；若存在绕过窄 writer 的路径，立即停止 H1，不得继续扩大 validator 接受面。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2105-2121`、`v29/cordis/schema_v2.sql:852-953`、`v29/cordis/schema_v2.sql:3170-3190`。
 
+[设计裁决] H1 实施扩展（D-G5H-15）：除 `event_payload_valid` replacement 与 `harness_event_append(bytea)` 外，18 还包含只读 `harness_attempt_fold(uuid) → jsonb`；17 增加受控 `run_stream_project_entry(bytea) → bytea`，供 18 以同一 `global_seq` 投影 entry（D-G5H-13 方案 2）。两者都必须进入各自 guard manifest；17 的 advisory 白名单不因该函数放宽，18 的 advisory 仅允许 `harness_event_append` 内一次且在行锁前。
+
+**H1 实际函数清单：**
+
+| Step | 函数 | 类型 |
+|---|---|---|
+| 17 | `run_stream_closed_payload_valid(jsonb)`、`run_stream_is_sealed(uuid)`、`seal_run_stream(uuid)`、`run_stream_append(bytea)`、`run_stream_project_entry(bytea)` | 5 个 |
+| 18 | `event_payload_valid(text,jsonb)` replacement、`harness_event_append(bytea)`、`harness_attempt_fold(uuid)` | 3 个 |
+
+依据：`v29/cordis/stream_ddl_manifest.json`、`v29/cordis/harness_ddl_manifest.json`、commit `b7b138b6`。
+
 ### 12.3 窄 SECURITY DEFINER writer
 
 | 属性 | 目标 |

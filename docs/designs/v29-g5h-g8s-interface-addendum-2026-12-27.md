@@ -384,6 +384,15 @@
 
 **[裁决]** 17 必须能独立安装，不依赖尚不存在的 18；18 显式依赖 17；两者不得形成循环依赖。既有 G1、G2、G3、G4 及其版本化 profile 保持原集合，不能把 H1 的新增版本反向加入 G5。H1 的实施前置是 WP0 联合合同闭合、17 的 SQL 契约和 profile 稳定安装；不要求等待 G8-S WP7。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2035-2078`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1956-2013`。
 
+### 10.3.1 H1 实际落地函数
+
+| Step | 函数 | 说明 |
+|---|---|---|
+| 17 | `run_stream_closed_payload_valid`、`run_stream_is_sealed`、`seal_run_stream`、`run_stream_append`、`run_stream_project_entry` | 5 个；`project_entry` 只投影已存在 `global_seq`，不分配、不写 event |
+| 18 | `event_payload_valid`（replacement）、`harness_event_append`、`harness_attempt_fold` | 3 个；`fold` 只读 |
+
+依据：`v29/cordis/stream_ddl_manifest.json`、`v29/cordis/harness_ddl_manifest.json`、commit `b7b138b6`。
+
 ### 10.4 Validator replacement、guard 与共享文件
 
 **[裁决]** 18 的 `CREATE OR REPLACE event_payload_valid` 必须保留既有所有 kind 语义、receipt 行为、未知 kind `ELSE false`，并只新增七种 Harness event；必须验证不会让 legacy `advance` 接受调用方构造的 Harness event。18 需要专属 `v29/cordis/harness_ddl_manifest.json`，包含 schema ID、version 18、step name、完整 depends_on、exact SQL byte count、exact SQL SHA-256、predecessor validator 身份与 definition digest、函数 inventory、owner、固定 search_path、SECURITY DEFINER、EXECUTE grants 与 PUBLIC revoke、禁止的直接表写和未声明对象。guard 必须对 18 无条件分派，不能落入 G2 non-function exemption。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2080-2197`。
