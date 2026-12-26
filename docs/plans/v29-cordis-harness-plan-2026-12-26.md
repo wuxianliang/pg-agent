@@ -35,7 +35,7 @@
 2. body 两类：`wasm_component`（G5）与 `process_invoke`（V25）。
 3. 操作以闭合 CBOR envelope 表达，kind ∈ `dispatch | inverse | teardown | observe`。
 4. harness 状态由 Cordis episode 持有，guest 无状态，`revision` CAS 写回。
-5. S1 首批语言：**C17 + Rust**。MoonBit 已按 H5 计划完成准入实验，结论为 **NO-GO**（M4 同实例内存越界），**本轮移出 S1**；保留独立后续入口。
+5. S1 首批语言：**C17 + Rust + MoonBit**。MoonBit 经 H5（NO-GO）→ H5b（修复 allocator 与 post-return）后**重新准入**，条件是把补丁固化到语言目录并记录上游缺陷。
 6. 与 G8-S 共用唯一排序权威 `events.global_seq`；harness 只写 events，G8-S 独占 stream 投影与 seal。
 7. 不改 G5/G6/G7 既有合同与证据。
 
@@ -51,14 +51,21 @@
 
 | 级别 | 形态 | 准入标准 | 首批语言 |
 |---|---|---|---|
-| **S1** | 小 wasm in-backend（G5） | zero-import、同步、component ≤64 KiB、memory ≤16 MiB、table ≤1,024、I/O ≤1 MiB、fresh Store/Instance、两轮 clean build 一致、Wasmtime 44 可执行、通过同一 conformance/崩溃/限额测试 | **C17、Rust**（已验证）；MoonBit **NO-GO**（M4，已移出） |
+| **S1** | 小 wasm in-backend（G5） | zero-import、同步、component ≤64 KiB、memory ≤16 MiB、table ≤1,024、I/O ≤1 MiB、两轮 clean build 一致、Wasmtime 44 可执行、同实例重复调用内存稳定、通过同一 conformance/崩溃/限额测试 | **C17、Rust**（已验证）；**MoonBit**（H5b GO，条件准入） |
 | **S2** | 大 wasm in-backend | 独立 resource class；重新证明内存、冷启动、超时、恢复；不得追溯放宽 S1 | 暂不立项 |
 | **S3** | process body（V25） | 证明 launch/身份/超时/取消/崩溃后 unknown/reconcile/inverse/teardown；不自动重试 | JS/TS、Python、Erlang（按 H4 逐个准入） |
 | **S4** | 外部 host | 身份认证、授权、来源证明、幂等、断连恢复 | Erlang/OTP + erlang_wasm（作为 Cordis 客户端，不是插件） |
 
 **异步边界：** 异步调度、取消、结算统一归 **Cordis**；S1/S2 guest 不暴露 async、宿主重入或后台任务；S3/S4 可在内部 async，但对外服从同一 attempt/幂等/取消合同。
 
-**MoonBit 处置（H5 已完成）：** 实验证明 M1/M2/M3/M5/M6/M7/M8 通过（10,086 B component、零 import、两轮 digest 一致、Wasmtime 44 11/11、真实 G5 26 receipts），但 **M4 失败**：同实例重复调用在 9,961,472 B（低于 16 MiB）发生非预期 `MemoryOutOfBounds`，非 limiter 正常拒绝。按「任一 M2–M7 失败即 NO-GO」，**MoonBit 本轮移出 S1**；不放宽限额、不改用 JS 后端、不以 fresh-instance 成功外推。证据：`docs/reviews/v29-h5-moonbit-report.md`。
+**MoonBit 处置（H5 → H5b）：**
+
+- H5：M4 失败——同实例重复调用在 9,961,472 B（<16 MiB）`MemoryOutOfBounds`；NO-GO、移出 S1。
+- H5b：根因是社区 shim `mizchi/moon_component 0.5.7` 的 `wasm_alloc` 用 `size+4` 分配但按 `ptr-8` 释放，且 `init_array8(ptr,0)` 长度置 0；修复为 `size+8`、`init_array8(ptr,size)`，并新增 `cabi_post_step` 调 `cabi_reset()`。
+- 结果：同实例 20×1 MiB **20/20**，内存恒定 **4,980,736 B**；16/16 向量、20/20 runs；两轮 digest 一致（core `e1ad76dc…`、component `91534e1d…`、10,828 B）；真实 G5 **120/120** GO。
+- 准入：**条件 GO**——补丁必须固化到语言目录模板，`cabi_post_step` 为必需导出，记录上游缺陷；否则再次移出。
+
+证据：`docs/reviews/v29-h5-moonbit-report.md`、`docs/reviews/v29-h5b-moonbit-report.md`。
 
 ## 4. 架构裁决（Oracle 双 lane  reconciled）
 
@@ -71,7 +78,7 @@
 | 关联存储 | **用 `v29_cordis.events`，不建平行关联表**；仍需要 migration 来注册 kind/validator（见 §5.4） |
 | inverse `{op}` | **显式收窄**为 closed-op；否则 descriptor 扩展是前置 |
 | 顺序 | **D₀ → A → C → B**，最后复验 D |
-| G6 语言集 | **重裁**：wasm 首批 C17/Rust；MoonBit 独立 gate；JS/TS 走 S3/deferred；不放宽 G5 限额 |
+| G6 语言集 | **重裁**：wasm 首批 C17/Rust/MoonBit（MoonBit 条件准入）；JS/TS 走 S3/deferred；不放宽 G5 限额 |
 | WASI 0.3 async | **独立探索轨**；G7 之后再考虑合入 |
 | durable stream | **同设计、分开发**；G5H 只写 events，G8-S 独占 stream 表/cursor/seal |
 
@@ -207,29 +214,29 @@ payload     = { effect_id, run_id, episode_id, fiber_id, attempt, fence,
 **内容：** V25 路由；一个真实 process harness（Python 或 Node）；取消/超时/unknown/reconcile；不自动重试。  
 **退出：** process 闭环；安全保证弱于 wasm 显式记录。
 
-### H5 — MoonBit S1 准入（已执行，NO-GO）
+### H5 / H5b — MoonBit S1 准入（H5 NO-GO → H5b GO）
 
-**计划：** `docs/plans/v29-h5-moonbit-plan-2026-12-26.md`  
-**报告：** `docs/reviews/v29-h5-moonbit-report.md`（NO-GO）
+**计划：** `docs/plans/v29-h5-moonbit-plan-2026-12-26.md`、`docs/plans/v29-h5b-moonbit-plan-2026-12-27.md`  
+**报告：** `docs/reviews/v29-h5-moonbit-report.md`（NO-GO）、`docs/reviews/v29-h5b-moonbit-report.md`（GO）
 
-| 项 | 结果 |
-|---|---|
-| M1 工具链 lane-local、离线 | PASS |
-| M2 core 零 import / 导出签名 | PASS |
-| M3 embed/new、world 匹配、仅导出 `step` | PASS |
-| **M4 尺寸/内存/table/I-O/depth** | **FAIL**：同实例重复调用在 9.96 MB（< 16 MiB）`MemoryOutOfBounds` |
-| M5 Wasmtime 44 | PASS（11/11） |
-| M6 两轮 digest | PASS（core `a7d9e365…`、component `13034ca2…`、artifact `b82ee43d…`） |
-| M7 真实 G5 | PASS（18.4；admission `b6957011…`、approval `25fcf9fe…`、26 receipts） |
-| M8 与 C17/Rust 向量 | PASS |
+| 项 | H5 | H5b |
+|---|---|---|
+| M1 工具链 | PASS | PASS |
+| M2 core 零 import | PASS | PASS |
+| M3 embed/new、world | PASS | PASS |
+| M4 内存/重复调用 | **FAIL**（9.96 MB OOB） | **PASS**（20/20，恒定 4.98 MB） |
+| M5 Wasmtime 44 | PASS 11/11 | PASS 16/16、20/20 runs |
+| M6 两轮 digest | PASS | PASS（core `e1ad76dc…`、component `91534e1d…`、10,828 B） |
+| M7 真实 G5 | PASS | PASS 120/120 |
+| M8 与 C17/Rust | PASS | PASS |
 
-**处置：** MoonBit 移出 S1；不保留在 G5H 首版闭环。未来若要重新准入，必须先修复 canonical ABI 内存回收/复用，并重跑 M4。
+**处置：** 重新准入，条件：allocator 补丁固化、`cabi_post_step` 必需、上游缺陷记录。
 
 ## 8. 与 G6/G7 的关系
 
 | 项 | 结论 |
 |---|---|
-| G6 正式 | 重裁：wasm 首批 C17/Rust；MoonBit 独立 gate；JS/TS 走 S3/deferred；G6 仍只做 zero-import core |
+| G6 正式 | 重裁：wasm 首批 C17/Rust/MoonBit（条件准入）；JS/TS 走 S3/deferred；G6 仍只做 zero-import core |
 | G6 并行 | H1/H2 期间可并行做 G6 的 C17/Rust 正式化与 vectors 迁移 |
 | G7 | 仍负责 capability/query/reentry；G5H 不碰 host import |
 | WASI 0.3 async | 独立探索轨 |
@@ -243,12 +250,12 @@ payload     = { effect_id, run_id, episode_id, fiber_id, attempt, fence,
 | D2 | migration 18 = harness kind + 窄 append；probe 19 | **是** |
 | D3 | inverse 首版 closed-op | **是** |
 | D4 | JS/TS 首版 S3 process 或 deferred | process 或 deferred；不放宽 S1 限额 |
-| D5 | MoonBit 处置 | **已执行：NO-GO，移出 S1**（见 H5 报告） |
+| D5 | MoonBit 处置 | **已执行：H5b GO，条件重新准入 S1**（见 H5b 报告） |
 | D6 | S4 Erlang host 是否单独立项 | **是** |
 
 ## 10. 风险（按概率）
 
-1. **MoonBit 的 canonical ABI 内存回收缺陷**（已实测，导致 NO-GO）；
+1. **MoonBit 社区 shim 补丁的长期维护**：allocator 与 post-return 需随 MoonBit/上游升级重验；
 2. **事件唯一约束/事务边界不足**，重试产生重复 attempt 转换；
 3. **G5H 与 G8-S 分开开发导致 producer/global_seq/seal 漂移**；
 4. **崩溃或迟到结果**造成 receipt/event/stream 不一致；
@@ -259,7 +266,7 @@ payload     = { effect_id, run_id, episode_id, fiber_id, attempt, fence,
 
 | # | 问题 | 方法 | 失败改变什么 |
 |---|---|---|---|
-| R1 | MoonBit 修复同实例 OOB 后能否重新准入 | 修复 shim 内存回收，重跑 M4/M5/M7 | 可重新申请 S1；否则永久移出 |
+| R1 | MoonBit 补丁在上游升级后是否仍成立 | 每次升级重跑 M4b/M5/M7；跟踪 `mizchi/moon_component` | 失效则再移出 S1 |
 | R2 | events 唯一约束/事务边界是否足够 | prepared/receipt/settle 三点故障注入 | 需要补最小 CAS 索引 |
 | R3 | G8-S 投影重复/乱序/迟到 settle | 并发 append + seal 测试 | 需要单一 stream writer adapter |
 | R4 | V25 process 取消/退出/结果未达 | 真实进程 smoke + 强停 | H4 缩减或 S3 不准入 |
@@ -268,7 +275,7 @@ payload     = { effect_id, run_id, episode_id, fiber_id, attempt, fence,
 ## 12. 现在不能声称的事
 
 - 不能声称 G5H 是 gate PASS；
-- 不能声称 MoonBit 已达 Rust 同级成熟度；H5 结论为 NO-GO；
+- 不能声称 MoonBit 已达 Rust 同级成熟度；H5 为 NO-GO，H5b 为条件 GO；
 - 不能声称多语言 harness 已实现或等价；
 - 不能声称 G6/G7 完成；
 - 不能声称 production activation 已启用；
@@ -281,6 +288,7 @@ payload     = { effect_id, run_id, episode_id, fiber_id, attempt, fence,
 - G5：`docs/reviews/v29-g5-conformance-matrix.md`、`v29-g5-deviation-ledger.md`
 - G6 preflight：`docs/reviews/v29-g6-preflight-summary.md`
 - H5 MoonBit：`docs/plans/v29-h5-moonbit-plan-2026-12-26.md`、`docs/reviews/v29-h5-moonbit-report.md`
+- H5b MoonBit：`docs/plans/v29-h5b-moonbit-plan-2026-12-27.md`、`docs/reviews/v29-h5b-moonbit-report.md`
 - G8-S：`docs/plans/v29-g8-durable-run-streams-deep-plan-2026-12-26.md`
 - Hatchet：`docs/plans/v29-hatchet-streaming-research-2026-12-26.md`
 - 设计：`docs/designs/v29-multilang-cordis-agent-2026-12-09.md`、`v29-exec-seam-v1.md`
