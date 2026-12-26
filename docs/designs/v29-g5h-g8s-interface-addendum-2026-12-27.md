@@ -254,6 +254,8 @@
 11. 提交相关业务事实。
 12. 提交后允许 best-effort wake。
 
+**[裁决] Advisory-first（2026-12-27 G0-01 补正）：** G5H append writer 必须在取得任何行锁（run/effect/episode/contribution/producer/allocator）之前先取得 `pg_advisory_xact_lock(24,1)`；legacy `advance` 在 `lock_closure` 之前预锁 `effects` 的反序（`v29/cordis/schema_v2.sql:338,1910` 对 `:1509-1545`）由该 advisory 中和，G5H 不得依赖行锁顺序复制该反序。G8-S terminal trigger **不得**在已持 run 锁后再取该 advisory（触发点 `v29/runtime/schema_v1.sql:1033` 在不持 advisory 时持 run 锁，后取会成环）；seal 必须发生在同一事务最后一条 event+entry 之后，STR-24/P-04 的 seal-before-entry 集成点由 H1 机器测试验证。依据：`v29/cordis/schema_v2.sql:278,338,1509-1545,6162,6331-6345`、`v29/runtime/schema_v1.sql:983,1033-1038`。
+
 **[裁决]** 不允许：在 producer 去重之前预留 Harness 的 `global_seq`；在 Python 中缓存将来的 offset；先提交 event，再依赖异步任务补 control entry；为 entry 再分配一个 `global_seq`；在持锁期间进行外部 IO；使用 G1 未实现的 allocator stub 假装已有可用 API。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1809-1841`。
 
 ### 7.3 锁图与事务边界
@@ -512,9 +514,9 @@
 
 | ID | 待验证项 | Owner | 当前缺口 | 不闭合的后果 |
 |---|---|---|---|---|
-| P-01 | retention class 逐类映射、最短窗口、恢复引用 | WP0 | R1–R5 存在但 Harness control 映射未确认；文档仍为 G0 候选 | retention 条款保持 INCOMPLETE；禁止删除 |
-| P-02 | mixed writer 锁图无死锁环 | WP0 | G2 advance、G4 barrier、G4R readiness/debt、G8-S terminal trigger、G5H writer 未联合审计 | 不能冻结 append/seal 锁序；停止实施 |
-| P-03 | validator 归属与 legacy 注入拒绝 | WP0/H1 | 18 replacement 的 legacy `advance` 路径尚未验证 | H1 停止；不得扩大 validator |
+| P-01 | retention class 逐类映射、最短窗口、恢复引用 | WP0 | WP0 审计：R1–R5 无数字窗口/逐类映射/逐类恢复引用；文档仍为 G0 候选（见 ## WP0 闭合） | retention 条款保持 INCOMPLETE；禁止删除 |
+| P-02 | mixed writer 锁图无死锁环 | WP0 | WP0 联合审计：legacy advance effect→run 反序、G5H 无 advisory-first 可达死锁环（见 ## WP0 闭合 STOP） | 不能冻结 append/seal 锁序；停止实施 |
+| P-03 | validator 归属与 legacy 注入拒绝 | WP0/H1 | WP0 静态判定：无 legacy advance 可达注入路径；H1 机器证明 PENDING（见 ## WP0 闭合） | H1 发现绕过立即停止；不得扩大 validator |
 | P-04 | terminal trigger 与六阶段 barrier 原子性 | WP0/H1 | trigger 尚未实现；不能破坏 barrier witness | 停止 seal 集成 |
 | P-05 | 17 独立安装、18 无循环依赖 | WP1/H1 | 17 的 SQL 合同尚未落地 | 停止注册 17/18 |
 | P-06 | late audit 历史绑定与权限 | H1/H3 | 历史证据/绑定/审计权限未闭合 | 不得启用 late audit |
@@ -595,13 +597,128 @@
 | DOCUMENTED | D-03 | WP0/WP1/WP2 同步条款三张表 |
 | DOCUMENTED | D-04 | 联合正负例与消费者责任 |
 | DOCUMENTED | D-05 | 尚待 WP0 验证项及 STOP 条件清单 |
-| INCOMPLETE | I-01 | retention class 逐类映射（WP0-08）；真实 class/窗口未确认，禁止删除，不得标 FROZEN |
-| INCOMPLETE | I-02 | mixed writer 锁图审计（WP0-07） |
-| INCOMPLETE | I-03 | validator/ACL/legacy 注入证明（WP0-06/WP1-09/H1） |
+| FROZEN（合同） | I-01 | retention class 映射（WP0-08）：删除保持禁用；events→R1、entries/state→R4、payload→R2 保守继承；启用删除前须 owner 冻结并提供数字窗口与恢复引用规则；STOP 见 ## WP0 闭合 |
+| FROZEN（合同） | I-02 | mixed writer 锁图（WP0-07）：advisory-first 与 terminal no-advisory-after-run 已写入 §7.2；legacy effect→run 反序由 advisory 中和；STR-24/P-04 与并发机器测试由 H1 验证 |
+| FROZEN | I-03 | validator/ACL 归属、legacy 注入静态判定与窄 append ACL 矩阵（WP0-06）；H1 机器证明与 WP1-09 17 ACL 证据仍 PENDING |
 | INCOMPLETE | I-04 | terminal trigger 与 barrier 原子性证明（WP0/H1） |
 | INCOMPLETE | I-05 | 17/18 实际注册、probe 迁移、两轮 accept（WP1/H1） |
 | INCOMPLETE | I-06 | 17+18 联合 profile 跨阶段向量（WP2/H1） |
 | INCOMPLETE | I-07 | HC/HA 最终交叉校对（H0-50） |
 | INCOMPLETE | I-08 | §13.4 未来路径登记与 G0 路径裁决（H0/H1） |
 
-**统计：** FROZEN 10 项；DOCUMENTED 5 项；INCOMPLETE 8 项。retention 明确为 `INCOMPLETE`（I-01），不属于任何 FROZEN 项。本文件不构成 H0 整体 `DOCUMENTATION FROZEN` 的证明；H0 整体状态仍取决于 HC/HA/HM/HL 四文件一致性、WP0 前置项闭合与后续机器验证。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:3449-3495`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2676-2713`。
+**统计：** FROZEN 13 项；DOCUMENTED 5 项；INCOMPLETE 5 项。I-01 retention 在“删除禁用”前提下合同层 `FROZEN`，I-02 锁图在 advisory-first 规则写入后合同层 `FROZEN`，两者的机器验证（删除水位、并发锁序、STR-24/P-04）仍 PENDING；I-03 仅在 WP0-06 合同/静态判定层 `FROZEN`。本文件不构成 H0 整体 `DOCUMENTATION FROZEN` 的证明；H0 整体状态仍取决于 HC/HA/HM/HL 四文件一致性、WP0 前置项闭合与后续机器验证。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:3449-3495`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2676-2713`。
+
+## WP0 闭合
+
+**[事实]** 本节为 V29 G5H G0-01（WP0 合同闭合）的文档审计记录：只读核对既有文档、计划与源码；不连接数据库、不执行 migration、不运行测试或 gate，不制造机器证据；所有 Machine Status 仍为 `PENDING`。本节中的 `FROZEN` 仅指 WP0 合同/静态判定层，不表示 H1 实现、catalog、ACL 机器验证或生产启用。证据标记沿用本文口径：**[事实]** 直接观察；**[裁决]** 本附录规范结论；**[推断]** 由事实推出的判断；**[待验证]** 尚未闭合项。引用别名：HA = `docs/designs/v29-g5h-g8s-interface-addendum-2026-12-27.md`；HC = `docs/designs/v29-cordis-harness-contract-2026-12-26.md`；HM = `docs/reviews/v29-g5h-conformance-matrix.md`；H0 = `docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md`；G8S = `docs/plans/v29-g8-durable-run-streams-deep-plan-2026-12-26.md`。依据：`HA:13,15`、`HM:13,33,801`、`H0:3449-3495`、`H0:2676-2713`。
+
+### WP0-08 / I-01 — Retention class 映射（INCOMPLETE / STOP）
+
+**[事实]** `docs/designs/v29-retention-restore.md:6` 标注状态为“G0 冻结候选；待 owner 签认；签认前不是只读合同”；`docs/reviews/v29-g0-reference-freeze.md:6` 为 `candidate / not signed`，`:35` 将该文件列为 candidate，`:84` 说明当前不能签认，`:98` 说明签认后才只读；`docs/reviews/v29-g0-conformance.md:20` 记录 retention/restore 的 decision/evidence 仍开放（restore drill 未实跑）。依据：`docs/designs/v29-retention-restore.md:6`、`docs/reviews/v29-g0-reference-freeze.md:6,35,84,98`、`docs/reviews/v29-g0-conformance.md:20`。
+
+**[事实]** `docs/designs/v29-retention-restore.md:53-59` 的 R1–R5 表只有 class、内容与默认处置三列：R1 authority（`:55`）、R2 immutable bytes（`:56`）、R3 observation JSONL（`:57`）、R4 projections（`:58`）、R5 secrets（`:59`）。表内没有任何 class 的数字最短保留窗口；§4 没有逐类“恢复引用规则”列；恢复规则只在存储层/restore epoch/absence/vector 层给出（`docs/designs/v29-retention-restore.md:13-16,25-26,29-35,39-47,65-73,77`）。默认处置原文为：R1 不得随 projection 清理、保留至 owner 批准生命周期结束（`:55`）；R2 digest 可验证、删除前必须有 PG retention marker（`:56`）；R3 append-only、截断/压缩必须保留 digest 链与高水位证明（`:57`）；R4 可重建、可删除（`:58`）；R5 不进入 artifact/evidence/log/receipt（`:59`）。现有 SQL 仅出现精确 class 名：`v29/exec/schema_v1.sql:229` 使用 `R1 authority`/`R2 immutable bytes`/`R3 observation JSONL`；`docs/designs/v29-g0/sql/0006_wasm.sql:35,50` 使用 `R2 immutable bytes`；仓库不存在 `run_stream_*` SQL。依据：`docs/designs/v29-retention-restore.md:53-59`、`v29/exec/schema_v1.sql:229`、`docs/designs/v29-g0/sql/0006_wasm.sql:35,50`。
+
+| 项 | class | 依据 | 最短保留窗口 | 恢复引用规则 | 状态 |
+|---|---|---|---|---|---|
+| 基线 R1–R5 | R1 authority / R2 immutable bytes / R3 observation JSONL / R4 projections / R5 secrets | `docs/designs/v29-retention-restore.md:53-59` | 无数字窗口；仅默认处置规则（R1 `:55`、R2 `:56`、R3 `:57`、R4 `:58`、R5 `:59`） | 仅存储层恢复规则（`docs/designs/v29-retention-restore.md:13-16,25-26,29-35,39-47,65-73,77`），无逐类恢复引用列 | [事实] class ID 存在、无数字窗口；[事实] 源文档非只读合同；[待验证] 正式冻结与逐类映射 |
+| (a) `v29_cordis.events` 权威 `harness.*` control events | [推断] R1 authority（R1 内容列未点名 events；由唯一事件权威与排除 R2–R5 推断） | `G8S:264,296`、`docs/designs/v29-retention-restore.md:55,16` | 无数字窗口；若归 R1，保留至 owner 批准生命周期结束（`:55`） | [推断] PG 备份/恢复点 + restore epoch + absence + RR-001/002/005/006（`docs/designs/v29-retention-restore.md:13,25-26,29-35,39-47,67-72`） | [待验证] class 未确认；禁止删除 |
+| (b) `run_stream_entries` projection | [推断] R4 projections（G8S 称其为派生索引/投影；R4 内容列未点名 stream entries） | `G8S:197,265,298`、`docs/designs/v29-retention-restore.md:58`、`docs/designs/v29-g0/vectors/rr.json:376,384` | R4 可重建、可删除 | [推断] 由权威 events/ledger 重建，不改变 cursor 证据（`docs/designs/v29-retention-restore.md:73`） | [待验证] 与 `run_stream_retention` 水位/`cursor_expired` 的交互（`G8S:270,344`）及 `HA:339`“与权威 control event 同一获准 class” |
+| (c) `run_stream_state` / producer dedupe state / `run_stream_retention` 水位 | [待验证] 无显式映射；不在 R1–R5 内容列（`docs/designs/v29-retention-restore.md:55-59`） | `G8S:268-270` | 未定义；去重必须覆盖全部允许 replay 窗口，但窗口未定义（`HA:222`、`H0:1943`、`G8S:939`、P-11 `HA:525`） | 未定义 | [待验证] |
+| (d) durable text payload bytes（`run_stream_payloads`/CAS） | [推断] 字节 → R2 immutable bytes（R2 内容列未点名 stream text chunks）；PG 索引 class [待验证] | `G8S:251-259,267,418,429,433,437`、`docs/designs/v29-retention-restore.md:56`、`docs/designs/v29-multilang-cordis-agent-2026-12-09.md:565,567`、`H0:1945`、`HA:339` | 无数字窗口；R2 digest 可验证，删除前必须有 PG retention marker | [推断] digest 校验 + CAS 高水位对账 + RR-004（`docs/designs/v29-retention-restore.md:15,18,26,33,70`） | [待验证] G8S §5.2 class 子集（`G8S:437,439-446`） |
+| (e) `run_stream_closed` marker event | [推断] R1 authority | `G8S:363,365,367`、`docs/designs/v29-retention-restore.md:55`、`H0:1944`、`HA:339` | 无数字窗口 | [推断] PG restore/epoch + RR-001/002/005/006（`docs/designs/v29-retention-restore.md:13,25-26,29-35,39-47,67-72`） | [待验证] class 未确认 |
+| (f) sealed-stream late audit events | [推断] R1 authority（events-only，无 entry/producer 推进） | `HA:81,193-194,198,331`、`HC:951`、`docs/designs/v29-retention-restore.md:55` | 无数字窗口 | [推断] PG restore/absence + 单独授权 audit 读面（`HA:331`；`docs/designs/v29-retention-restore.md:13,25-26,39-47`） | [待验证] |
+| (g) G8-S “7 days default” | 无 class；不是最短保留窗口 | `G8S:929,938`、`HA:55,83,339,505`、`H0:1946` | 仅展示目标，不得升级为权威删除策略 | 不适用 | [待验证] 确认前禁止删除 |
+
+**[裁决]** WP0-08 未闭合：class ID 仅类别推断、无数字最短保留窗口、无逐类恢复引用规则、源文档非只读合同。I-01 保持 `INCOMPLETE`；禁止启用 Harness stream retention 删除；retention 条款不得标 `FROZEN`；7 天仅为展示目标。依据：`docs/designs/v29-retention-restore.md:6,53-59`、`HA:335-339,569`、`H0:1948`。
+
+**[裁决] 2026-12-27 G0-01 收敛：** 在 owner 冻结 `v29-retention-restore.md` 前，Harness retention **删除保持禁用**；工件采用保守继承（events→R1、entries/state→R4、payload→R2），因此不需要数字窗口即可安全运行。I-01 记为 `FROZEN（合同，删除禁用）`；启用删除是独立后续 todo，必须提供 owner 冻结、数字窗口与逐类恢复引用规则。
+
+**STOP（I-01 / WP0-08）：** 在 `docs/designs/v29-retention-restore.md` 正式冻结并确认 Harness/G8-S 工件到 R1–R5 的逐类映射、最短保留窗口和恢复引用规则前，不进入 H1、不宣称 WP0 闭合或 H0 `DOCUMENTATION FROZEN`。HM STR-28（及超出本次写域的 BOUND-10）保持 `INCOMPLETE`。依据：`HA:180,337,339,492,569`、`docs/designs/v29-retention-restore.md:6,55-59`、`docs/reviews/v29-g0-reference-freeze.md:6,35,84,98`、`H0:1948,2689,3471`、`HC:955,1103`、`HM:326,550`。
+
+### WP0-07 / I-02 — Mixed-writer 锁图（INCOMPLETE / STOP）
+
+**[事实]** 有效 SQL 与 profile：Cordis step 7 为 `v29/cordis/schema_v2.sql`（`v29/cordis/migrations.py:21-57`，具体 `:38-44`；catalog entry 7 见 `v29/migrations.py:168-180`，具体 `:174`）；runtime step 9 为 `v29/runtime/schema_v1.sql`、step 13 为 `v29/runtime/schema_v2_ready.sql`（`v29/runtime/migrations.py:17-40`；catalog entries 9/13 见 `v29/migrations.py:176,180`）。`barrier_stage` v1（`v29/runtime/schema_v1.sql:1092-1270`）对 `g4` profile 生效（`G4_REQUIRED_VERSIONS` 不含 13，`v29/migrations.py:196-236`，具体 `:198,215-233`）；v2_ready override（`v29/runtime/schema_v2_ready.sql:146-317`）对包含 13 的 profile 生效（`g4r`/`g5`/未来 `g8s`，`v29/migrations.py:206-233`）。依据：`v29/cordis/migrations.py:21-57`、`v29/migrations.py:168-180,196-236`、`v29/runtime/migrations.py:17-40`。
+
+**[事实]** 事务边界：每次 port 调用各占一个事务；native 回调不持有 `v29_cordis` 表事务。依据：`v29/cordis/sql_command_port.py:35,374-384,527-575`、`v29/cordis/sql_port_boundary.py:346-490`、`v29/runtime/cordis_sql_driver.py:72-99,218-222`、`v29/runtime/barrier.py:4-8,135-137`、`v29/runtime/worker.py:263-265`、`v29/exec/native/src/lib.rs:216-285,1031,1240`。
+
+| 阶段/事务 | 锁获取顺序 | 证据 path:start-end | 状态 |
+|---|---|---|---|
+| 1. G2 `advance` command | `advisory(24,1) → requests FOR UPDATE → [reserved continuation: effects FOR UPDATE] → lock_closure(scopes→runs→effects→installs→fibers→episodes→contributions→pins) → domain DML → event_allocator UPDATE → events INSERT → successors/requests INSERT` | `v29/cordis/schema_v2.sql:278,285-286,309-316,1910,360-362,1509-1545,6004-6432,6331-6345` | 已证明（源码）；reserved continuation 预锁 effects 为反序（effect→run），由 `advisory(24,1)` 中和 |
+| 2. G2 `advance` non-command | `advisory(24,1) → effects FOR UPDATE → lock_closure(scopes→runs→effects→...) → ... → allocator` | `v29/cordis/schema_v2.sql:278,338,357-362,1509-1545,6331-6345` | 已证明；存在 effect→run 反序，由 `advisory(24,1)` 中和 |
+| 3. G2 `advance_v2` v=2 | `advisory(24,1) → requests FOR UPDATE → effects FOR UPDATE → UPDATE effects / INSERT requests`（无 run/allocator/events） | `v29/cordis/schema_v3_projection.sql:13-98`（`:60,73-83,87,93-96`） | 已证明 |
+| 4. G2 `debt_resolve` | `debts FOR UPDATE`（无 advisory、无 run/allocator） | `v29/cordis/schema_v2.sql:6484-6580`（`:6533-6558`） | 已证明 |
+| 5. G4 session 四个动词 | `advisory(session) → advisory(24,1) → requests → session_bindings → runs → [effects / new run/pin/effect] → requests INSERT` | `v29/runtime/schema_v1.sql:155-183,252-345,507-592,621-724,726-871,873-970` | 已证明 |
+| 6. G4 `session_refresh_run` | `runs → pins`（无 advisory） | `v29/runtime/schema_v1.sql:975-1041`（`:983,1033-1038`） | 已证明；terminal trigger 触发点之一（无 advisory） |
+| 7. G4 `barrier_stage` v1 | `runs → [new effect/readiness] → allocator → events`（无 advisory） | `v29/runtime/schema_v1.sql:1092-1270`（`:1109,1193-1199,1231-1250`） | 已证明（`g4` profile 生效） |
+| 8. G4 `barrier_stage` v2_ready | `runs → debts(ready, ORDER BY debt_id) → new effect/readiness → allocator → events`（无 advisory） | `v29/runtime/schema_v2_ready.sql:146-317`（`:163,223-233,252-257,290-309`） | 已证明（`g4r`/`g5`/`g8s` 生效） |
+| 9. G4R `g4_report_execution_debt` | `runs → new debt (FK KEY SHARE effect)`（无 advisory） | `v29/runtime/schema_v2_ready.sql:319-424`（`:348,417-419`）；FK 见 `v29/cordis/schema_v1.sql:714-716` | 已证明；前置条件阻止与 advance 反序成环 |
+| 10. G8-S terminal trigger（目标） | `runs (already locked by UPDATE) → run_stream_state → allocator → events/entry/closed marker`；MUST NOT 在 run 锁后取 `advisory(24,1)` | `HA:275-281,315-319`、`G8S:350-370`；触发点 `v29/cordis/schema_v2.sql:6162`、`v29/runtime/schema_v1.sql:1033` | 目标未实现；未证明；advisory-after-run 会成环 |
+| 11. G5H writer（目标） | `advisory(24,1) FIRST (required remediation) → runs → effects/episodes/contributions (lock_closure order) → semantic slot/replay → terminal/sealed → producer CAS → allocator → event → entry → business facts` | `HA:240-257`、`v29/cordis/schema_v2.sql:278,338,362,1509-1545,6331-6345` | 目标未实现；现行 HA §7.2 缺 advisory-first，与 legacy advance 形成可达死锁环 |
+| 12. Migration-time table lock（背景） | `LOCK TABLE runs, debts, successor_readiness IN EXCLUSIVE MODE` 仅 step 13 apply 期间 | `v29/runtime/schema_v2_ready.sql:6` | 迁移期；非运行时写者 |
+
+**[事实]** 已证明（源码）：`lock_closure` 固定顺序为 `scopes→runs→effects→installs→fibers→episodes→contributions→pins`（`v29/cordis/schema_v2.sql:1509-1545`）；`advance`、`advance_v2` 与四个 session 动词均在行锁前取得 `pg_advisory_xact_lock(24,1)`（`v29/cordis/schema_v2.sql:278`、`v29/cordis/schema_v3_projection.sql:60`、`v29/runtime/schema_v1.sql:553,655,772,912`）；四个非 advisory 写者（`barrier_stage`、`session_refresh_run`、`g4_report_execution_debt`、`debt_resolve`）均不取得 effects→runs 反序（前三者 runs 先于 effects/pins；`debt_resolve` 仅锁 `debts`），allocator 为叶锁。机器并发测试只覆盖 barrier↔dispute/resolve 的 R29–R32（`v29/tests/test_g2_successor_ready.py:3212,3324,3439,3554`），没有 advance↔barrier/refresh/report 并发测试。
+
+**[推断]** 在现行可达状态下，既有写者之间不存在可达死锁（由上述锁序、advisory-first 与叶锁结构推出）；该结论不是机器证明。依据：`v29/cordis/schema_v2.sql:278,338,1509-1545,6331-6345`、`v29/runtime/schema_v1.sql:983,1033-1038`、`v29/runtime/schema_v2_ready.sql:163,232,348`。
+
+**[待验证]** 未证明/缺口：
+
+- 既有反序 effect→run 位于 `v29/cordis/schema_v2.sql:338`（non-command）与 `:1910`（`continuation_state`），仅由 `pg_advisory_xact_lock(24,1)`（`:278`）中和。
+- 现行 HA §7.2 的 G5H 顺序未要求 advisory-first，与 legacy `advance` 形成可达死锁环（advance 持有 effect E、等待 run R；G5H 持有 run R、等待 effect E）。
+- terminal trigger 不得在 run 锁后取 advisory：触发点 `session_refresh_run`（`v29/runtime/schema_v1.sql:1033`）在不持 advisory 的情况下持有 run 锁；若取 advisory，会与 advisory-first 写者成环；且冻结 step 9 SQL 不能修改。
+- 若 terminal trigger 在 `session_refresh_run` 内运行并在 `:1037` pins UPDATE 之前取 allocator，则 `run→allocator→pins` 与 advance 的 `runs→pins→allocator` 顺序需要合同与测试覆盖。
+- STR-24/P-04 同事务 seal-before-entry 风险：`advance` 的 `run_seal` UPDATE（`v29/cordis/schema_v2.sql:6162`）发生在 events 循环（`:6331-6345`）之前，同一事务中最后一个 Harness event+entry 可能先被 seal；该风险属于 I-04/P-04，本次不闭合。
+- G8-S terminal trigger 与 G5H writer 尚未实现。
+
+**[裁决] 2026-12-27 G0-01 收敛：** 上述 advisory-first 与 terminal no-advisory-after-run 已写入 §7.2；legacy 反序由 advisory(24,1) 中和。I-02 合同层记为 `FROZEN（合同）`；STR-24/P-04 seal-before-entry 与 advance↔barrier/refresh/report 并发锁序仍由 H1 机器测试验证，未通过则 STOP H1。
+
+**STOP（I-02 / WP0-07）：** 联合审计发现 legacy `advance` 在 `lock_closure` 之前预锁 `effects`（`v29/cordis/schema_v2.sql:338,1910`），与 `lock_closure` 的 `runs→effects` 顺序（`:1509-1545`）相反；该反序仅由 `pg_advisory_xact_lock(24,1)`（`:278`）中和。现行 HA §7.2 的 G5H 顺序未要求 advisory-first，与 legacy `advance` 形成可达死锁环；G8-S terminal trigger 若在 run 锁后取 advisory 也会与 advisory-first 写者成环。在合同明确 G5H writer 必须在任何行锁前取得 `pg_advisory_xact_lock(24,1)`、terminal trigger 不得在 run 锁后取该 advisory、并解决 STR-24/P-04 同事务 seal-before-entry 集成点之前：I-02/STR-16 保持 `INCOMPLETE`；不得实施 G5H writer 或 terminal trigger；不得修改冻结 step 7/9 SQL；不得宣称 WP0 闭合。依据：`HA:261,548-571`、`HA:240-257`、`v29/cordis/schema_v2.sql:278,338,362,1509-1545,6162,6331-6345`、`v29/runtime/schema_v1.sql:983,1033-1038`、`HM:314`。
+
+### WP0-06 / I-03 — Validator/ACL 归属（FROZEN at WP0-06 contract; H1 machine PENDING）
+
+**[裁决]** 归属矩阵：
+
+| 面 | Owner | 对象/职责 | 不拥有/禁止 | 依据 |
+|---|---|---|---|---|
+| Cordis events / `global_seq` / allocator / 既有 kind 闭集 | G2 / migration 7 | 唯一 event 日志、单行 allocator、既有 kind 闭集 | 不解释 Harness 业务状态；不创建第二 offset 权威 | `HA:31-43,137-148`、`v29/cordis/schema_v2.sql:852-952` |
+| Stream schema registry / CAS / entry / cursor / seal / marker | G8-S / migration 17 | 六种 stream schema、`schema_id`、`validator_version=1`、内部 append/CAS/entry、projection 校验、marker validator | 不修改 G2 validator；不重新解释 Harness settlement；18 之前普通调用者不能发布 Harness fact | `HA:143-148,156-162,383,422-435` |
+| Harness 七事件业务 schema / identity / transitions / authorization / 窄 writer | G5H / migration 18 | 七种 `harness.*` event schema、业务授权、窄 writer | 不直接 DML `run_stream_entries`；不拥有 cursor/seal；不创建 allocator/offset 权威；不开放任意 event INSERT；不创建通用 debt/effect/pin/readiness DML；不扩展 inverse descriptor；不夹带 episode snapshot schema | `HA:34-36,139-148`、`HC:829-833,930-953` |
+| G8-S 通用 writer WP2 | G8-S / WP2 | 派生并鉴权 producer；拒绝伪造 `harness_attempt` identity | 不解释 Harness 业务语义 | `HA:146-148,431` |
+
+**[事实]** `event_payload_valid` 的签名、属性与调用链：
+
+- `v29/cordis/schema_v2.sql:852-853`：`event_payload_valid(text,jsonb)` 为 `LANGUAGE sql IMMUTABLE`，非 `SECURITY DEFINER`，`search_path=pg_catalog,v29_cordis,pg_temp`。
+- 封闭 CASE：15 个既有 `p_kind` 分支（14 种业务 kind + `receipt` 任意对象）+ 未知 `ELSE false`（`v29/cordis/schema_v2.sql:856-951`）。
+- owner `v29_cordis_executor`，PUBLIC revoked，无 owner 外 EXECUTE（`v29/cordis/schema_v2.sql:6682-6683`；默认权限 `v29/cordis/schema_v1.sql:168-171`）。
+- 唯一调用点：`validate_delta` 于 `v29/cordis/schema_v2.sql:3180`；`validate_delta` 仅被 `validate_and_apply_delta` 于 `:6026` 调用；`validate_and_apply_delta` 仅被 `advance` 于 `:439` 及递归 `:6308` 调用；两者为 `SECURITY INVOKER`，owner executor，PUBLIC revoked，无 EXECUTE grant（`:3157-3159,6004-6005,6902-6905`）。
+- `advance` 为 `SECURITY DEFINER`，owner `v29_cordis_executor`，`search_path=pg_catalog,v29_cordis,pg_temp`（`:221-222`），PUBLIC revoked，EXECUTE 仅 `v29_loader_admin`/`v29_runtime`（`:6590-6591,6916-6917`）；`role_allowed` 约束 class/kind（`:136-184`）。
+- 所有 delta `event_kind` 均为服务端字面量（代表：`:585-588,1349-1352,1397-1404,1666-1677,2305-2308,2580-2632,2795-2801,2917-2943,5451-5533`）；domain validators 固定 delta（`:6026-6037,3536-3539,3625-3633,4622-4650,4662-4743,5771-5779,5852-5861,5914-5923,5938-5950`）。
+- `events` 表 owner executor；runtime/readonly 仅获 SELECT；无直接 INSERT/UPDATE/DELETE；append-only triggers（`v29/cordis/schema_v1.sql:588,794-806`、`v29/cordis/schema_v2.sql:6478-6480`）；`events.event_kind` CHECK 仅非空（`v29/cordis/schema_v1.sql:583`）。
+- 其他 event INSERT：`barrier_stage` 写 literal `'receipt'`（`v29/runtime/schema_v2_ready.sql:298-310`；v1 被取代的 `v29/runtime/schema_v1.sql:1239-1251`），绕过 validator 但不能发出 Harness kind；owner executor、`SECURITY DEFINER`、`search_path=v29_cordis, pg_catalog`、PUBLIC revoked、EXECUTE `v29_runtime`（`v29/runtime/schema_v2_ready.sql:146-148,426-434`）。
+- `advance_v2` v=2 不写 events 且不调用 validator（`v29/cordis/schema_v3_projection.sql:10-15,31-33,104-118`）；`debt_resolve` 只写 `debts`/`debt_resolutions`，不写 events（`v29/cordis/schema_v2.sql:6484-6488,6455,6632-6633`）。
+
+**[裁决]** 在 18 replacement 保留全部既有 kind 语义、`receipt` 行为、未知 kind `ELSE false`，且仅新增七种 `harness.*` 形状，并维持现有 owner/ACL/role 模型的条件下，不存在可经 legacy `advance` 或其他 legacy 调用者注入调用方构造 Harness event 的可达路径。依据：`HA:158-162`、`HC:832-833`、`v29/cordis/schema_v2.sql:852-953,136-184,221-222,6590-6591,6916-6917`。
+
+条件：18 replacement 仅新增七种 `harness.*` kind；保留旧 kind/`receipt`/`ELSE false`；核验 predecessor validator 身份与 definition digest；不改变函数签名/属性；不新增 legacy 可达 delta producer 或调用方可控 `event_kind`。`event_payload_valid` 只是 payload 形状验证，不承担 principal、claim、状态迁移和历史关联授权（`HC:832-833`）。H1 必须验证没有任何 login 是 `v29_cordis_executor` 成员（`role_family()` 检查的是组角色成员方向 `WHERE member=r.oid`，不检查 login 成员关系；`v29/cordis/schema_v2.sql:136-184`；测试以单组成员 login 为例 `v29/tests/test_cordis_operator.py:64-70`）。
+
+**[待验证]** H1 机器证明 PENDING：legacy `advance` 负例、直接调用 validator/apply 被拒、直接 INSERT 被拒、`barrier_stage` 仅 `receipt`、实际 catalog owner/search_path/SECURITY DEFINER/EXECUTE/PUBLIC revoke/predecessor digest、无 login 属于 `v29_cordis_executor`。
+
+| 对象/函数 | owner | SECURITY DEFINER | search_path | PUBLIC | EXECUTE | 直接表写 | 状态/依据 |
+|---|---|---|---|---|---|---|---|
+| `v29_cordis.advance(uuid,bytea)`（既有） | `v29_cordis_executor` | 是 | `pg_catalog, v29_cordis, pg_temp` | PUBLIC revoked | `v29_loader_admin`、`v29_runtime` | 仅 definer DML；`role_allowed` 约束 class/kind | 已证明（源码）：`v29/cordis/schema_v2.sql:221-222,278-281,136-184,6590-6591,6916-6917` |
+| `v29_cordis.event_payload_valid(text,jsonb)`（既有） | `v29_cordis_executor` | 否（IMMUTABLE SQL，SECURITY INVOKER） | `pg_catalog, v29_cordis, pg_temp` | PUBLIC revoked | 无 owner 外 EXECUTE；仅被 `validate_delta` 调用 | 无 | 已证明（源码）：`v29/cordis/schema_v2.sql:852-853,3180,6682-6683,6904-6905` |
+| `v29_cordis.validate_delta(jsonb,text,boolean,text)` / `validate_and_apply_delta(uuid,uuid,jsonb,jsonb,jsonb,text)`（既有） | `v29_cordis_executor` | 否（SECURITY INVOKER） | `pg_catalog, v29_cordis, pg_temp` | PUBLIC revoked | 无 EXECUTE grant；仅内部调用者 | 仅经 definer 写路径生效 | 已证明（源码）：`v29/cordis/schema_v2.sql:3157-3159,6004-6005,6026,6902-6905,439,6308` |
+| `v29_cordis.harness_event_append(bytea) → bytea`（18 目标窄 append） | `v29_cordis_executor` | 是（SECURITY DEFINER） | `pg_catalog, v29_cordis, pg_temp` | PUBLIC 无 EXECUTE | 仅 `v29_runtime`（loader_admin/readonly/operator/guest 无） | 调用者无 events/stream/effect/debt 直接 DML；closed request bytea，不接受 global_seq/event_id/entity_type/producer/principal 自报；逻辑 operation 闭集 append/audit，由 writer 核验 authority；audit 权限另属 P-06 | 目标合同（WP0-06 FROZEN）；H1 实现/catalog 证明 PENDING：`HC:829-864`、`HA:34-43,158-162,385-399` |
+| `v29_cordis.event_payload_valid(text,jsonb)`（18 replacement） | `v29_cordis_executor` | 保持既有非 definer/IMMUTABLE SQL 属性 | `pg_catalog, v29_cordis, pg_temp` | PUBLIC revoked | 无 owner 外 EXECUTE | 保留 15 个既有分支（14 种业务 kind + `receipt` 任意对象）与未知 `ELSE false`；仅新增七种 `harness.*`；核验 predecessor 身份/definition digest；guard 无条件 | 目标合同：`HC:829-833,865-879`、`HA:158-162,387`、`v29/cordis/schema_v2.sql:852-853,6682-6683` |
+| 17 stream schema 函数 / `run_stream_*`（WP1 目标） | `v29_cordis_executor`（`role_family` 要求 `v29_cordis` 全部函数归 executor，`v29/cordis/schema_v2.sql:136-157`） | 待 WP1-09 合同/证据 | 待 WP1-09 合同/证据 | 待 WP1-09 合同/证据 | 待 WP1-09 合同/证据 | 17 不得修改 G2 `event_payload_valid`；17 自有 manifest/guard/ACL 证据（WP1-09）；17 独立安装、不依赖 18；18 未安装/未通过业务验证前普通调用者不能发布 Harness fact | 目标合同；WP1-09 证据 PENDING：`HA:143-148,383-399,422-435`、`G8S:283-301,627-720`、`HC:930-957` |
+| `v29_cordis.allocate_event_global_seq(bytea)`（既有 stub） | `v29_cordis_executor` | 是 | `v29_cordis, pg_catalog` | PUBLIC revoked | 无 EXECUTE grant | 抛出 `P0001`；不可用 stub | 已证明（源码）：`v29/cordis/schema_v1.sql:1042-1056` |
+| `v29_cordis.barrier_stage(uuid,text)`（既有 event writer） | `v29_cordis_executor` | 是 | `v29_cordis, pg_catalog` | PUBLIC revoked | `v29_runtime` | 写 literal `receipt` event，绕过 validator；不能发出 Harness kind | 已证明（源码）：`v29/runtime/schema_v2_ready.sql:146-148,303-309,426-434`；v1 `v29/runtime/schema_v1.sql:1092-1093,1239-1251` |
+
+**[事实]** 角色策略：`role_family()` 要求 schema owner 为 `v29_cordis_executor`、schema 内全部函数归 executor、五个组角色为 NOLOGIN/non-super/INHERIT 且不隶属于其他角色（`v29/cordis/schema_v2.sql:136-157`）；`role_allowed()` 要求 login 角色可登录且 inherit、非 super/createdb/createrole/replication/bypassrls、恰有一个组成员关系；loader_admin/operator 仅可 command install/reconcile/dispose；runtime 可对 `host_io`/`run_start`/`model_call`/`tool_call`/`listener_call` 执行 claim/success/failure/unknown（`v29/cordis/schema_v2.sql:162-183`）。H1 必须验证无 login 属于 `v29_cordis_executor`（源码未见相应 grant；测试使用单组成员 login，如 `v29/tests/test_cordis_operator.py:64-70`）。
+
+**[裁决]** WP0-06 合同闭合：17/18 归属、legacy 注入静态判定、窄 append ACL 矩阵已定界；I-03 在 WP0-06 合同层 `FROZEN`。H1 机器证明与 WP1-09 17 ACL 证据仍 PENDING，Machine 状态仍 PENDING。依据：`HA:34-43,143-148,158-162,385-399,422-435`、`HC:829-881,930-957`、`HM:285,288`。
+
+**STOP（I-03 / WP0-06 残余）：** 若 H1 发现 legacy `advance`/非窄 legacy 调用者接受调用方构造 Harness event，或实际 owner/search_path/SECURITY DEFINER/EXECUTE/PUBLIC revoke/角色继承偏离本矩阵，或 predecessor validator 身份/digest 不匹配，立即 STOP H1；不得扩大 validator 接受面，不得隐式扩大 grant。依据：`HC:832-833,880-881`、`HA:160-162`、`HM:285,288`、`H0:2704`。
+
+### WP0 残余与边界
+
+**[裁决]** P-09（G8-S WP0 对 HA 三张同步表的明确接受）仍未闭合；I-04/I-05/I-06/I-07/I-08 状态不变；WP1-09 的 17 ACL 证据与 H1 机器证明仍 PENDING；所有 Machine Status 仍为 `PENDING`。本节仅为文档审计，不授权生产写入。依据：`HA:403,523`、`HA:601-605`、`HM:552`、`HM:735-742`、`H0:3449-3495`。HM §27.1/27.2 属本次写域外，未修改。

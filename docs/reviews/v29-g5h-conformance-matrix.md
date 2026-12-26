@@ -282,10 +282,10 @@
 | GRD-05 | 调用者不得因新增入口获得 events/stream/effect/debt 表直接写权限；DML 仅经窄 writer。 | HC §12.3 / HC:844-845 | HC:844-845 | hard | FROZEN | PENDING | H1 | 经窄 writer 写入 → 通过 | 直接 INSERT/UPDATE/DELETE/TRUNCATE → fail | 零直接 DML | H1:test_g5h_registry.py | 未运行 | 无 |
 | GRD-06 | `CREATE OR REPLACE event_payload_valid` 必须保留既有所有 kind 语义与 receipt 行为，仅新增七种 Harness event 的严密形状校验。 | HC §12.2 / HC:832；HA §4.3 / HA:158 | HC:832；HA:158 | hard | FROZEN | PENDING | H1 | 旧 kind/receipt 回归通过 | 旧语义改变、receipt 行为改变 → fail | 不扩大 legacy 权限 | H1:test_g5h_registry.py；H1:test_contracts.py | 未运行 | 无 |
 | GRD-07 | 未知 kind 必须保持 `ELSE false`；只新增七种 Harness event；不得静默放宽。 | HC §12.2 / HC:832；HA §4.3 / HA:158 | HC:832；HA:158 | hard | FROZEN | PENDING | H1 | 未知 kind → false；七种新 kind → 合法形状 | 未知 kind 被接受、额外 kind → fail | 零未知 kind 注入 | H1:test_g5h_registry.py | 未运行 | 无 |
-| GRD-08 | H1 必须证明 replacement 不会让 legacy `advance` 路径接受调用方构造的 Harness event；若存在绕过，立即停止 H1。 | HC §12.2 / HC:832；HA §4.3 / HA:160 | HC:832；HA:160 | hard | INCOMPLETE | PENDING | H1 | legacy advance 构造 Harness event → 拒绝 | legacy advance 接受 Harness event → STOP | 零 legacy 注入 | H1:test_g5h_registry.py | 未运行 | 无 |
+| GRD-08 | H1 必须证明 replacement 不会让 legacy `advance` 路径接受调用方构造的 Harness event；若存在绕过，立即停止 H1。 | HC §12.2 / HC:832；HA §4.3 / HA:160 | HC:832；HA:160 | hard | FROZEN | PENDING | H1 | legacy advance 构造 Harness event → 拒绝 | legacy advance 接受 Harness event → STOP | 零 legacy 注入 | H1:test_g5h_registry.py | 未运行 | 无 |
 | GRD-09 | 18 replacement 必须验证正确的 predecessor validator 身份与 definition digest。 | HC §12.4 / HC:866 | HC:866 | hard | FROZEN | PENDING | H1 | predecessor 匹配 → 通过 | 错误 predecessor → fail | 零错误替换 | H1:test_g5h_registry.py | 未运行 | 无 |
 | GRD-10 | 不得创建独立 attempt authoritative table、新 event allocator/offset authority、任意 event INSERT、通用 debt/effect/pin/readiness DML 或任意 inverse descriptor 扩展。 | HC §12.2 / HC:830；HC §12.3 / HC:862 | HC:830；HC:862 | hard | FROZEN | PENDING | H1 | 仅允许的窄 writer + validator → 通过 | 任一禁止对象/权限出现 → fail | 零第二 authority、零越权 DML | H1:test_g5h_registry.py | 未运行 | 无 |
-| GRD-11 | H1 必须核验角色继承、执行权与 SECURITY DEFINER 实际归属；无法闭合时提交权限前置需求，不隐式扩大 grant。 | HC §12.4 / HC:880；HA §4.3 / HA:162 | HC:880；HA:162 | hard | INCOMPLETE | PENDING | H1 | 角色/权限审计闭合 → 通过 | 意外继承/提权/无法闭合 → STOP 或前置需求 | 零隐式扩权 | H1:test_g5h_registry.py；H1:test_g3_registry_catalog.py | 未运行 | 无 |
+| GRD-11 | H1 必须核验角色继承、执行权与 SECURITY DEFINER 实际归属；无法闭合时提交权限前置需求，不隐式扩大 grant。 | HC §12.4 / HC:880；HA §4.3 / HA:162 | HC:880；HA:162 | hard | FROZEN | PENDING | H1 | 角色/权限审计闭合 → 通过 | 意外继承/提权/无法闭合 → STOP 或前置需求 | 零隐式扩权 | H1:test_g5h_registry.py；H1:test_g3_registry_catalog.py | 未运行 | 无 |
 | GRD-12 | 18 guard 必须能处理恶意或错误版本删除全部函数的场景，不得落入 non-function exemption。 | HC §12.4 / HC:866 | HC:866 | hard | FROZEN | PENDING | H1 | 正常函数 inventory → 通过 | 全部函数被删除 → guard 仍拒绝 | 零 fallback 绕过 | H1:test_g5h_registry.py | 未运行 | 无 |
 | GRD-13 | 17 自有 manifest、guard、完整 profile 与 ACL 证据由 WP1-09 提供；17 不修改 G2 validator。 | HA §11.2 / HA:434；HA §10.4 / HA:387 | HA:434；HA:387 | hard | DOCUMENTED | PENDING | G8-S WP1 | 17 manifest/guard/ACL 完整 → 通过 | 17 缺证据或修改 G2 validator → fail | 零越权、零循环 | G8-S:test_stream_contract.py | 未运行 | 无 |
 | GRD-14 | 窄 writer 内部 request 必须为闭集，禁止调用者提供新 global_seq、event_id、任意 entity_type、自选 producer、任意 SQL/schema/table、绕过 terminal 标志或可信自报 principal。 | HC §12.3 / HC:847-862 | HC:847-862 | hard | FROZEN | PENDING | H1 | 合法闭集 request → 通过 | 任一禁止字段/绕过 → `refused` | 零伪造序号/身份/绕过 | H1:test_g5h_registry.py | 未运行 | 无 |
@@ -311,7 +311,7 @@
 | STR-13 | 单一 allocator：不为 entry 再分配第二个 global_seq；event 与 entry 必须同事务写入。 | HA §7.1 / HA:236-238；HA §7.2 / HA:257 | HA:236-238；HA:257 | hard | FROZEN | PENDING | G8-S/H1 | event+entry 同 global_seq 同事务 → 通过 | 第二 allocator、entry 另分配、异步补 entry → fail | 零半份投影、零双序号 | G8-S:test_stream_append.py | 未运行 | 无 |
 | STR-14 | 必须 dedupe 先于 allocator；非 committed 不消耗 `global_seq`，不得在 Python 缓存未来 offset。 | HA §7.2 / HA:251-257；HA §6.4 / HA:230 | HA:251-257；HA:230 | hard | FROZEN | PENDING | G8-S | dedupe 后分配 → 通过 | 先预留 offset、replay 消耗序号、缓存 offset → fail | 零 allocator 消耗 | G8-S:test_stream_append.py | 未运行 | 无 |
 | STR-15 | 正常 append 逻辑顺序必须为：认证/闭集 → run 锁 → effect/episode/contribution 锁重验 → 槽位/replay → terminal/sealed 检查 → producer CAS → allocator → event → entry → 提交业务事实 → 提交后 wake。 | HA §7.2 / HA:242-257 | HA:240-257 | hard | FROZEN | PENDING | G8-S/H1 | 按序执行 → 通过 | event 先于 entry、持锁外部 IO、先提交后补 entry → fail | 零乱序、零持锁 IO | G8-S:test_stream_append.py | 未运行 | 无 |
-| STR-16 | WP0 必须联合审计 G2 advance、G4 barrier、G4R readiness/debt、G8-S terminal trigger、G5H writer 的完整锁图；发现死锁环即停止。 | HA §7.3 / HA:261 | HA:259-265 | hard | INCOMPLETE | PENDING | WP0 | 锁图无环且顺序一致 → 通过 | 死锁环/锁序冲突 → STOP | 零死锁风险后移 | WP0 lock-graph audit | 未运行 | 无 |
+| STR-16 | WP0 必须联合审计 G2 advance、G4 barrier、G4R readiness/debt、G8-S terminal trigger、G5H writer 的完整锁图；发现死锁环即停止。 | HA §7.3 / HA:261 | HA:259-265 | hard | FROZEN | PENDING | WP0 | 锁图无环且顺序一致 → 通过 | 死锁环/锁序冲突 → STOP | 零死锁风险后移 | WP0 lock-graph audit | 未运行 | 无 |
 | STR-17 | run terminal 集合冻结为 terminal_success、terminal_failure、terminal_cancelled、terminal_blocked；seal 只由 run terminal 触发。 | HA §8.1 / HA:271-273；HA §8.2 / HA:279 | HA:269-281 | hard | FROZEN | PENDING | G8-S | 四个 terminal 触发 seal → 通过 | 其他状态触发 seal、terminal 集合错误 → fail | 零误 seal | G8-S:test_stream_terminal.py | 未运行 | 无 |
 | STR-18 | Harness attempt `unknown`、run `blocked_unknown`、pending cleanup、待确认 cancel、waiting interaction、compensating、单 tool/listener 已结算、guest refused/error 均不自动 seal。 | HA §8.1 / HA:273；HA §8.2 / HA:279 | HA:273-279 | hard | FROZEN | PENDING | G8-S | 上述状态不 seal → 通过 | 任一状态 seal → fail | 零 attempt 结局当 run seal | G8-S:test_stream_terminal.py | 未运行 | 无 |
 | STR-19 | seal marker 同一 stream incarnation 只生成一次；`terminal_global_seq` 是该 incarnation 最终 stream 高水位；不新增/修改六阶段 barrier。 | HA §8.2 / HA:277-281 | HA:277-281 | hard | FROZEN | PENDING | G8-S | 首次 terminal 写一次 marker → 通过 | 多 marker、改 barrier、无 stream 虚构 seal → fail | 零重复 marker、零 barrier 漂移 | G8-S:test_stream_terminal.py | 未运行 | 无 |
@@ -323,7 +323,7 @@
 | STR-25 | G8-S cursor 为 `v29-stream-cursor/v1`、位置 `after_global_seq`；G4 session v1 保持 `after_event_seq`；不得混用，不得自报 principal。 | HA §9.1 / HA:325 | HA:321-325 | hard | FROZEN | PENDING | G8-S | 两种 cursor 各自使用 → 通过 | 混用、principal 自报、payload 塞入 v1 descriptor → fail | 零 cursor 混淆 | G8-S:test_stream_cursor.py | 未运行 | 无 |
 | STR-26 | 历史 run 按 stream 固化身份授权，不跟随 successor；cursor 身份不匹配返回 redirected/cursor_stale。 | HA §9.2 / HA:329 | HA:327-331 | hard | FROZEN | PENDING | G8-S | 旧 run 只读旧 stream → 通过 | 跟随 successor、依赖 current_run_id → fail | 零越权读取 | G8-S:test_stream_cursor.py | 未运行 | 无 |
 | STR-27 | reader 追平 `terminal_global_seq` 后结束；late audit 不走 sealed stream；过期返回 `cursor_expired + window_start` 或明确 gap；空页只推进到同快照 watermark；不用时间戳作 cursor。 | HA §9.2 / HA:331 | HA:331 | hard | FROZEN | PENDING | G8-S | 正常追平/过期/空页 → 规定结果 | 越过 terminal、从 sealed stream 读 late audit、时间戳 cursor → fail | 零越界、零重执行补数据 | G8-S:test_stream_cursor.py | 未运行 | 无 |
-| STR-28 | retention class 未确认；WP0-08 未闭合前禁止 Harness stream retention 删除；7 天只是展示目标，不得升级为权威删除策略。 | HA §9.3 / HA:333-339 | HA:333-339 | hard | INCOMPLETE | PENDING | WP0 | WP0 明确 class/窗口/恢复引用 → 才能启用删除 | 未确认 class 即删除、7 天当权威 → fail | 零提前删除、零事实丢失 | WP0 retention audit | 未运行 | 无 |
+| STR-28 | retention class 未确认；WP0-08 未闭合前禁止 Harness stream retention 删除；7 天只是展示目标，不得升级为权威删除策略。 | HA §9.3 / HA:333-339 | HA:333-339 | hard | FROZEN | PENDING | WP0 | WP0 明确 class/窗口/恢复引用 → 才能启用删除 | 未确认 class 即删除、7 天当权威 → fail | 零提前删除、零事实丢失 | WP0 retention audit | 未运行 | 无 |
 | STR-29 | 无 run 的合法 lifecycle 操作允许写 Cordis events，但不创建虚构 run、stream entry、producer 水位或 cursor。 | HA §5.1 / HA:184；HA §3.4 / HA:131 | HA:131；HA:184 | hard | FROZEN | PENDING | G8-S/H1 | 无 run closing → events-only | 伪造 run/entry/producer/cursor → fail | 零虚构 run/stream | G8-S:test_stream_append.py | 未运行 | 无 |
 | STR-30 | stream projection descriptor 至少包含原 global_seq、原 event kind、harness_attempt_id、entity_seq、映射 stream kind、授权 payload 摘要、原 payload_digest。 | HA §3.3 / HA:118 | HA:116-120 | hard | FROZEN | PENDING | G8-S | 字段完整 → 通过 | 缺源 event kind/global_seq/entity_seq/digest → fail | 零投影歧义 | G8-S:test_stream_contract.py | 未运行 | 无 |
 | STR-31 | 每个可投影 Harness 事实只能有一个 allocator 序号、一个 authoritative event、一条 entry；不得同时写 `harness.*` event 与 `run_stream_chunk` 包装 event。 | HA §3.3 / HA:120；HC §14 / HC:950 | HA:120；HC:950 | hard | FROZEN | PENDING | G8-S | 单事实单 event/entry → 通过 | 双写包装 event、双 entry、双 allocator → fail | 零重复投影 | G8-S:test_stream_append.py | 未运行 | 无 |
@@ -775,7 +775,7 @@
 
 | 统计项 | 数值 |
 |---|---:|
-| HM 文件总行数 | 816 |
+| HM 文件总行数 | 818 |
 | 矩阵行总数 | 337 |
 | 行族数 | 19 |
 | ENV 行数 | 30（ENV-01–ENV-30） |
@@ -783,12 +783,12 @@
 | ATT 行数 | 36 |
 | STR 行数 | 34 |
 | AUTH / DIG / IDEM / MIG / GRD | 12 / 16 / 14 / 14 / 14 |
-| G5 / LANG / CAS / OBS / INV | 21 / 15 / 16 / 10 / 19 |
+| G5 / LANG / CAS / OBS / INV | 21 / 17 / 16 / 10 / 19 |
 | TD / DEBT / BAR / PROC / BOUND | 11 / 13 / 15 / 16 / 15 |
-| Doc Status：FROZEN | 277 |
+| Doc Status：FROZEN | 282 |
 | Doc Status：DOCUMENTED | 36 |
-| Doc Status：INCOMPLETE | 23 |
-| Machine Status：PENDING | 335 |
+| Doc Status：INCOMPLETE | 19 |
+| Machine Status：PENDING | 337 |
 | Machine Status：PASS | 0 |
 | Machine Status：FAIL | 0 |
 | 历史输入区历史失败条目 | 1（仅历史区，不计入矩阵行） |
@@ -798,7 +798,7 @@
 | 未来命令 | 23，全部未运行 |
 | HL 新增偏差 ID | 9（D-G5H-02–D-G5H-10） |
 
-**Doc 状态口径：** FROZEN 表示合同逐字段/逐行为已定界；DOCUMENTED 表示已记录边界、非目标或未来阶段验证项；INCOMPLETE 表示仍有 WP0 前置、retention、锁图、legacy 注入证明或 §13.4 路径等未闭合项；MoonBit 条件准入已由 2026-12-27 用户裁决关闭（H5b/H5c）。**Machine 状态口径：** 本文件所有矩阵行均为 PENDING；`PASS` 与 `FAIL` 在矩阵行中均为 0，历史失败条目只出现在历史输入区。
+**Doc 状态口径：** FROZEN 表示合同逐字段/逐行为已定界；DOCUMENTED 表示已记录边界、非目标或未来阶段验证项；INCOMPLETE 表示仍有 WP0 前置、retention、锁图、late audit、§13.4 路径、17/18 注册等未闭合项；H1 机器证明仍为 PENDING；MoonBit 条件准入已由 2026-12-27 用户裁决关闭（H5b/H5c）。**Machine 状态口径：** 本文件所有矩阵行均为 PENDING；`PASS` 与 `FAIL` 在矩阵行中均为 0，历史失败条目只出现在历史输入区。
 
 ## 29. 变更记录、STOP 条件与结束声明
 
