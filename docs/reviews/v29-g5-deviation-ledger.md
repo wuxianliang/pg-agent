@@ -102,3 +102,67 @@ forbidden identity columns; the extension owner has SELECT-only (no INSERT/UPDAT
 TRUNCATE) on the three association relations; `v29_cordis.effects`, `v29_cordis.runs`,
 `v29_exec.execution_records`, and `v29_cordis.requests` row counts are unchanged by G5
 execution. The gate seeds only synthetic G3/G4 association rows in disposable scratch.
+
+## engine-v2 candidate addendum（Wasmtime 52.0.1，2026-12-27）
+
+本附录记录 branch `v29/engine-v2` 的候选偏差。它不关闭、不改写既有 `D-G5H-*` 行，也不
+把 44 坐标的 G5 结论改成 52。所有条目在分支合入裁决前保持 open / candidate。
+
+#### D-ENG2-01 — 引擎坐标换代，44 cwasm 必须重建
+
+- **判定：** `wasmtime 44.0.0 → 52.0.1` 改变 `engine_fingerprint`；44 产出的 cwasm 在 52
+  下 6/6 报 `Module was compiled with incompatible version '44'`。重建是强制的，不是可选优化。
+- **证据链：** `docs/reviews/v29-wasmtime-52-spike-2026-12-27.md` Q5；
+  `docs/reviews/v29-engine-v2-candidate-2026-12-27.md` §3/§4；
+  `v29/wasm/pgagent_wasm/runtime_manifest.json`。
+- **处置：** 新 fingerprint 下重建 cwasm、追加 build/attestation；旧 44 build 行保持只读历史；
+  extension 版本保持 `1.0.0`（manifest 内嵌，无 SQL/migration 变更）。
+- **关闭：** 分支合入且两轮 gate 在合入树重跑通过；当前 candidate。
+
+#### D-ENG2-02 — fuel 数值漂移，分类不变
+
+- **判定：** `echo` 的 fuel 消耗从 383 变为 96；9 个引擎层向量的 reason/entered 分类
+  逐项不变。fuel 数值不是跨版本硬承诺。
+- **证据链：** candidate 报告 §3；`v29/tests/test_g5_executor_budget.py`。
+- **处置：** 测试只断言分类与 entered，不断言具体 fuel 数；性能/预算结论不引用该数值。
+- **关闭：** 分支合入；当前 candidate。
+
+#### D-ENG2-03 — admission 与 engine 两代 parser 并存
+
+- **判定：** resolver 仍为 `wasmparser/wit-parser 0.263.0`，52 内部带 `0.264.0`；合法
+  `fiber` 的 surface 完全一致（`6f98b740…` / `b7ef464d…`），但这是临时混合代际。
+- **证据链：** spike 报告 Q3；`v29/tests/test_g5_executor_trust_chain.py:541`（改为断言
+  两个版本都在）；`v29/wasm/pgagent_wasm/Cargo.lock`。
+- **处置：** `parser-v2` 同代升级 0.264；不得把混合代际写成“同代”。migration 17 已被
+  G8-S WP1 占用、18 被 G5H H1 占用，parser-v2 需另排 19+。
+- **关闭：** `parser-v2` 重固化 resolver digest 并重跑 admission 证据；当前 open。
+
+#### D-ENG2-04 — 0.263 对 import-only component 的 panic
+
+- **判定：** `wit-parser 0.263` 对 import-only component 在 `decoding.rs:1277` panic
+  （rc=101）；0.264 返回结构化 `component_decode_error`。这是 44/0.263 已有的健壮性缺口，
+  不是 52 引入的。
+- **证据链：** spike 报告 Q3；`docs/reviews/v29-wasmtime-52-spike-2026-12-27.md` §5；
+  `v29/wasm/pgagent_wasm/src/resolver.rs`。
+- **处置：** `engine-v2` 只记录并复核 pgrx panic 边界；`parser-v2` 用 0.264 结构化拒绝关闭。
+  生产路径可达性（经 `admission_binding`）未验证，不得写成已证明。
+- **关闭：** import-only component 在 admission 路径返回结构化拒绝且无 panic；当前 open。
+
+#### D-ENG2-05 — extension 版本保持 1.0.0
+
+- **判定：** `runtime_manifest.json` 是 `include_str!` 嵌入，install SQL 不含引擎版本；
+  换引擎只换 dylib 与 manifest，`G5_EXECUTOR_INSTALL_SQL_SHA256`、control、step 15 guard
+  均不变。
+- **证据链：** `v29/wasm/pgagent_wasm/src/trust_chain.rs:36`；
+  `v29/migrations.py:5422`；candidate 报告 §1。
+- **处置：** 不升 extversion、不新增 migration；引擎代际由 manifest digest 表达。若将来
+  需要并行安装或改 SQL，再单独裁决 version bump。
+- **关闭：** 分支合入；当前 candidate。
+
+#### D-ENG2-06 — 两次同源构建字节不同
+
+- **判定：** 同源、同大小（11,891,472 bytes）的两次 release build 的 SHA-256 不同
+  （`69707a6a…` vs `d002af93…`），差异来自私有 target 路径与 Mach-O `LC_UUID`。
+- **证据链：** candidate 报告 §4；`v29/wasm/pgagent_wasm/toolchain-v2.lock`。
+- **处置：** 按 observed 记录，不声称字节复现；以行为、大小与符号一致为准。
+- **关闭：** 不关闭；这是本机构建的已知 observed 限制。

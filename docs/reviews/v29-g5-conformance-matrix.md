@@ -120,3 +120,63 @@ The first run exposed a missing read privilege: the SECURITY DEFINER extension o
 | production activation | still not enabled |
 
 The gate seeds only synthetic G3/G4 association rows in disposable scratch. It does not exercise G3 permit issuance or G4 lifecycle writers and does not create a second G5 authority.
+
+## engine-v2 candidate — Wasmtime 52.0.1 (2026-12-27)
+
+**Status:** candidate evidence on branch `v29/engine-v2`. Not merged, not pushed, not a
+production activation, and it does **not** rewrite the 44-coordinate sections above. G5
+remains accepted on `wasmtime 44.0.0`; this section supersedes the engine coordinate only
+for the successor line, and only after the branch is accepted.
+
+| item | value |
+|---|---|
+| scope | one engine axis: `wasmtime 44.0.0 → 52.0.1`; no SQL, migration, profile, extension-version, resolver, or ceiling change |
+| evidence | `docs/reviews/v29-engine-v2-candidate-2026-12-27.md`; branch `v29/engine-v2` |
+| engine | `wasmtime 52.0.1`, `default-features=false`, `runtime,cranelift,component-model` |
+| engine_fingerprint | `92f0f5dc433c1a6ab688fcce4f474208c5af692276269b95c0d1d2abf64dc5a5` |
+| manifest_digest | `2837f946f6aeb18f3fe4b0a72eb1afa107a896ee1142aa6b4a0868520461f26d` |
+| compiler_options_digest | `2cef3cf6ed34cd0d1f3c85b0a2b0936e1eec29692faa72d3e2cce905dcd9a92f` (unchanged) |
+| resolver_digest | `d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb` (unchanged) |
+| parser coordinate | `wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0` (unchanged; engine internals carry 0.264.0) |
+| extension / migration | `1.0.0` / profile through 16, unknown probe 17 (unchanged) |
+| dylib | 11,891,472 bytes, `69707a6a714f7d191ec2f175e9fe7f7b692368b39dc93eb91bceadcd35a58b45` |
+
+### Executor gates (two independent process rounds)
+
+| gate | round 1 | round 2 |
+|---|---|---|
+| `test_g5_executor_budget.py` | 244 exit 0 | 244 exit 0 |
+| `test_g5_executor_firewall.py` | 195 exit 0 | 195 exit 0 |
+| `test_g5_executor_trust_chain.py` | 111 exit 0 | 111 exit 0 |
+| `test_g5_executor_role_audit.py` | 101 exit 0 | 101 exit 0 |
+| `test_g5_g3_g4_integration.py` | 238 live exit 0 | 238 live exit 0 |
+| `test_g5_executor_registry.py` | 131 live exit 0 | 131 live exit 0 |
+
+### G5 regression gates (single run, all exit 0)
+
+| gate | cases |
+|---|---|
+| `test_g5_cbor_profile.py` | 6814 (corpus 199) |
+| `test_g5_expected_contract.py` | 20 |
+| `test_g5_resolver_pin.py` | 122 |
+| `test_g5_registry.py` (admission trust chain) | 79 live |
+| `test_g5_admission.py` | 355 live |
+| `test_g5_approval.py --live` | 74 live |
+| `test_g5_role_audit.py --live` (admission) | 542 live |
+| `test_g5_trust_chain_matrix.py --live` | 92 live |
+
+### Claim classes
+
+| claim | class | evidence |
+|---|---|---|
+| 52.0.1 accepts the same `pgagent:fiber-core@1.0.0` guest and preserves all 9 engine-level reason/entered classifications | hard | budget gate, two rounds; candidate report §3 |
+| 44-built cwasm cannot be deserialized by 52 (`incompatible version '44'`); rebuild is mandatory | hard | candidate report §4; spike Q5 |
+| a build row seeded with the 44 fingerprint is refused with `engine_fingerprint_mismatch` | hard | trust-chain gate, two rounds |
+| no SQL, migration, profile, extension-version, resolver, or ceiling change is needed for the engine axis | hard | `git diff` of the candidate branch; matrix coordinate row |
+| fuel numbers drift (echo 383→96) while classifications stay stable | coarse | budget gate; do not read the numbers as a performance promise |
+| cancel/FATAL timing is bounded by the fuel budget and wall clock | coarse | firewall gate, 195 cases; no semantic relaxation |
+| two clean builds are byte-identical | observed | not claimed; `69707a6a…` vs `d002af93…` differ by Mach-O target path and `LC_UUID` |
+| admission and engine use one parser generation | observed | 0.263 resolver vs 0.264 engine internals; `parser-v2` closes (D-ENG2-03) |
+
+The candidate branch touches only the extension crate, its manifest, two test files, and
+evidence docs. Production activation remains not enabled.
