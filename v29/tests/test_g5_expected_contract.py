@@ -25,6 +25,9 @@ CONTRACT_ID = "pgagent:fiber-core@1.0.0#fiber"
 SOURCE_DOMAIN = b"v29-wasm-admission-profile-v1/expected-wit"
 SOURCE_DIGEST = "88347c0fd803bad0fbf0e07a64d70850905af5e590fac377048aec1d3b5d7bfc"
 LIMITS_DIGEST = "64caeed6600d237afb298d411434683550df55d6a476b1387630fc377359b592"
+RESOLVER_DIR = PACKAGE / "resolver"
+sys.path.insert(0, str(RESOLVER_DIR))
+import resolver_pin  # noqa: E402
 
 CASES = 0
 
@@ -92,10 +95,7 @@ def manifest_files_ok(manifest: dict, files: dict[str, bytes]) -> bool:
     return all(recorded[name] == sha256_bytes(payload) for name, payload in files.items())
 
 
-def resolve_surface(wit_path: Path) -> str:
-    resolver = os.environ.get("V29_G5_RESOLVER") or str(
-        ROOT / "v29/.scratch/g5-spikes/dig-surface/runs/carrier-final-1/builds/v1/target/debug/v29-dig-surface-resolver-v1"
-    )
+def resolve_surface(wit_path: Path, resolver: str) -> str:
     component = os.environ.get("V29_G5_RESOLVER_INPUT") or str(
         ROOT / "v29/.scratch/g5-spikes/dig-surface/corpus/components/v29_core_impl_b.wasm"
     )
@@ -115,6 +115,9 @@ def resolve_surface(wit_path: Path) -> str:
         identity = json.loads(version.stdout)
     except json.JSONDecodeError:
         print("[failed] v29 g5 expected contract; reason=resolver_unavailable; cases=0")
+        raise SystemExit(1)
+    if identity.get("parser_coordinate") != PARSER:
+        print("[failed] v29 g5 expected contract; reason=unsupported_parser_coordinate; cases=0")
         raise SystemExit(1)
     if identity.get("wasmparser") != "0.263.0" or identity.get("wit_parser") != "0.263.0":
         print("[failed] v29 g5 expected contract; reason=unsupported_parser_coordinate; cases=0")
@@ -202,7 +205,28 @@ def main() -> int:
     drifted["contracts"][0]["files"]["expected.wit"] = "0" * 64
     check(not manifest_files_ok(drifted, files), "manifest refuses a file digest that does not match the bytes")
 
-    surface = resolve_surface(wit_path)
+    try:
+        resolver_path = resolver_pin.pinned_resolver_binary()
+    except resolver_pin.ResolverPinError as exc:
+        print(f"[failed] v29 g5 expected contract; reason=resolver_pin_error; detail={exc}; cases=0")
+        raise SystemExit(1)
+    resolver_manifest = resolver_pin.load_manifest()
+    check(resolver_path.is_file(), "pinned resolver binary is present")
+    check(
+        sha256_bytes(resolver_path.read_bytes()) == resolver_manifest["binary"]["sha256"],
+        "pinned resolver binary digest matches manifest",
+    )
+    check(
+        resolver_pin.source_tree_sha256() == resolver_manifest["resolver"]["source_tree_sha256"],
+        "pinned resolver source digest matches manifest",
+    )
+    check(resolver_manifest["parser"]["coordinate"] == PARSER, "pinned resolver manifest parser coordinate")
+    check(
+        resolver_manifest["admission_envelope"]["required_resolver_digest"] == resolver_manifest["binary"]["sha256"],
+        "manifest envelope binds resolver digest",
+    )
+
+    surface = resolve_surface(wit_path, str(resolver_path))
     check(surface == contract["expected_surface_digest"], "resolver surface digest matches contract.json")
     check(surface == manifest["contracts"][0]["expected_surface_digest"], "resolver surface digest matches the manifest pin")
 

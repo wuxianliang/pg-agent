@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 import sys
 
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "v29/wasm/pgagent_wasm/resolver"))
 
+import resolver_pin  # noqa: E402
 import v29.migrations as migrations  # noqa: E402
 from v29.wasm.pgagent_wasm.admission import (  # noqa: E402
     CONTRACT_ID,
@@ -27,11 +29,8 @@ from v29.wasm.pgagent_wasm.admission import (  # noqa: E402
 
 PACKAGE = ROOT / "v29/wasm/pgagent_wasm"
 CONTRACT_PATH = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber/contract.json"
+CONTRACT_WIT_PATH = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber/expected.wit"
 COMPONENT_PATH = ROOT / "v29/.scratch/g5-spikes/dig-surface/corpus/components/v29_core_impl_b.wasm"
-RESOLVER_PATH = ROOT / (
-    "v29/.scratch/g5-spikes/dig-surface/runs/carrier-final-1/builds/v1/target/debug/"
-    "v29-dig-surface-resolver-v1"
-)
 PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
 CANONICAL = (
     '{"capabilities":[],"component":{"package":"pgagent:fiber-core","version":"1.0.0","world":"fiber"},'
@@ -219,11 +218,37 @@ def main() -> int:
     global CASES
     CASES = 0
     check(COMPONENT_PATH.is_file(), "known-good component fixture is present")
-    check(RESOLVER_PATH.is_file(), "pinned resolver binary is present")
+    resolver_path = resolver_pin.pinned_resolver_binary()
+    resolver_manifest = resolver_pin.load_manifest()
+    check(resolver_path.is_file(), "pinned resolver binary is present")
+    check(
+        hashlib.sha256(resolver_path.read_bytes()).hexdigest() == resolver_manifest["binary"]["sha256"],
+        "resolver binary digest matches manifest",
+    )
+    check(
+        resolver_pin.source_tree_sha256() == resolver_manifest["resolver"]["source_tree_sha256"],
+        "resolver source digest matches manifest",
+    )
+    check(resolver_manifest["parser"]["coordinate"] == PARSER, "resolver manifest parser coordinate")
+    check(
+        resolver_manifest["admission_envelope"]["required_resolver_digest"] == resolver_manifest["binary"]["sha256"],
+        "manifest envelope binds resolver digest",
+    )
     contract = json.loads(CONTRACT_PATH.read_text())
     check(contract["expected_wit_source_digest"] == "88347c0fd803bad0fbf0e07a64d70850905af5e590fac377048aec1d3b5d7bfc", "wit source digest pin")
     check(contract["expected_surface_digest"] == "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334", "surface digest pin")
     check(contract["parser_coordinate"] == PARSER, "contract parser coordinate")
+    rc, resolved, _ = resolver_pin.resolve(
+        resolver_path,
+        COMPONENT_PATH,
+        CONTRACT_WIT_PATH,
+        "fiber",
+        mode="surface",
+        embedded="ignore",
+    )
+    check(rc == 0 and resolved is not None and resolved.get("status") == "ok", "pinned resolver resolves fixture")
+    check(resolved.get("surface_digest") == contract["expected_surface_digest"], "pinned resolver surface matches contract")
+    check(resolved.get("expected_surface_match") is True, "pinned resolver expected/actual match")
     document_digest = hashlib.sha256(CONTRACT_PATH.read_bytes()).hexdigest()
     manifest = json.loads((PACKAGE / "expected_contract_manifest.json").read_text())
     check(manifest["contracts"][0]["files"]["contract.json"] == document_digest, "contract.json digest")
@@ -253,8 +278,8 @@ def main() -> int:
     check(14 in registry.steps and 6 not in registry.steps, "g5 loads version 14 and not version 6")
 
     surface = contract["expected_surface_digest"]
-    resolver_digest = hashlib.sha256(RESOLVER_PATH.read_bytes()).hexdigest()
-    check(resolver_digest == "fc713059c8b061d7cbba5ddfbdc52fdef54e470efa247d354707ebaf96a70a78", "resolver binary digest")
+    resolver_digest = hashlib.sha256(resolver_path.read_bytes()).hexdigest()
+    check(resolver_digest == resolver_manifest["binary"]["sha256"], "resolver binary digest matches manifest")
     good_envelope = build_envelope(good, surface_digest=surface, resolver_digest=resolver_digest)
 
     cluster = migrations.ScratchCluster.create(str(uuid.uuid4()), "g5-admission")

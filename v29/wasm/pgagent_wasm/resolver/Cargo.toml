@@ -1,0 +1,20 @@
+[package]
+name = "v29-dig-surface-resolver"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.99.1"
+description = "Pinned offline V29 G5 resolved-surface resolver/normalizer/encoder"
+license = "MIT OR Apache-2.0"
+
+# Keep this crate standalone even if a parent crate later declares a workspace.
+[workspace]
+
+[dependencies]
+anyhow = "=1.0.103"
+serde_json = "=1.0.140"
+sha2 = "=0.10.9"
+wasmparser = { version = "=0.263.0", features = ["component-model", "validate", "simd", "features"] }
+wit-parser = { version = "=0.263.0", features = ["decoding", "serde"] }
+
+[build-dependencies]
+sha2 = "=0.10.9"

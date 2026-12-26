@@ -1,0 +1,106 @@
+{
+  "schema": "v29-g5-resolver-manifest-v1",
+  "resolver": {
+    "name": "v29-dig-surface-resolver",
+    "package": "v29-dig-surface-resolver",
+    "version": "0.1.0",
+    "source_dir": "v29/wasm/pgagent_wasm/resolver",
+    "source_tree_sha256": "753d174b903423584974c5eb4a563705fa9d67be95f6656399dea38364ac7d93",
+    "source_digest_algorithm": "v29-g5-resolver-source-tree-v1: SHA-256 over sorted build inputs; for each input: UTF-8 path || 0x00 || raw file bytes || 0x00",
+    "source_files": {
+      "Cargo.lock": "8135e4d57ec8b5d964e6744a367a949b74e0df83ee3e7f0d14763530d6390824",
+      "Cargo.toml": "7c2503b5a6b6f6aa1178972a9ac308b345f0016b4febb795f56ea3969dd5a804",
+      "build.rs": "ec487b7346e65832ae90a3dc629350633e4ffc3a823360855e87b09724aac08d",
+      "rust-toolchain.toml": "ca67e66659a82661386e5a08471c913cb8b3f7c7ce37592207d3f513589a41c2",
+      "src/main.rs": "6484430f4d43a5de222612707f72c320efc84d42a2742815b20d5267f0120e0e",
+      "src/pgagent_component.rs": "2169d31b2c27f91f998c4147088cc4d23c0e802009a2395df305f5b0b8d15016",
+      "src/strict_json.rs": "71c2e82a9e06eadf19dab08fd5284872a20936c9e697ed92da1820d2f4909158"
+    },
+    "cargo_toml_sha256": "7c2503b5a6b6f6aa1178972a9ac308b345f0016b4febb795f56ea3969dd5a804",
+    "cargo_lock_sha256": "8135e4d57ec8b5d964e6744a367a949b74e0df83ee3e7f0d14763530d6390824",
+    "build_recipe": {
+      "path": "v29/wasm/pgagent_wasm/resolver/build.py",
+      "sha256": "f3d42464d5c0ee940c3f965ff67a99a42a2c11859add498a470a398e1dacd026"
+    },
+    "pin_helper": {
+      "path": "v29/wasm/pgagent_wasm/resolver/resolver_pin.py",
+      "sha256": "fad46ec3ef7a8f383ef7d76ea982c09577dd88c2dc2a4e4f406248e49799a13a"
+    }
+  },
+  "binary": {
+    "name": "v29-dig-surface-resolver",
+    "sha256": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
+    "size_bytes": 2610848,
+    "target": "aarch64-apple-darwin",
+    "profile": "release",
+    "build_command": [
+      "cargo",
+      "+1.99.1",
+      "build",
+      "--release",
+      "--locked",
+      "--offline"
+    ],
+    "build_env": {
+      "CARGO_NET_OFFLINE": "true",
+      "CARGO_TARGET_DIR": "<clean-build-dir>/target",
+      "RUSTUP_TOOLCHAIN": "1.99.1",
+      "RUSTFLAGS": "-C debuginfo=0 -C strip=symbols --remap-path-prefix=<clean-build-dir>=resolver --remap-path-prefix=<cargo-home>/registry/src=registry-src",
+      "LC_ALL": "C",
+      "LANG": "C"
+    },
+    "reproducibility": {
+      "clean_builds": 2,
+      "binary_sha256_equal": true,
+      "build_1_sha256": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
+      "build_2_sha256": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
+      "evidence_path": "v29/.scratch/g5-resolver-pin/build-final.json",
+      "scope": "same aarch64-apple-darwin host, Rust 1.99.1, offline local cargo registry, clean build directories; no cross-host or cross-platform claim"
+    }
+  },
+  "parser": {
+    "coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
+    "wasmparser": "0.263.0",
+    "wit_parser": "0.263.0",
+    "wasm_tools": "1.263.0",
+    "wasm_tools_path": "/opt/homebrew/bin/wasm-tools",
+    "wasm_tools_sha256": "74848fd45a5be18118995544470c1de5e7f3b68432cc23c609181f76e03b8ce6",
+    "coordinate_source": "build.rs derives wasmparser and wit-parser from Cargo.lock at compile time and fails the build on drift; wasm-tools is an external validation tool recorded by the build environment"
+  },
+  "toolchain": {
+    "rust": "1.99.1",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "rustup_toolchain": "1.99.1-aarch64-apple-darwin",
+    "target": "aarch64-apple-darwin",
+    "pgrx": "not required by the resolver; G5 executor toolchain is cargo-pgrx 0.20.1 / pgrx 0.20.1 on Rust 1.99.1"
+  },
+  "admission_envelope": {
+    "resolver_coordinate_field": "resolver_coordinate",
+    "resolver_digest_field": "resolver_digest",
+    "required_resolver_coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
+    "required_resolver_digest": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
+    "new_fields_required": false,
+    "convention": "resolver_coordinate MUST equal parser_coordinate (the singleton coordinate); resolver_digest MUST be the SHA-256 of the pinned resolver binary bytes.",
+    "compatibility": "The existing admission envelope already carries both fields, and step 14 SQL already enforces resolver_coordinate = parser_coordinate plus a 64-hex resolver_digest. No step 14 SQL or ddl_manifest.json change is needed. The executor trust chain must compare resolver_digest with binary.sha256; the SQL layer does not pin the digest value.",
+    "remaining_constraint": "Step 14 SQL checks only resolver_coordinate = parser_coordinate and a 64-hex resolver_digest; it does not compare resolver_digest with binary.sha256. The executor trust chain must perform that exact comparison before guest entry.",
+    "historical_observation_only_v1": "The spike v1 binary (digest fc713059c8b061d7cbba5ddfbdc52fdef54e470efa247d354707ebaf96a70a78, built with wasmparser/wit-parser 0.264.0) was observation-only. G5 tests no longer default to it; they resolve the pinned resolver through resolver_pin.py and this manifest. It remains historical spike evidence only."
+  },
+  "limitations": [
+    "Binary reproducibility is demonstrated on the recorded aarch64-apple-darwin host with Rust 1.99.1 and the local offline cargo registry only; no cross-host or cross-platform claim is made.",
+    "The Python oracle is an independent component-binary reader and canonical encoder for the pinned sample. Its expected-WIT side reads only the package/world header; expected semantic resolution is performed by the pinned Rust resolver from the repository expected.wit. Its top-level function alias and cross-interface outer alias coverage remains limited and is not claimed as full coverage.",
+    "The resolver is standalone and does not depend on pgrx; pgrx 0.20.1 is an executor toolchain requirement, not a resolver dependency.",
+    "No owner signoff, activation record, production enablement, step 15 SQL, or G5 executor was created by this pin.",
+    "The observation-only spike v1 binary (digest fc713059c8b061d7cbba5ddfbdc52fdef54e470efa247d354707ebaf96a70a78) is historical spike evidence only and is no longer a default G5 gate resolver."
+  ],
+  "test_integration": {
+    "helper": "v29/wasm/pgagent_wasm/resolver/resolver_pin.py",
+    "tests": [
+      "v29/tests/test_g5_expected_contract.py",
+      "v29/tests/test_g5_admission.py",
+      "v29/tests/test_g5_trust_chain_matrix.py",
+      "v29/tests/test_g5_resolver_pin.py"
+    ],
+    "behavior": "Each gate loads this manifest, verifies the resolver source/binary/parser pin, and builds or reuses the pinned binary; no gate defaults to the observation-only v1 resolver."
+  }
+}
