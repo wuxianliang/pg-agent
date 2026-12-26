@@ -1243,7 +1243,7 @@ requires-dist = [
 
 [[package]]
 name = "pgembed"
-version = "0.3.0rc2"
+version = "0.3.0rc3"
 source = { editable = "../pgembed" }
 dependencies = [
     { name = "fasteners" },
