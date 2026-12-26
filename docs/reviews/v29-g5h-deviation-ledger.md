@@ -12,3 +12,96 @@
 - 该偏差不改变 G5 的既有证据与 production 状态。
 - 该偏差不改变 G6 的 zero-import core 语言矩阵；G6 首批为 C17/Rust/MoonBit（MoonBit 条件准入）。
 - 重新准入条件已满足：allocator 补丁 + post-return；后续 MoonBit/上游升级须重跑 M4b/M5/M7。
+
+---
+
+## H0 Addendum（2026-12-27）
+
+**H0 口径声明：** H0 合同按更保守的 **S1 = C17 + Rust / MoonBit NO-GO** 冻结。理由：`docs/reviews/v29-h5-moonbit-report.md`（HEAD）仍为 NO-GO，而现有 `D-G5H-01` 行的 `resolved（条件）` 来自 H5b 并行记录（commit `5c2542d3`）；H0 不复用 H5b 结论作为 S1 准入依据，也不关闭 `D-G5H-01`。现有 14 行（含 `D-G5H-01` 及其证据）按指示原样保留，H0 不修改其行文。若用户接受 H5b，按 `D-G5H-10` 的处置只需修订 HC §13、HM `LANG-*` 行与本台账相关条目，不需要重开 H0。
+
+**本附录范围：** 只登记 H0 已确认的设计差异、证据链冲突与后续关闭条件；不是新发现的机器失败，不是 gate PASS，不制造 evidence；所有新增条目均未运行机器验证。**证据纪律：** 只引用 HC/HA/PLAN 的合同/计划指针与已跟踪报告、提交；不引用未跟踪 scratch 或未提交 H5 改写作为已提交证据。H0 Addendum 表在既有 `ID / 偏差 / 证据 / 处置 / 状态` 基础上增加 `责任阶段` 与 `关闭条件` 两列，以满足 H0-70 的关闭条件要求；既有 14 行保持原表不变。
+
+| ID | 差异 | 证据 | 处置 | 责任阶段 | 关闭条件 | 状态 |
+|---|---|---|---|---|---|---|
+| **D-G5H-02** | 上位计划候选模型使用固定阶段序号 P1–P7；HC §8.2 改为连续 `entity_seq`（从 1 开始），阶段目录仅作语义名；固定编号与分支、迟到事实不兼容。 | `HC §8.2 / HC:479-489`；`HC §8.8 / HC:619-635`；`HC §8.6 / HC:557-605` | HC 采用连续 `entity_seq` + 显式 fold；HA 只消费事件事实；H1 实现并验证四分支图、late audit 与 fold。 | H1 | H1 通过连续 seq、四分支图、late audit 与 fold 负例；HM `ATT-02`、`ATT-19–ATT-22` 从 PENDING 取得合格证据。 | documented（H1） |
+| **D-G5H-03** | G8-S terminal trigger 按 run terminal 拒绝所有 post-terminal append；Harness 需要 unknown attempt 的 late audit，二者冲突。 | `HA §8.3 / HA:283-319`；`HC §8.7 / HC:607-617`；`HA §13.1 P-04/P-06 / HA:518-520` | 正常 append 继续拒绝；受控 late audit 只写 events、不写 entry、不推进 producer、不覆盖 outcome；仍需 WP0 锁图与 H1 历史绑定/权限联合验证。 | WP0/H1 | WP0 锁图 + H1 late audit 历史绑定/权限 + append-first/terminal-first 两顺序；HM `STR-21`、`STR-22`、`STR-24`、`BAR-13`、`CR-10`、`ATT-17/18` 取得合格证据。 | open（WP0/H1） |
+| **D-G5H-04** | G5 `step_receipts` 不含 effect/run/attempt/principal；G5 `check_associations` 为独立检查，不能证明同一执行链或 Cordis 结算；G5 receipt 不含归因。 | `HC §3 / HC:100`；`HC §13.3 / HC:927`；`G5M:105-122`；`T6:118-126` | Host 联合验证 + 唯一事件归因；G5 receipt 只作 execution-only evidence；H2 证明 step receipt ↔ Harness attempt 真实关联。 | H2 | H2 证明真实 receipt↔attempt 关联、联合身份与无伪造结算；HM `G5-07`、`G5-08`、`AUTH-03` 取得合格证据。 | open（H2） |
+| **D-G5H-05** | 主设计要求版本化 descriptor、原 effect/observation-domain 约束；当前 G2 append 仅支持 `{op}` closed set；HC 首版收窄为 service/listener `delete_row`、child `dispose_child` + `child_fiber_id`。 | `HC §11.1 / HC:752-763`；`T1:92-96`；`v29/cordis/schema_v2.sql:3340-3400` | 首版显式收窄；migration 18 不扩展 arbitrary descriptor；H3 单独前置变更申请。 | H3 | H3 通过 closed-op、非法 descriptor 拒绝、pin/ownership、失败入债；HM `INV-01–INV-03`、`INV-14`、`INV-19` 取得合格证据。 | documented（H3） |
+| **D-G5H-06** | 主设计 §13.4 Create/Modify 路径无 G5H/G8-S 联合行；H0 §16 只登记未来路径，不是授权。 | `docs/designs/v29-multilang-cordis-agent-2026-12-09.md:1106-1118`；`HC §16.1 / HC:1051-1073`；`HA §11.1 WP0-12 / HA:420`；`HA I-08 / HA:605` | 登记后续 Create/Modify 需求；H0 不编辑 §13.4；H1 前必须正式路径裁决。 | 正式裁决（G0/H1） | G0/H1 正式 §13.4 修订覆盖 G5H/G8-S 路径；HM `BOUND-03`、`MIG-14` 取得合格证据；无授权前禁止生产写入。 | open（正式裁决） |
+| **D-G5H-07** | 主计划与 G8-S 对 17/18/probe 的时间点不同；17 可独立安装，18 依赖 17，probe 随真实注册迁移；共享文件串行。 | `HC §12.1 / HC:800-806`；`HA §10.2 / HA:353-361`；`HA §11.2 / HA:422-435`；`HC §12.4 / HC:878` | 冻结 17→18→19 串行；17 独立、18 显式依赖 17；probe 只在真实注册后迁移；WP1/H1 共享文件串行。 | WP1/H1 | WP1 注册 17、H1 注册 18、两轮 accept、probe 18/19、`g5h` profile；HM `MIG-02`、`MIG-03`、`MIG-10`、`MIG-12`、`MIG-13` 取得合格证据。 | open（WP1/H1） |
+| **D-G5H-08** | `GatewayDispatch` 未显式携带完整 claim token；`settlement_envelope` 只处理 model/tool；G4→V25 通用生产 composition 未证明；不能把现有 Protocol 形状当已接通。 | `HC §3 / HC:110`；`HC §5.3 / HC:185`；`T6:78-86`；`T1:46` | Host 从可信调用上下文绑定原 token；H2 必须证明 writer 接线与原子组合；无完整 token 不结算。 | H2 | H2 composition 证明 token 绑定、无 stale settlement、无复制 permit；HM `AUTH-07`、`AUTH-10` 与 T6 S4 负例取得合格证据。 | open（H2） |
+| **D-G5H-09** | G5 catalog 逻辑 artifact UUID 与主设计 digest 表述不同；HC §5.2 要求 S1 使用实际 catalog UUID，不冒充 SHA-256，不从 UUID 推导 digest。 | `HC §5.2 / HC:166-170`；`HC §6.3 / HC:342`；`G5M:105-122` | 各自保留身份与 digest 域；H2 证明真实 catalog ID、descriptor identity 与 digest 绑定。 | H2 | H2 证明 catalog UUID + descriptor + digest 绑定；HM `DIG-16`、`G5-18` 取得合格证据。 | open（H2） |
+| **D-G5H-10** | H5 报告（HEAD）结论 NO-GO；H5b 报告/台账 `D-G5H-01` 为条件 GO；同一 S1 准入存在两条冲突证据链。 | `docs/reviews/v29-h5-moonbit-report.md`（HEAD，NO-GO）；`docs/reviews/v29-h5b-moonbit-report.md:1-115`；`HL:8`；commit `5c2542d3`；`HC §13.2 / HC:913-919` | H0 按 NO-GO 冻结 S1（C17+Rust）；H5b 条件 GO 为待裁决输入；H0 不关闭 `D-G5H-01`；若用户接受 H5b，只需修订 HC §13、HM `LANG-*` 与 HL 本条，不需要重开 H0。 | 用户/H0 | 用户明确裁决；若接受 H5b，则更新 HC §13 语言集合、HM `LANG-*` 行与 HL `D-G5H-01`/`D-G5H-10`；若维持 NO-GO，则 H5b 记为未准入、S1 不变。 | open（待用户裁决） |
+
+### 逐条判定
+
+#### D-G5H-02 — 固定阶段序号 vs 连续 entity_seq
+
+- **判定：** 这是 HC 对候选模型的显式细化，不是机器测试失败；HC §8.2 已改为连续 `entity_seq`，并要求显式 fold，不能保留固定编号与连续序号两种互斥规则。
+- **证据链：** `HC §8.2 / HC:479-489`；`HC §8.8 / HC:619-635`。
+- **处置：** H1 实现连续 seq、四分支图、late audit 与 fold；HA 只消费事件事实。
+- **关闭：** H1 对应 HM `ATT-02`、`ATT-19–ATT-22` 从 PENDING 取得合格证据；当前 documented（H1）。
+
+#### D-G5H-03 — G8-S terminal 拒绝 vs late audit
+
+- **判定：** 这是 G8-S 与 Harness 的接口冲突，不是已发生的机器失败；HA §8.3 已裁决“正常 append 拒绝、受控 audit events-only”，但锁图与历史绑定/权限仍需联合验证。
+- **证据链：** `HA §8.3 / HA:283-319`；`HC §8.7 / HC:607-617`；`HA §13.1 P-04/P-06 / HA:518-520`。
+- **处置：** WP0 审计锁图，H1 证明 late audit 历史绑定、权限与两种并发顺序；audit-only 不写 entry、不推进 producer、不覆盖 outcome。
+- **关闭：** 对应 HM `STR-21`、`STR-22`、`STR-24`、`BAR-13`、`CR-10`、`ATT-17/18` 取得合格证据；当前 open（WP0/H1）。
+
+#### D-G5H-04 — G5 receipt 不含归因
+
+- **判定：** G5 receipt 是 execution-only evidence，不含 effect/run/attempt/principal；不能把它当 Cordis settlement 或跨语言归因证明。
+- **证据链：** `HC §3 / HC:100`；`HC §13.3 / HC:927`；`G5M:105-122`；`T6:118-126`。
+- **处置：** Host 联合验证 effect/run/pin/episode/artifact，建立 step receipt ↔ Harness attempt 的唯一事件归因；H2 证明真实关联。
+- **关闭：** 对应 HM `G5-07`、`G5-08`、`AUTH-03` 取得合格证据；当前 open（H2）。
+
+#### D-G5H-05 — inverse descriptor 收窄
+
+- **判定：** 主设计的完整 inverse descriptor 超出现有 G2 `{op}` 形状；HC 首版明确收窄为 closed-op，不是已实现完整 descriptor。
+- **证据链：** `HC §11.1 / HC:752-763`；`T1:92-96`；`v29/cordis/schema_v2.sql:3340-3400`。
+- **处置：** 首版只支持 service/listener `delete_row`、child `dispose_child` + `child_fiber_id`；扩展需 H3 单独前置变更申请，不夹带进 migration 18。
+- **关闭：** 对应 HM `INV-01–INV-03`、`INV-14`、`INV-19` 取得合格证据；当前 documented（H3）。
+
+#### D-G5H-06 — §13.4 无 G5H 路径
+
+- **判定：** 主设计 §13.4 没有 G5H/G8-S 联合 Create/Modify 行；HC §16 只登记未来路径，不是 §13.4 授权或 G0 freeze 调整。
+- **证据链：** `docs/designs/v29-multilang-cordis-agent-2026-12-09.md:1106-1118`；`HC §16.1 / HC:1051-1073`；`HA §11.1 WP0-12 / HA:420`；`HA I-08 / HA:605`。
+- **处置：** 登记后续路径需求，H0 不编辑 §13.4；H1 生产写入前必须逐路径正式裁决。
+- **关闭：** 正式 §13.4 修订覆盖 G5H/G8-S 路径；对应 HM `BOUND-03`、`MIG-14` 取得合格证据；当前 open（正式裁决）。
+
+#### D-G5H-07 — 17/18/probe 时间点
+
+- **判定：** 这是迁移时序与共享文件协调差异，不是机器失败；17 必须可独立安装，18 显式依赖 17，probe 只在真实注册后迁移。
+- **证据链：** `HC §12.1 / HC:800-806`；`HA §10.2 / HA:353-361`；`HA §11.2 / HA:422-435`；`HC §12.4 / HC:878`。
+- **处置：** 冻结 17→18→19 串行；WP1 注册 17、H1 注册 18；共享文件串行；两轮 clean scratch accept。
+- **关闭：** 对应 HM `MIG-02`、`MIG-03`、`MIG-10`、`MIG-12`、`MIG-13` 取得合格证据；当前 open（WP1/H1）。
+
+#### D-G5H-08 — GatewayDispatch 未携带完整 claim token
+
+- **判定：** 现有 `GatewayDispatch` 不显式携带完整 claim token，且 G4→V25 通用生产 composition 未证明；不能把 Protocol 形状当作已接通。
+- **证据链：** `HC §3 / HC:110`；`HC §5.3 / HC:185`；`T6:78-86`；`T1:46`。
+- **处置：** Host 从可信调用上下文绑定原 token；H2 证明 writer 接线、原子组合与 stale 拒绝；无完整 token 不结算。
+- **关闭：** 对应 HM `AUTH-07`、`AUTH-10` 与 T6 S4 负例取得合格证据；当前 open（H2）。
+
+#### D-G5H-09 — G5 catalog UUID vs 设计 digest
+
+- **判定：** G5 catalog 逻辑 artifact UUID 与主设计 digest 是不同身份域；HC §5.2 要求 S1 使用实际 catalog UUID，不冒充 SHA-256，也不从 UUID 推导虚构 digest。
+- **证据链：** `HC §5.2 / HC:166-170`；`HC §6.3 / HC:342`；`G5M:105-122`。
+- **处置：** 各自保留身份与 digest 域；H2 证明真实 catalog ID、descriptor identity 与 digest 的绑定。
+- **关闭：** 对应 HM `DIG-16`、`G5-18` 取得合格证据；当前 open（H2）。
+
+#### D-G5H-10 — H5 NO-GO 与 H5b 条件 GO 的证据链冲突
+
+- **判定：** 这是 H5 与 H5b 两条并行证据链的冲突，不是新的机器失败；H0 采用更保守口径，按 NO-GO 冻结 S1。
+- **证据链：** `docs/reviews/v29-h5-moonbit-report.md`（HEAD，NO-GO）；`docs/reviews/v29-h5b-moonbit-report.md:1-115`；`HL:8`；commit `5c2542d3`；`HC §13.2 / HC:913-919`。
+- **处置：** H0 按 NO-GO 冻结 S1（C17+Rust）；H5b 条件 GO 为待裁决输入；H0 不关闭 `D-G5H-01`；现有 `D-G5H-01` 行按指示原样保留。
+- **关闭：** 用户明确裁决；若接受 H5b，只需修订 HC §13、HM `LANG-*` 与 HL `D-G5H-01`/`D-G5H-10`，不需要重开 H0；若维持 NO-GO，则 H5b 记为未准入、S1 不变。当前 open（待用户裁决）。
+
+**H0 Addendum 备注：**
+
+- 本附录不覆盖现有 14 行，不关闭或改写 `D-G5H-01` 的既有证据；`D-G5H-01` 的 `resolved（条件）` 是 H5b 并行记录，H0 不将其作为 S1 准入依据。
+- 所有新增条目都是设计差异或证据链冲突，不是新发现的机器测试失败；没有执行任何测试、数据库、gate、provider 或网络。
+- 关闭判定以 HM 对应行从 `PENDING` 取得合格机器证据为准；在此之前不得把 documented/open 写成 resolved。
+- H5 未提交改写待用户裁决；本附录不读取、不引用、不修改该改写。
+
