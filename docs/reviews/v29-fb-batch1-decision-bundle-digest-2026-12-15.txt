@@ -1,0 +1,23 @@
+SUPERSEDED / NOT AN AUTHORIZATION GATE (2026-12-16): historical digest note only; do not use as an execution permission or authorization digest. See docs/plans/v29-personal-governance-reset-2026-12-16.md and AGENTS.md.
+
+V29 FB batch-1 detached digest artifact
+date: 2026-12-15
+status: superseded_historical_note
+
+pre_decision_input_bundle_canonical_digest: 3431e30350348cd0276c95eb95524bf86a71e22a1c9cf9b49529c7d3a26a9670
+path_matrix_canonical_digest: 74b4509146967d1de39c62435a5bc2d4974eef1a49b34f0bba036012ee0117f3
+scope_matrix_canonical_digest: a2a3c2acf0d4d8934773eb79b549bae23309ab090fefa60fcdd260d96543e460
+decision_bundle_digest: d07ec0b306b615dade0a8aa83e623907ab193eccc92859c41223ef81a35f3ec8
+
+decision_bundle_canonicalization: UTF-8 lines `v29-fb-batch1-decision-bundle-v2` followed by `<path>|<sha256>` for the six files below in the fixed order shown, each line LF-terminated. This detached artifact is excluded from the digest to avoid self-reference. v2 supersedes the temporary v1 five-file preparation canonicalization because the scope-matrix snapshot artifact is now an explicit decision-bundle input; the file order is decision record, owner authorization, input bundle, verification plan, prestart runbook, scope-matrix snapshot.
+
+canonical_input_lines:
+v29-fb-batch1-decision-bundle-v2
+docs/plans/v29-g0-g1-foundation-baseline-decision-2026-12-15.md|8a28d0d359468b45317953ddf40fe385bd11eae92703fb4bf996c049263f5711
+docs/reviews/v29-fb-batch1-owner-authorization-2026-12-15.md|7cef288bef5b97aca3e5c29cf5b0e5259bb254577d9aada00181331914641e9c
+docs/reviews/v29-fb-batch1-pre-decision-input-bundle-2026-12-15.md|7489d27f6e580ec3d42227d86fa8620a7f1d485bda05861d2f01e7610dfde03a
+docs/reviews/v29-fb-batch1-verification-plan-2026-12-15.md|46ff21ed4489824109bd2d1d1d3bca9b16b8277958bed09e495d034e3d3abdda
+docs/reviews/v29-fb-prestart-preparation-2026-12-15.md|aaf13c6d5f437ea23fbef0d2e2a50251684f74007675e10090e9e05414f8c409
+docs/reviews/v29-g1r-scope-matrix-snapshot-2026-12-15.md|e9cb3f97c7cd0b7dce8b25e2c4a19dc9516f8729d9e9481c7551be84acc298eb
+
+notes: This artifact records digests only. It does not execute or authorize execution of tests, database operations, target audit, spikes, network access, provider access, implementation, destructive cleanup, or any gate pass.

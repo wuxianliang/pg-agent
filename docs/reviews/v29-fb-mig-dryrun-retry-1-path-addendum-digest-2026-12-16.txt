@@ -1,0 +1,20 @@
+SUPERSEDED / NOT AN AUTHORIZATION GATE (2026-12-16): historical digest note only; do not use as an execution permission or authorization digest. See docs/plans/v29-personal-governance-reset-2026-12-16.md and AGENTS.md.
+
+V29 FB MIG-DRYRUN retry-1 detached digest artifact
+date: 2026-12-16
+status: superseded_historical_note
+created_under_activation: ACT-FB-B2PREP-20261216-001
+
+b2prep_exact_input_digest: 6b33486c86b163cb8e39c78bc6b11990d1d7d8a15515022e9704045bff1a7194
+original_path_matrix_canonical_digest: 74b4509146967d1de39c62435a5bc2d4974eef1a49b34f0bba036012ee0117f3
+original_decision_bundle_digest: d07ec0b306b615dade0a8aa83e623907ab193eccc92859c41223ef81a35f3ec8
+retry_path_matrix_addendum_canonical_digest: b98a4edc2273125779b36d49a22091671eeed2445b23c86ba2c0f5d525f9f957
+
+correction_record_path: docs/reviews/v29-fb-mig-dryrun-failed-run-1-correction-2026-12-16.md
+correction_record_sha256: d9346011ee0b4d2e4d0c03349f45685ad17fb04d75ab41a8822728679b46c1fa
+retry_path_addendum_path: docs/reviews/v29-fb-mig-dryrun-retry-1-path-addendum-2026-12-16.md
+retry_path_addendum_sha256: 3c294f54fe668045c08310eb779ca6e11dd5e5a8d42535ac446214e93a21ff41
+
+canonicalization: retry path matrix addendum digest input is UTF-8 lines beginning with `v29-fb-mig-dryrun-retry-1-path-matrix-v1`, followed by the exact canonical rows in the fixed order shown in the addendum, each line LF-terminated. This detached artifact is excluded from that digest to avoid self-reference.
+
+notes: This artifact records digests only. It does not execute or authorize execution of tests, database operations, PostgreSQL startup, migration, target audit, spikes, network access, provider access, implementation, destructive cleanup, git commit, or any gate pass.

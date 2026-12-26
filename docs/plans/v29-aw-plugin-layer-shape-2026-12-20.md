@@ -6,7 +6,7 @@ date: 2026-12-20
 trigger: G3（v29/exec，`.loopx/goals/v29-g3-exec`）验收关闭后执行；不阻塞 G3
 predecessor: docs/plans/v29-development-strategy-2026-12-18.md
 authority: docs/designs/v29-multilang-cordis-agent-2026-12-09.md（架构说明；冲突以 G0 冻结合同为准）
-reference: https://github.com/prettysmartdev/aw（外部参考；本版只完成 Rust/WIT 源码取证，未构建验证）
+reference: https://github.com/prettysmartdev/aw @ v0.2.0（7229574）（外部参考；Rust/WIT 只读取证，未构建验证。相对草案基线 v0.1.0（55fcab1）只差一个 release 提交，被引的 8 个文件中仅 defaults.rs 有一行可见性改动）
 ---
 
 # V29 插件层形状：吸纳 aw 的 slot / phase 装配语义
@@ -63,6 +63,7 @@ aw 给 V29 的不是运行时，而是**插件层的类型系统**：phase 是 s
 | widening 审批 | aw 明确禁止用 prompt hook、gate 或 remembered answer 批准 reload widening；审批由 chat frontend 直接询问 | `aw/crates/aw-command/src/reload.rs:40-45` |
 | prompt | aw `prompt` 是 `ask(question) -> answer key`，是向用户取回答案的同意/问答通道，不是纯渲染 | `aw/wit/aw-hooks/hooks.wit:94-100` |
 | host 服务 | aw 的 state/conversation/log/manifest/terminal 等是 host import，不是 hook kind；aw 没有 workspace/memory/event kind | `aw/wit/aw-host/*.wit`；`aw/crates/aw-data/src/manifest/kind.rs:6-23` |
+| 自检面被移除 | 0.2.0 删除了 `aw:host/grants`：组件 import 它即被拒绝（AW0326，v0.2.0 breaking change），即"连让组件读自己被授予什么"都收回 | `aw/wit/aw-host/`（无 `grants.wit`）；`aw/docs/releases/v0.2.0.md` |
 
 不可复制的部分：aw 的 declarative manifest merge、link-time graph、reload widening 审批模型都假设一个单进程、单 session、可随时重建 graph 的 harness。V29 的 contribution/pin/inverse 是持久权威对象，不能把“replace 即清单重解析”误译成“原地改行”。
 
@@ -176,6 +177,7 @@ uv run --frozen python -m v29.cli slots --profile g3 --live
 1. `fiber-core.wit` 冻结时，artifact 的可导出相位必须能映射到七值 phase 闭集；manifest 侧载体是若干 `provides` 条目的 slot key，不是新增 `exports` 字段。G4 冻结对应 capability 前，`driver/input/context/gate/output` 只能静态声明/投影，不得注册 live contribution；
 2. G5/G7 不得添加 guest-imported `ask`/consent API。需要人工决定时只能走 host-mediated interaction/operator approval；无受管通道则 deny；
 3. `state/transcript/log` 等 host service 面若要预留，只能作为 host import 版本面，不是 phase，也不是 guest 权威。
+4. G4 若为 `driver` 相位开放 host import，gate 判定必须仍由 host 调用：aw 0.2.0 把 "Drivers no longer call the gates" 列为 breaking change——第三方 driver 自调 `gate.check` 会使同一次工具调用被判定两次。V29 不得给 driver 相位任何自审通道；这条与 `aw:host/grants` 的移除是同一原则的两个证据。
 
 ## 6. 代码改动（M2–M4，零 DDL）
 
@@ -303,7 +305,7 @@ Oracle 复核再导致两项合同修正：命名栈不得被解释为扩大单 
 
 证据边界仍需保留：
 
-1. aw 侧结论来自 Rust/WIT 只读源码取证，未运行 `make check`，未验证 runtime 行为；
+1. aw 侧结论来自 v0.2.0（7229574）的 Rust/WIT 只读源码取证，未运行 `make check`、未构建、未验证 runtime 行为；被引源码在 v0.1.0（55fcab1）→v0.2.0 之间除 `defaults.rs` 一行可见性外未变，故行号仍有效。若 aw 再发布新版本，先重跑本节 §3 的逐条复核再引用；
 2. pg-agent 侧结论来自当前工作树只读复核，未连接 PostgreSQL、未跑 gate；
 3. 本计划不声明 G3 已关闭，也不改变 G3 的任何验收表述；
 4. 若执行时发现本计划与 G0 冻结合同冲突，以冻结合同为准，并先修订本计划。
