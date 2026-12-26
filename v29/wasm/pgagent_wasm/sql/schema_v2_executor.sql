@@ -260,6 +260,7 @@ AS $step$
 DECLARE
   caller_name text;
   native_result bytea;
+  native_text text;
   unwired bytea;
 BEGIN
   caller_name := session_user::text;
@@ -269,18 +270,26 @@ BEGIN
       'reason_code', 'malformed_envelope'
     ));
   END IF;
-  -- Identity fields in a caller envelope are not read. A native success
-  -- document starts with the host backend pid and is returned as guest
-  -- output. Any other native bytea stays the unwired denial. This function
-  -- does not append.
+  -- Identity fields in a caller envelope are not read. Ok guest output and
+  -- typed trap or denied results pass through. A trust-chain denial has no
+  -- outcome and stays unwired. This function does not insert a receipt.
   native_result := pgagent_wasm._execute_step_native(payload);
   unwired := pgagent_wasm.closed_response(jsonb_build_object(
     'disposition', 'refused',
     'reason_code', 'executor_unwired'
   ));
-  IF native_result IS NOT NULL
-     AND octet_length(native_result) >= 15
-     AND left(convert_from(native_result, 'UTF8'), 15) = '{"backend_pid":' THEN
+  IF native_result IS NULL THEN
+    RETURN unwired;
+  END IF;
+  BEGIN
+    native_text := convert_from(native_result, 'UTF8');
+  EXCEPTION
+    WHEN others THEN
+      RETURN unwired;
+  END;
+  IF position('"disposition":"ok"' IN native_text) > 0
+     OR position('"outcome":"trap"' IN native_text) > 0
+     OR position('"outcome":"denied"' IN native_text) > 0 THEN
     RETURN native_result;
   END IF;
   RETURN unwired;

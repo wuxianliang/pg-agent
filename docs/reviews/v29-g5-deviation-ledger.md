@@ -37,3 +37,13 @@ PostgreSQL 18 defines the `FOR SHARE` privilege bit as `ACL_UPDATE` (`ACL_SELECT
 ## D-G5-15 (recorded): a 1 MiB input does not fit in the CBOR document
 
 `src/cbor.rs` enforces the frozen profile cap `MAX_INPUT` of 1,048,576 bytes on the whole document. An exec envelope carrying 1,048,577 input bytes is larger than that cap, so decode fails before the input field can be measured. The host returns `malformed_envelope` with entered 0 and does not instantiate. A decoded input that exceeds the caller `input_bytes` budget returns `input_too_large` with entered 0. Either way the guest does not receive more than 1 MiB.
+
+## D-G5-16 (recorded): WP5 receipt append and the execute_step pass-through
+
+WP4 left receipt rows at zero and classified fuel exhaustion without appending. WP5 writes the receipt from `src/receipt.rs` by calling `pgagent_wasm.step_receipt_append`. The shell still does not INSERT and its body still does not name `step_receipts`. D-G5-09 ownership is unchanged: the helper stays owned by `v29_wasm_extension_owner`, and the executor is not granted EXECUTE or table DML.
+
+D-G5-13 returned native bytes only when they were UTF-8 and began with `{"backend_pid":`. That prefix rejected typed trap and denied receipts. `execute_step` now returns native bytes when the UTF-8 text contains `"disposition":"ok"`, `"outcome":"trap"`, or `"outcome":"denied"`. A trust-chain denial has no `outcome` and stays `executor_unwired`. `b'\\x00'` stays unwired. The same input is executed again; there is no catalog-replay short circuit.
+
+`step_receipt_append` runs only after the Wasmtime `Store` and instance are dropped. Cancel and backend FATAL raise after that drop and do not append. An outer `ROLLBACK` drops a receipt that was written in the same transaction. `pg_terminate_backend` delivers SIGTERM to that backend. The connection dies. A new connection can query. The postmaster is not SIGKILL'd. Extension sources do not call `catch_unwind`, so a FATAL is not turned into an ok bytea.
+
+WP3 froze `schema_v2_executor.sql` and `executor_ddl_manifest.json` while the shell was unwired. WP5 has to change the pass-through and therefore `step_sha256`. Those two paths are no longer in the trust-chain protected list. `schema.sql`, `ddl_manifest.json`, `expected_contract_manifest.json`, `contracts/`, `resolver/`, and `0006_wasm.sql` stay frozen.

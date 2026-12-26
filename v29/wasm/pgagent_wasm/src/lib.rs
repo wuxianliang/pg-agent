@@ -7,6 +7,8 @@
 mod budget;
 mod cbor;
 mod executor;
+mod firewall;
+mod receipt;
 mod resolver;
 mod runtime;
 mod trust_chain;
@@ -23,6 +25,14 @@ pub extern "C-unwind" fn _PG_init() {
         c"CAS root for admitted WebAssembly bytes.",
         c"Cluster setting. Object paths are derived only from digests.",
         &trust_chain::CAS_ROOT,
+        GucContext::Suset,
+        GucFlags::default(),
+    );
+    GucRegistry::define_string_guc(
+        c"pgagent_wasm.pre_guest_fault",
+        c"Test-only host SQLSTATE raised before Wasmtime.",
+        c"Empty by default. 22012 runs a division by zero before the guest.",
+        &firewall::PRE_GUEST_FAULT,
         GucContext::Suset,
         GucFlags::default(),
     );

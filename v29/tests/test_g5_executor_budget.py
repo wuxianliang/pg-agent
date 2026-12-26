@@ -62,6 +62,7 @@ FROZEN = (
     "docs/designs/v29-g0/sql/0006_wasm.sql",
 )
 CASES = 0
+RECEIPT_ROWS = 0
 
 ECHO_WAT = """(module
   (type (func (param i32 i32) (result i32)))
@@ -279,11 +280,23 @@ def receipt_count(connection) -> int:
     return count
 
 
+def expects_receipt(document: dict) -> bool:
+    return document.get("disposition") == "ok" or document.get("outcome") in {"trap", "denied"}
+
+
 def native(connection, payload: bytes) -> dict:
+    global RECEIPT_ROWS
+    before = receipt_count(connection)
     document = call_function(connection, "SELECT pgagent_wasm._execute_step_native(%s)", payload)
     label = document.get("reason_code", document.get("disposition"))
     select_one(connection, str(label))
-    check(receipt_count(connection) == 0, f"receipt written on {label}")
+    after = receipt_count(connection)
+    if expects_receipt(document):
+        check(after == before + 1, f"receipt missing on {label}")
+        RECEIPT_ROWS += 1
+    else:
+        check(after == before, f"receipt written on {label}")
+    check(after == RECEIPT_ROWS, f"receipt total {after} on {label}")
     return document
 
 
@@ -653,14 +666,27 @@ def static_sources() -> None:
     check("Linker::<HostState>::new" in executor and "wasi" not in executor.lower(), "linker is not empty or links WASI")
     check("step_receipt_append" not in executor and "catch_unwind" not in executor, "executor writes a receipt or catches a fatal")
     check("1_000_000_000" in budget and "65_536" in budget and "DEPTH_CEILING: u64 = 1" in budget, "budget ceilings")
-    for name in ("lib.rs", "trust_chain.rs", "runtime.rs", "executor.rs", "budget.rs"):
+    for name in ("lib.rs", "trust_chain.rs", "runtime.rs", "executor.rs", "budget.rs", "firewall.rs", "receipt.rs"):
         check("catch_unwind" not in (CRATE / "src" / name).read_text(encoding="utf-8"), f"catch_unwind in {name}")
 
 
-def main() -> int:
-    global CASES
+def apply_wp5_scratch() -> None:
+    """Point this process at a WP5 scratch root when the driver sets one."""
+    global SCRATCH, TARGET
+    scratch = os.environ.get("G5_WP5_SCRATCH")
+    if not scratch:
+        return
+    SCRATCH = Path(scratch)
+    target = os.environ.get("G5_WP5_TARGET")
+    TARGET = Path(target) if target else SCRATCH / "target"
+
+
+def main(*, embedded: bool = False) -> int:
+    global CASES, RECEIPT_ROWS
     CASES = 0
-    if sys.argv[1:]:
+    RECEIPT_ROWS = 0
+    apply_wp5_scratch()
+    if not embedded and sys.argv[1:]:
         print("usage: test_g5_executor_budget.py", file=sys.stderr)
         return 2
     if not toolchain_ready():
@@ -826,7 +852,7 @@ def main() -> int:
             state = cursor.fetchone()[0]
         check(approvals_after == approvals_before, "success created an approval")
         check(state == "active", f"approval state {state}")
-        check(receipt_count(bootstrap) == 0, "receipt after success")
+        check(receipt_count(bootstrap) == RECEIPT_ROWS, "receipt after success")
 
         executor = cluster.connect(login=executor_login)
         handles.append(executor)
@@ -837,7 +863,8 @@ def main() -> int:
             executor_pid = int(cursor.fetchone()[0])
         check(stepped["backend_pid"] == executor_pid, f"execute_step pid {stepped} != {executor_pid}")
         select_one(executor, "execute_step success")
-        check(receipt_count(bootstrap) == 0, "receipt after execute_step success")
+        RECEIPT_ROWS += 1
+        check(receipt_count(bootstrap) == RECEIPT_ROWS, "receipt after execute_step success")
         masked = call_function(executor, "SELECT pgagent_wasm.execute_step(%s)", b"\x00")
         check(masked["reason_code"] == "executor_unwired", f"execute_step mask {masked}")
         select_one(executor, "execute_step mask")
@@ -915,7 +942,8 @@ def main() -> int:
             check(one == 1, f"concurrent SELECT 1 {name}")
             check(document["step_execution_id"] not in {first["step_execution_id"], second["step_execution_id"]}, "concurrent id collided")
         check(results["alpha"][0]["step_execution_id"] != results["beta"][0]["step_execution_id"], "concurrent ids matched")
-        check(receipt_count(bootstrap) == 0, "receipt after concurrent execute")
+        RECEIPT_ROWS += 2
+        check(receipt_count(bootstrap) == RECEIPT_ROWS, "receipt after concurrent execute")
 
         with bootstrap.cursor() as cursor:
             cursor.execute("SELECT set_config('pgagent_wasm.cas_root', '', false)")
@@ -954,7 +982,7 @@ def main() -> int:
         denied_step = call_function(executor, "SELECT pgagent_wasm.execute_step(%s)", envelope(expected_admission, logical, builds["echo"], b"revoked"))
         check(denied_step["reason_code"] == "executor_unwired", f"revoked execute_step {denied_step}")
         select_one(executor, "revoke")
-        check(receipt_count(bootstrap) == 0, "receipt after revoke")
+        check(receipt_count(bootstrap) == RECEIPT_ROWS, "receipt after revoke")
         with bootstrap.cursor() as cursor:
             cursor.execute("SELECT count(*) FROM v29_cordis.requests")
             requests_after = int(cursor.fetchone()[0])

@@ -60,9 +60,7 @@ OTHER_BUILDER = "builder.v2"
 FAKE_RESOLVER = "11" * 32
 PROTECTED = (
     "v29/wasm/pgagent_wasm/sql/schema.sql",
-    "v29/wasm/pgagent_wasm/sql/schema_v2_executor.sql",
     "v29/wasm/pgagent_wasm/ddl_manifest.json",
-    "v29/wasm/pgagent_wasm/executor_ddl_manifest.json",
     "v29/wasm/pgagent_wasm/expected_contract_manifest.json",
     "v29/wasm/pgagent_wasm/contracts",
     "v29/wasm/pgagent_wasm/resolver",

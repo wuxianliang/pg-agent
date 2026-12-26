@@ -80,6 +80,10 @@ pub struct Prepared {
     pub cwasm_digest: String,
     pub input: Vec<u8>,
     pub budget: Budget,
+    pub build_id: String,
+    pub attestation_id: String,
+    pub approval_id: String,
+    pub abi_coordinate: String,
 }
 
 struct ArtifactRow {
@@ -108,6 +112,7 @@ struct BuildRow {
     cwasm_digest: String,
     approval_id: String,
     builder_identity: String,
+    attestation_id: String,
 }
 
 struct BindingRow {
@@ -220,6 +225,10 @@ fn run(payload: &[u8]) -> Result<Prepared, ChainError> {
         cwasm_digest: build.cwasm_digest,
         input: envelope.input,
         budget: envelope.budget,
+        build_id: envelope.build_id,
+        attestation_id: build.attestation_id,
+        approval_id: build.approval_id,
+        abi_coordinate: admission.abi,
     })
 }
 
@@ -621,9 +630,9 @@ fn load_admission(admission_id: &str) -> Result<AdmissionRow, ChainError> {
 
 fn load_build(build_id: &str) -> Result<BuildRow, ChainError> {
     let sql = format!(
-        "SELECT build.logical_artifact_id::text, build.engine_fingerprint, build.compiler_options_digest, build.cwasm_digest, attestation.approval_id::text, attestation.builder_identity FROM pgagent_wasm.artifact_build AS build JOIN pgagent_wasm.artifact_build_attestation AS attestation ON attestation.build_id = build.build_id AND attestation.logical_artifact_id = build.logical_artifact_id AND attestation.cwasm_digest = build.cwasm_digest WHERE build.build_id = '{build_id}'::uuid"
+        "SELECT build.logical_artifact_id::text, build.engine_fingerprint, build.compiler_options_digest, build.cwasm_digest, attestation.approval_id::text, attestation.builder_identity, attestation.attestation_id::text FROM pgagent_wasm.artifact_build AS build JOIN pgagent_wasm.artifact_build_attestation AS attestation ON attestation.build_id = build.build_id AND attestation.logical_artifact_id = build.logical_artifact_id AND attestation.cwasm_digest = build.cwasm_digest WHERE build.build_id = '{build_id}'::uuid"
     );
-    let rows = sql_rows(&sql, 6)?;
+    let rows = sql_rows(&sql, 7)?;
     let row = one_row(rows)?;
     Ok(BuildRow {
         logical_artifact_id: row[0].clone(),
@@ -632,6 +641,7 @@ fn load_build(build_id: &str) -> Result<BuildRow, ChainError> {
         cwasm_digest: row[3].clone(),
         approval_id: row[4].clone(),
         builder_identity: row[5].clone(),
+        attestation_id: row[6].clone(),
     })
 }
 

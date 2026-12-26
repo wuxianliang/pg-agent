@@ -3,7 +3,7 @@
   "version": 15,
   "step_name": "0015_wasm_executor",
   "depends_on": [14],
-  "step_sha256": "52c138d4a9d692d87c913c586367d97733213097ab48805498e4b29fe2933ba7",
+  "step_sha256": "fe04cd8c843cb928ddb3271220eca94c24045996940a6d32bcfe8a099b79e915",
   "control_sha256": "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5",
   "install_sql_sha256": "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b",
   "extension": {
