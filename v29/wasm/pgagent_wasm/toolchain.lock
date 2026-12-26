@@ -294,19 +294,29 @@ exit_code = 101
 result = "pgrx-pg-sys build script refused Homebrew clang 23.1.6 default config file; resolved by setting CLANG_NO_DEFAULT_CONFIG=1"
 
 [[commands]]
-name = "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 (RUSTFLAGS=-Clink-arg=-Wl,-undefined,dynamic_lookup; CLANG_NO_DEFAULT_CONFIG=1; PGRX_PG_CONFIG_PATH=<PG18.4 pg_config>)"
+name = "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 (initial successful build; RUSTFLAGS=-Clink-arg=-Wl,-undefined,dynamic_lookup; CLANG_NO_DEFAULT_CONFIG=1; PGRX_PG_CONFIG_PATH=<PG18.4 pg_config>)"
 exit_code = 0
 result = "Finished release in 1m39s; libpgagent_wasm.dylib sha256 c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
 
 [[commands]]
-name = "cargo +1.99.1 clean"
+name = "cargo +1.99.1 clean (before clean build 1)"
 exit_code = 0
-result = "Removed the private staging target before the second clean build"
+result = "Removed the private staging target"
 
 [[commands]]
-name = "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 (second clean build)"
+name = "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 (clean build 1)"
 exit_code = 0
-result = "Finished release in 2m37s; libpgagent_wasm.dylib sha256 c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0 (identical to first clean build)"
+result = "Finished release in 2m37s; libpgagent_wasm.dylib sha256 c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
+
+[[commands]]
+name = "cargo +1.99.1 clean (before clean build 2)"
+exit_code = 0
+result = "Removed the private staging target again"
+
+[[commands]]
+name = "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 (clean build 2)"
+exit_code = 0
+result = "Finished release in 2m48s; libpgagent_wasm.dylib sha256 c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0 (identical)"
 
 [[commands]]
 name = "cargo +1.99.1 pgrx package --pg-config <PG18.4 pg_config> --cargo \"--offline --locked\" --no-default-features --features pg18 --out-dir v29/.scratch/g5-toolchain-closure/package"
@@ -340,14 +350,18 @@ first_attempt_exit_code = 101
 first_attempt_error = "pgrx-pg-sys build script refused Homebrew clang 23.1.6 default configuration file; fixed with CLANG_NO_DEFAULT_CONFIG=1"
 release_build_exit_code = 0
 compilation_started = true
+successful_release_builds = 3
 clean_build_rounds = 2
 clean_build_1_sha256 = "c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
 clean_build_2_sha256 = "c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
+initial_successful_build_sha256 = "c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
 two_clean_build_digest_equal = true
+all_build_digests_equal = true
 binary_digest = "c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
 binary_path = "v29/.scratch/g5-toolchain-closure/target/release/libpgagent_wasm.dylib"
 artifact_1_path = "v29/.scratch/g5-toolchain-closure/artifacts/build1/libpgagent_wasm.dylib"
 artifact_2_path = "v29/.scratch/g5-toolchain-closure/artifacts/build2/libpgagent_wasm.dylib"
+artifact_3_path = "v29/.scratch/g5-toolchain-closure/artifacts/build3/libpgagent_wasm.dylib"
 package_attempted = true
 package_exit_code = 0
 package_dir = "v29/.scratch/g5-toolchain-closure/package"
@@ -364,7 +378,7 @@ smoke_output = "pgagent_wasm 1.0.0"
 probin = "$libdir/pgagent_wasm"
 prosrc = "pgagent_wasm_smoke_wrapper"
 original_shared_prefix_untouched = true
-note = "Two clean builds used cargo clean between them and produced identical cdylib sha256. The packaged and isolated-installed dylib has the same sha256. The original shared PG 18.4 prefix was never written."
+note = "Three successful release builds (the latter two each preceded by cargo clean) produced identical cdylib sha256. The packaged and isolated-installed dylib has the same sha256. The original shared PG 18.4 prefix was never written."
 
 [extension_verification]
 isolated_prefix = "v29/.scratch/g5-toolchain-closure/pg-isolated/pginstall"
@@ -421,10 +435,12 @@ fetch_offline_check_log = "v29/.scratch/g5-toolchain-closure/logs/fetch-offline-
 metadata_after_fetch_log = "v29/.scratch/g5-toolchain-closure/logs/metadata-locked-after-fetch.err"
 tree_after_fetch_log = "v29/.scratch/g5-toolchain-closure/logs/tree-locked-after-fetch.txt"
 build_after_fetch_log = "v29/.scratch/g5-toolchain-closure/logs/build-release-after-fetch-2.err"
-build_clean_2_log = "v29/.scratch/g5-toolchain-closure/logs/build-release-clean-2.err"
+build_clean_1_log = "v29/.scratch/g5-toolchain-closure/logs/build-release-clean-2.err"
+build_clean_2_log = "v29/.scratch/g5-toolchain-closure/logs/build-release-clean-3.err"
 package_log = "v29/.scratch/g5-toolchain-closure/logs/pgrx-package-after-fetch.out"
 package_dir = "v29/.scratch/g5-toolchain-closure/package"
 isolated_prefix = "v29/.scratch/g5-toolchain-closure/pg-isolated/pginstall"
 isolated_pgdata = "v29/.scratch/g5-toolchain-closure/pg-isolated/pgdata"
 build1_artifact = "v29/.scratch/g5-toolchain-closure/artifacts/build1/libpgagent_wasm.dylib"
 build2_artifact = "v29/.scratch/g5-toolchain-closure/artifacts/build2/libpgagent_wasm.dylib"
+build3_artifact = "v29/.scratch/g5-toolchain-closure/artifacts/build3/libpgagent_wasm.dylib"
