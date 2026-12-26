@@ -104,4 +104,4 @@
 - 所有新增条目都是设计差异或证据链冲突，不是新发现的机器测试失败；没有执行任何测试、数据库、gate、provider 或网络。
 - 关闭判定以 HM 对应行从 `PENDING` 取得合格机器证据为准；在此之前不得把 documented/open 写成 resolved。
 - H5 未提交改写待用户裁决；本附录不读取、不引用、不修改该改写。
-
+| **D-G5H-11** | H2 原为单一里程碑，同时覆盖 `tool_call` 与 host `listener_call`；后者缺已获准的独立 writer 接缝，导致 H2 无法按 todo 机器验收。 | `docs/designs/v29-cordis-harness-contract-2026-12-26.md` §5.5；`v29/runtime/worker.py:72-105`（settlement_envelope 仅 model/tool）；Oracle 裁决 `untitled-chat-9590EC`；`docs/plans/v29-cordis-harness-plan-2026-12-26.md` §7 | 采纳 Oracle A+：H2 拆为 **H2a（tool_call 闭环）** 与 **H2b（listener_call 闭环）**；拆分交付、不拆分合同；H2 总状态仅在两者都 PASS 时为 PASS；H2b 以 listener writer 接缝（P2）为启动前置。 | H2a/H2b | H2a PASS 且 H2b PASS；H2b 未启动或阻塞时 H2 记 INCOMPLETE。 | documented（H2a/H2b 拆分已入计划 §7） |

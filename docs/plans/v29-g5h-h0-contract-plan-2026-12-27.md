@@ -3273,6 +3273,8 @@ H1 不能因 registry accept 成功而宣称 Harness 已执行或 C17/Rust 已�
 
 ### H2 — C17/Rust HarnessGateway over G5
 
+**2026-12-27 Oracle 裁决（A+）：** H2 已拆为 **H2a**（`tool_call` + HarnessGateway over G5 + C17/Rust/MoonBit + ENV 通用/tool 向量 + listener 误路由拒绝）与 **H2b**（host `listener_call` + event 五模式 + frozen ordinal/join/短路/聚合 + dispatch debt + late audit）；拆分交付、不拆分合同，独立验收、联合判定；H2 总状态 = H2a PASS + H2b 未启动/阻塞 → INCOMPLETE，两者 PASS → PASS；H2b 启动前置为已获准的 listener writer 接缝（P2）；H2a 不得宣传为完整 H2 PASS。详见主计划 §7。
+
 **前置：**
 
 - H1 已满足对应机器门槛。
@@ -3495,3 +3497,5 @@ H0-90 必须逐项核对下表，而不是只检查四个文件是否存在。
 **计划结束状态：`PLAN / NOT IMPLEMENTED`。**
 
 本计划解决的是 H0 如何产出合同、联合附录、验收矩阵和偏差台账。只有实际完成上述四份工件并通过文档一致性验收，才可单独判断 H0 文档冻结状态；本计划本身不能作为该判断的完成证据。
+
+> **LoopX 任务书指针：** G5H 的 LoopX Goal/Todo 映射见 `docs/plans/v29-cordis-harness-plan-2026-12-26.md` §7；H2 已拆为 H2a/H2b（A+：拆分交付，不拆分合同；独立验收，联合判定），本文件 §6.2 H2 的退出条件以该拆分为准。
