@@ -1,0 +1,382 @@
+{
+  "comparable_capture_contract": {
+    "canonical_json": {
+      "allow_nan": false,
+      "encoding": "utf-8",
+      "ensure_ascii": false,
+      "separators": [
+        ",",
+        ":"
+      ],
+      "sort_keys": true,
+      "trailing_newline": false
+    },
+    "comparison": "for each scenario, single and fair comparable canonical objects must be exactly equal; mode labels are excluded",
+    "db_call_sequence_rule": "record the actual ordered HostDb/IDLE-proof method labels produced by the implementation; this fixture fixes equality, not a guessed SQL expansion",
+    "object_fields_exact": [
+      "format",
+      "v",
+      "scenario_id",
+      "db_call_sequence",
+      "journal_event_sequence",
+      "external_io_attempt_count"
+    ],
+    "object_literal": {
+      "db_call_sequence": "<recorded>",
+      "external_io_attempt_count": "<recorded>",
+      "format": "v25-c2-phase-comparable",
+      "journal_event_sequence": "<recorded>",
+      "scenario_id": "<scenario_id>",
+      "v": 1
+    },
+    "stats_assertion_status": "needs_test_binding_c2_c3_field_split"
+  },
+  "counts": {
+    "frozen_entry_rows": 3,
+    "journal_event_template_refs": 4,
+    "scenarios": 4,
+    "selection_stub_modes": 2
+  },
+  "format": "v25-m1-c2-phase-equivalence-sequence-spec",
+  "frozen_derivation": {
+    "entry_rows": [
+      {
+        "id": "entry-s1-nh0-nb0-st0-osuccess-a-1-b1",
+        "input": {
+          "anchor": -1,
+          "budget": 1,
+          "nb": 0,
+          "nh": 0,
+          "outcome": "success",
+          "s": 1,
+          "streak": 0
+        },
+        "line_index_zero_based": 0,
+        "selected": [],
+        "stats_projection": {
+          "claim_conflicts": 0,
+          "executed": 0,
+          "new_opportunities": 0,
+          "stop_reason": "idle"
+        },
+        "visits": [
+          "00000000-0000-0000-0000-000000002710"
+        ]
+      },
+      {
+        "id": "entry-s1-nh0-nb1-st0-osuccess-a-1-b1",
+        "input": {
+          "anchor": -1,
+          "budget": 1,
+          "nb": 1,
+          "nh": 0,
+          "outcome": "success",
+          "s": 1,
+          "streak": 0
+        },
+        "line_index_zero_based": 24,
+        "selected": [
+          [
+            "00000000-0000-0000-0000-000000002710",
+            "business",
+            "00000000-0000-0000-0000-00000000000a"
+          ]
+        ],
+        "stats_projection": {
+          "claim_conflicts": 0,
+          "executed": 1,
+          "new_opportunities": 1,
+          "stop_reason": "budget_exhausted"
+        },
+        "visits": [
+          "00000000-0000-0000-0000-000000002710"
+        ]
+      },
+      {
+        "id": "entry-s1-nh1-nb0-st0-osuccess-a-1-b1",
+        "input": {
+          "anchor": -1,
+          "budget": 1,
+          "nb": 0,
+          "nh": 1,
+          "outcome": "success",
+          "s": 1,
+          "streak": 0
+        },
+        "line_index_zero_based": 144,
+        "selected": [
+          [
+            "00000000-0000-0000-0000-000000002710",
+            "host",
+            "00000000-0000-0000-0000-000000000001"
+          ]
+        ],
+        "stats_projection": {
+          "claim_conflicts": 0,
+          "executed": 1,
+          "new_opportunities": 1,
+          "stop_reason": "budget_exhausted"
+        },
+        "visits": [
+          "00000000-0000-0000-0000-000000002710"
+        ]
+      }
+    ],
+    "journal_event_template_refs": [
+      {
+        "event_type": "effect_prepared",
+        "json_pointer": "/cases/0",
+        "path": "v25/vectors/v5/journal/records.json"
+      },
+      {
+        "event_type": "dispatch_started",
+        "json_pointer": "/cases/1",
+        "path": "v25/vectors/v5/journal/records.json"
+      },
+      {
+        "event_type": "dispatch_finished",
+        "json_pointer": "/cases/2",
+        "path": "v25/vectors/v5/journal/records.json"
+      },
+      {
+        "event_type": "settlement_committed",
+        "json_pointer": "/cases/3",
+        "path": "v25/vectors/v5/journal/records.json"
+      }
+    ],
+    "journal_recovery_query_source": {
+      "path": "v25/vectors/v5/journal/recovery.json",
+      "pending_settlements": [
+        "finished-only"
+      ],
+      "prepared_without_dispatch": [
+        "prepared-only"
+      ],
+      "unfinished_dispatches": [
+        "started-only"
+      ]
+    },
+    "selection_row": {
+      "expected": {
+        "cursor": "00000000-0000-0000-0000-00000000000a",
+        "effect_id": "00000000-0000-0000-0000-00000000000a",
+        "klass": "business",
+        "next_streak": 0
+      },
+      "id": "selection-nh0-nb1-s0-cNone",
+      "input": {
+        "business_ids": [
+          "00000000-0000-0000-0000-00000000000a"
+        ],
+        "cursor": null,
+        "host_ids": [],
+        "streak": 0
+      },
+      "line_index_zero_based": 0
+    },
+    "stats_shape_refs": [
+      {
+        "path": "v25/vectors/v5/stats/single.json",
+        "progress": 5,
+        "roundstats_fields": 20
+      },
+      {
+        "expected": {
+          "pending_work": false,
+          "progress": 5,
+          "stop_reason": null
+        },
+        "path": "v25/vectors/v5/stats/fair.json"
+      }
+    ]
+  },
+  "non_goal": "This sequence does not implement or validate round-robin, cursor, streak, quota, or complete FAIR selection semantics and does not discharge M1-TARGET:PHASE-EQUIVALENCE.",
+  "open": [
+    {
+      "id": "PE-OPEN-STATS-C2-C3",
+      "reason": "RoundStats shape is frozen, but rounds/skipped/idle/scope_visits/new_opportunities/pending_work/stop_reason selection ownership belongs to C3; exact phase stats assertions require S2/S9 test binding",
+      "status": "needs_test_binding"
+    }
+  ],
+  "required_equalities": [
+    "db_call_sequence",
+    "journal_event_sequence",
+    "external_io_attempt_count"
+  ],
+  "selection_stub_contract": {
+    "fixture_owned_assignments": "effect_kind values are C2 fixture inputs chosen to exercise spine arms; frozen fair rows supply deterministic identifiers/order only",
+    "forbidden_implementation_in_stub": [
+      "round_robin",
+      "cursor_advancement",
+      "streak_accounting",
+      "quota_accounting"
+    ],
+    "modes": [
+      "single",
+      "fair"
+    ],
+    "rule": "both stubs emit the same fixture-owned ClaimSelection sequence; scheduler algorithm state is not executed"
+  },
+  "sequence": {
+    "id": "c2-phase-fixed-001",
+    "scenarios": [
+      {
+        "derived_from_entry_line": 0,
+        "expected_external_io_attempt_count": 0,
+        "expected_journal_event_sequence": [],
+        "id": "empty_idle",
+        "selection_events": []
+      },
+      {
+        "derived_from_entry_line": 24,
+        "expected_external_io_attempt_count": 1,
+        "expected_journal_event_sequence": [
+          "effect_prepared",
+          "dispatch_started",
+          "dispatch_finished",
+          "settlement_committed"
+        ],
+        "id": "one_business_model_success",
+        "scripted_execution": {
+          "dispatch_outcome_variant": "Responded",
+          "outcome_class": "success"
+        },
+        "selection_events": [
+          {
+            "effect_id": "00000000-0000-0000-0000-00000000000a",
+            "effect_kind": "model_call",
+            "effect_kind_origin": "c2_fixture_assignment",
+            "selection_class": "business"
+          }
+        ]
+      },
+      {
+        "derived_from_entry_line": 144,
+        "expected_external_io_attempt_count": 1,
+        "expected_journal_event_sequence": [
+          "effect_prepared",
+          "dispatch_started",
+          "dispatch_finished",
+          "settlement_committed"
+        ],
+        "id": "one_host_resource_success",
+        "scripted_execution": {
+          "dispatch_outcome_variant": "Responded",
+          "outcome_class": "success"
+        },
+        "selection_events": [
+          {
+            "effect_id": "00000000-0000-0000-0000-000000000001",
+            "effect_kind": "inspect_resource",
+            "effect_kind_origin": "c2_fixture_assignment",
+            "selection_class": "host"
+          }
+        ]
+      },
+      {
+        "derived_from_delta": {
+          "observed_trace_json_pointers": [
+            "/trace/cases/0",
+            "/trace/cases/1"
+          ],
+          "observed_trace_path": "v25/vectors/v5/deltas/D-NOIO.json",
+          "target_constraints": {
+            "always_write_dispatch_finished": true,
+            "no_http_spawn": true,
+            "preserve_next_provider_request_bytes": true
+          },
+          "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust",
+          "target_rule_path": "v25/gate/delta_rules.json"
+        },
+        "expected_dispatch_finished_payload_members": {
+          "no_io": true
+        },
+        "expected_dispatch_started_absent": true,
+        "expected_external_io_attempt_count": 0,
+        "expected_history_write_count": 0,
+        "expected_journal_event_sequence": [
+          "effect_prepared",
+          "dispatch_finished",
+          "settlement_committed"
+        ],
+        "id": "one_model_noio_adapter_absent",
+        "scripted_prepare": {
+          "prepared_result": "NoIo",
+          "reason": "adapter_absent"
+        },
+        "selection_events": [
+          {
+            "effect_id": "00000000-0000-0000-0000-00000000000a",
+            "effect_kind": "model_call",
+            "effect_kind_origin": "c2_fixture_assignment",
+            "selection_class": "business"
+          }
+        ]
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "path": "docs/plans/v25-m1-c2-shared-worker-spine-plan-2026-11-29.md",
+      "sha256": "8d00c3b7c754486bb72ef2f2a99f4999f75a84801ab7ef56804429f2df534468",
+      "size": 68525
+    },
+    {
+      "path": "v25/gate/delta_rules.json",
+      "sha256": "6cf270ebe1c9a27c7fbb4a82c3280ed425b77b93cb0b242da1cc7e5078df8532",
+      "size": 9258
+    },
+    {
+      "path": "v25/harness/common.py",
+      "sha256": "15187fda5d86b7503ef3d6d8f587ba28a5df22eccb43aa5ea5217c3883d3dcf6",
+      "size": 12654
+    },
+    {
+      "path": "v25/harness/normalize.py",
+      "sha256": "599989cc96ce7c18c4f17c590dfe1d9d3b88ffd97d744ccccf6164e90ed4ab8e",
+      "size": 29371
+    },
+    {
+      "path": "v25/tests/fixtures/c2_spine/binding_report.json",
+      "sha256": "165d046b7f4119c7671598e3edc93c77e21911e758c640698538919ad41b10cc",
+      "size": 52961
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-NOIO.json",
+      "sha256": "8be30b0fb2a718fe8c3a1e404b58df2c194a2645c32a164b909a3887844edf5b",
+      "size": 7275
+    },
+    {
+      "path": "v25/vectors/v5/fair/entry.jsonl",
+      "sha256": "ca32917306ef7a19edc90c5b7dc784809ade5c448ba73e5e9456a6eb412f0c10",
+      "size": 4237516
+    },
+    {
+      "path": "v25/vectors/v5/fair/selection.jsonl",
+      "sha256": "198ae48f273fd8009ef846041df8881908ae7ee05b3ad5db3dc2c0cc3e91c2bc",
+      "size": 44352
+    },
+    {
+      "path": "v25/vectors/v5/journal/records.json",
+      "sha256": "8bb0ced9e09ae6ea59594b1048dd5ef3885d6b19dcadf9c4905cbd19f3f19a4b",
+      "size": 7531
+    },
+    {
+      "path": "v25/vectors/v5/journal/recovery.json",
+      "sha256": "a9efc56bea85edec24b2af8812bfa9448d7e50188f71b1595f8ead8a742d8e2e",
+      "size": 183
+    },
+    {
+      "path": "v25/vectors/v5/stats/fair.json",
+      "sha256": "5d135727ce00592122863105a27010e5864a099ca4de427c42b0765eef8e9b1b",
+      "size": 100
+    },
+    {
+      "path": "v25/vectors/v5/stats/single.json",
+      "sha256": "dd783ec3f8e0fc01f960eaf76fecb7c9782c5c7fa25c7e1f5523931c4b5dd7ae",
+      "size": 1149
+    }
+  ],
+  "status": "input_spec_only_not_coverage_evidence",
+  "v": 1
+}

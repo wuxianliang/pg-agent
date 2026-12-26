@@ -1,0 +1,49 @@
+# r18g exact inherited-source projection — implementation checkpoint
+
+**Oracle reconciliation**: 2/2 lanes completed: `claude-opus-5-5` and `gpt-6-astra-fast-xhigh`. Both responses were read through the end-of-group marker. Neither executed tests. Review group `D351E53C-1EAD-43FC-9501-DE9767621942`, chats `new-chat-DFDC8B` / `new-chat-oracle-2-E701F2`. The first lane requested small hardening; the second found no blockers in the reviewed scope. This document records disposition, not B1 acceptance.
+
+Status: **IMPLEMENTED / PASS136 / FORMAL_CAPTURE_AND_BOUNDED_R4_PASS / B1 UNVERIFIED / M1 INCOMPLETE**. User approved E11 2→4 GiB and continued closeout. No renewed budget permission is required. No new lane, PREPARE, commit or push has occurred. The independently cleared current-entry tree has since been packed and verified; details below.
+
+## Exact scope
+
+`v25/harness/m1_a4_suite.py` retains the approved two-constant RSS4 change. `m1_b1_resolutions.py` now authenticates the original691 manifest and implements four fixed path/old/live transitions: design and suite for the approved resource amendment, plus the already accepted reference-OS and numeric changes. Design/suite/reference reconstruct original bytes; numeric explicitly projects the accepted original identity without claiming reconstructed G1 bytes. Every other inherited row remains literal size/SHA equality; Rust remains equal/insert-only. No generic allowlist, normalized equality, caller-controlled projection, private unbound runtime receipt read or live-source rewrite is introduced.
+
+The embedded constants are themselves candidate-source-bound. Qualification must recheck the historical authority joins. Runtime facts explicitly report that those artifacts were not reopened at runtime. The original691 digest remains a digest of the ordered baseline records, not an assertion that all current inherited bytes are identical.
+
+Independent route review §8.4 found a differing-read issue. The fix retains bound-input validation, checks a fixed hash, parses that same `original_raw` buffer, and strictly compares the earlier parsed observation. Both Oracle lanes confirmed the correction in their reviewed snapshot.
+
+## Material Oracle claims and disposition
+
+| Claim | Lanes | Checked evidence | Disposition |
+| --- | --- | --- | --- |
+| Acceptance is confined to four exact original/live endpoints; 685 unrelated rows remain literal | Both | `_REBASE_TRANSITIONS`, `inherited_source_projection`, fixed original manifest and source loop; route review §7 endpoints | accepted |
+| Three actual inverses and numeric identity-only facts are truthful | Both | Production return values and inverse old size/SHA check; PASS103 facts | accepted |
+| Same-buffer manifest correction resolves the earlier parse/hash split | Both | `strict_json(original_raw)` plus `typed_equal(before, authenticated)` | accepted |
+| Facts serialize safely and the verifier compares complete recomputed facts | Both | Actual verifier test and canonical JSON roundtrip; no tuple-valued facts | accepted |
+| PASS103 was reported, not run by Oracle | Both | Actual retained `REBASE-CONTROLS-02.json`, exit-0 agent execution; coordinator checked hash `d771354e21d202f61b30b58f731b1253d1ba9a2203f03896b447e053475d84b7` and representative control code | accepted |
+| Whole-environment evidence with a denylist could persist unanticipated secret variables | First | Test `main` recorded `dict(os.environ)`; actual retained artifact contains only seven capture keys plus macOS `__CF_USER_TEXT_ENCODING`, no secret-bearing key | accepted; final test will allowlist keys and record only seven |
+| Examined bytes should explicitly bind to candidate rows rather than only a candidate aggregate label | First | Original rebase loop did not compare candidate records; qualification lifecycle alone was a separate dependency | accepted as local hardening; candidate aggregate/unique rows and each examined current file now checked |
+| E11 authority label should match normative adjudication and design should identify both layers | First | Literal alias differed from §10 ID; old §9 identity was implicit | accepted; normative ID, `layer_authorities` and fixed §10 suffix pin added |
+| Fixed whole-current-file pin already protects §10 bytes | Second's no-defect verdict and independent route §8.4 | Exact current tuple checked before inverse | accepted; added suffix pin is explicit defense/traceability, not proof of an earlier arbitrary-tail bypass |
+| Literal fact counts could become stale after future edits | First | Return used constants 685/3/1 | accepted as maintenance hardening; counts now derived from accepted rows/projection kinds |
+| Regression should be checked against its fixed approved SHA, not only before/after equality | First | PASS103 monitored before/after; fixed pin not asserted in test | accepted; final controls will enforce `7fc46402…` |
+| Optimized Python could strip assertion-based control verification | First | Tests use assertions; no explicit optimization rejection | accepted; use runtime `if not __debug__: raise`, since `assert __debug__` would itself be stripped |
+| Proposal/route checkpoint prose describes earlier source/test states | First | Earlier 752-row checkpoint and §8.4 inspection pins | accepted; preserve as historical and supersede with this dated checkpoint/final status |
+| Formal B1Inputs, R4, seven domains, successor reader pins and fresh prefix remain obligations | Both | No new accepted qualification/package exists | accepted; not relabelled as passed |
+| No broad accepted-input widening or new verifier bypass was found within reviewed patch | Both | Scope-limited code review above | accepted within reviewed scope, not end-to-end acceptance |
+
+## Executed evidence and next boundary
+
+First implementation controls passed 28 cases. Expanded production-code-object/actual-verifier controls passed 103 at 753-row source aggregate `637e12454eee5e3b56af8451425f2ab2b24fbfb894647b42f45cdf555a8871e2`. The second artifact is 242,032 bytes, stored with O_EXCL/0600. It performs two actual complete traversals, distinguishes isolated loader/pin mutants from real checks, and preserves production globals and monitored bytes. Synthetic builder tool slots are explicitly not a build/runtime acceptance claim.
+
+Oracle hardening changes the source again; those receipts remain historical and must not be rebound as executions against the final source. A fresh final bounded result passed **136 controls / exit 0**, including explicit optimized-Python and extra-environment rejection probes. `REBASE-CONTROLS-03.json` is 304,154 B / `430437c814dff88722993374fa2b600266ac6ec668797b431fb9f9b11f701ec1`. Final source is **753 rows / `d8174f998addceece053cdbefca918dba662c633372c875e5d766ed2830da8b8`**; resolutions SHA `08116ca6e867cb97c866e36aaaac0acf433b5e48a04c0a9529597be4d9a71a08`; test SHA `044cc73829815c42b9a817b9daf41e0f7337afc8e9545284485ba00d9e41d491`. Regression remains `7fc46402d4dc4d8e198e304b60edd405e151b734818960731c0f0861dba48ad8`.
+
+The derived private source-qualification helper actually completed manifest expansion equality, every source-row rehash, original frozen-row comparison, 302/5 Rust insertions and three independent function-byte references, fresh isolated import closure, real `B1Inputs.capture()/check()`, and the unchanged original bounded R4 helper. Actual status is `SOURCE_CAPTURE_R4_PASS_NOT_ACCEPTANCE`; source delta is three changed rows (design/suite/resolutions), one added test, 749 unchanged rows, no removals. Output: `prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18g-e11-rss4-source-refresh-01/qualification`. Capture and R4 execution receipts contain actual argv/environment/exit/stdout/stderr. Historical authority artifact pins were rehashed and joined to the independent route review; no new historical execution is claimed. Seven-domain adjudication, independent final qualification and reader rebind remain separate work.
+
+## Space boundary
+
+Fresh `df` measured only 2,111,696 KiB available (2,162,376,704 B), down from the prior ~11.8 GB snapshot. This is below the historical prefix/FULL1 admission requirement. No FULL lane or disk-intensive copy qualification has started. A separate read-only audit is checking four historical top-level pack candidates under the established verified archive policy. Validation-preparation, prepared tools, archive generations and consumed r18 evidence remain retained. A low-space observation alone does not grant deletion eligibility.
+
+Current-entry subsequently passed the finite-consumer review in `v25-m1-b1-r18g-archive-eligibility-2026-11-19.md` Appendix A. A non-writing tar/zstd stream measured **516,108,563 B** and established **1,085,023,897 B** pack headroom including the existing 512 MiB floor. Fresh exact-directory lsof observed no open files. The existing `manage_archives.py pack` then completed exit 0: 35,096 entries fully verified, new `g0001` archive/manifest/verified/disposal receipts retained, expanded source removed only after verification. Compressed size and SHA exactly match the non-writing stream (`de8cdb8c690b50d897ec03ee44a5e1b9d4e8b57c5676969442bda2d70525bbd2`). Available space moved from 2,181,054,464 to approximately 6,122,303,488 B, subject to host activity.
+
+A fresh post-pack real `B1Inputs.capture()/check()` succeeded and its entire result exactly equals the pre-pack capture: source, Python, external metadata and all other fields. Receipts are `POSTPACK-CAPTURE-EXECUTION.json` and `POSTPACK-INPUT-EQUIVALENCE.json` in the new qualification directory. This proves the archived sibling did not alter the candidate's observed bound inputs. It does not grant lane admission: bounded copy/equivalence children retain their 8 GiB free floor, and prefix/FULL admission remains higher. Other candidates need their own explicit consumer disposition.

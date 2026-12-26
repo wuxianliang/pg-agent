@@ -1,0 +1,869 @@
+{
+  "format": "v25-m1-c2-owner-ruling-scope",
+  "v": 1,
+  "signoff_sha256": "2fd88ab06c16ed021ba9b640239d3e8056e05d1f94dd9b59101ac0d74cf29c3a",
+  "derived_from": {
+    "closure_path": "prompt-exports/v25-m1-c2-g0-s0a-20261129-01/evidence/coverage_w4b/seed25-final/c2-ledger-closure.json",
+    "closure_sha256": "2f0f44ada8c1436d74671f7543da6f30f3ed781a699632665a0fc46731d9dbcc",
+    "closure_counts": {
+      "cases": "664/798",
+      "branches": "320/516",
+      "refs": "3794/4488"
+    },
+    "open_case_count": 134,
+    "derivation": "rows are the intersection of post-W4b open case rows, the owner wizard categories, and the Oracle owner-ruling triage, corrected by the 2026-11-30 owner-scope audit; rows already closed in that baseline are outside this scope file"
+  },
+  "branch_rows": [],
+  "branch_scope_note": "No branch-level owner-ruling allowlist is granted in W0micro3b; any closes_branches entry is out of scope and fails closed.",
+  "scope_width_notes": [
+    "Scope is an allowlist ceiling, not evidence and not closure; owner_ruling_bindings.json is a sidecar whose entries still require same-run machine evidence.",
+    "OD-1 keeps 24 rows. Exactly six rows are marked conditional_inference: PHASE offload_tool_reject x2, LEASE missing_sample x2, and TOOLLEASE missing_sample x2; LEASE timeout bool/nonnumber remain excluded because the Oracle directed ordinary probes rather than waiver.",
+    "OD-2 keeps 12 SQL producer-side recovery classification rows. Exactly the two RECONCILE-ORPHAN corrupt_claim rows are marked conditional_inference; inflight_skip remains assigned only to OD-1 to avoid ambiguous overlapping rulings.",
+    "OD-H is corrected to exactly 14 Python in-process host-callback rows: TOOL-PARENT-FINISH tuple2/dict/handler_bad_return/handler_exception x2 plus RESOURCE handler_exception x2, with dict_model_text and model_text_nonstring x2 marked conditional_inference. ERROR, EXECUTE-FACTS, FINISH-MODEL, and PREPARE-MODEL dynamic exception rows are outside OD-H; handler_absent remains excluded pending explicit owner clarification.",
+    "OD-8 is corrected to exactly three rows: TOKEN single settle_replay, TOKEN single malformed_response, and TOKEN fair domain_error. TOKEN fair settle_replay and fair malformed_response are unauthorized and must remain open; all three authorized rows remain conditional_inference because strictness-only divergence must be proven rather than inferred."
+  ],
+  "rulings": [
+    {
+      "od": "OD-1",
+      "wizard_category": "ownership/typestate rows",
+      "exact_selected_label": "A waive/reclassify",
+      "ruling_name": "RECLASS-OD1-OWNERSHIP-TYPESTATE",
+      "allowed_dispositions": [
+        "reclassified_typestate"
+      ],
+      "cap": 24
+    },
+    {
+      "od": "OD-2",
+      "wizard_category": "SQL recovery classification",
+      "exact_selected_label": "A relocate to L3 SQL",
+      "ruling_name": "RELOCATE-OD2-L3-SQL",
+      "allowed_dispositions": [
+        "relocated_l3"
+      ],
+      "cap": 12
+    },
+    {
+      "od": "OD-3",
+      "wizard_category": "product divergences",
+      "exact_selected_label": "A repair as product bugs",
+      "ruling_name": "REPAIR-OD3-PRODUCT-DIVERGENCE",
+      "allowed_dispositions": [
+        "covered"
+      ],
+      "cap": 10
+    },
+    {
+      "od": "OD-4",
+      "wizard_category": "PORTS bypass rows",
+      "exact_selected_label": "A accept static+negative controls",
+      "ruling_name": "PORTS-OD4-STATIC-NEGATIVE-CONTROLS",
+      "allowed_dispositions": [
+        "covered"
+      ],
+      "cap": 8
+    },
+    {
+      "od": "OD-5",
+      "wizard_category": "panic/authenticated duplicate facts",
+      "exact_selected_label": "A approve gate-fake seam",
+      "ruling_name": "SEAM-OD5-GATEFAKE-PANIC-DUPFACTS",
+      "allowed_dispositions": [
+        "covered"
+      ],
+      "cap": 6
+    },
+    {
+      "od": "OD-H",
+      "wizard_category": "host-callback dynamic rows",
+      "exact_selected_label": "A reclassify/waive host-callback rows",
+      "ruling_name": "RECLASS-ODH-PYTHON-CALLABLE-BOUNDARY",
+      "allowed_dispositions": [
+        "reclassified_host_callback"
+      ],
+      "cap": 14
+    },
+    {
+      "od": "OD-8",
+      "wizard_category": "settle strictness/fair domain error",
+      "exact_selected_label": "A waive stricter Rust behavior",
+      "ruling_name": "WAIVE-OD8-STRICTER-RUST",
+      "allowed_dispositions": [
+        "waived_stricter_rust"
+      ],
+      "cap": 3
+    }
+  ],
+  "rows": [
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.LEASE.fair_entry_shared_spine.missing_sample",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "sealed owner typestate sample cannot be constructed as a dynamic runtime input"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.LEASE.single_entry_shared_spine.missing_sample",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "sealed owner typestate sample cannot be constructed as a dynamic runtime input"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.detached_db_denied",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.detached_journal_denied",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.detached_registry_denied",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.immutable_input",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.inline_reentrant_reject",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.registry_replacement_busy_reject",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.detached_db_denied",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.detached_journal_denied",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.detached_registry_denied",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.immutable_input",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.inline_reentrant_reject",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.registry_replacement_busy_reject",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "ownership/typestate row with no production runtime misuse expression"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.PHASE.fair_entry_shared_spine.duplicate_finish",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "phase transition excluded by linear ownership/typestate rather than a runtime branch"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.PHASE.fair_entry_shared_spine.offload_tool_reject",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "phase transition excluded by linear ownership/typestate rather than a runtime branch"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.PHASE.fair_entry_shared_spine.prepared_finish_no_execute",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "phase transition excluded by linear ownership/typestate rather than a runtime branch"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.PHASE.single_entry_shared_spine.duplicate_finish",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "phase transition excluded by linear ownership/typestate rather than a runtime branch"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.PHASE.single_entry_shared_spine.offload_tool_reject",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "phase transition excluded by linear ownership/typestate rather than a runtime branch"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.PHASE.single_entry_shared_spine.prepared_finish_no_execute",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "phase transition excluded by linear ownership/typestate rather than a runtime branch"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.inflight_skip",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "recovery while in-flight is excluded by Idle-only owner typestate"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.inflight_skip",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "recovery while in-flight is excluded by Idle-only owner typestate"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.TOOLLEASE.fair_entry_shared_spine.missing_sample",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "sealed owner typestate sample cannot be constructed as a dynamic runtime input"
+    },
+    {
+      "od": "OD-1",
+      "kind": "case",
+      "id": "C2.TOOLLEASE.single_entry_shared_spine.missing_sample",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "sealed owner typestate sample cannot be constructed as a dynamic runtime input"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.corrupt_claim",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.expired_orphan",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.live_orphan",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.manual_orphan",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.terminal_no_outcome",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.corrupt_claim",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.expired_orphan",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.live_orphan",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.manual_orphan",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.terminal_no_outcome",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery/orphan classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RESUME.fair_entry_shared_spine.prepared_missing",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-2",
+      "kind": "case",
+      "id": "C2.RESUME.single_entry_shared_spine.prepared_missing",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "SQL producer-side recovery classification row relocated to authorized PG18 L3 evidence"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.CLAIM.fair_entry_shared_spine.effect_id_mismatch",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.CLAIM.single_entry_shared_spine.effect_id_mismatch",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.other_scope_inspect",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "cross-scope product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.other_scope_prepare",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "cross-scope product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.OWNER.fair_entry_shared_spine.other_scope_release",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "cross-scope product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.other_scope_inspect",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "cross-scope product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.other_scope_prepare",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "cross-scope product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.OWNER.single_entry_shared_spine.other_scope_release",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "cross-scope product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.RESUME.fair_entry_shared_spine.digest_mismatch",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-3",
+      "kind": "case",
+      "id": "C2.RESUME.single_entry_shared_spine.digest_mismatch",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "product divergence authorized for minimal repair followed by behavioral tests"
+    },
+    {
+      "od": "OD-4",
+      "kind": "case",
+      "id": "C2.PORTS.fair_entry_shared_spine.bypass_db_detected",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "PORTS bypass row authorized only for static audit plus negative-control evidence"
+    },
+    {
+      "od": "OD-4",
+      "kind": "case",
+      "id": "C2.PORTS.fair_entry_shared_spine.bypass_http_detected",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "PORTS bypass row authorized only for static audit plus negative-control evidence"
+    },
+    {
+      "od": "OD-4",
+      "kind": "case",
+      "id": "C2.PORTS.fair_entry_shared_spine.bypass_journal_detected",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "PORTS bypass row authorized only for static audit plus negative-control evidence"
+    },
+    {
+      "od": "OD-4",
+      "kind": "case",
+      "id": "C2.PORTS.fair_entry_shared_spine.bypass_spawn_detected",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "PORTS bypass row authorized only for static audit plus negative-control evidence"
+    },
+    {
+      "od": "OD-4",
+      "kind": "case",
+      "id": "C2.PORTS.single_entry_shared_spine.bypass_db_detected",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "PORTS bypass row authorized only for static audit plus negative-control evidence"
+    },
+    {
+      "od": "OD-4",
+      "kind": "case",
+      "id": "C2.PORTS.single_entry_shared_spine.bypass_http_detected",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "PORTS bypass row authorized only for static audit plus negative-control evidence"
+    },
+    {
+      "od": "OD-4",
+      "kind": "case",
+      "id": "C2.PORTS.single_entry_shared_spine.bypass_journal_detected",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "PORTS bypass row authorized only for static audit plus negative-control evidence"
+    },
+    {
+      "od": "OD-4",
+      "kind": "case",
+      "id": "C2.PORTS.single_entry_shared_spine.bypass_spawn_detected",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "PORTS bypass row authorized only for static audit plus negative-control evidence"
+    },
+    {
+      "od": "OD-5",
+      "kind": "case",
+      "id": "C2.ERROR.fair_entry_shared_spine.late_duplicate_facts",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "panic or authenticated-duplicate-facts row authorized only through the disclosed gate-fake seam and behavioral evidence"
+    },
+    {
+      "od": "OD-5",
+      "kind": "case",
+      "id": "C2.ERROR.fair_entry_shared_spine.task_panic",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "panic or authenticated-duplicate-facts row authorized only through the disclosed gate-fake seam and behavioral evidence"
+    },
+    {
+      "od": "OD-5",
+      "kind": "case",
+      "id": "C2.ERROR.single_entry_shared_spine.late_duplicate_facts",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "panic or authenticated-duplicate-facts row authorized only through the disclosed gate-fake seam and behavioral evidence"
+    },
+    {
+      "od": "OD-5",
+      "kind": "case",
+      "id": "C2.ERROR.single_entry_shared_spine.task_panic",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "panic or authenticated-duplicate-facts row authorized only through the disclosed gate-fake seam and behavioral evidence"
+    },
+    {
+      "od": "OD-5",
+      "kind": "case",
+      "id": "C2.EXECUTE-FACTS.fair_entry_shared_spine.panic",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "panic-path row authorized only through the disclosed gate-fake seam and behavioral evidence"
+    },
+    {
+      "od": "OD-5",
+      "kind": "case",
+      "id": "C2.EXECUTE-FACTS.single_entry_shared_spine.panic",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "panic-path row authorized only through the disclosed gate-fake seam and behavioral evidence"
+    },
+    {
+      "od": "OD-8",
+      "kind": "case",
+      "id": "C2.TOKEN.fair_entry_shared_spine.domain_error",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "fair domain-error divergence expressly within the owner-approved OD-8 waiver category; strictness-only divergence must still be proven by binding evidence"
+    },
+    {
+      "od": "OD-8",
+      "kind": "case",
+      "id": "C2.TOKEN.single_entry_shared_spine.malformed_response",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "single-entry malformed non-error settle response strictness divergence within the owner-approved OD-8 waiver category; strictness-only divergence must still be proven by binding evidence"
+    },
+    {
+      "od": "OD-8",
+      "kind": "case",
+      "id": "C2.TOKEN.single_entry_shared_spine.settle_replay",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "single-entry replay settle response strictness divergence within the owner-approved OD-8 waiver category; strictness-only divergence must still be proven by binding evidence"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.RESOURCE.fair_entry_shared_spine.handler_exception",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.RESOURCE.single_entry_shared_spine.handler_exception",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.fair_entry_shared_spine.dict",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.fair_entry_shared_spine.dict_model_text",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.fair_entry_shared_spine.handler_bad_return",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.fair_entry_shared_spine.handler_exception",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.fair_entry_shared_spine.model_text_nonstring",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.fair_entry_shared_spine.tuple2",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.single_entry_shared_spine.dict",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.single_entry_shared_spine.dict_model_text",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.single_entry_shared_spine.handler_bad_return",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.single_entry_shared_spine.handler_exception",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.single_entry_shared_spine.model_text_nonstring",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": true,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    },
+    {
+      "od": "OD-H",
+      "kind": "case",
+      "id": "C2.TOOL-PARENT-FINISH.single_entry_shared_spine.tuple2",
+      "baseline_status": "UNBOUND",
+      "current_open_in_derivation": true,
+      "producer_only": false,
+      "conditional_inference": false,
+      "wizard_meaning": "Python in-process host-callback return/exception boundary row within the exact owner-approved OD-H host-callback category"
+    }
+  ]
+}

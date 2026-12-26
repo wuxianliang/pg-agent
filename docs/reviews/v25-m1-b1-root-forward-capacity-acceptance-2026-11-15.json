@@ -1,0 +1,66 @@
+{
+  "format": "c01.wi3.root-forward-capacity-acceptance.v1",
+  "accepted": true,
+  "accepted_by": "root-coordinator",
+  "accepted_at": "2026-11-15",
+  "scope": "forward capacity method and numerical R; not a production package acceptance",
+  "source_aggregate": "755b8a9456b1bdca20553d296d77752695ff321ddbe5aa6e85806b81a37fa5dd",
+  "head": "324ca7396b7f72ce5de8555766162bed618a630f",
+  "branch": "v25/m1-b1-closeout-2026-11-15",
+  "worktree": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d",
+  "markdown": {
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/docs/reviews/v25-m1-b1-root-forward-capacity-acceptance-2026-11-15.md",
+    "size": 3607,
+    "sha256": "4110a33076db0083d25474c40feb070c5e6e266c2695be7a2d0566641cade7cb"
+  },
+  "r11_base": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r11-wi3-final-01",
+  "r11_pins": {
+    "CAPACITY.json": {"size": 13399, "sha256": "34c4ec92ffbf1ffd064d067c76a5918c1517948c429b13fb4208c69d91a3d877"},
+    "MEASUREMENT-RECIPE-v2.json": {"size": 89660, "sha256": "a4c42464ff3b50c8ab02dff11b324b243814d9dff86390626a36c8d7f72abf9d"},
+    "MEASURE-CAPACITY.py": {"size": 9597, "sha256": "d0c8c95839171bd24ad8e844f754a82fcbbe03f149b7d191aab1bb6aa4887632"},
+    "measurement/WI3-NEW-EVIDENCE-CAPACITY-01-MEASUREMENT-01/MEASUREMENT-RESULT.json": {"size": 94608, "sha256": "beed5669937ab7a81ad92ac31c8f65b94e0709ca7c012adb7797fada93bbaff0"},
+    "BLOCKER-FACTS.json": {"size": 23885, "sha256": "933fada773d660a8703b51f946812df87337d595b817802debed2ce9b41bd0cc"}
+  },
+  "components": {
+    "claim_logical": 96,
+    "claim_allocated_reserve": 16384,
+    "audit_dispatch_logical": 131072,
+    "audit_dispatch_allocated_reserve": 262144
+  },
+  "lanes": {
+    "full1": {
+      "raw_B": 2300593429,
+      "raw_A": 2307383296,
+      "raw_D": 2309124096,
+      "raw_C": 2309124096,
+      "B_fwd": 2300724597,
+      "A_fwd": 2307661824,
+      "D_fwd": 2309402624,
+      "C_fwd": 2309402624,
+      "payload_charge": 168787968,
+      "R": 2478190592
+    },
+    "full2": {
+      "raw_B": 2300593429,
+      "raw_A": 2309021696,
+      "raw_D": 2310139904,
+      "raw_C": 2310139904,
+      "B_fwd": 2300724597,
+      "A_fwd": 2309300224,
+      "D_fwd": 2310418432,
+      "C_fwd": 2310418432,
+      "payload_charge": 168787968,
+      "R": 2479206400
+    }
+  },
+  "conditions": [
+    "production consumer accepts this accepted R and separates candidate preview from final production entry",
+    "a real AUDIT-DISPATCH writer validates schema then preflights 131072 before O_EXCL, never creates or truncates on refusal",
+    "postrun dispatch/admission/actual writers are frozen with path, schema, cap, lifecycle and final pins",
+    "source zero-growth guard is wired into the actual capture read path, not only constant assertions",
+    "final render pins this acceptance JSON; independent reviewer verifies final bytes; root signs final package static acceptance before FULL1"
+  ],
+  "production_authorized": false,
+  "b1_acceptance": false,
+  "m1_complete": false
+}

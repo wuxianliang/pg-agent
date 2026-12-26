@@ -1,0 +1,224 @@
+{
+  "format": "c01.r17h.root-prefix-acceptance.v1",
+  "accepted": true,
+  "accepted_by": "root-coordinator",
+  "accepted_at": "2026-11-17T13:05:13+0800",
+  "revision": "r17h-source-refresh-01",
+  "opportunity": "C01-PREFIX-R17H-REPLACEMENT-01",
+  "scope": "r17h prefix gate only: the single consumed diagnostic prefix attempt, its 278-command boundary, its resource/cleanup envelope under the 2026-11-16 sampled-RSS 4 GiB amendment, single-attempt integrity, and absence of A4/PG/provider/carrier/Git action. This is not a business-suite PASS, not FULL1 acceptance, not B1 release, and not M1 completion.",
+  "decision": "ACCEPTED for the prefix gate. The independent audit's original four blocking findings are resolved by the signed post-repair chain, the guardian aggregation definition, the intentional journal-mode fixtures, and post-run Git index timing. The only residual is the absence of a continuous between-sample RSS bound, which the governing amendment explicitly disclaims and which is therefore recorded as a non-blocking limitation of the approved sampled control.",
+  "head": "324ca7396b7f72ce5de8555766162bed618a630f",
+  "branch": "v25/m1-b1-closeout-2026-11-15",
+  "worktree": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d",
+  "source_aggregate": "1a68e6a05d6353754f694a33553959f1d76e0e81259dc5751c982848a4a390f9",
+  "source_count": 750,
+  "independent_audit": {
+    "verdict": "PASS",
+    "blocking": [],
+    "root_acceptance": false,
+    "auditor_session": "9432F33B-C614-4295-8894-207825262287",
+    "auditor_independence": "fresh pair agent; did not implement or execute the consumed prefix",
+    "original_review": {
+      "path": "docs/reviews/v25-m1-b1-r17h-prefix-resource-cleanup-independent-audit-2026-11-17.md",
+      "size": 16188,
+      "sha256": "92570395f84791a6c516ec8d344595c9e1c0ca9a88e8e842e31a5f502a04ad5a"
+    },
+    "original_receipt": {
+      "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/PREFIX-R17H-INDEPENDENT-AUDIT.json",
+      "size": 4559648,
+      "sha256": "598ff1b8e4892e306ef296a88ac302e3243cf254e96c0efffe398e3fa10d2add"
+    },
+    "addendum_01": {
+      "report": {
+        "path": "docs/reviews/v25-m1-b1-r17h-prefix-resource-cleanup-independent-audit-addendum-01-2026-11-17.md",
+        "size": 23966,
+        "sha256": "ff834b2cdbfe1d2c38f671cf8be5c5f41747c3858eef015785fc1ad671345a1c"
+      },
+      "receipt": {
+        "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/PREFIX-R17H-INDEPENDENT-AUDIT-ADDENDUM-01.json",
+        "size": 88962,
+        "sha256": "d5932d242927d8dbcb7f98047c54a7bfa390a492a063b9533d05a9c0c8bbcbf3"
+      }
+    },
+    "addendum_02": {
+      "report": {
+        "path": "docs/reviews/v25-m1-b1-r17h-prefix-resource-cleanup-independent-audit-addendum-02-2026-11-17.md",
+        "size": 3021,
+        "sha256": "93aabfc870276ee79027177a1c07a1a21fdfac4aaa64240a1fb5982349f18828"
+      },
+      "receipt": {
+        "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/PREFIX-R17H-INDEPENDENT-AUDIT-ADDENDUM-02.json",
+        "size": 56245,
+        "sha256": "f6f176d96c293a8d114d28d11a358698c55be7b850b0e328248624511a5cdcdb"
+      },
+      "basis": "2026-11-16 amendment: sampling is a sampled-RSS control, not a hard allocation limit or a guarantee between samples"
+    }
+  },
+  "adjudication": [
+    {
+      "finding": "index_current_pins: eight live prefix files no longer matched the historical evidence-index pins",
+      "disposition": "NON_BLOCKING_STALE_STATIC_INDEX_DEVIATION",
+      "basis": "The historical index pins the unsigned/pre-repair stage. The eight current bytes match ROOT-PREFIX-R17H-RELEASE-ADMISSION-02 candidate pins, VERIFY-SIGNED-R17H-RECEIPT signed_files pins (32/32 PASS), and the signed/prefix mirror. REPAIR-R17H-RESERVE-STAGE.json documents the three-file reserve-stage repair; the other five current files already matched first-signature pins. The historical index must not be rewritten.",
+      "pins": {
+        "release_admission": {
+          "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/ROOT-PREFIX-R17H-RELEASE-ADMISSION-02.json",
+          "size": 6636,
+          "sha256": "ae418e90029fd9fc00710135efb7dd1f10f5f08abb7d3a9522c940e8143ebe29"
+        },
+        "repair": {
+          "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/REPAIR-R17H-RESERVE-STAGE.json",
+          "size": 9244,
+          "sha256": "8b8ed80e0d210fc01bf86769e492ac97465bb0f11b0c477a1a83554b5d4cce92"
+        },
+        "signed_verification": {
+          "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/VERIFY-SIGNED-R17H-RECEIPT.json",
+          "size": 3419,
+          "sha256": "b824d820db9469bf3eb2e6d39d6894752232d3cf0136c481a8cf9271462d0162"
+        }
+      }
+    },
+    {
+      "finding": "owned_aggregation_complete: serialized observed_owned rows omit the live foreground parent RSS projection",
+      "disposition": "NON_BLOCKING_RECONSTRUCTIBILITY_LIMITATION",
+      "basis": "guardian-source.py lines 744-746 compute owned_rss_bytes as the sum over known processes UNION the foreground parent, record that same aggregate, and serialize only known processes. The peak 3366780928 B already contains the parent; adding the omitted projection would double-count it. All 4753 samples are <= 4294967296 B and the limit is enforced at sample time. The exact between-sample maximum is not bounded, which the amendment explicitly disclaims; this is a documented limitation, not an observed exceedance.",
+      "peak_owned_rss_bytes": 3366780928,
+      "limit_bytes": 4294967296,
+      "margin_bytes": 928186368,
+      "samples": 4753,
+      "max_inter_sample_seconds": 1.818556834,
+      "nominal_sample_seconds": 0.5,
+      "residual": "No continuous/all-times bound follows from sampled records; the governing criterion is sampled RSS."
+    },
+    {
+      "finding": "evidence_privacy: four journal directories have group/other bits (0750, 0701, 0777, 0755)",
+      "disposition": "NON_BLOCKING_INTENTIONAL_FIXTURE_MODE_DEVIATION",
+      "basis": "The four directories are deliberate journal-permission fixtures (OPEN:bad-parent-0o750, 0o701, 0o777, OPEN:mkdir-race-weak). Their only contents are fixed 160-byte non-sensitive effect_prepared records with a zero request digest and empty payload, or an empty race directory. guardian/batch, journals, and journals/753 are 0700 and owner-traversable, so the exceptional child modes do not expose the fixtures. No key, prompt, or secret material is present. Existing modes and bytes were not changed.",
+      "containing_modes": "0700"
+    },
+    {
+      "finding": "git_no_mutation: current worktree Git index bytes/size differ from the pre-run INPUT-PINS pin",
+      "disposition": "NON_BLOCKING_POST_RUN_INDEX_CACHE_REFRESH_OBSERVATION",
+      "basis": "The prefix run ended 2026-11-17T03:29:49Z; the index mtime/ctime is 2026-11-17T03:31:25Z, about 96.7 s after run end. git diff --cached is empty, HEAD is unchanged at 324ca739..., and worktree/active-branch reflogs have no entries in the run window. The change is consistent with read-only tooling refreshing stat/untracked/fsmonitor index caches. This does not establish run-time Git mutation; the actor is not attributable from retained bytes.",
+      "run_end_utc": "2026-11-17T03:29:49Z",
+      "index_mtime_utc": "2026-11-17T03:31:25Z",
+      "staged_diff": "empty",
+      "head_unchanged": true
+    }
+  ],
+  "resource": {
+    "authority": {
+      "path": "docs/reviews/v25-m1-b1-rss-4gib-amendment-2026-11-16.md",
+      "size": 4714,
+      "sha256": "1772a81e989a0a49b3e5822258107b0369810330199d2f31c20969617388477d"
+    },
+    "owned_limit_bytes": 4294967296,
+    "inner_limit_bytes": 4294967296,
+    "peak_owned_rss_bytes": 3366780928,
+    "peak_owned_margin_bytes": 928186368,
+    "old_3gib_exceeded_by_bytes": 145555456,
+    "peak_scratch_bytes": 4676038656,
+    "scratch_abort_bytes": 5905580032,
+    "peak_tree_entries": 32579,
+    "tree_limit": 250000,
+    "minimum_free_bytes": 15255773184,
+    "start_floor_bytes": 13958643712,
+    "max_registered_groups": 282,
+    "guardian_samples": 4753,
+    "inner_samples": 1235,
+    "peak_inner_rss_bytes": 475922432
+  },
+  "cleanup": {
+    "group_gone": true,
+    "leader_reaped": true,
+    "guardian_errors": [],
+    "abort": false,
+    "pg_owner": "RETURNED_UNUSED",
+    "surviving_matching_processes": 0,
+    "surviving_launchd_jobs": 0,
+    "temporary_cwd_exists": false,
+    "carrier_launchd_created": false,
+    "a4_started": false,
+    "pg_completed": false,
+    "fixture_launch_attempted": false,
+    "evidence_retained": true
+  },
+  "boundary": {
+    "exit_code": 2,
+    "stderr_bytes": 0,
+    "elapsed_seconds": 4353.846,
+    "canonical_terminal": "DIAGNOSTIC_PREFIX_ONLY_NOT_ACCEPTANCE",
+    "reason": "b1_a2_memory_prefix_stop",
+    "sealed_prefix_commands": 278,
+    "compile_prefix_commands": 23,
+    "a2": "0dad4f4429991df6e976d8181a37dd46b6fc41b1082c9b80f7451f17ac4419f4",
+    "a3": "c299f598ef4c59745d18ae123e30139fe986c336f927e082b8eef9a5ca7597cf",
+    "final_observation": "prior-after-a4-before",
+    "single_attempt": true,
+    "execution_authorization": {
+      "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/ROOT-PREFIX-R17H-EXECUTION-AUTHORIZATION.json",
+      "size": 1360,
+      "sha256": "f1ec8196a6dcc5ab7dc285f26a815a873247ddfd72c1e3f8ca345c9ea3b19299"
+    },
+    "prepare_confirmation": {
+      "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/PREPARE-R17H-CONFIRMATION.json",
+      "size": 2842,
+      "sha256": "655b2ce424121b1ea4c598514d413b2f69de5546368cd82d014821c61b0e8764"
+    },
+    "root_release": {
+      "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/ROOT-RELEASE.json",
+      "size": 2908,
+      "sha256": "3504fadbb179767b88310beaaa10c22f4875ae5b96e921f4734a1e473a40eeb4"
+    },
+    "result": {
+      "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/PREFIX-R17H-RESULT.json",
+      "size": 98832,
+      "sha256": "bb6f655ee24fabdfa75e007bf4b414045cf3325e5dd1f1cc963f830e1c06d195"
+    }
+  },
+  "supporting_pins": {
+    "coordination": {
+      "path": "docs/reviews/v25-m1-b1-r17h-coordination-2026-11-17.md",
+      "size": 5467,
+      "sha256": "6501790b91a5cb4b059d9979ff4e16187dd1c097a47c7c05671da9c74dca96ba"
+    },
+    "prefix_result": {
+      "path": "docs/reviews/v25-m1-b1-r17h-prefix-result-2026-11-17.md",
+      "size": 4319,
+      "sha256": "cf9ecf3bd4535cc51ca1f9884d094078652fae9cbe93ca050ba33dcc7b076e51"
+    }
+  },
+  "not_accepted": [
+    "FULL1 preparation, launch, or acceptance",
+    "FULL2 preparation or launch",
+    "B1 release or B1 acceptance",
+    "M1 completion",
+    "any retry or replacement of the consumed r17h prefix opportunity",
+    "any production authorization"
+  ],
+  "conditions": [
+    "FULL1 remains locked until a separate root dispatch order is issued after this acceptance.",
+    "The FULL1 dispatch must rebind this acceptance and the independent audit into the FULL1 predecessor chain without altering historical/signed bytes, then obtain its own single PREPARE admission and run exactly one PREPARE.",
+    "FULL1 execution requires a further separate root authorization after the PREPARE result and confirmation are reviewed; this acceptance authorizes neither preparation nor execution.",
+    "FULL2 remains locked behind a fully accepted FULL1.",
+    "No prefix retry or replacement opportunity is created or implied.",
+    "The historical EVIDENCE-INDEX and the signed/repair receipts must not be rewritten; this acceptance does not rewrite them.",
+    "This acceptance performs no Git write; HEAD remains 324ca7396b7f72ce5de8555766162bed618a630f.",
+    "If new retained evidence contradicts the audited facts, this acceptance is void."
+  ],
+  "flags": {
+    "prefix_gate_accepted": true,
+    "prefix_business_suite_pass": false,
+    "full1_unlocked_for_separate_dispatch": true,
+    "full1_prepare_authorized": false,
+    "full1_execution_authorized": false,
+    "full2_authorized": false,
+    "production_authorized": false,
+    "b1_acceptance": false,
+    "m1_complete": false
+  },
+  "markdown": {
+    "path": "docs/reviews/v25-m1-b1-root-r17h-prefix-acceptance-2026-11-17.md",
+    "size": 5064,
+    "sha256": "3ec1d259050506b1f08ff4e0819d8bb454145f0103b4fb9c3e3e49fabf3181f4"
+  }
+}

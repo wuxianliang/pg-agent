@@ -1,0 +1,5187 @@
+{
+  "acceptance_requires_actual_execution": true,
+  "cases": [
+    {
+      "checks": [
+        "two_original_logins",
+        "complete_pg_log",
+        "all_opened_pid_pairs"
+      ],
+      "executor": "sql_witness",
+      "id": "A4-DB-TWO_ORIGINAL_LOGINS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "session_user_pid",
+        "complete_pg_log",
+        "all_opened_pid_pairs"
+      ],
+      "executor": "sql_witness",
+      "id": "A4-DB-SESSION_USER_PID",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "session_five_exact_order",
+        "complete_pg_log",
+        "all_opened_pid_pairs"
+      ],
+      "executor": "sql_witness",
+      "id": "A4-DB-SESSION_FIVE_EXACT_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "no_set_role",
+        "complete_pg_log",
+        "all_opened_pid_pairs"
+      ],
+      "executor": "sql_witness",
+      "id": "A4-DB-NO_SET_ROLE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "no_third_product_connection",
+        "complete_pg_log",
+        "all_opened_pid_pairs"
+      ],
+      "executor": "sql_witness",
+      "id": "A4-DB-NO_THIRD_PRODUCT_CONNECTION",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "core_exact_11",
+        "complete_pg_log",
+        "all_opened_pid_pairs"
+      ],
+      "executor": "sql_witness",
+      "id": "A4-DB-CORE_EXACT_11",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "no_private_table_or_sql_escape",
+        "complete_pg_log",
+        "all_opened_pid_pairs"
+      ],
+      "executor": "sql_witness",
+      "id": "A4-DB-NO_PRIVATE_TABLE_OR_SQL_ESCAPE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "reader_clock_same_select",
+        "complete_pg_log",
+        "all_opened_pid_pairs"
+      ],
+      "executor": "sql_witness",
+      "id": "A4-DB-READER_CLOCK_SAME_SELECT",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPES-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPES-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after": "$cursor_id",
+            "limit": 1
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPES-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$missing"
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPES-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPES-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {},
+          "op": "service_reader",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUNS-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_runs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUNS-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after_created_at": "$cursor_time",
+            "after_run_id": "$cursor_id",
+            "limit": 1,
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_runs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUNS-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$missing"
+          },
+          "op": "read",
+          "reader": "host_runs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUNS-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_runs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUNS-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "service_reader",
+          "reader": "host_runs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECTS-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECTS-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after_created_at": "$cursor_time",
+            "after_effect_id": "$cursor_id",
+            "limit": 1,
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECTS-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$missing"
+          },
+          "op": "read",
+          "reader": "host_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECTS-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECTS-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "service_reader",
+          "reader": "host_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_EFFECTS-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "run": "$run"
+          },
+          "op": "read",
+          "reader": "host_run_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_EFFECTS-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after_created_at": "$cursor_time",
+            "after_effect_id": "$cursor_id",
+            "limit": 1,
+            "run": "$run"
+          },
+          "op": "read",
+          "reader": "host_run_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_EFFECTS-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "run": "$missing"
+          },
+          "op": "read",
+          "reader": "host_run_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_EFFECTS-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "run": "$run"
+          },
+          "op": "read",
+          "reader": "host_run_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_EFFECTS-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "run": "$run"
+          },
+          "op": "service_reader",
+          "reader": "host_run_effects"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECT-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$effect"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECT-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$effect"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECT-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$missing"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECT-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$effect"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_EFFECT-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$effect"
+          },
+          "op": "service_reader",
+          "reader": "host_effect"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPE_INSTALLS-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_scope_installs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPE_INSTALLS-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after": "$cursor_id",
+            "limit": 1,
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_scope_installs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPE_INSTALLS-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$missing"
+          },
+          "op": "read",
+          "reader": "host_scope_installs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPE_INSTALLS-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_scope_installs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_SCOPE_INSTALLS-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "scope": "$scope"
+          },
+          "op": "service_reader",
+          "reader": "host_scope_installs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_INSTALL_FIBERS-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "install": "$install"
+          },
+          "op": "read",
+          "reader": "host_install_fibers"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_INSTALL_FIBERS-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after": "$cursor_id",
+            "install": "$install",
+            "limit": 1
+          },
+          "op": "read",
+          "reader": "host_install_fibers"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_INSTALL_FIBERS-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "install": "$missing"
+          },
+          "op": "read",
+          "reader": "host_install_fibers"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_INSTALL_FIBERS-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "install": "$install"
+          },
+          "op": "read",
+          "reader": "host_install_fibers"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_INSTALL_FIBERS-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "install": "$install"
+          },
+          "op": "service_reader",
+          "reader": "host_install_fibers"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_PINS-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "run": "$run"
+          },
+          "op": "read",
+          "reader": "host_run_pins"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_PINS-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after": "$cursor_id",
+            "limit": 1,
+            "run": "$run"
+          },
+          "op": "read",
+          "reader": "host_run_pins"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_PINS-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "run": "$missing"
+          },
+          "op": "read",
+          "reader": "host_run_pins"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_PINS-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "run": "$run"
+          },
+          "op": "read",
+          "reader": "host_run_pins"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_RUN_PINS-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "run": "$run"
+          },
+          "op": "service_reader",
+          "reader": "host_run_pins"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_REQUEST-DEFAULTS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "request_key": "$request_key"
+          },
+          "op": "read",
+          "reader": "host_request"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_REQUEST-ARG_ORDER",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "request_key": "$request_key"
+          },
+          "op": "read",
+          "reader": "host_request"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_REQUEST-DOMAIN_OR_EMPTY",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "request_key": "a4-no-such-request"
+          },
+          "op": "read",
+          "reader": "host_request"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_REQUEST-CONTROL_ROUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "request_key": "$request_key"
+          },
+          "op": "read",
+          "reader": "host_request"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "python_reference",
+        "reader_time",
+        "original_login",
+        "commit_idle",
+        "sql_parameters"
+      ],
+      "executor": "reader",
+      "id": "A4-READER-HOST_REQUEST-SERVICE_R15_EXECUTE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "request_key": "$request_key"
+          },
+          "op": "service_reader",
+          "reader": "host_request"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "original_sqlstate",
+        "rollback_idle",
+        "no_narrowing"
+      ],
+      "executor": "reader",
+      "id": "A4-DB-PAGINATION_AFTER_CURSOR_EMPTY_TAIL",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after": "$scope",
+            "limit": 1
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "after": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+            "limit": 1
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "original_sqlstate",
+        "rollback_idle",
+        "no_narrowing"
+      ],
+      "executor": "reader",
+      "id": "A4-DB-LIMIT_ZERO_NEGATIVE_NULL",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "limit": 0
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "limit": -1
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "limit": null
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "original_sqlstate",
+        "rollback_idle",
+        "no_narrowing"
+      ],
+      "executor": "reader",
+      "id": "A4-DB-LIMIT_64_65_CLAMP",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "limit": 64
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "limit": 65
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "limit": 2147483647
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "original_sqlstate",
+        "rollback_idle",
+        "no_narrowing"
+      ],
+      "executor": "reader",
+      "id": "A4-DB-INT4_OVERFLOW_SQLSTATE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "limit": 2147483648
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "limit": -2147483649
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "limit": 9223372036854775807
+          },
+          "op": "read",
+          "reader": "host_scopes"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "original_sqlstate",
+        "rollback_idle",
+        "no_narrowing"
+      ],
+      "executor": "reader",
+      "id": "A4-DB-UUID_ALL_FROZEN_FORMS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$effect"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$uuid_upper"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$uuid_braces"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$uuid_compact"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "invalid-uuid"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "raw_reference",
+        "original_sqlstate",
+        "rollback_idle",
+        "no_narrowing"
+      ],
+      "executor": "reader",
+      "id": "A4-DB-TIMESTAMP_INPUT_POSTGRES_SEMANTICS",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "after_created_at": "2000-01-01T00:00:00Z",
+            "after_run_id": "$run",
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_runs"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "after_created_at": "2000-01-01 00:00:00+00",
+            "after_run_id": "$run",
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_runs"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "after_created_at": "infinity",
+            "after_run_id": "$run",
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_runs"
+        },
+        {
+          "action": "rpc",
+          "args": {
+            "after_created_at": "not-a-timestamp",
+            "after_run_id": "$run",
+            "scope": "$scope"
+          },
+          "op": "read",
+          "reader": "host_runs"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "fixture_original_login",
+        "fixed_denied_sql",
+        "42501",
+        "rollback"
+      ],
+      "executor": "permissions",
+      "id": "A4-DB-DENIED_LOGIN_PRIVATE_TABLE",
+      "requests": []
+    },
+    {
+      "checks": [
+        "fixture_original_login",
+        "fixed_denied_sql",
+        "42501",
+        "rollback"
+      ],
+      "executor": "permissions",
+      "id": "A4-DB-SERVICE_DOMAIN_WRITE_PERMISSION_NEGATIVE",
+      "requests": []
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-NORMAL_COMMIT",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$effect"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        }
+      ],
+      "variant": "NORMAL_COMMIT"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-DOMAIN_ERROR_COMMIT",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "$missing"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        }
+      ],
+      "variant": "DOMAIN_ERROR_COMMIT"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-COMMIT_RFQ_HELD_PENDING",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "held_commit",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "COMMIT_RFQ_HELD_PENDING"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-SQL_ERROR_BEFORE_RFQ",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "early_error",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "invalid-uuid"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "SQL_ERROR_BEFORE_RFQ"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-ROLLBACK_RFQ_HELD_PENDING",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "held_rollback",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "invalid-uuid"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "ROLLBACK_RFQ_HELD_PENDING"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-SQL_ERROR_ROLLBACK_IDLE",
+      "requests": [
+        {
+          "action": "rpc",
+          "args": {
+            "effect": "invalid-uuid"
+          },
+          "op": "read",
+          "reader": "host_effect"
+        }
+      ],
+      "variant": "SQL_ERROR_ROLLBACK_IDLE"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-UNCLOSED_TX_STALE_CHECKPOINT",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "unclosed",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "UNCLOSED_TX_STALE_CHECKPOINT"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-COMMIT_REPLY_LOST",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "lost_commit",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "COMMIT_REPLY_LOST"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-ROLLBACK_FAILURE",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "rollback_failure",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "invalid-uuid"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "ROLLBACK_FAILURE"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-DRIVER_ERR",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_error",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "DRIVER_ERR"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-DRIVER_OK_UNEXPECTED",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_ok",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "DRIVER_OK_UNEXPECTED"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-DRIVER_ABORT_BEFORE_FIRST_POLL",
+      "requests": [
+        {
+          "action": "abort_startup",
+          "role": "control"
+        }
+      ],
+      "variant": "DRIVER_ABORT_BEFORE_FIRST_POLL"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-DRIVER_ABORT_ACTIVE",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_abort",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "DRIVER_ABORT_ACTIVE"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-DRIVER_PANIC",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_panic",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "DRIVER_PANIC"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-DRIVER_UNKNOWN_DROP",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_drop",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "DRIVER_UNKNOWN_DROP"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-CANCEL_BEGIN",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_begin",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "CANCEL_BEGIN"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-CANCEL_QUERY",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_query",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "CANCEL_QUERY"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-CANCEL_COMMIT",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_commit",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "CANCEL_COMMIT"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-CANCEL_ROLLBACK",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_rollback",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "invalid-uuid"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "CANCEL_ROLLBACK"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-CONTROL-CANCEL_DRAINED_AND_CLEANED_STILL_POISONED",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_query",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "CANCEL_DRAINED_AND_CLEANED_STILL_POISONED"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-NORMAL_COMMIT",
+      "requests": [
+        {
+          "action": "rpc",
+          "effect": "$ready_effect",
+          "lease_ms": 30000,
+          "op": "claim"
+        }
+      ],
+      "variant": "NORMAL_COMMIT"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-DOMAIN_ERROR_COMMIT",
+      "requests": [
+        {
+          "action": "rpc",
+          "effect": "$missing",
+          "lease_ms": 30000,
+          "op": "claim"
+        }
+      ],
+      "variant": "DOMAIN_ERROR_COMMIT"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-COMMIT_RFQ_HELD_PENDING",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "held_commit",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "COMMIT_RFQ_HELD_PENDING"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-SQL_ERROR_BEFORE_RFQ",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "early_error",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "invalid-uuid",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "SQL_ERROR_BEFORE_RFQ"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-ROLLBACK_RFQ_HELD_PENDING",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "held_rollback",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "invalid-uuid",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "ROLLBACK_RFQ_HELD_PENDING"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-SQL_ERROR_ROLLBACK_IDLE",
+      "requests": [
+        {
+          "action": "rpc",
+          "effect": "invalid-uuid",
+          "lease_ms": 30000,
+          "op": "claim"
+        }
+      ],
+      "variant": "SQL_ERROR_ROLLBACK_IDLE"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-UNCLOSED_TX_STALE_CHECKPOINT",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "unclosed",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "UNCLOSED_TX_STALE_CHECKPOINT"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-COMMIT_REPLY_LOST",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "lost_commit",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "COMMIT_REPLY_LOST"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-ROLLBACK_FAILURE",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "rollback_failure",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "invalid-uuid",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "ROLLBACK_FAILURE"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-DRIVER_ERR",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_error",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "DRIVER_ERR"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-DRIVER_OK_UNEXPECTED",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_ok",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "DRIVER_OK_UNEXPECTED"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-DRIVER_ABORT_BEFORE_FIRST_POLL",
+      "requests": [
+        {
+          "action": "abort_startup",
+          "role": "service"
+        }
+      ],
+      "variant": "DRIVER_ABORT_BEFORE_FIRST_POLL"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-DRIVER_ABORT_ACTIVE",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_abort",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "DRIVER_ABORT_ACTIVE"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-DRIVER_PANIC",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_panic",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "DRIVER_PANIC"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-DRIVER_UNKNOWN_DROP",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "driver_drop",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "DRIVER_UNKNOWN_DROP"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-CANCEL_BEGIN",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_begin",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "CANCEL_BEGIN"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-CANCEL_QUERY",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_query",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "CANCEL_QUERY"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-CANCEL_COMMIT",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_commit",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "CANCEL_COMMIT"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-CANCEL_ROLLBACK",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_rollback",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "invalid-uuid",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "CANCEL_ROLLBACK"
+    },
+    {
+      "checks": [
+        "future_consumed",
+        "delivered_rfq",
+        "driver_terminal",
+        "checkpoint",
+        "independent_audit",
+        "zero_io_if_unknown"
+      ],
+      "executor": "transaction",
+      "id": "A4-TX-SERVICE-CANCEL_DRAINED_AND_CLEANED_STILL_POISONED",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "cancel_query",
+          "fresh_after": true,
+          "role": "service",
+          "rpc": {
+            "action": "rpc",
+            "effect": "$ready_effect",
+            "lease_ms": 30000,
+            "op": "claim"
+          }
+        }
+      ],
+      "variant": "CANCEL_DRAINED_AND_CLEANED_STILL_POISONED"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-FRAGMENT_HEADER_EACH_BYTE",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "fragment",
+          "fragment": 1,
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "FRAGMENT_HEADER_EACH_BYTE"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-FRAGMENT_BODY_EACH_BYTE",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "fragment",
+          "fragment": 1,
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "FRAGMENT_BODY_EACH_BYTE"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-COALESCED_FRAMES",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "fragment",
+          "fragment": 8192,
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "COALESCED_FRAMES"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-Z_I",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "held_commit",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "Z_I"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-Z_T_REJECT",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "bad_z_status",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          },
+          "status": 84
+        }
+      ],
+      "variant": "Z_T_REJECT"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-Z_E_REJECT",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "bad_z_status",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          },
+          "status": 69
+        }
+      ],
+      "variant": "Z_E_REJECT"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-Z_UNKNOWN_STATUS",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "bad_z_status",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          },
+          "status": 88
+        }
+      ],
+      "variant": "Z_UNKNOWN_STATUS"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-Z_BAD_LENGTH",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "bad_z_length",
+          "fresh_after": true,
+          "length": 6,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "Z_BAD_LENGTH"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-FRAME_LENGTH_LT4",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "bad_z_length",
+          "fresh_after": true,
+          "length": 3,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "FRAME_LENGTH_LT4"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-FRAME_LENGTH_OVERFLOW",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "bad_z_length",
+          "fresh_after": true,
+          "length": 2147483648,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "FRAME_LENGTH_OVERFLOW"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-EOF_HEADER",
+      "requests": [
+        {
+          "action": "fault",
+          "bytes": 3,
+          "fault": "eof_after",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "EOF_HEADER"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-EOF_BODY",
+      "requests": [
+        {
+          "action": "fault",
+          "bytes": 5,
+          "fault": "eof_after",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "EOF_BODY"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-ERROR_RESPONSE_E_BEFORE_Z",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "early_error",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "invalid-uuid"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "ERROR_RESPONSE_E_BEFORE_Z"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-NOTICE_NOT_PROOF",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "notice",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "NOTICE_NOT_PROOF"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-STALE_I_PRIOR_OPERATION",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "unclosed",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "STALE_I_PRIOR_OPERATION"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-EXTRA_RFQ_CHECKPOINT_DRIFT",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "extra_rfq",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "EXTRA_RFQ_CHECKPOINT_DRIFT"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-DELIVERY_NOT_CONSUMPTION",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "delivered_completion",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "DELIVERY_NOT_CONSUMPTION"
+    },
+    {
+      "checks": [
+        "real_driver_stream",
+        "parser_local_pair",
+        "fault_reached",
+        "audit",
+        "bounded_close"
+      ],
+      "executor": "protocol",
+      "id": "A4-PROTOCOL-DRIVER_CHANNEL_CLOSED",
+      "requests": [
+        {
+          "action": "fault",
+          "fault": "channel_closed",
+          "fresh_after": true,
+          "role": "control",
+          "rpc": {
+            "action": "rpc",
+            "args": {
+              "effect": "$effect"
+            },
+            "op": "read",
+            "reader": "host_effect"
+          }
+        }
+      ],
+      "variant": "DRIVER_CHANNEL_CLOSED"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-ORIGINAL_TOKEN_SETTLE",
+      "requests": [],
+      "variant": "ORIGINAL_TOKEN_SETTLE"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-TOKEN_CHANGED_ZERO_OLD_SETTLE",
+      "requests": [],
+      "variant": "TOKEN_CHANGED_ZERO_OLD_SETTLE"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-STALE_CLAIM_DOMAIN_ERROR",
+      "requests": [],
+      "variant": "STALE_CLAIM_DOMAIN_ERROR"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-CLAIM_LEASE_INT_BOOL_NEGATIVE",
+      "requests": [],
+      "variant": "CLAIM_LEASE_INT_BOOL_NEGATIVE"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-RECOVER_DEFAULT16_ORIGINAL_KEY",
+      "requests": [],
+      "variant": "RECOVER_DEFAULT16_ORIGINAL_KEY"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-RECOVER_APPLIED0",
+      "requests": [],
+      "variant": "RECOVER_APPLIED0"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-RECOVER_APPLIED16",
+      "requests": [],
+      "variant": "RECOVER_APPLIED16"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-RECOVER_HAS_MORE",
+      "requests": [],
+      "variant": "RECOVER_HAS_MORE"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-RECOVER_MANUAL_ONLY",
+      "requests": [],
+      "variant": "RECOVER_MANUAL_ONLY"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-RECOVER_DOMAIN_ERROR",
+      "requests": [],
+      "variant": "RECOVER_DOMAIN_ERROR"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-RECOVER_MALFORMED",
+      "requests": [],
+      "variant": "RECOVER_MALFORMED"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-RECOVER_DUP_EFFECT",
+      "requests": [],
+      "variant": "RECOVER_DUP_EFFECT"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-COMMIT_UNCERTAIN_NO_NEW_KEY",
+      "requests": [],
+      "variant": "COMMIT_UNCERTAIN_NO_NEW_KEY"
+    },
+    {
+      "checks": [
+        "fixed_template",
+        "original_key_token",
+        "typed_recovery",
+        "domain_commit",
+        "sqlstate",
+        "zero_unknown_io"
+      ],
+      "executor": "rpc_fixture",
+      "id": "A4-RPC-SQLSTATE_PRESERVED",
+      "requests": [],
+      "variant": "SQLSTATE_PRESERVED"
+    },
+    {
+      "checks": [
+        "signed_us",
+        "wall_independent",
+        "checked_arithmetic"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-WALL_MINUS24H",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 20000000,
+          "mode": "sample",
+          "wall_shift_seconds": -86400
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "wall_independent",
+        "checked_arithmetic"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-WALL_PLUS24H",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 20000000,
+          "mode": "sample",
+          "wall_shift_seconds": 86400
+        }
+      ]
+    },
+    {
+      "checks": [
+        "same_select",
+        "full_rpc_through_idle",
+        "real_journal_fsync",
+        "monotonic_cost",
+        "final_guard",
+        "io_boundary_audit_ack"
+      ],
+      "executor": "clock",
+      "id": "A4-CLOCK-FULL_RTT_INCLUDES_COMMIT",
+      "requests": [
+        {
+          "action": "clock",
+          "commit_delay_ms": 75,
+          "effect": "$effect",
+          "required_ms": 0,
+          "token": "$token"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "same_select",
+        "full_rpc_through_idle",
+        "real_journal_fsync",
+        "monotonic_cost",
+        "final_guard",
+        "io_boundary_audit_ack"
+      ],
+      "executor": "clock",
+      "id": "A4-CLOCK-FULL_RTT_INCLUDES_IDLE_ACK",
+      "requests": [
+        {
+          "action": "clock",
+          "checkpoint_delay_ms": 125,
+          "effect": "$effect",
+          "required_ms": 0,
+          "token": "$token"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "same_select",
+        "full_rpc_through_idle",
+        "real_journal_fsync",
+        "monotonic_cost",
+        "final_guard",
+        "io_boundary_audit_ack"
+      ],
+      "executor": "clock",
+      "id": "A4-CLOCK-WAIT_DECREASE_ONLY",
+      "requests": [
+        {
+          "action": "clock",
+          "effect": "$effect",
+          "required_ms": 0,
+          "token": "$token",
+          "wait_ms": 50
+        }
+      ]
+    },
+    {
+      "checks": [
+        "same_select",
+        "full_rpc_through_idle",
+        "real_journal_fsync",
+        "monotonic_cost",
+        "final_guard",
+        "io_boundary_audit_ack"
+      ],
+      "executor": "clock",
+      "id": "A4-CLOCK-PREFLIGHT_COST",
+      "requests": [
+        {
+          "action": "clock",
+          "effect": "$effect",
+          "required_ms": 0,
+          "token": "$token",
+          "wait_ms": 25
+        }
+      ]
+    },
+    {
+      "checks": [
+        "same_select",
+        "full_rpc_through_idle",
+        "real_journal_fsync",
+        "monotonic_cost",
+        "final_guard",
+        "io_boundary_audit_ack"
+      ],
+      "executor": "clock",
+      "id": "A4-CLOCK-JOURNAL_FSYNC_COST",
+      "requests": [
+        {
+          "action": "clock",
+          "effect": "$effect",
+          "journal_path": "$journal_path",
+          "required_ms": 0,
+          "token": "$token"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "same_select",
+        "full_rpc_through_idle",
+        "real_journal_fsync",
+        "monotonic_cost",
+        "final_guard",
+        "io_boundary_audit_ack"
+      ],
+      "executor": "clock",
+      "id": "A4-CLOCK-QUEUE_COST",
+      "requests": [
+        {
+          "action": "clock",
+          "effect": "$effect",
+          "required_ms": 0,
+          "token": "$token",
+          "wait_ms": 75
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "wall_independent",
+        "checked_arithmetic"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-NEGATIVE_LEASE_DELTA_CLAMP",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": -1,
+          "mode": "sample",
+          "server_us": 1
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "wall_independent",
+        "checked_arithmetic"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-SIGNED_CROSS_EPOCH_DIFF",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "server_us": -5000000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "invalid_time_zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-TIMESTAMP_INVALID",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "timestamp",
+          "text": "not-a-time"
+        },
+        {
+          "action": "clock_math",
+          "mode": "timestamp",
+          "text": "2000-02-30T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "invalid_time_zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-TIMESTAMP_NAIVE_OR_INFINITY",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "timestamp",
+          "text": "infinity"
+        },
+        {
+          "action": "clock_math",
+          "mode": "timestamp",
+          "text": "-infinity"
+        },
+        {
+          "action": "clock_math",
+          "mode": "timestamp",
+          "text": "2000-01-01T00:00:00"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "stable_clock_error",
+        "zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-MONOTONIC_RECEIVE_BEFORE_START",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "reversed"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "stable_clock_error",
+        "zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-MONOTONIC_DISPATCH_BEFORE_RECEIVE",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "dispatch_before"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "wall_independent",
+        "checked_arithmetic"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-MICRO_OVERFLOW",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 9223372036854775807,
+          "mode": "sample",
+          "server_us": -9223372036854775808
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "wall_independent",
+        "checked_arithmetic"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-SUBMICRO_CONSERVATIVE",
+      "requests": [
+        {
+          "action": "clock_math",
+          "age_ns": 1,
+          "lease_us": 1001,
+          "mode": "sample",
+          "rtt_ns": 1
+        }
+      ]
+    },
+    {
+      "checks": [
+        "stable_clock_error",
+        "zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-OLD_EPOCH_RESTART",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "restart"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "stable_clock_error",
+        "zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-EFFECT_MISMATCH",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "effect"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "stable_clock_error",
+        "zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-TOKEN_ATTEMPT_CHANGED",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "attempt"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "stable_clock_error",
+        "zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-TOKEN_FENCE_CHANGED",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "fence"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "stable_clock_error",
+        "zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-TOKEN_OWNER_CHANGED",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "owner"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "stable_clock_error",
+        "zero_io"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-READER_QUALIFICATION_STALE",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "stale"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "same_select",
+        "full_rpc_through_idle",
+        "real_journal_fsync",
+        "monotonic_cost",
+        "final_guard",
+        "io_boundary_audit_ack"
+      ],
+      "executor": "clock",
+      "id": "A4-CLOCK-READER_NOT_CLAIMED",
+      "requests": [
+        {
+          "action": "clock",
+          "effect": "$ready_effect",
+          "required_ms": 0,
+          "token": "$token"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "wall_independent",
+        "checked_arithmetic"
+      ],
+      "executor": "clock_math",
+      "id": "A4-CLOCK-NO_FIXED_TTL_SUBSTITUTION",
+      "requests": [
+        {
+          "action": "clock_math",
+          "age_ns": 1000000,
+          "lease_us": 2000,
+          "mode": "sample",
+          "rtt_ns": 1000000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "same_select",
+        "full_rpc_through_idle",
+        "real_journal_fsync",
+        "monotonic_cost",
+        "final_guard",
+        "io_boundary_audit_ack"
+      ],
+      "executor": "clock",
+      "id": "A4-CLOCK-SPAWN_FINAL_GUARD_NO_INTERVENING_ADMISSION",
+      "requests": [
+        {
+          "action": "clock",
+          "effect": "$effect",
+          "required_ms": 0,
+          "token": "$token"
+        },
+        {
+          "action": "clock",
+          "boundary_nonidle": true,
+          "effect": "$effect",
+          "fresh_after": true,
+          "required_ms": 0,
+          "token": "$token"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 0,
+      "id": "A4-LEASE-SINGLE_RESUME-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 0,
+      "id": "A4-LEASE-SINGLE_RESUME-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 0,
+      "id": "A4-LEASE-SINGLE_RESUME-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 0,
+      "id": "A4-LEASE-FAIR_RESUME-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 0,
+      "id": "A4-LEASE-FAIR_RESUME-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 0,
+      "id": "A4-LEASE-FAIR_RESUME-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 1,
+      "id": "A4-LEASE-PREPARE_MODEL-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 1,
+      "id": "A4-LEASE-PREPARE_MODEL-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 1,
+      "id": "A4-LEASE-PREPARE_MODEL-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 2,
+      "id": "A4-LEASE-LEASE_OK-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 2,
+      "id": "A4-LEASE-LEASE_OK-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 2,
+      "id": "A4-LEASE-LEASE_OK-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 3,
+      "id": "A4-LEASE-TOOL_V1_INVOKE-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-TOOL_V1_INVOKE-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-TOOL_V1_INVOKE-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 3,
+      "id": "A4-LEASE-TOOL_V2_INVOKE-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-TOOL_V2_INVOKE-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-TOOL_V2_INVOKE-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 3,
+      "id": "A4-LEASE-HOST_PREPARE-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-HOST_PREPARE-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-HOST_PREPARE-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 3,
+      "id": "A4-LEASE-HOST_RELEASE-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-HOST_RELEASE-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-HOST_RELEASE-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": false,
+      "guard_index": 3,
+      "id": "A4-LEASE-INSPECT_RESOURCE-MINUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 4999000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-INSPECT_RESOURCE-EQUAL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "signed_us",
+        "path_operator",
+        "no_io_below_boundary"
+      ],
+      "executor": "clock_math",
+      "expected": true,
+      "guard_index": 3,
+      "id": "A4-LEASE-INSPECT_RESOURCE-PLUS1",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "python_source_formula",
+        "binary64_bits",
+        "distinct_claim_domain"
+      ],
+      "executor": "clock_math",
+      "id": "A4-LEASE-FRACTIONAL_TIMEOUT_TRUNC_VS_CEIL",
+      "requests": [
+        {
+          "action": "clock_math",
+          "bits": "0000000000000001",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f1a36e2eb1c432d",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f50624dd2f1a9fb",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f50624dd2f1a9fc",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f50624dd2f1a9fd",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f5205bc01a36e2f",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3fb999999999999a",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3fb999999999999b",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3fb9a027525460aa",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3ff00068db8bac71",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3ff8000000000000",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "405e0001a36e2eb2",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "406ddfffffffffff",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "406de00000000000",
+          "mode": "timeout"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "python_source_formula",
+        "binary64_bits",
+        "distinct_claim_domain"
+      ],
+      "executor": "clock_math",
+      "id": "A4-LEASE-NONMODEL_RESUME_REQUIRED_ZERO",
+      "requests": [
+        {
+          "action": "clock_math",
+          "lease_us": 0,
+          "mode": "sample",
+          "required_ms": 0
+        },
+        {
+          "action": "clock_math",
+          "lease_us": 1,
+          "mode": "sample",
+          "required_ms": 0
+        },
+        {
+          "action": "clock_math",
+          "lease_us": 999,
+          "mode": "sample",
+          "required_ms": 0
+        },
+        {
+          "action": "clock_math",
+          "lease_us": 1000,
+          "mode": "sample",
+          "required_ms": 0
+        },
+        {
+          "action": "clock_math",
+          "lease_us": 5000000,
+          "mode": "sample",
+          "required_ms": 5000
+        },
+        {
+          "action": "clock_math",
+          "lease_us": 5000001,
+          "mode": "sample",
+          "required_ms": 5000
+        },
+        {
+          "action": "clock_math",
+          "lease_us": 5000999,
+          "mode": "sample",
+          "required_ms": 5000
+        },
+        {
+          "action": "clock_math",
+          "lease_us": 5001000,
+          "mode": "sample",
+          "required_ms": 5000
+        }
+      ]
+    },
+    {
+      "checks": [
+        "python_source_formula",
+        "binary64_bits",
+        "distinct_claim_domain"
+      ],
+      "executor": "clock_math",
+      "id": "A4-LEASE-MODEL_CLAIM_CEIL_SECONDS_PLUS60_CAP300000",
+      "requests": [
+        {
+          "action": "clock_math",
+          "bits": "0000000000000001",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f1a36e2eb1c432d",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f50624dd2f1a9fb",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f50624dd2f1a9fc",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f50624dd2f1a9fd",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3f5205bc01a36e2f",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3fb999999999999a",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3fb999999999999b",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3fb9a027525460aa",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3ff00068db8bac71",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "3ff8000000000000",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "405e0001a36e2eb2",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "406ddfffffffffff",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "406de00000000000",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "406de00000000001",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "0000000000000000",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "7ff0000000000000",
+          "mode": "timeout"
+        },
+        {
+          "action": "clock_math",
+          "bits": "7ff8000000000000",
+          "mode": "timeout"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "python_source_formula",
+        "binary64_bits",
+        "distinct_claim_domain"
+      ],
+      "executor": "clock_math",
+      "id": "A4-LEASE-MODEL_NOADAPTER_DEFAULT30000",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "formula"
+        }
+      ]
+    },
+    {
+      "checks": [
+        "python_source_formula",
+        "binary64_bits",
+        "distinct_claim_domain"
+      ],
+      "executor": "clock_math",
+      "id": "A4-LEASE-TOOL_TIMEOUT_PLUS5000",
+      "requests": [
+        {
+          "action": "clock_math",
+          "mode": "formula",
+          "tool_ms": 1
+        },
+        {
+          "action": "clock_math",
+          "mode": "formula",
+          "tool_ms": 1000
+        },
+        {
+          "action": "clock_math",
+          "mode": "formula",
+          "tool_ms": 300000
+        },
+        {
+          "action": "clock_math",
+          "mode": "formula",
+          "tool_ms": 0
+        },
+        {
+          "action": "clock_math",
+          "mode": "formula",
+          "tool_ms": -1
+        },
+        {
+          "action": "clock_math",
+          "mode": "formula",
+          "tool_ms": 300001
+        }
+      ]
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-FROM_SQL_RAW_VERSION",
+      "requests": [],
+      "variant": "FROM_SQL_RAW_VERSION"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-SAME_ROW_ENVELOPE_AND_SNAPSHOT",
+      "requests": [],
+      "variant": "SAME_ROW_ENVELOPE_AND_SNAPSHOT"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-DESCRIPTOR_TOKEN_LOCAL_ABSOLUTE_SPANS",
+      "requests": [],
+      "variant": "DESCRIPTOR_TOKEN_LOCAL_ABSOLUTE_SPANS"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-SEMANTIC_VIEW_FROM_RETURNED_BYTES",
+      "requests": [],
+      "variant": "SEMANTIC_VIEW_FROM_RETURNED_BYTES"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-SOURCE_MISSING",
+      "requests": [],
+      "variant": "SOURCE_MISSING"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-WRONG_VERSION",
+      "requests": [],
+      "variant": "WRONG_VERSION"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-TRUNCATED_JSONB",
+      "requests": [],
+      "variant": "TRUNCATED_JSONB"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-FAKE_RAW_FROM_VALUE",
+      "requests": [],
+      "variant": "FAKE_RAW_FROM_VALUE"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-SQLSTATE_RESOURCE_SEPARATE",
+      "requests": [],
+      "variant": "SQLSTATE_RESOURCE_SEPARATE"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-ACTUAL_INSTALL_FIVE_FIELDS",
+      "requests": [],
+      "variant": "ACTUAL_INSTALL_FIVE_FIELDS"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-PUBLIC_INSTALL_LIFECYCLES",
+      "requests": [],
+      "variant": "PUBLIC_INSTALL_LIFECYCLES"
+    },
+    {
+      "checks": [
+        "actual_fromsql",
+        "frozen_24672",
+        "actual_install_i",
+        "independent_descriptor_text",
+        "no_p_to_a"
+      ],
+      "executor": "pgnum_sources",
+      "id": "A4-PGNUM-READER_APPROVAL_INDEPENDENT_A_NO_P_TO_A",
+      "requests": [],
+      "variant": "READER_APPROVAL_INDEPENDENT_A_NO_P_TO_A"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-DROP_CASE",
+      "requests": [],
+      "variant": "DROP_CASE"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-DUP_CASE",
+      "requests": [],
+      "variant": "DUP_CASE"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-UNKNOWN_CASE",
+      "requests": [],
+      "variant": "UNKNOWN_CASE"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-WRONG_BYTES",
+      "requests": [],
+      "variant": "WRONG_BYTES"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-WRONG_TOKEN",
+      "requests": [],
+      "variant": "WRONG_TOKEN"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-WRONG_LOCAL_SPAN",
+      "requests": [],
+      "variant": "WRONG_LOCAL_SPAN"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-WRONG_ABSOLUTE_SPAN",
+      "requests": [],
+      "variant": "WRONG_ABSOLUTE_SPAN"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-WRONG_SQLSTATE",
+      "requests": [],
+      "variant": "WRONG_SQLSTATE"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-RESOURCE_AS_DATA_REJECTION",
+      "requests": [],
+      "variant": "RESOURCE_AS_DATA_REJECTION"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-MISSING_PROTOCOL_PROOF",
+      "requests": [],
+      "variant": "MISSING_PROTOCOL_PROOF"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-FAKE_IDLE_BOOL",
+      "requests": [],
+      "variant": "FAKE_IDLE_BOOL"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-MISSING_DRIVER_TERMINAL",
+      "requests": [],
+      "variant": "MISSING_DRIVER_TERMINAL"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-MISSING_AUDIT_PID",
+      "requests": [],
+      "variant": "MISSING_AUDIT_PID"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-MISSING_SESSION_STATEMENT",
+      "requests": [],
+      "variant": "MISSING_SESSION_STATEMENT"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-THIRD_PRODUCT_CONNECTION",
+      "requests": [],
+      "variant": "THIRD_PRODUCT_CONNECTION"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-SQL_ESCAPE",
+      "requests": [],
+      "variant": "SQL_ESCAPE"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-SOURCE_DRIFT",
+      "requests": [],
+      "variant": "SOURCE_DRIFT"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-COPIED_INPUT_DRIFT",
+      "requests": [],
+      "variant": "COPIED_INPUT_DRIFT"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-BINARY_DRIFT",
+      "requests": [],
+      "variant": "BINARY_DRIFT"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-CACHE_SOURCE_DRIFT",
+      "requests": [],
+      "variant": "CACHE_SOURCE_DRIFT"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-BUILD_SCRIPT_PREEXEC_DRIFT",
+      "requests": [],
+      "variant": "BUILD_SCRIPT_PREEXEC_DRIFT"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-MISSING_FAULT_TRACE",
+      "requests": [],
+      "variant": "MISSING_FAULT_TRACE"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-PIPE_PARTIAL_LINE_STALL",
+      "requests": [],
+      "variant": "PIPE_PARTIAL_LINE_STALL"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-PIPE_CLOSED_READ_STALL",
+      "requests": [],
+      "variant": "PIPE_CLOSED_READ_STALL"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-STDERR_BACKPRESSURE",
+      "requests": [],
+      "variant": "STDERR_BACKPRESSURE"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-TIMEOUT_CHILD_DESCENDANT",
+      "requests": [],
+      "variant": "TIMEOUT_CHILD_DESCENDANT"
+    },
+    {
+      "checks": [
+        "positive_before_negative",
+        "exact_reason",
+        "owned_cleanup",
+        "retained_failure"
+      ],
+      "executor": "detector",
+      "id": "A4-DETECTOR-CLEANUP_INCOMPLETE",
+      "requests": [],
+      "variant": "CLEANUP_INCOMPLETE"
+    }
+  ],
+  "format": "v25-a4-exact-cases",
+  "local_rust_tests": [
+    "local_protocol_frames",
+    "local_timeout_source_boundaries",
+    "local_monotonic_and_binding",
+    "local_time_and_private_unix_policy",
+    "local_ascii_transmission_and_secret_sentinel",
+    "local_recovery_envelope_and_duplicates"
+  ],
+  "pgnum": {
+    "path": "v25/vectors/v6/canonical/pg_numeric.json",
+    "reference_pass_substitution": false,
+    "required_cases": 24672,
+    "resource_failure_as_rejection": false,
+    "seeds": [
+      0,
+      1,
+      25
+    ],
+    "server_version_num": 180004,
+    "sha256": "b174de1df6ebea6d64db7f131e796515cf98e76d367475e0ffbf07a7ae8fd792",
+    "size": 111716756
+  },
+  "regression": {
+    "a2": 224813,
+    "a3": 762,
+    "locks": 3,
+    "seeds": [
+      0,
+      1,
+      25
+    ]
+  },
+  "required_ids": [
+    "A4-DB-TWO_ORIGINAL_LOGINS",
+    "A4-DB-SESSION_USER_PID",
+    "A4-DB-SESSION_FIVE_EXACT_ORDER",
+    "A4-DB-NO_SET_ROLE",
+    "A4-DB-NO_THIRD_PRODUCT_CONNECTION",
+    "A4-DB-CORE_EXACT_11",
+    "A4-DB-NO_PRIVATE_TABLE_OR_SQL_ESCAPE",
+    "A4-DB-READER_CLOCK_SAME_SELECT",
+    "A4-READER-HOST_SCOPES-DEFAULTS",
+    "A4-READER-HOST_SCOPES-ARG_ORDER",
+    "A4-READER-HOST_SCOPES-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_SCOPES-CONTROL_ROUTE",
+    "A4-READER-HOST_SCOPES-SERVICE_R15_EXECUTE",
+    "A4-READER-HOST_RUNS-DEFAULTS",
+    "A4-READER-HOST_RUNS-ARG_ORDER",
+    "A4-READER-HOST_RUNS-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_RUNS-CONTROL_ROUTE",
+    "A4-READER-HOST_RUNS-SERVICE_R15_EXECUTE",
+    "A4-READER-HOST_EFFECTS-DEFAULTS",
+    "A4-READER-HOST_EFFECTS-ARG_ORDER",
+    "A4-READER-HOST_EFFECTS-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_EFFECTS-CONTROL_ROUTE",
+    "A4-READER-HOST_EFFECTS-SERVICE_R15_EXECUTE",
+    "A4-READER-HOST_RUN_EFFECTS-DEFAULTS",
+    "A4-READER-HOST_RUN_EFFECTS-ARG_ORDER",
+    "A4-READER-HOST_RUN_EFFECTS-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_RUN_EFFECTS-CONTROL_ROUTE",
+    "A4-READER-HOST_RUN_EFFECTS-SERVICE_R15_EXECUTE",
+    "A4-READER-HOST_EFFECT-DEFAULTS",
+    "A4-READER-HOST_EFFECT-ARG_ORDER",
+    "A4-READER-HOST_EFFECT-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_EFFECT-CONTROL_ROUTE",
+    "A4-READER-HOST_EFFECT-SERVICE_R15_EXECUTE",
+    "A4-READER-HOST_SCOPE_INSTALLS-DEFAULTS",
+    "A4-READER-HOST_SCOPE_INSTALLS-ARG_ORDER",
+    "A4-READER-HOST_SCOPE_INSTALLS-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_SCOPE_INSTALLS-CONTROL_ROUTE",
+    "A4-READER-HOST_SCOPE_INSTALLS-SERVICE_R15_EXECUTE",
+    "A4-READER-HOST_INSTALL_FIBERS-DEFAULTS",
+    "A4-READER-HOST_INSTALL_FIBERS-ARG_ORDER",
+    "A4-READER-HOST_INSTALL_FIBERS-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_INSTALL_FIBERS-CONTROL_ROUTE",
+    "A4-READER-HOST_INSTALL_FIBERS-SERVICE_R15_EXECUTE",
+    "A4-READER-HOST_RUN_PINS-DEFAULTS",
+    "A4-READER-HOST_RUN_PINS-ARG_ORDER",
+    "A4-READER-HOST_RUN_PINS-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_RUN_PINS-CONTROL_ROUTE",
+    "A4-READER-HOST_RUN_PINS-SERVICE_R15_EXECUTE",
+    "A4-READER-HOST_REQUEST-DEFAULTS",
+    "A4-READER-HOST_REQUEST-ARG_ORDER",
+    "A4-READER-HOST_REQUEST-DOMAIN_OR_EMPTY",
+    "A4-READER-HOST_REQUEST-CONTROL_ROUTE",
+    "A4-READER-HOST_REQUEST-SERVICE_R15_EXECUTE",
+    "A4-DB-PAGINATION_AFTER_CURSOR_EMPTY_TAIL",
+    "A4-DB-LIMIT_ZERO_NEGATIVE_NULL",
+    "A4-DB-LIMIT_64_65_CLAMP",
+    "A4-DB-INT4_OVERFLOW_SQLSTATE",
+    "A4-DB-UUID_ALL_FROZEN_FORMS",
+    "A4-DB-TIMESTAMP_INPUT_POSTGRES_SEMANTICS",
+    "A4-DB-DENIED_LOGIN_PRIVATE_TABLE",
+    "A4-DB-SERVICE_DOMAIN_WRITE_PERMISSION_NEGATIVE",
+    "A4-TX-CONTROL-NORMAL_COMMIT",
+    "A4-TX-CONTROL-DOMAIN_ERROR_COMMIT",
+    "A4-TX-CONTROL-COMMIT_RFQ_HELD_PENDING",
+    "A4-TX-CONTROL-SQL_ERROR_BEFORE_RFQ",
+    "A4-TX-CONTROL-ROLLBACK_RFQ_HELD_PENDING",
+    "A4-TX-CONTROL-SQL_ERROR_ROLLBACK_IDLE",
+    "A4-TX-CONTROL-UNCLOSED_TX_STALE_CHECKPOINT",
+    "A4-TX-CONTROL-COMMIT_REPLY_LOST",
+    "A4-TX-CONTROL-ROLLBACK_FAILURE",
+    "A4-TX-CONTROL-DRIVER_ERR",
+    "A4-TX-CONTROL-DRIVER_OK_UNEXPECTED",
+    "A4-TX-CONTROL-DRIVER_ABORT_BEFORE_FIRST_POLL",
+    "A4-TX-CONTROL-DRIVER_ABORT_ACTIVE",
+    "A4-TX-CONTROL-DRIVER_PANIC",
+    "A4-TX-CONTROL-DRIVER_UNKNOWN_DROP",
+    "A4-TX-CONTROL-CANCEL_BEGIN",
+    "A4-TX-CONTROL-CANCEL_QUERY",
+    "A4-TX-CONTROL-CANCEL_COMMIT",
+    "A4-TX-CONTROL-CANCEL_ROLLBACK",
+    "A4-TX-CONTROL-CANCEL_DRAINED_AND_CLEANED_STILL_POISONED",
+    "A4-TX-SERVICE-NORMAL_COMMIT",
+    "A4-TX-SERVICE-DOMAIN_ERROR_COMMIT",
+    "A4-TX-SERVICE-COMMIT_RFQ_HELD_PENDING",
+    "A4-TX-SERVICE-SQL_ERROR_BEFORE_RFQ",
+    "A4-TX-SERVICE-ROLLBACK_RFQ_HELD_PENDING",
+    "A4-TX-SERVICE-SQL_ERROR_ROLLBACK_IDLE",
+    "A4-TX-SERVICE-UNCLOSED_TX_STALE_CHECKPOINT",
+    "A4-TX-SERVICE-COMMIT_REPLY_LOST",
+    "A4-TX-SERVICE-ROLLBACK_FAILURE",
+    "A4-TX-SERVICE-DRIVER_ERR",
+    "A4-TX-SERVICE-DRIVER_OK_UNEXPECTED",
+    "A4-TX-SERVICE-DRIVER_ABORT_BEFORE_FIRST_POLL",
+    "A4-TX-SERVICE-DRIVER_ABORT_ACTIVE",
+    "A4-TX-SERVICE-DRIVER_PANIC",
+    "A4-TX-SERVICE-DRIVER_UNKNOWN_DROP",
+    "A4-TX-SERVICE-CANCEL_BEGIN",
+    "A4-TX-SERVICE-CANCEL_QUERY",
+    "A4-TX-SERVICE-CANCEL_COMMIT",
+    "A4-TX-SERVICE-CANCEL_ROLLBACK",
+    "A4-TX-SERVICE-CANCEL_DRAINED_AND_CLEANED_STILL_POISONED",
+    "A4-PROTOCOL-FRAGMENT_HEADER_EACH_BYTE",
+    "A4-PROTOCOL-FRAGMENT_BODY_EACH_BYTE",
+    "A4-PROTOCOL-COALESCED_FRAMES",
+    "A4-PROTOCOL-Z_I",
+    "A4-PROTOCOL-Z_T_REJECT",
+    "A4-PROTOCOL-Z_E_REJECT",
+    "A4-PROTOCOL-Z_UNKNOWN_STATUS",
+    "A4-PROTOCOL-Z_BAD_LENGTH",
+    "A4-PROTOCOL-FRAME_LENGTH_LT4",
+    "A4-PROTOCOL-FRAME_LENGTH_OVERFLOW",
+    "A4-PROTOCOL-EOF_HEADER",
+    "A4-PROTOCOL-EOF_BODY",
+    "A4-PROTOCOL-ERROR_RESPONSE_E_BEFORE_Z",
+    "A4-PROTOCOL-NOTICE_NOT_PROOF",
+    "A4-PROTOCOL-STALE_I_PRIOR_OPERATION",
+    "A4-PROTOCOL-EXTRA_RFQ_CHECKPOINT_DRIFT",
+    "A4-PROTOCOL-DELIVERY_NOT_CONSUMPTION",
+    "A4-PROTOCOL-DRIVER_CHANNEL_CLOSED",
+    "A4-RPC-ORIGINAL_TOKEN_SETTLE",
+    "A4-RPC-TOKEN_CHANGED_ZERO_OLD_SETTLE",
+    "A4-RPC-STALE_CLAIM_DOMAIN_ERROR",
+    "A4-RPC-CLAIM_LEASE_INT_BOOL_NEGATIVE",
+    "A4-RPC-RECOVER_DEFAULT16_ORIGINAL_KEY",
+    "A4-RPC-RECOVER_APPLIED0",
+    "A4-RPC-RECOVER_APPLIED16",
+    "A4-RPC-RECOVER_HAS_MORE",
+    "A4-RPC-RECOVER_MANUAL_ONLY",
+    "A4-RPC-RECOVER_DOMAIN_ERROR",
+    "A4-RPC-RECOVER_MALFORMED",
+    "A4-RPC-RECOVER_DUP_EFFECT",
+    "A4-RPC-COMMIT_UNCERTAIN_NO_NEW_KEY",
+    "A4-RPC-SQLSTATE_PRESERVED",
+    "A4-CLOCK-WALL_MINUS24H",
+    "A4-CLOCK-WALL_PLUS24H",
+    "A4-CLOCK-FULL_RTT_INCLUDES_COMMIT",
+    "A4-CLOCK-FULL_RTT_INCLUDES_IDLE_ACK",
+    "A4-CLOCK-WAIT_DECREASE_ONLY",
+    "A4-CLOCK-PREFLIGHT_COST",
+    "A4-CLOCK-JOURNAL_FSYNC_COST",
+    "A4-CLOCK-QUEUE_COST",
+    "A4-CLOCK-NEGATIVE_LEASE_DELTA_CLAMP",
+    "A4-CLOCK-SIGNED_CROSS_EPOCH_DIFF",
+    "A4-CLOCK-TIMESTAMP_INVALID",
+    "A4-CLOCK-TIMESTAMP_NAIVE_OR_INFINITY",
+    "A4-CLOCK-MONOTONIC_RECEIVE_BEFORE_START",
+    "A4-CLOCK-MONOTONIC_DISPATCH_BEFORE_RECEIVE",
+    "A4-CLOCK-MICRO_OVERFLOW",
+    "A4-CLOCK-SUBMICRO_CONSERVATIVE",
+    "A4-CLOCK-OLD_EPOCH_RESTART",
+    "A4-CLOCK-EFFECT_MISMATCH",
+    "A4-CLOCK-TOKEN_ATTEMPT_CHANGED",
+    "A4-CLOCK-TOKEN_FENCE_CHANGED",
+    "A4-CLOCK-TOKEN_OWNER_CHANGED",
+    "A4-CLOCK-READER_QUALIFICATION_STALE",
+    "A4-CLOCK-READER_NOT_CLAIMED",
+    "A4-CLOCK-NO_FIXED_TTL_SUBSTITUTION",
+    "A4-CLOCK-SPAWN_FINAL_GUARD_NO_INTERVENING_ADMISSION",
+    "A4-LEASE-SINGLE_RESUME-MINUS1",
+    "A4-LEASE-SINGLE_RESUME-EQUAL",
+    "A4-LEASE-SINGLE_RESUME-PLUS1",
+    "A4-LEASE-FAIR_RESUME-MINUS1",
+    "A4-LEASE-FAIR_RESUME-EQUAL",
+    "A4-LEASE-FAIR_RESUME-PLUS1",
+    "A4-LEASE-PREPARE_MODEL-MINUS1",
+    "A4-LEASE-PREPARE_MODEL-EQUAL",
+    "A4-LEASE-PREPARE_MODEL-PLUS1",
+    "A4-LEASE-LEASE_OK-MINUS1",
+    "A4-LEASE-LEASE_OK-EQUAL",
+    "A4-LEASE-LEASE_OK-PLUS1",
+    "A4-LEASE-TOOL_V1_INVOKE-MINUS1",
+    "A4-LEASE-TOOL_V1_INVOKE-EQUAL",
+    "A4-LEASE-TOOL_V1_INVOKE-PLUS1",
+    "A4-LEASE-TOOL_V2_INVOKE-MINUS1",
+    "A4-LEASE-TOOL_V2_INVOKE-EQUAL",
+    "A4-LEASE-TOOL_V2_INVOKE-PLUS1",
+    "A4-LEASE-HOST_PREPARE-MINUS1",
+    "A4-LEASE-HOST_PREPARE-EQUAL",
+    "A4-LEASE-HOST_PREPARE-PLUS1",
+    "A4-LEASE-HOST_RELEASE-MINUS1",
+    "A4-LEASE-HOST_RELEASE-EQUAL",
+    "A4-LEASE-HOST_RELEASE-PLUS1",
+    "A4-LEASE-INSPECT_RESOURCE-MINUS1",
+    "A4-LEASE-INSPECT_RESOURCE-EQUAL",
+    "A4-LEASE-INSPECT_RESOURCE-PLUS1",
+    "A4-LEASE-FRACTIONAL_TIMEOUT_TRUNC_VS_CEIL",
+    "A4-LEASE-NONMODEL_RESUME_REQUIRED_ZERO",
+    "A4-LEASE-MODEL_CLAIM_CEIL_SECONDS_PLUS60_CAP300000",
+    "A4-LEASE-MODEL_NOADAPTER_DEFAULT30000",
+    "A4-LEASE-TOOL_TIMEOUT_PLUS5000",
+    "A4-PGNUM-FROM_SQL_RAW_VERSION",
+    "A4-PGNUM-SAME_ROW_ENVELOPE_AND_SNAPSHOT",
+    "A4-PGNUM-DESCRIPTOR_TOKEN_LOCAL_ABSOLUTE_SPANS",
+    "A4-PGNUM-SEMANTIC_VIEW_FROM_RETURNED_BYTES",
+    "A4-PGNUM-SOURCE_MISSING",
+    "A4-PGNUM-WRONG_VERSION",
+    "A4-PGNUM-TRUNCATED_JSONB",
+    "A4-PGNUM-FAKE_RAW_FROM_VALUE",
+    "A4-PGNUM-SQLSTATE_RESOURCE_SEPARATE",
+    "A4-PGNUM-ACTUAL_INSTALL_FIVE_FIELDS",
+    "A4-PGNUM-PUBLIC_INSTALL_LIFECYCLES",
+    "A4-PGNUM-READER_APPROVAL_INDEPENDENT_A_NO_P_TO_A",
+    "A4-DETECTOR-DROP_CASE",
+    "A4-DETECTOR-DUP_CASE",
+    "A4-DETECTOR-UNKNOWN_CASE",
+    "A4-DETECTOR-WRONG_BYTES",
+    "A4-DETECTOR-WRONG_TOKEN",
+    "A4-DETECTOR-WRONG_LOCAL_SPAN",
+    "A4-DETECTOR-WRONG_ABSOLUTE_SPAN",
+    "A4-DETECTOR-WRONG_SQLSTATE",
+    "A4-DETECTOR-RESOURCE_AS_DATA_REJECTION",
+    "A4-DETECTOR-MISSING_PROTOCOL_PROOF",
+    "A4-DETECTOR-FAKE_IDLE_BOOL",
+    "A4-DETECTOR-MISSING_DRIVER_TERMINAL",
+    "A4-DETECTOR-MISSING_AUDIT_PID",
+    "A4-DETECTOR-MISSING_SESSION_STATEMENT",
+    "A4-DETECTOR-THIRD_PRODUCT_CONNECTION",
+    "A4-DETECTOR-SQL_ESCAPE",
+    "A4-DETECTOR-SOURCE_DRIFT",
+    "A4-DETECTOR-COPIED_INPUT_DRIFT",
+    "A4-DETECTOR-BINARY_DRIFT",
+    "A4-DETECTOR-CACHE_SOURCE_DRIFT",
+    "A4-DETECTOR-BUILD_SCRIPT_PREEXEC_DRIFT",
+    "A4-DETECTOR-MISSING_FAULT_TRACE",
+    "A4-DETECTOR-PIPE_PARTIAL_LINE_STALL",
+    "A4-DETECTOR-PIPE_CLOSED_READ_STALL",
+    "A4-DETECTOR-STDERR_BACKPRESSURE",
+    "A4-DETECTOR-TIMEOUT_CHILD_DESCENDANT",
+    "A4-DETECTOR-CLEANUP_INCOMPLETE"
+  ],
+  "v": 1
+}

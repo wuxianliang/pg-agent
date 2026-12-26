@@ -22,6 +22,20 @@ Oracle、子代理、review 和历史文档只提供技术建议，不是授权�
 
 仅 `v24/ui-chainlit` 的里程碑，完整验收且协调者正式 review 通过后，由协调者逐路径创建独立本地 milestone commit；**不 push、不 amend、不修改或切换 main**。未完成的 M5/WI checkpoint 必须标记 INCOMPLETE，保持未暂存、未提交；不得拆出「完成提交」绕过验收。用户当前明确要求不暂存、不提交时优先遵守。本节以外仍沿用下述默认规则。
 
+### v25 M1 C2 Oracle delegated-authority 例外（2026-12-02）
+
+仅适用于 `v25/m1-c2-2026-11-29` 及后续明确延续该分支/里程碑的 v25 M1 C2 工作。用户授权采用下列委派规则，目的是减少例行技术裁决对用户的中断；本节不改变最终验收标准，也不允许用 Oracle 或 owner 签字替代机器证据。
+
+1. **D0 实现细节由 agent 自决。** 包括非受保护普通文件的具体实现、测试组织、scratch copy 构建、离线 targeted-test 顺序、新文件命名和局部重构边界。agent 不再就这些细节请求用户确认，但仍须遵守本文件、适用计划和冻结/protected surface 约束。
+2. **D1 技术/程序争议由 Oracle 终裁。** 包括实现顺序、seam 归属、semantic parity 解释、diff 是 formatting-only 还是 semantic、patch 是否越界、recipe/proof/lifecycle inventory 的技术构造，以及类似非不可逆开发决策。agent 必须在新的 Oracle session 中请求裁决，记录 export path、export sha256、模型、时间、问题 scope 和关键输入 hash；裁决与冻结 ledger、SQL、identity 约束或机器 gate 不冲突时，直接执行，不再向用户复述请示。
+3. **D2 scoped protected-surface patch 可在 Oracle 批准后执行。** 对受保护或 identity-pinned surface 的修改，必须先准备未应用 patch proposal，逐文件列出 path、new/modified、purpose、pre sha256/size、post sha256/size，并在 scratch copy 中完成离线编译/测试。实现者和裁决 Oracle session 必须分离，Oracle 不得批准自己生成的 patch。Oracle 明确批准且 patch scope、路径白名单、exact pre/post hashes、机器校验全部一致后，agent 可将同一 patch 应用到真实树，不再另行请求用户确认；任何 hash、scope 或校验不一致都必须停止并报告。
+4. **final candidate freeze 可在双 Oracle 一致且机器校验通过后执行。** freeze packet 必须由两个相互独立的 Oracle 模型在各自 fresh session 中审查，并对同一 packet 明确作出一致批准；同时机器校验必须确认 exact hashes、protected paths、授权 scope、冻结输入、无未解决 drift、无 forbidden-path 写入及适用的 identity/gate 校验全部通过。两个 Oracle 不一致、任一机器校验失败、packet 输入变化或证据不完整时，必须停止，不得 freeze。满足全部条件时，agent 可执行 final freeze，不再另行请求用户确认。
+5. **Oracle/委派批准仅是 change-control，不是验收证据。** Oracle、owner 或 agent 均不得通过 prose/signoff 宣称 PASS、关闭 residual、放宽 predicate、排除 scope、替代 ledger/proof/handoff 证据，或将 targeted test 结果描述为 L2/PASS evidence。最终 C2 PASS 只能由机器 evidence algebra 和适用 gate 得出。
+6. **以下事项仍必须在使用前逐项获得用户明确授权：** PostgreSQL/lifecycle 执行、真实网络或真实 provider 调用、破坏性覆盖/删除、commit、push，以及任何超出本节 scope 的冻结 ledger、v24 reference、SQL、Cargo manifest/lockfile、历史 receipt 或网络 sandbox policy 修改。对于 v25 M1 C2，本条优先于上文的自动 milestone commit/push 规则；即里程碑完成后也必须先取得用户对该次 commit/push 的明确授权，随后仍按路径逐项 add、commit、push，不得全量暂存。
+7. **每次使用委派授权都必须留下审计记录。** 至少记录决策类别、Oracle export path/hash、参与模型、审批对象、patch/freeze packet hash、机器校验命令与结果、执行时间和停止条件。缺失审计记录时，该次委派授权无效。
+
+本节仅授权上述 v25 M1 C2 委派流程；本节以外仍沿用仓库默认规则。
+
 ### 什么算一个里程碑
 
 - 计划文件位于 `docs/plans/*.md`；里程碑 = 计划正文划分的 stage / gate。

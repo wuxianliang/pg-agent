@@ -1,0 +1,36 @@
+v25 M1 C2 residual owner decisions signoff
+Captured: 2026-11-29 via RepoPrompt ask_user wizard
+Wizard title: v25 M1 C2 residual owner decisions
+Elapsed seconds: 112; timed_out=false; skipped=false
+
+Context at capture: dual-seed driver 199/199 pass, closure 661/798 cases, 310/516 branches, 3779/4488 refs, result incomplete_open. W7b/W8b coverage work was active. These rulings apply only to residual rows described in the wizard; they do not authorize network, real provider, live PostgreSQL lifecycle, commit, push, frozen-file drift, compile-only evidence, or weakening tests.
+
+OD-1 ownership/typestate rows: A waive/reclassify
+Exact selected label: A waive/reclassify
+Description: Accept these behavior obligations as eliminated by Rust ownership/typestate, as an owner-approved reclassification/waiver; do not use compile-probe as behavioral evidence.
+
+OD-2 SQL recovery classification: A relocate to L3 SQL
+Exact selected label: A relocate to L3 SQL
+Description: Authorize relocation of SQL producer-side classification rows to later pgembed/PG18 L3 SQL evidence and allow that evidence to count for C2 required rows.
+
+OD-3 product divergences: A repair as product bugs
+Exact selected label: A repair as product bugs
+Description: Authorize minimal product repairs for RESUME.digest_mismatch, CLAIM.effect_id_mismatch, and OWNER other_scope_* cross-scope divergences, followed by behavioral tests.
+
+OD-4 PORTS bypass rows: A accept static+negative controls
+Exact selected label: A accept static+negative controls
+Description: Accept static source audit plus runtime negative controls as closure evidence for PORTS bypass rows.
+
+OD-5 panic/authenticated duplicate facts: A approve gate-fake seam
+Exact selected label: A approve gate-fake seam
+Description: Approve a gate-fake-only Panic/duplicate-authenticated-facts seam, absent from non-gate-fake builds and disclosed at G3.
+
+OD-H host-callback dynamic rows: A reclassify/waive host-callback rows
+Exact selected label: A reclassify/waive host-callback rows
+Description: Confirm Python in-process host-callback rows are intentionally not migrated architecture differences and may be closed/reclassified by owner-approved waiver rather than requiring Rust product-equivalent callbacks.
+
+OD-8 settle strictness/fair domain error: A waive stricter Rust behavior
+Exact selected label: A waive stricter Rust behavior
+Description: Accept stricter Rust behavior as a named waiver disclosed at G3; do not intentionally loosen Rust.
+
+No answer was treated as approval beyond the exact scope above. Any row closure using these rulings must cite this signoff, name the waiver/reclassification/seam, and preserve machine-reviewable evidence.

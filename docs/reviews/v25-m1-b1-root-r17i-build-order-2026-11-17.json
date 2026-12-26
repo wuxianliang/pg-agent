@@ -1,0 +1,97 @@
+{
+  "format": "r17i.root-build-order.v1",
+  "order_id": "ROOT-R17I-BUILD-01",
+  "issued": true,
+  "issued_by": "root-coordinator under explicit user authorization",
+  "issued_at": "2026-11-17",
+  "lane": "full1",
+  "revision": "r17i-full1-release-01",
+  "opportunity": "C01-FULL1-REPLACEMENT-02",
+  "head": "324ca7396b7f72ce5de8555766162bed618a630f",
+  "branch": "v25/m1-b1-closeout-2026-11-15",
+  "worktree": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d",
+  "supersedes": "ROOT-FULL1-R17H-DISPATCH-01 for the full1 lane only; the r17h dispatch is reported BLOCKED, not failed, and no PREPARE attempt was consumed",
+  "basis": {
+    "prior_dispatch": {
+      "path": "docs/reviews/v25-m1-b1-root-r17h-full1-dispatch-order-2026-11-17.json",
+      "size": 6484,
+      "sha256": "267dd16ff2009709df33c8e0179b8900ddf7a35ac4f324c75cb0236d02c6d5ba"
+    },
+    "blocked_result": {
+      "path": "docs/reviews/v25-m1-b1-root-r17h-full1-prepare-blocked-2026-11-17.md",
+      "size": 3822,
+      "sha256": "10a91b75550527e2dac3dcf4d9d749d301b2322d8a0d6f59f288f234d627356e"
+    },
+    "replan": {
+      "path": "docs/reviews/v25-m1-b1-root-r17h-full1-release-admission-replan-2026-11-17.md",
+      "size": 8577,
+      "sha256": "a3504d0a486c710bf37469a4a4da2151860c5a9bd44ac8c8fd76be1b84c8d489"
+    },
+    "prefix_acceptance": {
+      "path": "docs/reviews/v25-m1-b1-root-r17h-prefix-acceptance-2026-11-17.json",
+      "size": 12669,
+      "sha256": "6ff76df6158b8d1a6cacc992c719679ed5044c460e76e33c6d7620205bab52ca"
+    },
+    "prefix_audit_final": {
+      "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/PREFIX-R17H-INDEPENDENT-AUDIT-ADDENDUM-02.json",
+      "size": 56245,
+      "sha256": "f6f176d96c293a8d114d28d11a358698c55be7b850b0e328248624511a5cdcdb"
+    },
+    "r17h_static_root_acceptance": {
+      "path": "docs/reviews/v25-m1-b1-root-r17h-static-acceptance-2026-11-17.json",
+      "size": 32138,
+      "sha256": "7ce987b413b0e11d451e502f223973f0500176cdc06fde48cc77740fd55b0a5a"
+    },
+    "r17h_independent_review": {
+      "path": "docs/reviews/v25-m1-b1-r17h-source-refresh-independent-review-2026-11-17.md",
+      "size": 19618,
+      "sha256": "e63169cb3b928bf60ed117998e5cbaf3fdabd7e87ee866d6adfe9df3ef4fed53"
+    },
+    "oracle": {
+      "chat": "new-chat-A70857",
+      "verdict": "NEW_REVISION_REQUIRED",
+      "reserve_ruling": "FRESH_REVIEW_REQUIRED",
+      "note": "Oracle also held that no new capacity measurement is required, that the r17d review covers a different FORWARD-CAPACITY.py (40f26415 vs 031ed680) and the old aggregate, and that a named independent review plus a root adoption record must exist before any accepted recipe."
+    }
+  },
+  "authorization": {
+    "user": "我授权你继续推进直到B1 通过; 授权你按照默认决策进行开发，如有疑问请教 Oracle，然后再执行; 执行 Oracle 的指令",
+    "scope": "build the r17i release revision only; PREPARE and execution remain locked",
+    "oracle_instruction": "G0 root order, then G1 fresh reserve review + root adoption, then the r17i build, then independent review, root acceptance, a new dispatch order and one PREPARE"
+  },
+  "gates": {
+    "G0": "this order",
+    "G1": "named independent review of the full1 reserve basis plus a root adoption record, before the r17i recipe is written",
+    "G2": "R4 rebind and current-control flags must be named to existing independent artifacts and re-verified in the r17i review",
+    "G3": "re-hash the on-disk predecessor bytes (6ff76df6, f6f176d9, coordination log) rather than trusting attachments",
+    "G4": "grep PREPARE.py, STATIC-READ-PINS.json, the consumer, INSTANTIATE-CARRIER-COMMAND.json and CARRIER-TEMPLATE.json for r17h-source-refresh-01/lanes/full1, 2fa20a53, 5aa8a601, 23eab867, r17-wi3-rss4gib-01 and r11-wi3-final-01/lanes/full1"
+  },
+  "authorized_actions": [
+    "Create the new sealed revision directory r17i-full1-release-01 with new files only.",
+    "Copy PREPARE.py and STATIC-READ-PINS.json byte-identically; rebind self-lane paths in LITERAL-SPEC.json and INDEPENDENT-ACCEPTANCE-INPUTS.json.",
+    "Replace the two active PENDING status strings in the copied LITERAL-SPEC.json.",
+    "Rebuild ROOT-OWNED-VALIDATION.py, ROOT-OWNER-LAUNCH.json, PACKAGE-MANIFEST.json, CARRIER-TEMPLATE.json and INSTANTIATE-CARRIER-COMMAND.json for the new BASE.",
+    "Create a real PREDECESSOR-ACCEPTANCE.json binding f6f176d9 and 6ff76df6.",
+    "Create the release bindings (ROOT-CANDIDATE-RELEASE, LANE-RELEASE-FIELD-CONTRACT, UPSTREAM-INPUTS) and the accepted reserve recipe only after G1.",
+    "Write build, verify, delta and seal receipts; run a read-only replay of PREPARE.py against the staged revision before any PREPARE dispatch."
+  ],
+  "prohibited_actions": [
+    "Any mutation of r17h-source-refresh-01 or any r11-r17h historical/signed byte.",
+    "Any change to the 750-row source aggregate, the qualification bytes, the payload, the external declaration or the Python closure.",
+    "Any PREPARE invocation, lane run-01, guardian launch, PG start, provider call, carrier or launchd creation.",
+    "Any FULL2 preparation, allocation or launch.",
+    "Any Git add/commit/push/reset/checkout/stash or branch switch."
+  ],
+  "flags": {
+    "r17i_build_authorized": true,
+    "r17h_mutation_authorized": false,
+    "prepare_authorized": false,
+    "full1_execution_authorized": false,
+    "full2_authorized": false,
+    "production_authorized": false,
+    "git_write_authorized": false,
+    "b1_acceptance": false,
+    "m1_complete": false
+  },
+  "next_gate": "G1 independent reserve-basis review and root adoption record"
+}

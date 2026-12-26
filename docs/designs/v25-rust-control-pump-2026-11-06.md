@@ -466,3 +466,35 @@ M3 若现有 AGENTS/UI real-entry 文义需要适配 Rust adapter 进程，必�
 §2 的 HEAD/工作区与“待核实”文字描述2026-11-06设计时点。现已固定 B-M4=`c1456908e3617a2e5382fbcb1bd681800269a9c3`，在 `v25/m0-baseline` 独立工作树实施；不等待远程推送，不修改 `v24/**`。调用面、三套canonical、journal/history/pricing、九reader权限与clock采样、六语言工具链、真实SIGKILL、依赖闭包与容量的实际结论统一见 [M0 baseline review](../reviews/v25-rust-control-pump-baseline-2026-11-07.md)，对应精确合同见 [M0实施计划](../plans/v25-m0-baseline-2026-11-07.md)。设计历史不得充当验收结果。
 
 M0 的 `rust_probe_lock.txt` 是125包候选能力验证配方，**不替代M1a正式Cargo.lock**。`v25/rust/` 仍不在M0范围。实际源字节与真实PG `jsonb::text` 的负零差异登记 `DEV-M0-5`，在M1实现前具名处理，不扩大六个运行时delta闭集。Rust仍为战略目标，M2完整go/no-go与M3全量接管保持；不接入DuckDB或PostgreSQL执行后端。
+
+## 8. PG numeric 身份日期化修订（2026-11-09）
+
+**M1-ADJ-PGNUM-20261109 / DEV-M1-1 扩展**：[完整规范裁决](../reviews/v25-m1-pgnum-adjudication-2026-11-09.md)及[M1计划§9](../plans/v25-m1-rust-contract-kernel-2026-11-08.md)。本节补足§3.4三codec的来源合同；历史正文保留，冲突以本修订为准。Oracle两lane中L2完成、L1断流失败，未称双lane一致；P0仍BLOCKED。
+
+PG descriptor身份按实际JSON token的精确十进制值、指数展开与display scale生成，不先经过binary64，不Decimal normalize。Python内存输入先得到已验证Python bytes再解释为PG来源；raw PG返回的token另存不可变snapshot，再独立生成旧reader语义视图。Python journal/request/provider保持原精确整数/binary64行为，compact J仍strict；PG精确数不得跨域改变业务bytes。
+
+现有tokio-postgres结果列FromSql边界保存同次JSONB wire及嵌套descriptor bytes，wire版本、来源绑定、完整域及与独立PG text相等须能力实测；不增加SQL/RPC/第三产品连接或未批准依赖。snapshot不授予IO资格，事务/IDLE/取消停止规则不变。
+
+registry仅准入原构造及原真实pin匹配接受、五字段身份一致，且独立批准输入的旧helper bytes=新PG bytes=实际raw pin bytes、原声明及各SHA=pin摘要的项；比较全bytes，保留旧拒绝reason/阶段。`1e-5`即使新codec摘要正确仍拒绝。相容旧项保持原摘要；有效reader-derived输入须有独立批准来源，不得把原输入改为当前pin。缺证/不相容按项阻断，必需旧有效项被拒仍阻塞整体。无双摘要、JSONB数值相等、自我批准或全局禁float。
+
+这不是第七runtime豁免：旧拒绝/接受集合、拒绝reason、journal/request/providerbytes改变均停步，不适用六delta免责。v24、M0 manifests/v5/normalizer/六规则及历史结果保全，新目标另版v6。M1不实施重新批准/身份迁移，不改旧slot/pin/journal；后续须显式审批新manifest/version/install身份。
+
+完整裁决§8明确P0先用既有批准依赖的隔离临时raw-driver探针及Python/reference validator，独立冻结source/lock/build；不依赖或提前创建正式产品workspace。P0冻结PG边界/Unicode/深度/错误、最低24格（16接受/8拒绝）、seed0/1/25各4096finite patterns双形状、30 payload完整业务适用性＋index完整性绑定（共31物理文件）和负控；计数执行依[M1-ADJ-V5-COUNT-20261109](../reviews/v25-m1-v5-count-adjudication-2026-11-09.md)；A2/A4/B3随后重放同一完整corpus做Rust产品差分。§7.1绑定原14命令，不减验收范围。批准A只能来自匹配pin前独立批准的不可变快照revision/bytes/digest，禁止P→A路径；调查的I未读回DB、reason仅源码推断，后续须实证。其余P0与完整M1 gate仍不可省略。本轮只完成调查与规范选择，不以文档代替技术验收，不修改旧P0 FAIL。
+
+同日用户授权继续按Oracle裁决推进，[M1-ADJ-ANCHOR-RECOVERY-20261109](../reviews/v25-m1-anchor-recovery-adjudication-2026-11-09.md)定义当前保全：先精确SHA恢复缺失历史receipt，不可恢复才逐槽独立完整M4新验证；显式M1 profile和入口替换M1-PRESERVATION中的historical责任，原M0入口/阶段断言保持。当前保全是整体P0/A1必要条件，不禁止无依赖的临时P0工作。PGNUM三项来源/阶段澄清见续裁§4；核心批准谓词及三codec保持。本批不启动正式M1，不把锚点恢复等同P0放行。
+
+## 9. B1 RSS 3GiB 预算修约（2026-11-14）
+
+**M1-ADJ-B1-RSS-3GIB-20261114 / DEV-M1-B1-RSS-3GIB**：[完整修约与历史 supersession 索引](../reviews/v25-m1-b1-rss-3gib-amendment-2026-11-14.md)。用户 2026-11-14 授权把当前 B1 内存上限提高到 3 GiB，并要求先完成全项目文档一致修订，再由 Oracle 制定收尾计划并执行。本节只改规范预算边界；不改实现、不运行生产/finite/测试、不 Git 写、不调用 Oracle。
+
+当前 B1 的 `owned`（包括 live foreground parent）与 `inner group` 两项 sampled RSS 上限统一为 **3221225472 B（3 GiB = 3 × 1024³）**，判定仍为 `<=`。owned/inner 域、0.5 s 采样目标、连续 Guardian 覆盖、worker 仅为 owned 子集、native maxrss 单列及 `memory_limit_kind=sampled RSS threshold, not hard allocation limit` 均不变。其他预算全部不变：command 240 s、output 33554432 B、start 13958643712 B、run free 8589934592 B、scratch 6442450944 B/abort 5905580032 B、Guardian 14400 s/owner 14430 s、offline 125 packages/7997 files/jobs1、唯一 PG owner。A4、v24、v15、M0 等其他版本/阶段的 `2147483648` 预算不适用本修约，保持原值。
+
+历史 2 GiB 原证、失败、冻结计划、旧 reconciliation 与私有包不替换数字、不改 pins。原 `owned2407383040 B > 2147483648 B`、`worker2366685184 B` 等记录仍按其当时合同解释；原 failure `REJECTED_INCOMPLETE_ORIGINAL_PREFIX`、P STOP、Q NOT_TRIGGERED、FULL1/FULL2 LOCKED、B1 UNVERIFIED 均不因本修约改判。3 GiB 只前向适用于下一份 Oracle 具名计划界定的新批次；**不自动产生新 P 机会、不无限重试、不删除或放宽旧 Q 条件、不授予 FULL/release**。实现同步来源见修约 §4，当前 `NOT_IMPLEMENTED`。
+
+## 10. E11 worker lifetime RSS 4GiB 修约（2026-11-18）
+
+**M1-ADJ-E11-LIFETIME-RSS-4GIB-20261118 / DEV-M1-E11-LIFETIME-RSS-4GIB**：用户明确批准 E11 2→4 GiB 资源修约并继续 B1 收尾。[修约与 qualification 清单](../reviews/v25-m1-b1-e11-lifetime-rss-4gib-proposal-2026-11-18.md)记录具体两行差异与原证。
+
+E11 SQL evidence RSS 指执行该调用的整个 worker 进程生命周期 `ru_maxrss`，在批准的 macOS CPython 运行时以字节计；上限为 **4294967296 B（4 GiB）**，仅值大于上限时拒绝。这仅前向 supersede §9 及 2026-11-14 修约中 A4 SQL evidence `2147483648` 声明与对应执行常量的“不变”约束。原周期及写后检查、180 s wall、512 MiB file、递归/native/origin/双扫描/O_EXCL/poisoning/restoration 和 validator 窗口不变；无环境开关、调用方覆盖或业务语义豁免。
+
+B1 owned/inner sampled-current RSS 仍按独立的[2026-11-16 4 GiB 修约](../reviews/v25-m1-b1-rss-4gib-amendment-2026-11-16.md)执行；两个度量不能互代。新候选需新 source/受影响 pins、具名 frozen delta、qualification 和独立 review。旧失败/封存/输入不追溯改判，已消耗 run 不重用；本修约不授予 A4/B1/M1 验收，B1 UNVERIFIED、M1 INCOMPLETE。

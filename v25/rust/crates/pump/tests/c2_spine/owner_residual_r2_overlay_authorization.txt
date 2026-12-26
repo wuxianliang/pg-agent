@@ -1,0 +1,8 @@
+W23 Q5 append-only overlay authorization
+
+This text is authorization, not evidence. It authorizes only the exact seven row reassignments named in owner_residual_r2_overlay.json from effective R1 to effective R2. It does not close any row, does not supply behavioral evidence, and does not alter owner_residual_scope.json, owner_residual_signoff.txt, their bytes, or their sha256 pins.
+
+Premise failure addressed: the seven rows are wire/data-constructible, so the earlier effective-R1 no-public-ingress premise is not a valid final classification basis. W20 report sha256 1bcd833071e48223d0b8c53c3248928347a7d3028b0acf40a52d2ea091f92646 is cited as a reference, not as authority.
+
+Frozen scope sha256: f5cce67379ce5e38fd0b1e798560dbf3162208935dba6db3e8da6239590202a8
+Frozen owner residual signoff sha256: 70ce13e1525bbc369eea1a1acf638a9122dca2d23c51737096fedfdc7f02093d

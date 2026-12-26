@@ -1,0 +1,567 @@
+{
+ "accepted": true,
+ "accepted_at": "2026-11-17T15:54:18+0800",
+ "accepted_by": "root-coordinator",
+ "b1_acceptance": false,
+ "branch": "v25/m1-b1-closeout-2026-11-15",
+ "capacity": {
+  "delta_R": 0,
+  "pins": {
+   "lanes/full1/RESERVE-ADMISSION.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/RESERVE-ADMISSION.json",
+    "sha256": "5aa8a601650d8231491ef1fc2aafc8da73353e8d74cde06fcb163f937de8bc21",
+    "size": 4281
+   },
+   "lanes/full2/RESERVE-ADMISSION.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/RESERVE-ADMISSION.json",
+    "sha256": "90f4e9644fc6534b9782288049c81ab7f8bbb096d1f5d0b4d0785f9fd841254b",
+    "size": 4281
+   },
+   "lanes/prefix/RESERVE-ADMISSION.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/RESERVE-ADMISSION.json",
+    "sha256": "0d5a7fb124b9b668dc6f8ce72f1e9f12eefe1039dc153da1cbcc53a357f436b6",
+    "size": 2056
+   },
+   "qualification/RESERVE-DELTA-CHECK.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/RESERVE-DELTA-CHECK.json",
+    "sha256": "22cf535de320b70d44a1a4a0d630368c81ec31c610a8455c4834aeb6841ff25e",
+    "size": 9520
+   }
+  },
+  "reserves": {
+   "full1": {
+    "R_unmaterialized": 2478190592,
+    "stage": "prelaunch_pending_independent_and_root"
+   },
+   "full2": {
+    "R_unmaterialized": 2479206400,
+    "stage": "prelaunch_pending_independent_and_root"
+   },
+   "prefix": {
+    "R_unmaterialized": 183300096,
+    "stage": "prelaunch"
+   }
+  },
+  "static_only": true,
+  "writer_call_count": 23
+ },
+ "contract_rebind": {
+  "decision": "none: this acceptance performs no release-contract rebind and does not convert r17h into a forward contract; a new sealed revision must carry its own rebind and acceptance",
+  "inherited_contract": "source_aggregate inside lanes/prefix/LITERAL-SPEC.json (already pinned under prefix_lane)",
+  "pins": {},
+  "requires_new_sealed_revision": true
+ },
+ "controls": {
+  "pins": {
+   "REPAIR-R17H-RESERVE-STAGE.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/REPAIR-R17H-RESERVE-STAGE.json",
+    "sha256": "8b8ed80e0d210fc01bf86769e492ac97465bb0f11b0c477a1a83554b5d4cce92",
+    "size": 9244
+   },
+   "ROOT-PREFIX-R17H-RELEASE-ADMISSION-02.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/ROOT-PREFIX-R17H-RELEASE-ADMISSION-02.json",
+    "sha256": "ae418e90029fd9fc00710135efb7dd1f10f5f08abb7d3a9522c940e8143ebe29",
+    "size": 6636
+   },
+   "SIGN-R17H-RESULT.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/SIGN-R17H-RESULT.json",
+    "sha256": "d2e9cbc6ad8209ae355ccf7b9f077c011a178b111f42104ecffcf6f0b960e211",
+    "size": 3706
+   },
+   "VERIFY-SIGNED-R17H-RECEIPT.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/VERIFY-SIGNED-R17H-RECEIPT.json",
+    "sha256": "b824d820db9469bf3eb2e6d39d6894752232d3cf0136c481a8cf9271462d0162",
+    "size": 3419
+   },
+   "lanes/prefix/PREPARE.py": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/PREPARE.py",
+    "sha256": "50ab405ec06989c1836a2599f440fdc78d36402086f9669df59cf3a3eaf2fce4",
+    "size": 13609
+   }
+  },
+  "post_review_transitions_recorded": true
+ },
+ "coordination_log": {
+  "live": {
+   "mode": 420,
+   "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/docs/reviews/v25-m1-b1-r17h-coordination-2026-11-17.md",
+   "sha256": "6501790b91a5cb4b059d9979ff4e16187dd1c097a47c7c05671da9c74dca96ba",
+   "size": 5467
+  },
+  "pinned": {
+   "sha256": "eb18a76ae6e3671f05bfcb4441ebb166a0c936583ffa4717aa18dcc9163a7a68",
+   "size": 1596
+  },
+  "requires_signed_rebinding_before_rerun": true,
+  "stale": true,
+  "validated_by": [
+   "lanes/prefix/PREPARE.py:67",
+   "lanes/prefix/ROOT-OWNED-VALIDATION.py:33-34"
+  ]
+ },
+ "evidence_index": {
+  "must_not_rewrite": true,
+  "pin": {
+   "mode": 384,
+   "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/EVIDENCE-INDEX.json",
+   "sha256": "b2aab4de0562ae75d26a40aa0c2d97efb88f9c738df1ebb53fbbe80d46df74f8",
+   "size": 18262
+  },
+  "pins_review_stage": true,
+  "rows": 52,
+  "self_hash_matches_verify": true
+ },
+ "format": "c01.r17h.root-static-acceptance.v1",
+ "full_lanes": {
+  "byte_identical_to_review": true,
+  "full1": {
+   "R_unmaterialized": 2478190592,
+   "files": 7,
+   "manifest_sha256": "299ba02f966d5745217fc75af73ce145094abf64eca93195b6b210623649c2e8",
+   "release_flags": {
+    "production_authorized": false,
+    "root_final_candidate_release": false,
+    "root_run_release": false,
+    "source_finalization_authorized": false
+   },
+   "reserve_admission_stage": "prelaunch_pending_independent_and_root"
+  },
+  "full2": {
+   "R_unmaterialized": 2479206400,
+   "files": 7,
+   "manifest_sha256": "a1d7bfcdc94e25ef5ffc380dde2caa3c42801ac9c4bfaf0d796fa07761c59db6",
+   "reserve_admission_stage": "prelaunch_pending_independent_and_root"
+  },
+  "pins": {
+   "full1/LANE-RELEASE-FIELD-CONTRACT.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/LANE-RELEASE-FIELD-CONTRACT.json",
+    "sha256": "c84ca7406f0caab362750bfff9c2cfbbb070e339f20d2f58f1eb8fd511b28daa",
+    "size": 4094
+   },
+   "full1/LITERAL-SPEC.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/LITERAL-SPEC.json",
+    "sha256": "2fa20a53c315f570b104fb0d303fa42f3856fac961bafaed0fa80cfdede072c1",
+    "size": 125431
+   },
+   "full1/PACKAGE-MANIFEST.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/PACKAGE-MANIFEST.json",
+    "sha256": "299ba02f966d5745217fc75af73ce145094abf64eca93195b6b210623649c2e8",
+    "size": 6833
+   },
+   "full1/RESERVE-ADMISSION.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/RESERVE-ADMISSION.json",
+    "sha256": "5aa8a601650d8231491ef1fc2aafc8da73353e8d74cde06fcb163f937de8bc21",
+    "size": 4281
+   },
+   "full1/ROOT-CANDIDATE-RELEASE.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/ROOT-CANDIDATE-RELEASE.json",
+    "sha256": "8b93e6a635602296bc4454eefafba02684381abadd6e9587900aa1d281186d4b",
+    "size": 1995
+   },
+   "full1/ROOT-OWNED-VALIDATION.py": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/ROOT-OWNED-VALIDATION.py",
+    "sha256": "b2a5e9cffaefee8a3a1306c0d63cd2f49f9a26ef5c34b2c93d39d329923af1a9",
+    "size": 21281
+   },
+   "full1/ROOT-OWNER-LAUNCH.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/ROOT-OWNER-LAUNCH.json",
+    "sha256": "bfe6581c45389f35061fcdfd40e78bb0df121abb0f21dd03a4cee47b0dda2abd",
+    "size": 1200
+   },
+   "full1/UPSTREAM-INPUTS.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/UPSTREAM-INPUTS.json",
+    "sha256": "ce02ea659d862a406312f297bfc2f81b0b811910dcac15a2e6e7bfed40d546cc",
+    "size": 3573
+   },
+   "full2/LANE-RELEASE-FIELD-CONTRACT.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/LANE-RELEASE-FIELD-CONTRACT.json",
+    "sha256": "94d15fe6d9d4f0b311a7fc283f75ba455a4140304abba82d31d6b1d90b46b4f6",
+    "size": 4091
+   },
+   "full2/LITERAL-SPEC.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/LITERAL-SPEC.json",
+    "sha256": "7415320f4e2acb4df1f73672372d7061f03ff2f0398ea44e4d6712490aaf2cc5",
+    "size": 125431
+   },
+   "full2/PACKAGE-MANIFEST.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/PACKAGE-MANIFEST.json",
+    "sha256": "a1d7bfcdc94e25ef5ffc380dde2caa3c42801ac9c4bfaf0d796fa07761c59db6",
+    "size": 6833
+   },
+   "full2/RESERVE-ADMISSION.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/RESERVE-ADMISSION.json",
+    "sha256": "90f4e9644fc6534b9782288049c81ab7f8bbb096d1f5d0b4d0785f9fd841254b",
+    "size": 4281
+   },
+   "full2/ROOT-CANDIDATE-RELEASE.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/ROOT-CANDIDATE-RELEASE.json",
+    "sha256": "658f192a86651a328b3b7cd959376ccc5d9f465e1669d31c7b503e07f45bef28",
+    "size": 1995
+   },
+   "full2/ROOT-OWNED-VALIDATION.py": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/ROOT-OWNED-VALIDATION.py",
+    "sha256": "8fab3950a441bf29432456f3fb3ace716c4cdc945a45504f4db5c5885741d46b",
+    "size": 21281
+   },
+   "full2/ROOT-OWNER-LAUNCH.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/ROOT-OWNER-LAUNCH.json",
+    "sha256": "507c4e8743f44184d857321b3bb969538d1d0ef9eb7c1eaa5b2bb05ab3899f7f",
+    "size": 1200
+   },
+   "full2/UPSTREAM-INPUTS.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/UPSTREAM-INPUTS.json",
+    "sha256": "91626e25a9e6d960af42e9e45eac69524b9c988c1965cbe300859f069ab563b0",
+    "size": 3573
+   }
+  }
+ },
+ "head": "324ca7396b7f72ce5de8555766162bed618a630f",
+ "independent_review": {
+  "a1_is_independent_basis": true,
+  "addendum": {
+   "blocking": [],
+   "mode": 384,
+   "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/docs/reviews/v25-m1-b1-r17h-source-refresh-independent-review-addendum-01-2026-11-17.md",
+   "receipt": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/SOURCE-REFRESH-R17H-INDEPENDENT-REVIEW-ADDENDUM-01.json",
+    "sha256": "d7e7c4ef7d31e90a5aeeccd9f9469de0f87a6a8067e1abd0c636c50efe151532",
+    "size": 13643
+   },
+   "root_acceptance": false,
+   "sha256": "48cc2505b2009a66b0d37e005d5ea617afbffc836ae7487c4d58c96552b57093",
+   "size": 12444,
+   "verdict": "PASS"
+  },
+  "relationship": "A1 is the independent basis for the static substrate; this root acceptance is a separate coordinator act and re-adjudicates nothing",
+  "review": {
+   "blocking": [],
+   "mode": 384,
+   "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/docs/reviews/v25-m1-b1-r17h-source-refresh-independent-review-2026-11-17.md",
+   "scope": "UNSIGNED static candidate at 09:09 local (01:09Z)",
+   "sha256": "e63169cb3b928bf60ed117998e5cbaf3fdabd7e87ee866d6adfe9df3ef4fed53",
+   "size": 19618,
+   "verdict": "ACCEPTED"
+  },
+  "root_decision_separate": true
+ },
+ "known_boundaries": [
+  "EVIDENCE-INDEX.json is 18,262 / b2aab4de0562ae75d26a40aa0c2d97efb88f9c738df1ebb53fbbe80d46df74f8 and still pins the pre-repair (review-time) stage; it was not rewritten and must not be rewritten",
+  "the coordination-log pin is stale: UPSTREAM-INPUTS.json pins 1,596 / eb18a76ae6e3671f05bfcb4441ebb166a0c936583ffa4717aa18dcc9163a7a68, the live file is 5,467 / 6501790b91a5cb4b059d9979ff4e16187dd1c097a47c7c05671da9c74dca96ba after the post-run append; PREPARE and ROOT-OWNED-VALIDATION validate this pin, so any re-run needs a signed re-binding first",
+  "full1 UPSTREAM-INPUTS.json, ROOT-CANDIDATE-RELEASE.json and LANE-RELEASE-FIELD-CONTRACT.json keep root_final_candidate_release=false, root_run_release=false and production_authorized=false; this acceptance flips none of them",
+  "full1 RESERVE-ADMISSION.stage=prelaunch_pending_independent_and_root (full2 likewise)",
+  "prefix opportunity consumed: PREFIX-R17H-RESULT records PREFIX_FAILED, exit 2, 4,353.846 s, timed_out=false, retry_authorized=false, single attempt; retry is forbidden",
+  "B1 remains UNVERIFIED and M1 INCOMPLETE",
+  "A1 found the checklist named three changed prefix files while eight changed; all eight reconstruct byte-exactly, so the undercount is informational"
+ ],
+ "lane_acceptance": false,
+ "locks": [
+  "FULL1 PREPARE remains blocked; this acceptance does not unblock it",
+  "FULL1/FULL2 execution is locked by this act; no release is issued",
+  "the r17h prefix run is not accepted and carries no retry",
+  "the signed prefix lane and its mirror are not accepted by this act",
+  "no production use of any r17h byte is authorized"
+ ],
+ "m1_complete": false,
+ "mirror": {
+  "adds_references": false,
+  "all_equal": true,
+  "directory": "signed/prefix",
+  "entries": 8,
+  "pins": {
+   "signed/prefix/LANE-RELEASE-FIELD-CONTRACT.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/signed/prefix/LANE-RELEASE-FIELD-CONTRACT.json",
+    "sha256": "b86d89cf1b243ec82b2ea920772fb5be443982e944c54481d0c319f6770f8935",
+    "size": 2134
+   },
+   "signed/prefix/LITERAL-SPEC.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/signed/prefix/LITERAL-SPEC.json",
+    "sha256": "a25be9766158f35b4184fa406eda0857c58eed9bfb2ed0832d7842f3df7189aa",
+    "size": 125910
+   },
+   "signed/prefix/PACKAGE-MANIFEST.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/signed/prefix/PACKAGE-MANIFEST.json",
+    "sha256": "21dc529ef6ba583612189a33602583c3862305bb464f779978fc197f970a1e18",
+    "size": 6854
+   },
+   "signed/prefix/RESERVE-ADMISSION.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/signed/prefix/RESERVE-ADMISSION.json",
+    "sha256": "0d5a7fb124b9b668dc6f8ce72f1e9f12eefe1039dc153da1cbcc53a357f436b6",
+    "size": 2056
+   },
+   "signed/prefix/ROOT-CANDIDATE-RELEASE.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/signed/prefix/ROOT-CANDIDATE-RELEASE.json",
+    "sha256": "bd2ba34f5af9cda1937ee2b4b01871fdc337ea7f145d5fdd230815ff086862a2",
+    "size": 1992
+   },
+   "signed/prefix/ROOT-OWNED-VALIDATION.py": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/signed/prefix/ROOT-OWNED-VALIDATION.py",
+    "sha256": "f59f558ae0dd1c48d3c2b13c492dc47f92da5bfc9d62871b2b502795c86879c4",
+    "size": 15841
+   },
+   "signed/prefix/ROOT-OWNER-LAUNCH.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/signed/prefix/ROOT-OWNER-LAUNCH.json",
+    "sha256": "df898d1a36acbe8c9170dbc3a7ee5e16450183a9532d96019b8547cb94e52a32",
+    "size": 1202
+   },
+   "signed/prefix/UPSTREAM-INPUTS.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/signed/prefix/UPSTREAM-INPUTS.json",
+    "sha256": "2167ff4f06ad74409385d45619de2f2e1c14fb4f5cc37a583631e62aeaf51dc2",
+    "size": 3572
+   }
+  },
+  "receipt": {
+   "mode": 384,
+   "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/MIRROR-R17H-SIGNED.json",
+   "sha256": "c79b76342a79530f500ddef2b84a69cf51a77754d96ebb977f94ecbc3c4437a7",
+   "size": 6279
+  }
+ },
+ "non_authorizations": [
+  "no production authorization",
+  "no lane, prefix or signed-lane acceptance",
+  "no B1 acceptance and no M1 completion",
+  "no FULL1/FULL2 PREPARE or execution; the full1 fixed release flags stay false",
+  "no prefix retry or replacement; the single attempt is consumed",
+  "no creation or acceptance of an r17i or other sealed forward revision",
+  "no PG, provider, carrier or launchd action",
+  "no Git write, branch switch or HEAD movement",
+  "no rewrite of EVIDENCE-INDEX.json or any signed/static evidence"
+ ],
+ "package": {
+  "full1_manifest_sha256": "299ba02f966d5745217fc75af73ce145094abf64eca93195b6b210623649c2e8",
+  "full2_manifest_sha256": "a1d7bfcdc94e25ef5ffc380dde2caa3c42801ac9c4bfaf0d796fa07761c59db6",
+  "pins": {
+   "MIRROR-R17H-SIGNED.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/MIRROR-R17H-SIGNED.json",
+    "sha256": "c79b76342a79530f500ddef2b84a69cf51a77754d96ebb977f94ecbc3c4437a7",
+    "size": 6279
+   },
+   "lanes/full1/PACKAGE-MANIFEST.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/PACKAGE-MANIFEST.json",
+    "sha256": "299ba02f966d5745217fc75af73ce145094abf64eca93195b6b210623649c2e8",
+    "size": 6833
+   },
+   "lanes/full2/PACKAGE-MANIFEST.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full2/PACKAGE-MANIFEST.json",
+    "sha256": "a1d7bfcdc94e25ef5ffc380dde2caa3c42801ac9c4bfaf0d796fa07761c59db6",
+    "size": 6833
+   },
+   "lanes/prefix/PACKAGE-MANIFEST.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/PACKAGE-MANIFEST.json",
+    "sha256": "21dc529ef6ba583612189a33602583c3862305bb464f779978fc197f970a1e18",
+    "size": 6854
+   }
+  },
+  "prefix_manifest_sha256": "21dc529ef6ba583612189a33602583c3862305bb464f779978fc197f970a1e18"
+ },
+ "pin_count": 57,
+ "prefix_lane": {
+  "changed_files": 8,
+  "named_in_checklist": 3,
+  "pins": {
+   "lanes/prefix/LANE-RELEASE-FIELD-CONTRACT.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/LANE-RELEASE-FIELD-CONTRACT.json",
+    "sha256": "b86d89cf1b243ec82b2ea920772fb5be443982e944c54481d0c319f6770f8935",
+    "size": 2134
+   },
+   "lanes/prefix/LITERAL-SPEC.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/LITERAL-SPEC.json",
+    "sha256": "a25be9766158f35b4184fa406eda0857c58eed9bfb2ed0832d7842f3df7189aa",
+    "size": 125910
+   },
+   "lanes/prefix/PACKAGE-MANIFEST.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/PACKAGE-MANIFEST.json",
+    "sha256": "21dc529ef6ba583612189a33602583c3862305bb464f779978fc197f970a1e18",
+    "size": 6854
+   },
+   "lanes/prefix/RESERVE-ADMISSION.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/RESERVE-ADMISSION.json",
+    "sha256": "0d5a7fb124b9b668dc6f8ce72f1e9f12eefe1039dc153da1cbcc53a357f436b6",
+    "size": 2056
+   },
+   "lanes/prefix/ROOT-CANDIDATE-RELEASE.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/ROOT-CANDIDATE-RELEASE.json",
+    "sha256": "bd2ba34f5af9cda1937ee2b4b01871fdc337ea7f145d5fdd230815ff086862a2",
+    "size": 1992
+   },
+   "lanes/prefix/ROOT-OWNED-VALIDATION.py": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/ROOT-OWNED-VALIDATION.py",
+    "sha256": "f59f558ae0dd1c48d3c2b13c492dc47f92da5bfc9d62871b2b502795c86879c4",
+    "size": 15841
+   },
+   "lanes/prefix/ROOT-OWNER-LAUNCH.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/ROOT-OWNER-LAUNCH.json",
+    "sha256": "df898d1a36acbe8c9170dbc3a7ee5e16450183a9532d96019b8547cb94e52a32",
+    "size": 1202
+   },
+   "lanes/prefix/UPSTREAM-INPUTS.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/prefix/UPSTREAM-INPUTS.json",
+    "sha256": "2167ff4f06ad74409385d45619de2f2e1c14fb4f5cc37a583631e62aeaf51dc2",
+    "size": 3572
+   }
+  },
+  "stage": "prelaunch"
+ },
+ "prefix_run": {
+  "accepted_here": false,
+  "attempt_consumed": true,
+  "elapsed_s": 4353.846,
+  "exit_code": 2,
+  "pins": {
+   "PREFIX-R17H-RESULT.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/PREFIX-R17H-RESULT.json",
+    "sha256": "bb6f655ee24fabdfa75e007bf4b414045cf3325e5dd1f1cc963f830e1c06d195",
+    "size": 98832
+   }
+  },
+  "retry_authorized": false,
+  "status": "PREFIX_FAILED",
+  "timed_out": false
+ },
+ "production_authorized": false,
+ "qualification": {
+  "capture_closure_rows": 112,
+  "pins": {
+   "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17-wi3-rss4gib-01/qualification/EXTERNAL-R17-DECLARATION.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17-wi3-rss4gib-01/qualification/EXTERNAL-R17-DECLARATION.json",
+    "sha256": "19098b9b9530972483ff03bf5a2d19454c9416ca983b6147a6957a298209b347",
+    "size": 4670303
+   },
+   "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17d-release-01/qualification/FINAL-SOURCE-QUALIFICATION-HANDOFF-R17.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17d-release-01/qualification/FINAL-SOURCE-QUALIFICATION-HANDOFF-R17.json",
+    "sha256": "73391da86a9a01048b608b1a9fb23f69fe49e212028c3302439e9e2862f04244",
+    "size": 7181
+   },
+   "qualification/FORMAL-B1INPUTS-CAPTURE-R17H.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/FORMAL-B1INPUTS-CAPTURE-R17H.json",
+    "sha256": "d103fdd709bf205355778b938ef17710fb83f5667a77be5813de62c30d5d69c9",
+    "size": 193716
+   },
+   "qualification/FORMAL-EXTERNAL-IDENTITY-R17H.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/FORMAL-EXTERNAL-IDENTITY-R17H.json",
+    "sha256": "370584008cc28cb4e173ff0716d4f5879e0d744a0f85269642ff511fe37a3d74",
+    "size": 1093609
+   },
+   "qualification/PYTHON-CLOSURE-R17.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/PYTHON-CLOSURE-R17.json",
+    "sha256": "6b6ffa824d29d405893db612c33dd883e87ea7986e3ff6f57756992005ab5a03",
+    "size": 21916
+   },
+   "qualification/QUALIFICATION-REBIND-R17H.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/QUALIFICATION-REBIND-R17H.json",
+    "sha256": "5e9f08e6dc048fdb6b95fd897e0e7e581d3cbd14c08485496a86fa4d8ac85e22",
+    "size": 3574
+   },
+   "qualification/QUALIFICATION-RESULT-R17H.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/QUALIFICATION-RESULT-R17H.json",
+    "sha256": "7bf167b6bddfd0c52dcef13edb90fd2f982232929137e06938c621e525219cc1",
+    "size": 3206
+   }
+  },
+  "pins_matched": 11,
+  "qualification_mtime_utc": "2026-11-17T00:47Z"
+ },
+ "r4": {
+  "check_count": 1,
+  "original_check_id": "original_prior_A4_exact_function_bytes",
+  "pins": {
+   "qualification/R4-INPUTS-R17H.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/R4-INPUTS-R17H.json",
+    "sha256": "168b9b4415fd63bb24fa6eb33c9e5db43db2a8dbfc211c3979dc2eb2cb562698",
+    "size": 3080
+   },
+   "qualification/R4-REBIND-RECEIPT.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/R4-REBIND-RECEIPT.json",
+    "sha256": "14f948be391be5392dc06bef088703657e214d257fe0013e0e7474b826498bea",
+    "size": 1746
+   },
+   "qualification/r4-rebind.py": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/r4-rebind.py",
+    "sha256": "c7e9368e162d63028062d070c511813ae5cf8f7f0f668402b820ed13b3ffd388",
+    "size": 6359
+   }
+  },
+  "status": "EXACT_NAMED_FUNCTION_REBIND_ONLY_NOT_R4_SUITE_OR_B1_ACCEPTANCE"
+ },
+ "revision": "r17h-source-refresh-01",
+ "scope": "r17h static substrate: source/qualification/R4/control bytes, both FULL-lane release sets, the repaired prefix release shell, and the signed/prefix mirror; static only; no lane, prefix-run, FULL1/FULL2, B1 or production acceptance",
+ "source": {
+  "aggregate": "1a68e6a05d6353754f694a33553959f1d76e0e81259dc5751c982848a4a390f9",
+  "bytes": 246734532,
+  "closure_count": 46,
+  "mismatches": 0,
+  "pins": {
+   "qualification/CANDIDATE-SOURCE.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/qualification/CANDIDATE-SOURCE.json",
+    "sha256": "8c963492162665247c0328e6999a6b4d1b245b10097e8c71153450d8932763e9",
+    "size": 95888
+   },
+   "v25/vectors/v6/canonical/pg_numeric.json": {
+    "mode": 384,
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/vectors/v6/canonical/pg_numeric.json",
+    "sha256": "2eeb35b9eb76c96037b560f8265f3664f0a19823aba111afae63aacc25263ee3",
+    "size": 111715893
+   }
+  },
+  "rows": 750
+ },
+ "unlocks": "nothing operational at r17h; only the static substrate may be cited as root-accepted, and any future r17i or new sealed forward revision must carry its own independent review and a separate root acceptance"
+}

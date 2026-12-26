@@ -1,0 +1,1609 @@
+{
+  "environment_device_transition": {
+    "path": "prompt-exports/v25-m1-b1-executor-integration-20261111-01/ENVIRONMENT-DEVICE-TRANSITION-01.json",
+    "size": 3554404,
+    "sha256": "289dba11de4193972aeb694a7b10914d2c281859d8066a137ff230f1e7b13dfd"
+  },
+  "archive_packages": [
+    {
+      "archive": {
+        "path": "prompt-exports-archives/v25-m1-b1-prep-20261110-01.g0001.tar.zst",
+        "sha256": "b50800d74794c3d6954b9f41a28c095e5217a4529bd099e88697165ae61d60e2",
+        "size": 413948
+      },
+      "manifest": {
+        "path": "prompt-exports-archives/v25-m1-b1-prep-20261110-01.g0001.manifest.jsonl",
+        "sha256": "ff1c6e896230b1385d61c511524f944bd68cd9983f0053b7cfece800e3f3203f",
+        "size": 7156
+      },
+      "name": "v25-m1-b1-prep-20261110-01",
+      "receipt": {
+        "path": "prompt-exports-archives/v25-m1-b1-prep-20261110-01.g0001.receipt.json",
+        "sha256": "810167d5a02e2f4c973d31236dfb381063536a4d7bb0e60ab5c3375ae136ee29",
+        "size": 876
+      },
+      "restore_record_historical": {
+        "path": "prompt-exports-archives/v25-m1-b1-prep-20261110-01.restore-1794382094073822000.json",
+        "sha256": "61f5bdaf10e4fde7cda523f85498af021ad44eda41b23ba8b11bcad09a6eba43",
+        "size": 3673
+      }
+    },
+    {
+      "archive": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-01.g0001.tar.zst",
+        "sha256": "d1856f0b1f514166051f2808ab7b3b78870101120013939b6803c8558f5a47a3",
+        "size": 264137
+      },
+      "manifest": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-01.g0001.manifest.jsonl",
+        "sha256": "941edd103b2b645f3c9dffbfa18bfed5d47aa2074c96e36c906e524987f78614",
+        "size": 48902
+      },
+      "name": "v25-m1-b1-source-draft-20261110-01",
+      "receipt": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-01.g0001.receipt.json",
+        "sha256": "d015bf232d8a7429a6f873060c30d27283991db401af0d4381cdfdceb2c270da",
+        "size": 904
+      },
+      "restore_record_historical": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-01.restore-1794382094205412000.json",
+        "sha256": "9ad42c39863271f012feb60f768466a84176fd0c9174295ba547c3f472d968f9",
+        "size": 27410
+      }
+    },
+    {
+      "archive": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-02.g0001.tar.zst",
+        "sha256": "7d67dea1a0cda914170f98e78a96e194fd8e6dece04d35bd41b9c2084645337a",
+        "size": 330363
+      },
+      "manifest": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-02.g0001.manifest.jsonl",
+        "sha256": "22041498a509599894d360ee109f0f3721455f8de0fba00bfabcee9b613e8428",
+        "size": 38886
+      },
+      "name": "v25-m1-b1-source-draft-20261110-02",
+      "receipt": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-02.g0001.receipt.json",
+        "sha256": "e0432b693fbde5e458ff70be6f2cfe98335ba9dca8cc00a13713e916475dbf32",
+        "size": 904
+      },
+      "restore_record_historical": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-02.restore-1794382094336910000.json",
+        "sha256": "9fcefb335ba22bc13bc08b354149e7ed4b977cdeeac4370dd661798f278562d2",
+        "size": 20391
+      }
+    },
+    {
+      "archive": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-03.g0001.tar.zst",
+        "sha256": "70f28732d517f2af2a4829772fdc880ae91a306474cfcb37c26811600025e0bb",
+        "size": 1368024
+      },
+      "manifest": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-03.g0001.manifest.jsonl",
+        "sha256": "fb4ca6cd9a0844c86a5751f4a6ea9cb16048582c201db4361befefbfac57df3a",
+        "size": 103500
+      },
+      "name": "v25-m1-b1-source-draft-20261110-03",
+      "receipt": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-03.g0001.receipt.json",
+        "sha256": "d9b1ea7bf6201bd7cd22a07cb13e72667dd4837ffe4c842ab28821dac5587ee3",
+        "size": 906
+      },
+      "restore_record_historical": {
+        "path": "prompt-exports-archives/v25-m1-b1-source-draft-20261110-03.restore-1794381988468591000.json",
+        "sha256": "56650d025f93822516349c7f48c41c4ed02ad085bc063e814dc58880dd1e8077",
+        "size": 56144
+      }
+    },
+    {
+      "archive": {
+        "path": "prompt-exports-archives/v25-m1-b1-a4-rebase-prep-20261110-01.g0001.tar.zst",
+        "sha256": "1c0a3fa77ee57e577338c8c26114753a6e12ce9f788131a7ba5416b5b21d6974",
+        "size": 317672
+      },
+      "manifest": {
+        "path": "prompt-exports-archives/v25-m1-b1-a4-rebase-prep-20261110-01.g0001.manifest.jsonl",
+        "sha256": "303bde5ccdb3589fa1a3d226b9a447d49d932db3ae0b011795856bc2cf8771ab",
+        "size": 40160
+      },
+      "name": "v25-m1-b1-a4-rebase-prep-20261110-01",
+      "receipt": {
+        "path": "prompt-exports-archives/v25-m1-b1-a4-rebase-prep-20261110-01.g0001.receipt.json",
+        "sha256": "1319ce2cc60fa56717d04564a4e971e47012d767103c96cf3b516acc854817d6",
+        "size": 908
+      },
+      "restore_record_historical": {
+        "path": "prompt-exports-archives/v25-m1-b1-a4-rebase-prep-20261110-01.restore-1794381988528344000.json",
+        "sha256": "52a141944238e207ad6e919a0c601e897e77f101caf09f33c121f80ddf60ae21",
+        "size": 21811
+      }
+    },
+    {
+      "archive": {
+        "path": "prompt-exports-archives/v25-m1-b1-caller-profiles-20261110-01.g0001.tar.zst",
+        "sha256": "b610ba938ec843089d15c07adb3864a2a5a9470383aaa6d8314f22de852c3a3d",
+        "size": 160288
+      },
+      "manifest": {
+        "path": "prompt-exports-archives/v25-m1-b1-caller-profiles-20261110-01.g0001.manifest.jsonl",
+        "sha256": "eb6c4f7491866bfad281f3a48c996b62a48674b46d0c3c205f5006799c2e4ff4",
+        "size": 19932
+      },
+      "name": "v25-m1-b1-caller-profiles-20261110-01",
+      "receipt": {
+        "path": "prompt-exports-archives/v25-m1-b1-caller-profiles-20261110-01.g0001.receipt.json",
+        "sha256": "0491dc9aa1fae98c359feb9e31aea1472fabd136eca0310da6669165ba33780c",
+        "size": 909
+      },
+      "restore_record_historical": {
+        "path": "prompt-exports-archives/v25-m1-b1-caller-profiles-20261110-01.restore-1794381988582955000.json",
+        "sha256": "970ba915bbc4a90ad9615498f62da6400b3d5f42c7b8e64c0f0eaf0d7596a246",
+        "size": 10304
+      }
+    },
+    {
+      "archive": {
+        "path": "prompt-exports-archives/v25-m1-b1-leaf-oracles-20261110-01.g0001.tar.zst",
+        "sha256": "b0009c8578f66bb870c153de6100067bfbcc5f20a2f89c30bb605ed940f2ca3e",
+        "size": 2265218
+      },
+      "manifest": {
+        "path": "prompt-exports-archives/v25-m1-b1-leaf-oracles-20261110-01.g0001.manifest.jsonl",
+        "sha256": "ac9c87fcf32f1d80f7858d81de21a6a3408610eb64aaafb79c6c7adfa66d53e5",
+        "size": 241163
+      },
+      "name": "v25-m1-b1-leaf-oracles-20261110-01",
+      "receipt": {
+        "path": "prompt-exports-archives/v25-m1-b1-leaf-oracles-20261110-01.g0001.receipt.json",
+        "sha256": "b1c171621891ad6936b1278b3f0d8accaf9d499529550bd418c788bd4e02c5c6",
+        "size": 906
+      },
+      "restore_record_historical": {
+        "path": "prompt-exports-archives/v25-m1-b1-leaf-oracles-20261110-01.restore-1794381989044699000.json",
+        "sha256": "6037dd63e824c72f31f76bd16e261b609a91ec30ff89656f5a3aa193354cc19d",
+        "size": 124042
+      }
+    }
+  ],
+  "authority": {
+    "path": "prompt-exports/v25-m1-b1-source-draft-20261110-03/AUTHORITATIVE-INCREMENT-03-final.json",
+    "sha256": "ce4f144e8bedb74d985d6349465eb7e5bb680cd5b009b07b1e7e81ff3dfb4b23",
+    "size": 13016
+  },
+  "caller_index": {
+    "path": "prompt-exports/v25-m1-b1-caller-profiles-20261110-01/OBSERVATION-INDEX.json",
+    "sha256": "9b5fd828b283cb7588bb3736d783d1e6f3ebaec7fd28a45996dc6559312e46f4",
+    "size": 271096
+  },
+  "casefiles": [
+    {
+      "path": "prompt-exports/v25-m1-b1-source-draft-20261110-01/final/cases/concrete-cases-02.json",
+      "sha256": "cc61db452105ff14130a2167ba3dff2bdee1df8bbab9d8ddbd820237c56a25a0",
+      "size": 7875081
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-source-draft-20261110-02/cases/requests-increment.json",
+      "sha256": "0594679b880c0a5a2ff57f662ee86e180f3277325dfeba4ba6627b2e6dcbbd15",
+      "size": 14833505
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-source-draft-20261110-02/cases/additional-requests-02.json",
+      "sha256": "8b7dc2e27048b3bd861131b8379db57d2d2ca6f0f9a37f737dde05a40b45bb4f",
+      "size": 124644
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-source-draft-20261110-02/cases/source-increment-requests-02.json",
+      "sha256": "39430bb8f7941b0fcbf0870467c574ca2cc338c4019b130067bcdfbfb35f26b8",
+      "size": 39024
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-source-draft-20261110-02/cases/sum-requests.json",
+      "sha256": "9be2aefa242565c77ea3cc7463f0997a92feb6e46dda07bfadb8cfdeeee4a94f",
+      "size": 85979
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-source-draft-20261110-03/cases/concrete-increment.json",
+      "sha256": "4fc9c1946485f8cad08d9507d9ca48f8faf198924b28cf3f516369d4c9be4513",
+      "size": 1127164
+    }
+  ],
+  "coverage": {
+    "path": "prompt-exports/v25-m1-b1-formal-integration-preparation-20261111-01/COVERAGE-LOCK.json",
+    "sha256": "4e5eb7e8cd9f78eff10d7733742898e51e1cd20f413263075c51cce514761724",
+    "size": 980586
+  },
+  "dynamic_original_documents_frozen": false,
+  "expected_counts": {
+    "assertions": 6679,
+    "concrete": 903,
+    "golden": 30,
+    "leaf": 5731,
+    "obligations": 607,
+    "unique": 6634
+  },
+  "extra_files": [
+    {
+      "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/baseline/canonical.rs",
+      "size": 51281,
+      "sha256": "36be17a589573482819008ed26c274b0ff22b53aa1073074f6873d3d6ea92db4"
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/baseline/lib.rs",
+      "size": 530,
+      "sha256": "7a3fc9bfa4cfc624a638ebe2e1f6ff7715f0ca2776985a49eecfab2a008f824d"
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-formal-integration-preparation-20261111-01/CURRENT-A4-SOURCE-691.json",
+      "size": 432640,
+      "sha256": "35a3df838ccb5f68b854aa2bcdecd75c19c020d93383e5a5f96730d909b3a398"
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-formal-integration-preparation-20261111-01/EXACT-MANIFEST.json",
+      "sha256": "c1dbb3bbe11d8e4eb465d22686e6a993c2942d3a50bd2fd5628022cc8c864cc0",
+      "size": 5365
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/prerequisites/coordinator-a4-release.json",
+      "sha256": "5198a18b28fce9aa0aaaa02aeb532c61a91c1bdc1547638a79251db25fc3110d",
+      "size": 16502
+    },
+    {
+      "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/prerequisites/b1-source-checkpoint.snapshot.md",
+      "sha256": "56568e91980a3ae6383eaa8212c9168cf4c93be244541b1d2c1306ccd1296fbf",
+      "size": 10389
+    },
+    {
+      "path": "prompt-exports/v25-m0-w8-preflight-20261107-06/decimal/report.json",
+      "sha256": "c4bd87de82cb6bd06bfbdd26fc5bdbfc9098b32b325221f3be0d924e5daa3425",
+      "size": 184
+    },
+    {
+      "path": "prompt-exports/v25-m1-a2-20261109-01/python-depth-investigation-01/observations.json",
+      "sha256": "9f36c5ae81a5cdc95a849bac30ed67ca36867aa5c2ecbd4cf8939a0eb46b6e0e",
+      "size": 7767
+    },
+    {
+      "path": "prompt-exports/v25-m1-a2-20261109-01/review-repairs-01/finish-01/disassembly-run-01/stdout",
+      "sha256": "e36e77b8dcd6607491c9cc400c37b78cf453160d78efb0cc1c45643fdae40b60",
+      "size": 103150
+    },
+    {
+      "path": "prompt-exports/v25-m1-a2-20261109-01/review-repairs-01/finish-01/reader-budget-run-01/stdout",
+      "sha256": "db151828715ebf4310324085121efeae6f73603c666eabfbfc9eb88b730f2b87",
+      "size": 109781
+    },
+    {
+      "path": "prompt-exports/v25-m1-p0-repair-20261109-final/freeze-06-matrix/evidence/process-images/c6230710420830d99d222da2c14b4ce7883520a2cd2df02b1ef5b4a7a5915875",
+      "sha256": "c6230710420830d99d222da2c14b4ce7883520a2cd2df02b1ef5b4a7a5915875",
+      "size": 5249392
+    },
+    {
+      "path": "prompt-exports/v25-m1-p0-repair-20261109-final/freeze-06-matrix/evidence/reference-server-log.txt",
+      "sha256": "f46919c6ed2d2e0137257e3e1c69a4379849f040e7674f517383da12b35e82b5",
+      "size": 7022
+    },
+    {
+      "path": "prompt-exports/v25-m1-p0-repair-20261109-final/freeze-06-matrix/evidence/target-server-log.txt",
+      "sha256": "02b911f20654d3d132c3b467ebfca7a2d3a1d7f0386276984b52e990b71e89fd",
+      "size": 7022
+    },
+    {
+      "path": "prompt-exports/v25-m1-p0-repair-20261109-final/freeze-06-numeric/evidence/numeric-server-log.txt",
+      "sha256": "7eb45266442ddba57dacad234b29c40596d1c5407a378a4d6979acccf44403d8",
+      "size": 24048638
+    },
+    {
+      "path": "prompt-exports/v25-m1-p0-repair-20261109-final/freeze-06-numeric/evidence/pg-responses.json",
+      "sha256": "664af09f1619eb0dbd60d684787f1c71c07ec93c969e5187426cafa21dd2c3a1",
+      "size": 45714577
+    },
+    {
+      "path": "prompt-exports/v25-m1-p0-repair-20261109-final/freeze-06-numeric/evidence/process-images/852efbc6d62301219e146f6bee03eee292cde7592859b054a9e117e7c07bb4c1",
+      "sha256": "852efbc6d62301219e146f6bee03eee292cde7592859b054a9e117e7c07bb4c1",
+      "size": 5249648
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/async-trait-0.1.92.crate",
+      "sha256": "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667",
+      "size": 32039
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/as/yn/async-trait",
+      "sha256": "55c5a50f4bf5d15c7131d51c3b775b2aee462488b3b16b0240a35539b6cbd9e9",
+      "size": 94523
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.1.crate",
+      "sha256": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+      "size": 18911
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/au/to/autocfg",
+      "sha256": "3d5a45af1f6444b54c15a209a8f75ced405d17bdda8d2e6ccdbb050dda47328e",
+      "size": 3634
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/base64-0.22.1.crate",
+      "sha256": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6",
+      "size": 81597
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64",
+      "sha256": "a0da95f758f60dc199fe3e918cdcb4bb32480b03e01a15d2588f9d22016c68cb",
+      "size": 28836
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/base64-0.23.1.crate",
+      "sha256": "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5",
+      "size": 93605
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/bigdecimal-0.4.11.crate",
+      "sha256": "8fa3f3d8cbf4dffcfe4991de61d012bef509a409ecbe9dd41049bfe32b4d4653",
+      "size": 131178
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/bi/gd/bigdecimal",
+      "sha256": "ff3203a0997476388ed6d4a887efc140fc5dc339771ce660ecc8724b7305fa4b",
+      "size": 28706
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/bitflags-2.13.2.crate",
+      "sha256": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
+      "size": 51678
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/bi/tf/bitflags",
+      "sha256": "6713b703da401faa62e3df0a4a42a7d14a9d777511ac010512a5dd7b3417faaa",
+      "size": 64166
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1.crate",
+      "sha256": "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa",
+      "size": 15902
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/bl/oc/block-buffer",
+      "sha256": "01c56856aa2b0252ce0d90752ec2c0106edff7db2c1bdf35d60244762fd18419",
+      "size": 21310
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/bumpalo-3.20.3.crate",
+      "sha256": "72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649",
+      "size": 98671
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/bu/mp/bumpalo",
+      "sha256": "5d71f003d79099c7b04514213d3f4d5d8ae397778ebcdbf52309ef092fd60a77",
+      "size": 39901
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/byteorder-1.5.0.crate",
+      "sha256": "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b",
+      "size": 23288
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/by/te/byteorder",
+      "sha256": "c4fb960f678b14eb5bf857027f9f6c369145a00959bbbefbada216666cf30d3d",
+      "size": 25363
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/bytes-1.12.1.crate",
+      "sha256": "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04",
+      "size": 75667
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/by/te/bytes",
+      "sha256": "191f878e84458c01f2b28da199bae6af0e22d98f153f583abcacb1cfb76cb162",
+      "size": 31322
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/cc-1.10.0.crate",
+      "sha256": "86e055fa6e3e40ad6187ba25b6855eeb635d5271f8e0f0e1e9a5826b8d75bea0",
+      "size": 148443
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/2/cc",
+      "sha256": "8a607c5ab6f3bb07afe3811096819ec3432d92d26be396bc365d46ba73c35602",
+      "size": 150947
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.5.crate",
+      "sha256": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "size": 9578
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/cf/g-/cfg-if",
+      "sha256": "8f6eaea0f7fc5f6848486cbdf55738698871d39e9120c4c1c68fe5c964696d7d",
+      "size": 5121
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/chacha20-0.10.2.crate",
+      "sha256": "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06",
+      "size": 38197
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ch/ac/chacha20",
+      "sha256": "719cb826c69cedd0a27d7441f5bffc06bc2901383c0eb6330ec3c3fbcd17b58d",
+      "size": 53155
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/cmov-0.5.4.crate",
+      "sha256": "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a",
+      "size": 27367
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/cm/ov/cmov",
+      "sha256": "bc964a2c1b8d7f77dc7bbd8fdd4275deaa64e4efed2711465b35e7ca331d434c",
+      "size": 5785
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/const-oid-0.10.2.crate",
+      "sha256": "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c",
+      "size": 61449
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/co/ns/const-oid",
+      "sha256": "937bbce56ac2f1b13c7ce0afc8c0469611505bd40e13e17c4f3918c860d90eed",
+      "size": 14933
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/cpufeatures-0.3.1.crate",
+      "sha256": "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566",
+      "size": 14272
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/cp/uf/cpufeatures",
+      "sha256": "dd29f42e05ee3cf258f4ecf10c43c47625306fbb3f041106ac48cf33d02b1435",
+      "size": 17848
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/crypto-common-0.2.2.crate",
+      "sha256": "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453",
+      "size": 15449
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/cr/yp/crypto-common",
+      "sha256": "888aa37a81634f87ae790d68b432c51f0c88a238fc08a760171958e263daef2f",
+      "size": 22622
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/ctutils-0.4.2.crate",
+      "sha256": "7d5515a3834141de9eafb9717ad39eea8247b5674e6066c404e8c4b365d2a29e",
+      "size": 32739
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ct/ut/ctutils",
+      "sha256": "da8aaea5b14b57f18c7beb8d87e3d032e2030f4f1a6fe19e2a1f4188aab89ff7",
+      "size": 11226
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/digest-0.11.3.crate",
+      "sha256": "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2",
+      "size": 28955
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/di/ge/digest",
+      "sha256": "4a9f0a9b47df415003371f47ed05c5a48bab33e642a3476e8ad1d4124178cfa3",
+      "size": 53601
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/errno-0.3.14.crate",
+      "sha256": "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb",
+      "size": 12002
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/er/rn/errno",
+      "sha256": "609acf9108184ab8ca087991bf5d634262cea1dc157c6e31e4b7051c08d30fa6",
+      "size": 25180
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/fallible-iterator-0.2.0.crate",
+      "sha256": "4443176a9f2c162692bd3d352d745ef9413eec5782a80d8fd6f8a1ac692a07f7",
+      "size": 18509
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/fa/ll/fallible-iterator",
+      "sha256": "3ed266e21d6639186a65ec142a5e1c2213ece5ecfe4836d98be3aa5be959afa6",
+      "size": 2246
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/find-msvc-tools-0.1.15.crate",
+      "sha256": "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48",
+      "size": 31634
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/fi/nd/find-msvc-tools",
+      "sha256": "a8b216fecf6c0c319f9ccf7d14d397c2a45bedadbc93041c183927da8626d18e",
+      "size": 3542
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34.crate",
+      "sha256": "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4",
+      "size": 33165
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/fu/tu/futures-channel",
+      "sha256": "5c5b4992af3b5a87dd249330b8b5c12b7c4be1dd76dd89d71f0de66c749fc550",
+      "size": 23573
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-core-0.3.34.crate",
+      "sha256": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+      "size": 14692
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/fu/tu/futures-core",
+      "sha256": "efd49b47d990ff3d5f4759803b18ac1d16b6f277d4e202b362c5ede397f550aa",
+      "size": 12959
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-sink-0.3.34.crate",
+      "sha256": "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d",
+      "size": 8107
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/fu/tu/futures-sink",
+      "sha256": "5d8e794aa845e4c7093089bda91a7d17f7321a9fcae4950004533607985384fa",
+      "size": 10945
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-task-0.3.34.crate",
+      "sha256": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd",
+      "size": 11376
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/fu/tu/futures-task",
+      "sha256": "d68cb2fc4b6b3895ca69bc9deb4a12c3512a8c66e433f27e58e9f165ebc3e55a",
+      "size": 11451
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.34.crate",
+      "sha256": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc",
+      "size": 169782
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/fu/tu/futures-util",
+      "sha256": "ef6139743db8bbf34f3db3ae7874d905bab8d75f2c2f441dc10619d032100d65",
+      "size": 93957
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/getrandom-0.2.17.crate",
+      "sha256": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+      "size": 40780
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ge/tr/getrandom",
+      "sha256": "ea3ebfe89a8153e02e45194ad58f9fddf29158f70392ed66fec931a14f885192",
+      "size": 92014
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/getrandom-0.4.3.crate",
+      "sha256": "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",
+      "size": 52437
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/hmac-0.13.0.crate",
+      "sha256": "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f",
+      "size": 45167
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/hm/ac/hmac",
+      "sha256": "595537f657dc3b8722ccd18f437939bb540df6ece4eb3e52955bc1e881823c42",
+      "size": 34009
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/http-1.5.0.crate",
+      "sha256": "918d3568bebf352712bc2ef3d46a8bcf1a75b373be6539de198e9105cbbf9ce0",
+      "size": 111161
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ht/tp/http",
+      "sha256": "9236bffd9cdcf2898398ec405d56a8d7c72212ded803b098a228021e15211e63",
+      "size": 54493
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/httparse-1.10.1.crate",
+      "sha256": "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87",
+      "size": 45190
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ht/tp/httparse",
+      "sha256": "699eeda0c0a5b4aacc0527be73c12c03bca8d18b6498656398ca031ab6e864cd",
+      "size": 14918
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/hybrid-array-0.4.15.crate",
+      "sha256": "27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17",
+      "size": 36801
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/hy/br/hybrid-array",
+      "sha256": "18ab086292b81d46cecbc6f86380cbe8cec91c5ccaf4158b8a5c0f0eabb0b801",
+      "size": 33490
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/itoa-1.0.18.crate",
+      "sha256": "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682",
+      "size": 15935
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/it/oa/itoa",
+      "sha256": "358ec410c0eb6e99d0bd115834b6f94aa92791f87d684c29f2dc7a62b7887b48",
+      "size": 9750
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/js-sys-0.3.105.crate",
+      "sha256": "ce57d20d1ea864ce2ac172ab472d409214f4fd359f0b2a2775abdf522e2af99e",
+      "size": 113002
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/js/-s/js-sys",
+      "sha256": "3092f14ac491e39cbea1077a777aa0696e61da279bdb2adfafa5bacb5aa9d2c9",
+      "size": 84053
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/libc-0.2.191.crate",
+      "sha256": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a",
+      "size": 855401
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/li/bc/libc",
+      "sha256": "0c0c0edd0d15a477311bebab5f7b35d68767bb2ebeea274f85404cd2921c498a",
+      "size": 84005
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/libm-0.2.16.crate",
+      "sha256": "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981",
+      "size": 164243
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/li/bm/libm",
+      "sha256": "7e31a20c4c1130714dc5cb50e1580b3492d4b08f143660924845236e71f91b52",
+      "size": 9445
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/libredox-0.1.24.crate",
+      "sha256": "6480ccc157a1389bb2e4891b24751b0f798ba640d22386f23143fbcc89da195a",
+      "size": 10567
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/li/br/libredox",
+      "sha256": "03cd65896d0462cf1bffbab74c91338819c2da755ed9898dd7c001ca7b81ddd1",
+      "size": 21524
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/linux-raw-sys-0.12.1.crate",
+      "sha256": "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53",
+      "size": 3006116
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/li/nu/linux-raw-sys",
+      "sha256": "e20d72e863f9d5a06f29138ba8505b919eb7127bedb6bee3b4e294328b8cfb5e",
+      "size": 81593
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/lock_api-0.4.14.crate",
+      "sha256": "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965",
+      "size": 29249
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/lo/ck/lock_api",
+      "sha256": "6a84bec235b73295e2a8374f0cf44624dae15090859b689f744227058827abc2",
+      "size": 15747
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/log-0.4.34.crate",
+      "sha256": "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6",
+      "size": 53395
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/3/l/log",
+      "sha256": "a75991da988ce93760221f19db4f0d0eeca0e82d00d5f3ddc88c4806542178c4",
+      "size": 67685
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/md-5-0.11.0.crate",
+      "sha256": "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98",
+      "size": 17404
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/md/-5/md-5",
+      "sha256": "402e4ec1cbdd3acbe8c1f838ef1db9830de15c0ff21a60c161f2876243e80a2a",
+      "size": 27522
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3.crate",
+      "sha256": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+      "size": 99165
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/me/mc/memchr",
+      "sha256": "fd6ae4fcce894bf67403c653f73a6fe48bfa1fac66a04e2caec70e1f36343d05",
+      "size": 28753
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/mio-1.2.4.crate",
+      "sha256": "1788edb87fdc09c7e26304471e2f5be8cdefb1b6930d6e3985fc02ff53bf86ee",
+      "size": 110437
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/3/m/mio",
+      "sha256": "878bd71a832bffdaf0e262cc75ebf35cadfb359a8c1934e0183d186b7e5b4800",
+      "size": 113933
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8.crate",
+      "sha256": "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367",
+      "size": 109961
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/nu/m-/num-bigint",
+      "sha256": "fed1acc7cc1f50144a24bc90165ab555c3c405be2de78dda514b4cf01cef18b1",
+      "size": 37370
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/num-integer-0.1.47.crate",
+      "sha256": "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b",
+      "size": 23502
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/nu/m-/num-integer",
+      "sha256": "0ecb16a7680c55db7c5f6f81ed774320b12ddccb5077e08f5d3ccffdea903ff9",
+      "size": 6591
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/num-traits-0.2.19.crate",
+      "sha256": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+      "size": 51631
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/nu/m-/num-traits",
+      "sha256": "7c7ceb0ad2e9ed675b5a794dc474615adaef9a4d963e5827f050ac4f03bd5d39",
+      "size": 9884
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/objc2-core-foundation-0.3.2.crate",
+      "sha256": "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536",
+      "size": 180804
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ob/jc/objc2-core-foundation",
+      "sha256": "a259397f31f90b64f39ea35d853577a9b71e586e7e1dc4611c5cbb6f61c42d06",
+      "size": 8433
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2.crate",
+      "sha256": "7216bd11cbda54ccabcab84d523dc93b858ec75ecfb3a7d89513fa22464da396",
+      "size": 47515
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ob/jc/objc2-system-configuration",
+      "sha256": "97ce3a672d98cd6453d7a65ea537af71b63128014c06d1d733b754e90e8e8579",
+      "size": 8700
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/once_cell-1.21.4.crate",
+      "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+      "size": 35010
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/on/ce/once_cell",
+      "sha256": "482e2ff5884947e2bcaaa63d01cc99d0fb6090cdff0a51ee22869f1362126efe",
+      "size": 51392
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/parking_lot-0.12.5.crate",
+      "sha256": "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a",
+      "size": 46735
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/pa/rk/parking_lot",
+      "sha256": "26622dd030c449655466802a38b5b662658b08762fb29c10bfd301dbd7c27825",
+      "size": 45168
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/parking_lot_core-0.9.12.crate",
+      "sha256": "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1",
+      "size": 34110
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/pa/rk/parking_lot_core",
+      "sha256": "fad0b85d540f583cab30332690df29c4371724285ae77dc939344a3beacac9d8",
+      "size": 67234
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/percent-encoding-2.3.2.crate",
+      "sha256": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220",
+      "size": 11583
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/pe/rc/percent-encoding",
+      "sha256": "6fac5dda923212ddc67682bde913e3fe95193e0bfa698eebe8c76594a3218437",
+      "size": 2102
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/phf-0.13.1.crate",
+      "sha256": "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf",
+      "size": 24786
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/3/p/phf",
+      "sha256": "8f3e8007be8a07a341f446bdf726e8846e55c4d972c44b6288d04d8101d93d4c",
+      "size": 33091
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/phf_shared-0.13.1.crate",
+      "sha256": "e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266",
+      "size": 16141
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ph/f_/phf_shared",
+      "sha256": "019ebeb0b044e1b58a86309e0e4b70aaa9507261aea978bed3021a2e0fa824b2",
+      "size": 20888
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/pin-project-lite-0.2.17.crate",
+      "sha256": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd",
+      "size": 31034
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/pi/n-/pin-project-lite",
+      "sha256": "602412dec1578068348640111fab9dc4b9f47e1f947463d6aa7bcd03f5b19020",
+      "size": 18513
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/postgres-protocol-0.6.12.crate",
+      "sha256": "08808e3c483c46e999108051c78334f473d5adb59d78bb80a1268c7e6aa6c514",
+      "size": 32005
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/po/st/postgres-protocol",
+      "sha256": "ff0e88a963d325133093688245ffc1dc8e9e7263f1347976dba7f612cbcf79cc",
+      "size": 38518
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/postgres-types-0.2.14.crate",
+      "sha256": "851ca9db4932932d69f3ea811b1abe63087a0f740a47692619dd40d4899b68be",
+      "size": 42274
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/po/st/postgres-types",
+      "sha256": "68bcc0b563cbf58645368d9d30aef71d9129cc5ea1ff947e5276ec392b840d07",
+      "size": 63396
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.107.crate",
+      "sha256": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "size": 59588
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/pr/oc/proc-macro2",
+      "sha256": "95228f72462ea6fa119430877d1c7abb7a22346da05473c37ecc12e678174b69",
+      "size": 93770
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/quote-1.0.47.crate",
+      "sha256": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "size": 31622
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/qu/ot/quote",
+      "sha256": "bf97b4d031ad9a1159e896720b9227fb39947f370b48cb8ded9abd27b1515feb",
+      "size": 42698
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/r-efi-6.0.0.crate",
+      "sha256": "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
+      "size": 65303
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/r-/ef/r-efi",
+      "sha256": "a2f9390340035b66c560c9a7190a0002daabce5ac0834d43d5daff52750b2591",
+      "size": 8339
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/rand-0.10.2.crate",
+      "sha256": "c7f5fa3a058cd35567ef9bfa5e75732bee0f9e4c55fa90477bef2dfcdbc4be80",
+      "size": 104493
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ra/nd/rand",
+      "sha256": "c5ba1d8a56aa6316c036b74517123cdd6ef343689eab4c468402a38c12f89459",
+      "size": 123115
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/rand_core-0.10.1.crate",
+      "sha256": "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69",
+      "size": 22833
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ra/nd/rand_core",
+      "sha256": "658ac232492ac7ddd58318e071d0a3dcdab211e430d13d56dffc19e2d417d8ac",
+      "size": 19679
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/redox_syscall-0.5.18.crate",
+      "sha256": "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d",
+      "size": 30747
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/re/do/redox_syscall",
+      "sha256": "030a3c0ab97471568718151bc5922e67643871c5482313851a832d9e40d35388",
+      "size": 41565
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/ring-0.17.14.crate",
+      "sha256": "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7",
+      "size": 1502610
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ri/ng/ring",
+      "sha256": "5188c2e8850f2c89b96c8b39f427689139c20cf2e5aa03cbea8ccebaaf264254",
+      "size": 193721
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/rustix-1.1.5.crate",
+      "sha256": "891efababe418670775f199f0d233d84843c227a0949a883ce15b37c78d6629d",
+      "size": 425681
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ru/st/rustix",
+      "sha256": "9137126a41483248c64f056fd7a4414e7d30cceb5af9fc7001ab22c90be69889",
+      "size": 1146110
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/rustls-0.23.40.crate",
+      "sha256": "ef86cd5876211988985292b91c96a8f2d298df24e75989a43a3c73f2d4d8168b",
+      "size": 373839
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ru/st/rustls",
+      "sha256": "c5c46cd96e827158441b16dd66cc5ea43919f096a34ee205f253ab4bea2c8e4c",
+      "size": 293237
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/rustls-pki-types-1.15.1.crate",
+      "sha256": "2f4925028c7eb5d1fcdaf196971378ed9d2c1c4efc7dc5d011256f76c99c0a96",
+      "size": 39322
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ru/st/rustls-pki-types",
+      "sha256": "78781bf0fe3e8fed92cd6a0fa8fcf8f1bff1d209f20b1c99a0c4f72b1f238125",
+      "size": 15752
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/rustls-webpki-0.103.15.crate",
+      "sha256": "f3c3cf1d8b1e7d4927e2d154c3fcb02979afb9939629c62cd9048d4f07b60ac2",
+      "size": 87465
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ru/st/rustls-webpki",
+      "sha256": "2dd530d4d791aea59aa366d7be4a2c4dbfccc1b293591c42ea82c9aaa7d00a10",
+      "size": 86030
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/rustversion-1.0.23.crate",
+      "sha256": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",
+      "size": 21013
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ru/st/rustversion",
+      "sha256": "436aebebb68fcafac49cf08f4870ca51b2f2c8d2d7db2590606a8416df16c9c2",
+      "size": 10024
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/scopeguard-1.2.0.crate",
+      "sha256": "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49",
+      "size": 11619
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/sc/op/scopeguard",
+      "sha256": "735a7c1b21fd2e260142afb3f5f2440d2593c11900d37d434e08975b18ed64e4",
+      "size": 2373
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/serde-1.0.229.crate",
+      "sha256": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+      "size": 83669
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/se/rd/serde",
+      "sha256": "8fa7dcf631674523357d78dd82a9e8ec91e6822bf658e996962382d5b03a06f2",
+      "size": 167236
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229.crate",
+      "sha256": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+      "size": 63100
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/se/rd/serde_core",
+      "sha256": "00f5412df941bf2bb3aa7fe7e2456fabff8ce96f324060645cb84a1a0200647c",
+      "size": 6606
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_derive-1.0.229.crate",
+      "sha256": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+      "size": 59864
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/se/rd/serde_derive",
+      "sha256": "04e32a953a39f321a61f4914b3b22025f8476f6d5f7140025e3766c28c6af06d",
+      "size": 198632
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154.crate",
+      "sha256": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+      "size": 158079
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/se/rd/serde_json",
+      "sha256": "525ff45985535d4cfd3e7335c39c865054c919a6d89588e5bd93acca3fb524d6",
+      "size": 285405
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/sha2-0.11.0.crate",
+      "sha256": "446ba717509524cb3f22f17ecc096f10f4822d76ab5c0b9822c5f9c284e825f4",
+      "size": 33969
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/sh/a2/sha2",
+      "sha256": "bba8e4f9ea268bcd9adf4264bf907886ec9c642d8066d58cb4307c9027482af3",
+      "size": 55806
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/shlex-2.0.1.crate",
+      "sha256": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+      "size": 19332
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/sh/le/shlex",
+      "sha256": "6e1c6fcc74d6967bda31e9ab5c4d4159594e4e10d8a13576f7b2fc1ea388f79b",
+      "size": 1939
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/signal-hook-registry-1.4.8.crate",
+      "sha256": "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b",
+      "size": 21668
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/si/gn/signal-hook-registry",
+      "sha256": "dafd1e4ab65d109cc0b0f253d386000baee069a92cd59a6ba3495203b7ce5dc1",
+      "size": 8946
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/siphasher-1.0.3.crate",
+      "sha256": "8ee5873ec9cce0195efcb7a4e9507a04cd49aec9c83d0389df45b1ef7ba2e649",
+      "size": 11643
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/si/ph/siphasher",
+      "sha256": "db13439ea5ca778dc82527aa894ef522d22754c5f85611fcdf844b3982f7dcb1",
+      "size": 10140
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/slab-0.4.12.crate",
+      "sha256": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+      "size": 19080
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/sl/ab/slab",
+      "sha256": "9806ea47e9ade41c8f35f120d77e00143ef5c8f11acdc7d2d28db39b0d770ec7",
+      "size": 8221
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.4.crate",
+      "sha256": "d0d5d4b1981b8bbbb7aed204cae5726d683d5d6ac7e74ec54122ea28f315e7c8",
+      "size": 34822
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/sm/al/smallvec",
+      "sha256": "e9024beeb26a865aae74dbe75c6c5ce4180383c988062806f6c962d8bfdd4c32",
+      "size": 55688
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/socket2-0.6.5.crate",
+      "sha256": "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4",
+      "size": 60031
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/so/ck/socket2",
+      "sha256": "1620c09635fd21b208b627d513b820d51a1a03eea37c5a09688efb385738fe88",
+      "size": 41122
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/stringprep-0.1.5.crate",
+      "sha256": "7b4df3d392d81bd458a8a621b8bffbd2302a12ffe288a9d931670948749463b1",
+      "size": 23573
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/st/ri/stringprep",
+      "sha256": "deaec9c6fc5803c93c71e879c97db06ef2d22665f12e3daa1a7c9e2fda8ec549",
+      "size": 2952
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1.crate",
+      "sha256": "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292",
+      "size": 14562
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/su/bt/subtle",
+      "sha256": "0c978c7a1b0c7b8b6db37da6ff803de77453896349b3cdacaafcbf4a357dcc4d",
+      "size": 8434
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/syn-3.0.9.crate",
+      "sha256": "d78c8dee4c7bf0e14673097256fed6142ce9d3b85a408189d07482442145823b",
+      "size": 313970
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/3/s/syn",
+      "sha256": "6e4b8cca104375a312ce2e6012078f345505bd90bc3c85f15fc6f15606404365",
+      "size": 660207
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/tinyvec-1.12.0.crate",
+      "sha256": "bb4ebadaa0af04fab11ae01eb5f9fdb5f9c5b875506e210e71c07873528baa7f",
+      "size": 56568
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ti/ny/tinyvec",
+      "sha256": "56c6906784cc29ca64ef5567b7c6acc56db6a51a113c893d013c7ae8287dad60",
+      "size": 41119
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/tinyvec_macros-0.1.1.crate",
+      "sha256": "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20",
+      "size": 5865
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ti/ny/tinyvec_macros",
+      "sha256": "8193195cb8c5d9d3537aab533d6b313a8490fbef6419d55757e7c5b2d1154119",
+      "size": 434
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1.crate",
+      "sha256": "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3",
+      "size": 983384
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/to/ki/tokio",
+      "sha256": "4494e21c0f4f599931c9a112f36817d88c7f91b5b084bef5cc73948b7c37a6cb",
+      "size": 872105
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-postgres-0.7.18.crate",
+      "sha256": "a528f7d280f6d5b9cd149635c8705b0dd049754bc67d81d31fa25169a93809d3",
+      "size": 99615
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/to/ki/tokio-postgres",
+      "sha256": "abbe1158c82ff198a144cbcd63838764d598b8be24920c458c0fe317d1921605",
+      "size": 157299
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-util-0.7.19.crate",
+      "sha256": "494815d09bf52b5548659851081238f0ca39ff638363907596da739561c62c52",
+      "size": 147245
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/to/ki/tokio-util",
+      "sha256": "04d8df25cf7db2bc2a927e61ec7c80c44e56cc0e4580655ed02796557f3b06c2",
+      "size": 86597
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/typenum-1.20.1.crate",
+      "sha256": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+      "size": 105479
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ty/pe/typenum",
+      "sha256": "0aa39a82563fb4c1959ea3ce514ada50075c436f0ed5f6edcdabb90e995f7f18",
+      "size": 9437
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/unicode-bidi-0.3.18.crate",
+      "sha256": "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5",
+      "size": 58300
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/un/ic/unicode-bidi",
+      "sha256": "9ac36f457edd977671df6876e89eef4352a757416b33fba9cc8087d8ba6db3ef",
+      "size": 18898
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/unicode-ident-1.0.27.crate",
+      "sha256": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "size": 48807
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/un/ic/unicode-ident",
+      "sha256": "a0821e0a18fc924414c5454be047fc48ecc7b14fc2ed26683a101f4007d7a261",
+      "size": 25784
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/unicode-normalization-0.1.25.crate",
+      "sha256": "5fd4f6878c9cb28d874b009da9e8d183b5abc80117c40bbd187a1fde336be6e8",
+      "size": 128462
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/un/ic/unicode-normalization",
+      "sha256": "6a61e60221b70c561d2a47b6de6a77010de0997a8c43eeb9ea354f1089ada25c",
+      "size": 8451
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/unicode-properties-0.1.4.crate",
+      "sha256": "7df058c713841ad818f1dc5d3fd88063241cc61f49f5fbea4b951e8cf5a8d71d",
+      "size": 42752
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/un/ic/unicode-properties",
+      "sha256": "407dee7cfe12e7c73b4f059f9a450dd5d34f5c28bdcb49d0d481113a15d3d9e3",
+      "size": 1391
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/untrusted-0.9.0.crate",
+      "sha256": "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1",
+      "size": 14447
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/un/tr/untrusted",
+      "sha256": "d7e046b9dfd28cbb2b398733d8d37143d94cb5dea4a543f99426907ae62aa106",
+      "size": 2885
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/ureq-3.3.0.crate",
+      "sha256": "dea7109cdcd5864d4eeb1b58a1648dc9bf520360d7af16ec26d0a9354bafcfc0",
+      "size": 147997
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ur/eq/ureq",
+      "sha256": "b9f6da7d4edb356f1f40dbba0568759ba71d99cef3f02ba65dc2e2f3ddc1d771",
+      "size": 323744
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/ureq-proto-0.6.4.crate",
+      "sha256": "f86fd172ccca569e458f61b6bdd6220965a9ef36e672a6852953b51a0e1583be",
+      "size": 70119
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ur/eq/ureq-proto",
+      "sha256": "3931acf14dd21eeb895b0925bd3d82e753954ca25d4e8497d40a387b91a22dac",
+      "size": 19114
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/utf8-zero-0.8.1.crate",
+      "sha256": "b8c0a043c9540bae7c578c88f91dda8bd82e59ae27c21baca69c8b191aaf5a6e",
+      "size": 13984
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ut/f8/utf8-zero",
+      "sha256": "1ca7c0c934945fa27038c8608420e2b516064ff3b2a2621cb848dbe0568bca34",
+      "size": 476
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wasi-0.11.1+wasi-snapshot-preview1.crate",
+      "sha256": "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b",
+      "size": 28477
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wa/si/wasi",
+      "sha256": "08b6fa88ded2be57bff9982fb8259eb736caec49974c707e633fa44d08713c11",
+      "size": 17683
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wasi-0.14.7+wasi-0.2.4.crate",
+      "sha256": "883478de20367e224c0090af9cf5f9fa85bed63a95c1abf3afc5c083ebc06e8c",
+      "size": 18219
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wasip2-1.0.4+wasi-0.2.12.crate",
+      "sha256": "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487",
+      "size": 135311
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wa/si/wasip2",
+      "sha256": "a590e881095e288e42d68aeb0faff4c45d3c463d1a87c8ce988787fbfa7ec3b4",
+      "size": 5638
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wasite-1.0.2.crate",
+      "sha256": "66fe902b4a6b8028a753d5424909b764ccf79b7a209eac9bf97e59cda9f71a42",
+      "size": 3965
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wa/si/wasite",
+      "sha256": "098a9f41d7a9972c8b66209b37a3a4ee502bd5ba6fbd361366b3ac9ce068e1af",
+      "size": 1212
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-0.2.128.crate",
+      "sha256": "aecb87a33d3b0c5e3b7aa46336eaf486cffafbd281b195e4c8b80d50df2351bf",
+      "size": 70345
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wa/sm/wasm-bindgen",
+      "sha256": "e27c75c5bf20725e3754ac9524bb5a2ca60427d976282b1e7a1e953d37995566",
+      "size": 182098
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-0.2.128.crate",
+      "sha256": "a690d511e3c1a8b3a55e33511e3c2c00c78415cd23650f32b808627f5696b9ed",
+      "size": 9595
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wa/sm/wasm-bindgen-macro",
+      "sha256": "8c1adb02c9b4e9e2bb3d3b5512605848ce4990ebd59f65918800a6228b649bd0",
+      "size": 104700
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-support-0.2.128.crate",
+      "sha256": "411e4887f0071ef2d2164a9d5fdf2d20efbef78fccd3a78b0c10a1dc5295e48a",
+      "size": 118512
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wa/sm/wasm-bindgen-macro-support",
+      "sha256": "24ce7f20047f18e241710f6b13824231f6f2581dd1a380bd23632929544da67d",
+      "size": 104343
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-shared-0.2.128.crate",
+      "sha256": "81941cd78d0c92026c33e5e01312845a4cb1e9af3407f9134b100dd03144103e",
+      "size": 12994
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wa/sm/wasm-bindgen-shared",
+      "sha256": "6ae1a2da79dc95c27f32f862bca97e1c22c9af0c177113b8468ccf54b5f83086",
+      "size": 40028
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/web-sys-0.3.105.crate",
+      "sha256": "9fbddc4a036f00ec4f18c83445bd3115cb306a91da554919a099d9222fe4a7f8",
+      "size": 682289
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/we/b-/web-sys",
+      "sha256": "2fc33aa1350f798597f8b9d56d055b22b01f676e8c63035079d6b175a5aab796",
+      "size": 4487830
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/webpki-roots-1.0.9.crate",
+      "sha256": "7dcd9d09a39985f5344844e66b0c530a33843579125f23e21e9f0f220850f22a",
+      "size": 217462
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/we/bp/webpki-roots",
+      "sha256": "40fbd46043192aff9496fe98e2dc3417cfa326a5b3176c1c7c3eff4b29d55bc1",
+      "size": 56540
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/whoami-2.1.3.crate",
+      "sha256": "626c4bac6755d76ffc12cb01b2eac751db1996b9e0041de9aa02c8c211ddc82c",
+      "size": 28630
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wh/oa/whoami",
+      "sha256": "6729da84b3db5bf55ca85c9a7530cd82b154a7d0f834be1aea88e1aefe1ee499",
+      "size": 37794
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-link-0.2.1.crate",
+      "sha256": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+      "size": 6133
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows-link",
+      "sha256": "d22f6b9ac1dea4587d049cfe5acaa4a769c18feb63dd29aa61bee99837a06546",
+      "size": 1761
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-sys-0.52.0.crate",
+      "sha256": "282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d",
+      "size": 2576877
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows-sys",
+      "sha256": "beab389ed4ab8a0aca87fde6a1195814c27d62aae5f6ffb39bb2207ad2f9ad66",
+      "size": 491504
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-sys-0.61.2.crate",
+      "sha256": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc",
+      "size": 2517186
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-targets-0.52.6.crate",
+      "sha256": "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973",
+      "size": 6403
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows-targets",
+      "sha256": "32e429f2ac3d36ae56587f7bc43ab810f73fb5beca4855524e614872bfd971aa",
+      "size": 38998
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_aarch64_gnullvm-0.52.6.crate",
+      "sha256": "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3",
+      "size": 435718
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows_aarch64_gnullvm",
+      "sha256": "afe5671dd0378c0e63b5d7b80deca8a46ac3065da9a0b0d1e7d4ccc5df696c55",
+      "size": 4319
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_aarch64_msvc-0.52.6.crate",
+      "sha256": "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469",
+      "size": 832615
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows_aarch64_msvc",
+      "sha256": "af120a8d81663b649fd5ba9b645f2d3446178e89b6b44854f5b8112c8d31f33e",
+      "size": 7291
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_gnu-0.52.6.crate",
+      "sha256": "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b",
+      "size": 880402
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows_i686_gnu",
+      "sha256": "e71c901a2eb9d689a5a7676671aa803cda9c78291a4b83c1cdff56d56b679ded",
+      "size": 7547
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_gnullvm-0.52.6.crate",
+      "sha256": "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66",
+      "size": 475940
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows_i686_gnullvm",
+      "sha256": "daf7eb8dcc03018ea0ccf617de08eee1c11d1bfc868665b747cc4ef9295bef32",
+      "size": 1164
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_msvc-0.52.6.crate",
+      "sha256": "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66",
+      "size": 901163
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows_i686_msvc",
+      "sha256": "6b2f3e4982c18d4e12a100164ba8cb2cf26a9bda706093b12a53899ddb88b54c",
+      "size": 7783
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_gnu-0.52.6.crate",
+      "sha256": "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78",
+      "size": 836363
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows_x86_64_gnu",
+      "sha256": "60da937c9a118d4eace7ce3d54e6e21bc7c64dd34a1ac59e48d52fde0feb11f8",
+      "size": 7621
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_gnullvm-0.52.6.crate",
+      "sha256": "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d",
+      "size": 435707
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows_x86_64_gnullvm",
+      "sha256": "4ccb9ba7f12248ab8f4d68a3285cf2d3a549b7155ac819b8a2b890d1ebdc63af",
+      "size": 4299
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_msvc-0.52.6.crate",
+      "sha256": "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec",
+      "size": 832564
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/nd/windows_x86_64_msvc",
+      "sha256": "04a0eae699059b5fa4dd5ce3f655b74f3f35f21bcdf250a926d102771e849aa9",
+      "size": 7859
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/wit-bindgen-0.57.1.crate",
+      "sha256": "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e",
+      "size": 71227
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/wi/t-/wit-bindgen",
+      "sha256": "18bd741edf6de8adb2775ad0824ba79438bc8f797fcaf7cae999f4afa685a20c",
+      "size": 56473
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.0.crate",
+      "sha256": "e13c156562582aa81c60cb29407084cdb54c4164760106ab78e6c5b0858cf64e",
+      "size": 24480
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ze/ro/zeroize",
+      "sha256": "6f31df8d2ce8164077e7f3f849fe369182382722ab2eb492ef9580c2a1c3346c",
+      "size": 18442
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/zmij-1.0.23.crate",
+      "sha256": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+      "size": 28612
+    },
+    {
+      "path": "prompt-exports/v25-m1-a3-coordinator-20261110-01/independent-01/batch/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/zm/ij/zmij",
+      "sha256": "2292a52a2f4a8089d5327151f1d5e68496608311cfec6e1d564a6f5202a1931e",
+      "size": 35499
+    }
+  ],
+  "format": "v25-b1-input-catalog",
+  "historical_handoff_snapshot": {
+    "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/prerequisites/b1-source-checkpoint.snapshot.md",
+    "sha256": "56568e91980a3ae6383eaa8212c9168cf4c93be244541b1d2c1306ccd1296fbf",
+    "size": 10389
+  },
+  "implementation_top_level": "v25-m1-b1-formal-integration-20261111-01",
+  "leaf_mutations": {
+    "path": "prompt-exports/v25-m1-b1-source-draft-20261110-03/cases/page-leaf-mutations.json",
+    "sha256": "b9f21cc77c4666098ce2412d56c6a12517f075b515e56ec202ae910602c5d5be",
+    "size": 5364174
+  },
+  "leaf_original_expected": {
+    "path": "prompt-exports/v25-m1-b1-leaf-oracles-20261110-01/ORIGINAL-EXPECTED.jsonl",
+    "sha256": "850ae37b057c716f38754f82510418ff6b6943687e8ffc0e90fd8f0d25e387ed",
+    "size": 8333670
+  },
+  "matrix": {
+    "path": "prompt-exports/v25-m1-b1-source-draft-20261110-03/matrix/obligations-607-authoritative.json",
+    "sha256": "12d1d628b59e24a71b2a704dffacec1b6ae738e7ac6b72affb3d3fdbe63bdac5",
+    "size": 9637871
+  },
+  "original_expected_bytes_immutable": true,
+  "page_bases": {
+    "path": "prompt-exports/v25-m1-b1-source-draft-20261110-03/cases/page-bases.json",
+    "sha256": "d29f2a7ecd19f4d96fcaf6752c47bacaab1271ec561272f543a288f4e0f94fd2",
+    "size": 926182
+  },
+  "required_existing_top_levels": [
+    "v25-m0-w8-preflight-20261107-06",
+    "v25-m1-a2-20261109-01",
+    "v25-m1-a3-coordinator-20261110-01",
+    "v25-m1-b1-a4-rebase-prep-20261110-01",
+    "v25-m1-b1-caller-profiles-20261110-01",
+    "v25-m1-b1-formal-integration-preparation-20261111-01",
+    "v25-m1-b1-leaf-oracles-20261110-01",
+    "v25-m1-b1-prep-20261110-01",
+    "v25-m1-b1-source-draft-20261110-01",
+    "v25-m1-b1-source-draft-20261110-02",
+    "v25-m1-b1-source-draft-20261110-03",
+    "v25-m1-p0-repair-20261109-final"
+  ],
+  "transitive_restore_readsets": [
+    {
+      "archive": {
+        "path": "prompt-exports-archives/v25-m1-p0-repair-20261109-final.g0001.tar.zst",
+        "sha256": "120bb7728054d0f909b4ac8ce5e23bdb2254cacc66558ad41faec1f2264fedcf",
+        "size": 124167145
+      },
+      "manifest": {
+        "path": "prompt-exports-archives/v25-m1-p0-repair-20261109-final.g0001.manifest.jsonl",
+        "sha256": "da3a497f8c055b87db2a7baeb4efc2de591c1ab5e6a348ef723175e4cf04b7ff",
+        "size": 504607
+      },
+      "name": "v25-m1-p0-repair-20261109-final",
+      "read_paths": [
+        "v25-m1-p0-repair-20261109-final/freeze-06-matrix/evidence/process-images/c6230710420830d99d222da2c14b4ce7883520a2cd2df02b1ef5b4a7a5915875",
+        "v25-m1-p0-repair-20261109-final/freeze-06-matrix/evidence/reference-server-log.txt",
+        "v25-m1-p0-repair-20261109-final/freeze-06-matrix/evidence/target-server-log.txt",
+        "v25-m1-p0-repair-20261109-final/freeze-06-numeric/evidence/numeric-server-log.txt",
+        "v25-m1-p0-repair-20261109-final/freeze-06-numeric/evidence/pg-responses.json",
+        "v25-m1-p0-repair-20261109-final/freeze-06-numeric/evidence/process-images/852efbc6d62301219e146f6bee03eee292cde7592859b054a9e117e7c07bb4c1"
+      ],
+      "receipt": {
+        "path": "prompt-exports-archives/v25-m1-p0-repair-20261109-final.g0001.receipt.json",
+        "sha256": "b04c1494080590718067a4cb8082cfc3bd811c0f645d7343d92ddc75dea1228b",
+        "size": 906
+      },
+      "role": "complete original P0 restore mapping; content checks restricted to actual regression readset; no historical target execution"
+    }
+  ]
+}

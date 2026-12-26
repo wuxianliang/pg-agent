@@ -1,0 +1,40 @@
+[package]
+name = "pg-agent-pump"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "pg-agent-pump"
+path = "src/main.rs"
+
+[[test]]
+name = "c1_ureq_probe"
+path = "tests/c1_ureq_probe.rs"
+harness = false
+required-features = ["live-http"]
+
+[[test]]
+name = "c1_contract_driver"
+path = "tests/c1_contract_driver.rs"
+harness = false
+required-features = ["gate-fake"]
+
+[features]
+default = ["gate-fake"]
+gate-fake = []
+live-http = ["dep:ureq", "dep:rustls"]
+
+[dependencies]
+tokio.workspace = true
+tokio-postgres.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+rustix.workspace = true
+bigdecimal.workspace = true
+ureq = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }

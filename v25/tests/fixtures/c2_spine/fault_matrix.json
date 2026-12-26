@@ -1,0 +1,2441 @@
+{
+  "cells": [
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "claim",
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "DbFailure",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "db_error",
+      "fault_point": "F0",
+      "id": "FM-F0-DB-ERROR",
+      "injection": {
+        "operation": "claim",
+        "type": "db_error"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "claim",
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "ProtocolUnknown",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "protocol_unknown",
+      "fault_point": "F0",
+      "id": "FM-F0-PROTOCOL-UNKNOWN",
+      "injection": {
+        "operation": "claim",
+        "type": "protocol_unknown"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "original_token_reread",
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "DbFailure",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "db_error",
+      "fault_point": "F1",
+      "id": "FM-F1-DB-ERROR",
+      "injection": {
+        "operation": "original_token_reread",
+        "type": "db_error"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "original_token_reread",
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "ProtocolUnknown",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "protocol_unknown",
+      "fault_point": "F1",
+      "id": "FM-F1-PROTOCOL-UNKNOWN",
+      "injection": {
+        "operation": "original_token_reread",
+        "type": "protocol_unknown"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "db_error",
+      "fault_point": "F2",
+      "id": "FM-F2-DB-ERROR",
+      "injection": null,
+      "na_reason": "no_db_operation_at_exact_point_after_reread_before_prepare",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "protocol_unknown",
+      "fault_point": "F2",
+      "id": "FM-F2-PROTOCOL-UNKNOWN",
+      "injection": null,
+      "na_reason": "no_db_operation_at_exact_point_after_reread_before_prepare",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "pre_dispatch_idle_proof",
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "DbFailure",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "db_error",
+      "fault_point": "F3",
+      "id": "FM-F3-DB-ERROR",
+      "injection": {
+        "operation": "pre_dispatch_idle_proof",
+        "type": "db_error"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "pre_dispatch_idle_proof",
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "ProtocolUnknown",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "protocol_unknown",
+      "fault_point": "F3",
+      "id": "FM-F3-PROTOCOL-UNKNOWN",
+      "injection": {
+        "operation": "pre_dispatch_idle_proof",
+        "type": "protocol_unknown"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "db_error",
+      "fault_point": "F4",
+      "id": "FM-F4-DB-ERROR",
+      "injection": null,
+      "na_reason": "pre_dispatch_idle_proof_already_completed_before_this_point",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "protocol_unknown",
+      "fault_point": "F4",
+      "id": "FM-F4-PROTOCOL-UNKNOWN",
+      "injection": null,
+      "na_reason": "pre_dispatch_idle_proof_already_completed_before_this_point",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "db_error",
+      "fault_point": "F5",
+      "id": "FM-F5-DB-ERROR",
+      "injection": null,
+      "na_reason": "no_db_operation_between_durable_started_and_first_external_io",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "protocol_unknown",
+      "fault_point": "F5",
+      "id": "FM-F5-PROTOCOL-UNKNOWN",
+      "injection": null,
+      "na_reason": "no_db_operation_between_durable_started_and_first_external_io",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "db_error",
+      "fault_point": "F6",
+      "id": "FM-F6-DB-ERROR",
+      "injection": null,
+      "na_reason": "external_io_executes_outside_db_transaction_and_no_db_operation_is_interleaved",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "protocol_unknown",
+      "fault_point": "F6",
+      "id": "FM-F6-PROTOCOL-UNKNOWN",
+      "injection": null,
+      "na_reason": "external_io_executes_outside_db_transaction_and_no_db_operation_is_interleaved",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "db_error",
+      "fault_point": "F7",
+      "id": "FM-F7-DB-ERROR",
+      "injection": null,
+      "na_reason": "no_db_operation_between_external_io_completion_and_finished_append",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "protocol_unknown",
+      "fault_point": "F7",
+      "id": "FM-F7-PROTOCOL-UNKNOWN",
+      "injection": null,
+      "na_reason": "no_db_operation_between_external_io_completion_and_finished_append",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "settle_rpc",
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "finished_effect_settlement_not_committed_or_unknown",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "DbFailure",
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "commit_state": "not_committed",
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "db_error",
+      "fault_point": "F8",
+      "id": "FM-F8-DB-ERROR",
+      "injection": {
+        "operation": "settle_rpc",
+        "type": "db_error"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "settle_rpc",
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "finished_effect_settlement_not_committed_or_unknown",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "ProtocolUnknown",
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "commit_state": "unknown",
+          "committed_exact": null,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "protocol_unknown",
+      "fault_point": "F8",
+      "id": "FM-F8-PROTOCOL-UNKNOWN",
+      "injection": {
+        "operation": "settle_rpc",
+        "type": "protocol_unknown"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "post_settle_idle_proof",
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "DbFailure",
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "commit_state": "committed_before_fault",
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "db_error",
+      "fault_point": "F9",
+      "id": "FM-F9-DB-ERROR",
+      "injection": {
+        "operation": "post_settle_idle_proof",
+        "type": "db_error"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "db_operation": "post_settle_idle_proof",
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "ProtocolUnknown",
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "commit_state": "committed_before_fault",
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "protocol_unknown",
+      "fault_point": "F9",
+      "id": "FM-F9-PROTOCOL-UNKNOWN",
+      "injection": {
+        "operation": "post_settle_idle_proof",
+        "type": "protocol_unknown"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.4",
+        "plan:§4.8",
+        "binding:U3"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "journal_write_failure",
+      "fault_point": "F0",
+      "id": "FM-F0-JOURNAL-WRITE-FAILURE",
+      "injection": null,
+      "na_reason": "no_journal_append_before_claim",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "journal_write_failure",
+      "fault_point": "F1",
+      "id": "FM-F1-JOURNAL-WRITE-FAILURE",
+      "injection": null,
+      "na_reason": "no_journal_append_between_claim_and_reread",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_poisoned_after_fault": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": "effect_prepared",
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_write_failure",
+      "fault_point": "F2",
+      "id": "FM-F2-JOURNAL-WRITE-FAILURE",
+      "injection": {
+        "append_event": "effect_prepared",
+        "failure_modes": [
+          "write",
+          "short_write",
+          "append_fsync",
+          "read_back"
+        ]
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "plan:§4.8",
+        "binding:U4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "journal_write_failure",
+      "fault_point": "F3",
+      "id": "FM-F3-JOURNAL-WRITE-FAILURE",
+      "injection": null,
+      "na_reason": "no_journal_append_between_prepare_completion_and_idle_proof",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "conservative_started_append_durability_unknown",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_poisoned_after_fault": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": "dispatch_started",
+          "valid_event_sequence_exact": [
+            "effect_prepared"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_write_failure",
+      "fault_point": "F4",
+      "id": "FM-F4-JOURNAL-WRITE-FAILURE",
+      "injection": {
+        "append_event": "dispatch_started",
+        "failure_modes": [
+          "write",
+          "short_write",
+          "append_fsync",
+          "read_back"
+        ]
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "plan:§4.8",
+        "binding:U4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "journal_write_failure",
+      "fault_point": "F5",
+      "id": "FM-F5-JOURNAL-WRITE-FAILURE",
+      "injection": null,
+      "na_reason": "no_journal_append_at_exact_boundary_between_started_and_first_external_io",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "journal_write_failure",
+      "fault_point": "F6",
+      "id": "FM-F6-JOURNAL-WRITE-FAILURE",
+      "injection": null,
+      "na_reason": "no_journal_append_during_execute_captured_external_io",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "started_dispatch_lacks_durable_finished",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_poisoned_after_fault": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": "dispatch_finished",
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_write_failure",
+      "fault_point": "F7",
+      "id": "FM-F7-JOURNAL-WRITE-FAILURE",
+      "injection": {
+        "append_event": "dispatch_finished",
+        "failure_modes": [
+          "write",
+          "short_write",
+          "append_fsync",
+          "read_back"
+        ]
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "plan:§4.8",
+        "binding:U4",
+        "vector:D-ERROR:/trace/cases/4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "journal_write_failure",
+      "fault_point": "F8",
+      "id": "FM-F8-JOURNAL-WRITE-FAILURE",
+      "injection": null,
+      "na_reason": "no_journal_append_between_durable_finished_and_settle_rpc",
+      "trace_refs": [
+        "plan:§4.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_poisoned_after_fault": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": "settlement_committed",
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_write_failure",
+      "fault_point": "F9",
+      "id": "FM-F9-JOURNAL-WRITE-FAILURE",
+      "injection": {
+        "append_event": "settlement_committed",
+        "failure_modes": [
+          "write",
+          "short_write",
+          "append_fsync",
+          "read_back"
+        ]
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "plan:§4.8",
+        "binding:U4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F0",
+      "id": "FM-F0-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F1",
+      "id": "FM-F1-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F2",
+      "id": "FM-F2-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F3",
+      "id": "FM-F3-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F4",
+      "id": "FM-F4-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "started_dispatch_lacks_durable_finished",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F5",
+      "id": "FM-F5-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "started_dispatch_lacks_durable_finished",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": true,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F6",
+      "id": "FM-F6-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "started_dispatch_lacks_durable_finished",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F7",
+      "id": "FM-F7-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "finished_effect_lacks_settlement",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F8",
+      "id": "FM-F8-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_poisoned_at_boundary": true,
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "JournalPoisoned",
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "owner_stop"
+      },
+      "failure_class": "journal_poison",
+      "fault_point": "F9",
+      "id": "FM-F9-JOURNAL-POISON",
+      "injection": {
+        "poisoned_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U4",
+        "kernel:§3.12"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "StopRequested",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_boundary": "before_first_external_io",
+        "terminal": "owner_stop"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F0",
+      "id": "FM-F0-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "StopRequested",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_boundary": "before_first_external_io",
+        "terminal": "owner_stop"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F1",
+      "id": "FM-F1-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": []
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "StopRequested",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_boundary": "before_first_external_io",
+        "terminal": "owner_stop"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F2",
+      "id": "FM-F2-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "StopRequested",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_boundary": "before_first_external_io",
+        "terminal": "owner_stop"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F3",
+      "id": "FM-F3-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": null,
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "StopRequested",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_boundary": "before_first_external_io",
+        "terminal": "owner_stop"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F4",
+      "id": "FM-F4-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "binding_status": "branch_required",
+        "branch_rule": "ordinary KnownNotSent finished without no_io is allowed only when the owner proves execute_ticket was never admitted; after admission that proof is absent, so the unfinished started effect remains debt and no new external IO may start",
+        "branch_selector": "execute_ticket_admission_state_at_stop",
+        "branches": [
+          "FM-F5-STOP-NEVER-ADMITTED",
+          "FM-F5-STOP-AFTER-EXECUTE-ADMISSION"
+        ],
+        "cell_resolution": "use named_scenarios entries for exact expectations"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F5",
+      "id": "FM-F5-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true,
+        "subboundary": "unspecified_within_F5"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "kernel:§3.11",
+        "kernel:M1-ADJ-PHASE-20261108",
+        "binding:U10"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": "Responded",
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": true,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished",
+            "settlement_committed"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": "success",
+        "ownerstop_cause": null,
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_admission_after_inflight_drain": true,
+        "terminal": "inflight_effect_completes_with_original_token_then_no_new_admission"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F6",
+      "id": "FM-F6-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": "Responded",
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished",
+            "settlement_committed"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": "success",
+        "ownerstop_cause": null,
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_admission_after_inflight_drain": true,
+        "terminal": "inflight_effect_completes_with_original_token_then_no_new_admission"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F7",
+      "id": "FM-F7-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": "Responded",
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished",
+            "settlement_committed"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": "success",
+        "ownerstop_cause": null,
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_admission_after_inflight_drain": true,
+        "terminal": "inflight_effect_completes_with_original_token_then_no_new_admission"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F8",
+      "id": "FM-F8-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": "Responded",
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished",
+            "settlement_committed"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": "success",
+        "ownerstop_cause": null,
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_admission_after_inflight_drain": true,
+        "terminal": "inflight_effect_completes_with_original_token_then_no_new_admission"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F9",
+      "id": "FM-F9-STOP-REQUEST",
+      "injection": {
+        "stop_requested_at_boundary": true
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.7",
+        "binding:U10",
+        "kernel:§3.4"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F0",
+      "id": "FM-F0-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F1",
+      "id": "FM-F1-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F2",
+      "id": "FM-F2-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F3",
+      "id": "FM-F3-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F4",
+      "id": "FM-F4-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F5",
+      "id": "FM-F5-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": "SendUncertain",
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": true,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 1,
+          "total_attempts_max": 1
+        },
+        "facts_preservation": {
+          "absent_facts_remain_absent": true,
+          "available_facts_preserved_when_present": true
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished",
+            "settlement_committed"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": "unknown",
+        "ownerstop_cause": null,
+        "panic_capture": "spawned JoinError is_panic",
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "terminal": "dispatch_outcome_unknown_then_original_token_finish_and_settle",
+        "unknown_not_retried": true
+      },
+      "failure_class": "plugin_panic",
+      "fault_point": "F6",
+      "id": "FM-F6-PLUGIN-PANIC",
+      "injection": {
+        "panic_in_execution_task": true,
+        "stage": "execute_captured"
+      },
+      "na_reason": null,
+      "trace_refs": [
+        "plan:§4.5 D-ERROR",
+        "binding:U17",
+        "binding:U18",
+        "vector:D-ERROR:/trace/cases"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F7",
+      "id": "FM-F7-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F8",
+      "id": "FM-F8-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    },
+    {
+      "applicability": "na",
+      "expected": null,
+      "failure_class": "plugin_panic",
+      "fault_point": "F9",
+      "id": "FM-F9-PLUGIN-PANIC",
+      "injection": null,
+      "na_reason": "plugin_is_not_executing_at_this_point; plan limits plugin panic to F6",
+      "trace_refs": [
+        "plan:§7.3 fault-matrix"
+      ]
+    }
+  ],
+  "counts": {
+    "cells": 60,
+    "failure_classes": 6,
+    "fault_points": 10,
+    "meaningful": 35,
+    "na": 25,
+    "named_scenarios": 2
+  },
+  "failure_classes": [
+    {
+      "id": "db_error",
+      "injection_semantics": "a non-protocol-uncertain HostDb/driver failure at the exact DB operation named by the cell",
+      "label": "DB error"
+    },
+    {
+      "id": "protocol_unknown",
+      "injection_semantics": "HostDb/driver commit or protocol state uncertainty at the exact DB operation named by the cell",
+      "label": "protocol unknown"
+    },
+    {
+      "id": "journal_write_failure",
+      "injection_semantics": "write, fsync, short-write, or read-back failure for the exact journal append named by the cell",
+      "label": "journal write failure"
+    },
+    {
+      "id": "journal_poison",
+      "injection_semantics": "journal poisoned state is observable at the exact lifecycle boundary",
+      "label": "journal poison"
+    },
+    {
+      "id": "stop_request",
+      "injection_semantics": "StopHandle is requested at the exact lifecycle boundary",
+      "label": "stop request"
+    },
+    {
+      "id": "plugin_panic",
+      "injection_semantics": "the execution task/plugin panics while execute_captured is in flight",
+      "label": "plugin panic"
+    }
+  ],
+  "fault_points": [
+    {
+      "baseline_external_io_attempts": 0,
+      "baseline_journal_events": [],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "before the claim DB RPC",
+      "id": "F0",
+      "label": "claim_before"
+    },
+    {
+      "baseline_external_io_attempts": 0,
+      "baseline_journal_events": [],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "after a committed claim and before the original-token reread DB RPC",
+      "id": "F1",
+      "label": "claim_after_reread_before"
+    },
+    {
+      "baseline_external_io_attempts": 0,
+      "baseline_journal_events": [],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "after the original-token reread and before prepare_effect",
+      "id": "F2",
+      "label": "reread_after_prepare_before"
+    },
+    {
+      "baseline_external_io_attempts": 0,
+      "baseline_journal_events": [
+        "effect_prepared"
+      ],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "after prepare_effect and before the pre-dispatch two-connection IDLE proof",
+      "id": "F3",
+      "label": "prepare_after_idle_before"
+    },
+    {
+      "baseline_external_io_attempts": 0,
+      "baseline_journal_events": [
+        "effect_prepared"
+      ],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "after the pre-dispatch IDLE proof and before the dispatch_started journal append",
+      "id": "F4",
+      "label": "idle_after_started_before"
+    },
+    {
+      "baseline_external_io_attempts": 0,
+      "baseline_journal_events": [
+        "effect_prepared",
+        "dispatch_started"
+      ],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "after durable dispatch_started and before the first external IO; this interval contains the distinct never-admitted and admitted-but-not-yet-IO sub-boundaries",
+      "id": "F5",
+      "label": "started_after_io_before"
+    },
+    {
+      "baseline_external_io_attempts": 1,
+      "baseline_journal_events": [
+        "effect_prepared",
+        "dispatch_started"
+      ],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "during execute_captured external IO",
+      "id": "F6",
+      "label": "io_in_progress"
+    },
+    {
+      "baseline_external_io_attempts": 1,
+      "baseline_journal_events": [
+        "effect_prepared",
+        "dispatch_started"
+      ],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "after external IO completion and before the dispatch_finished journal append",
+      "id": "F7",
+      "label": "io_after_finished_before"
+    },
+    {
+      "baseline_external_io_attempts": 1,
+      "baseline_journal_events": [
+        "effect_prepared",
+        "dispatch_started",
+        "dispatch_finished"
+      ],
+      "baseline_settle_attempts": 0,
+      "exact_boundary": "after durable dispatch_finished and before the settle DB RPC",
+      "id": "F8",
+      "label": "finished_after_settle_before"
+    },
+    {
+      "baseline_external_io_attempts": 1,
+      "baseline_journal_events": [
+        "effect_prepared",
+        "dispatch_started",
+        "dispatch_finished"
+      ],
+      "baseline_settle_attempts": 1,
+      "exact_boundary": "after a successful settle DB response/commit and before the post-settle IDLE proof plus settlement_committed journal append",
+      "id": "F9",
+      "label": "settle_after_settlement_record_before"
+    }
+  ],
+  "format": "v25-m1-c2-fault-matrix-spec",
+  "matrix_semantics": {
+    "baseline": "one first-time dispatch effect in an otherwise empty valid journal; prepare succeeds; one controlled external IO attempt succeeds if execution is reached; settle succeeds if reached unless the cell injects otherwise",
+    "exact_point_rule": "a failure class is meaningful only where the named component operation exists at that exact lifecycle boundary; arming a fault for a later operation is a different cell",
+    "f5_stop_branching": "F5 spans two controlled sub-boundaries: execute never admitted versus admitted but no IO yet; exact expectations are the two named scenarios, not a single collapsed outcome",
+    "old_token_rpc_meaning": "count of RPCs that attempt to settle an old outcome after the current claim token has replaced the original token; original-token settlement is not counted",
+    "symbolic_effect_id": "$EFFECT_ID",
+    "valid_journal_sequence_meaning": "valid in-memory/loadable journal records in order; a failed target append is not inserted even if partial physical bytes exist, and the journal is poisoned"
+  },
+  "named_scenarios": [
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_empty",
+          "ordering": "btree_set_unique_sorted",
+          "values": []
+        },
+        "dispatch_outcome_variant": "KnownNotSent",
+        "execute_admission_state": "execute_ticket_never_admitted_and_owner_has_internal_proof",
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "finished_payload_members": {
+          "no_io": "absent"
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started",
+            "dispatch_finished",
+            "settlement_committed"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": "failure",
+        "ownerstop_cause": null,
+        "settle_count_bound": {
+          "attempts_exact": 1,
+          "committed_exact": 1,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_admission_after_inflight_drain": true,
+        "terminal": "ordinary_known_not_sent_finished_then_original_token_settle_then_no_new_admission"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F5",
+      "id": "FM-F5-STOP-NEVER-ADMITTED",
+      "injection": {
+        "execute_admission_state": "never_admitted",
+        "stop_requested_at_boundary": true
+      },
+      "trace_refs": [
+        "kernel:§3.11",
+        "kernel:M1-ADJ-PHASE-20261108",
+        "binding:U10",
+        "plan:§4.7"
+      ]
+    },
+    {
+      "applicability": "meaningful",
+      "expected": {
+        "debt_ids_shape": {
+          "kind": "exactly_one_symbolic_effect",
+          "ordering": "btree_set_unique_sorted",
+          "reason": "started_dispatch_lacks_durable_finished_and_execute_admission_proof_is_absent",
+          "values": [
+            "$EFFECT_ID"
+          ]
+        },
+        "dispatch_outcome_variant": null,
+        "execute_admission_state": "execute_ticket_admitted_before_stop_but_no_external_io_started",
+        "external_io": {
+          "after_fault_new_attempts_max": 0,
+          "in_flight_attempt_allowed_at_fault": false,
+          "semantics": "upper_bound_not_exact_zero; no new external IO starts after the fault, while pre-fault or in-flight IO may exist",
+          "side_effect_upper_bound": 0,
+          "total_attempts_max": 0
+        },
+        "journal_records": {
+          "forbid_duplicate_dispatch_finished": true,
+          "forbid_forged_finished_or_settle": true,
+          "target_append_event": null,
+          "valid_event_sequence_exact": [
+            "effect_prepared",
+            "dispatch_started"
+          ]
+        },
+        "old_outcome_replacement_token_rpc_count": 0,
+        "outcome_class": null,
+        "ownerstop_cause": "StopRequested",
+        "settle_count_bound": {
+          "attempts_exact": 0,
+          "committed_exact": 0,
+          "total_attempts_max": 1,
+          "total_committed_max": 1
+        },
+        "stop_admission_after_fault": true,
+        "terminal": "owner_stop"
+      },
+      "failure_class": "stop_request",
+      "fault_point": "F5",
+      "id": "FM-F5-STOP-AFTER-EXECUTE-ADMISSION",
+      "injection": {
+        "execute_admission_state": "admitted",
+        "io_started": false,
+        "stop_requested_at_boundary": true
+      },
+      "trace_refs": [
+        "kernel:§3.11",
+        "kernel:M1-ADJ-PHASE-20261108",
+        "binding:U10",
+        "plan:§4.7"
+      ]
+    }
+  ],
+  "non_goal": "This file does not mark ledger obligations covered or bound and does not implement the product spine.",
+  "ownerstop_cause_label_binding": {
+    "DbFailure": "binding:U3 non-protocol HostDb/DbError failure maps to OwnerStop",
+    "JournalPoisoned": "binding:U4 journal poison/write-failure poisoned state maps to OwnerStop",
+    "ProtocolUnknown": "binding:U3 protocol uncertainty maps to OwnerStop",
+    "StopRequested": "binding:U10 stop-handle boundary maps to OwnerStop before admission/IO"
+  },
+  "source_refs": [
+    {
+      "path": "docs/plans/v25-m1-c2-shared-worker-spine-plan-2026-11-29.md",
+      "role": "authoritative_c2_plan",
+      "sha256": "8d00c3b7c754486bb72ef2f2a99f4999f75a84801ab7ef56804429f2df534468",
+      "size": 68525
+    },
+    {
+      "path": "docs/plans/v25-m1-rust-contract-kernel-2026-11-08.md",
+      "role": "authoritative_kernel",
+      "sha256": "eb6ecae1d5077667ab53c94522692ab03094212e161555b63ccefede62c0ca08",
+      "size": 128538
+    },
+    {
+      "path": "v24/host/worker.py",
+      "role": "bound_source_context",
+      "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161",
+      "size": 73955
+    },
+    {
+      "path": "v25/rust/crates/pump/src/db.rs",
+      "role": "bound_source_context",
+      "sha256": "13e2cd036502817e4a83789259ef83f43fa34bbe3acead9f12c0598bbca49886",
+      "size": 53185
+    },
+    {
+      "path": "v25/rust/crates/pump/src/journal.rs",
+      "role": "bound_source_context",
+      "sha256": "a293c2c5e08715a9bcf6c5689052c02c0b148bb968f183cb0bfa8d6fc2d3663d",
+      "size": 36092
+    },
+    {
+      "path": "v25/rust/crates/pump/src/types.rs",
+      "role": "bound_source_context",
+      "sha256": "9173955b09e016b46019f23e48cfe7dd22b2b282266dae252e586b6218611e0c",
+      "size": 13639
+    },
+    {
+      "path": "v25/tests/fixtures/c2_spine/binding_report.json",
+      "role": "g2_binding_report",
+      "sha256": "165d046b7f4119c7671598e3edc93c77e21911e758c640698538919ad41b10cc",
+      "size": 52961
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-ERROR.json",
+      "role": "frozen_vector",
+      "sha256": "f3e4eaf16e0422e23f5a8259a7a4cbc21c7e5218e0a2f7c2f47dcf69dc617b65",
+      "size": 1084
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-NOIO.json",
+      "role": "frozen_vector",
+      "sha256": "8be30b0fb2a718fe8c3a1e404b58df2c194a2645c32a164b909a3887844edf5b",
+      "size": 7275
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-TOKEN.json",
+      "role": "frozen_vector",
+      "sha256": "5a58e6329b01924ad26d19d00c9140e82362c20cbdf644f410d8c2cb716db57e",
+      "size": 724
+    },
+    {
+      "path": "v25/vectors/v5/journal/failures.json",
+      "role": "frozen_vector",
+      "sha256": "2c6d82f6ddf04e9544b50df4a0f1f1a4cc7e17fdb3eeb963a70c0866c49f1a78",
+      "size": 4312
+    }
+  ],
+  "status": "input_spec_only_not_coverage_evidence",
+  "trace_ref_prefixes": {
+    "binding": "v25/tests/fixtures/c2_spine/binding_report.json",
+    "kernel": "docs/plans/v25-m1-rust-contract-kernel-2026-11-08.md",
+    "plan": "docs/plans/v25-m1-c2-shared-worker-spine-plan-2026-11-29.md",
+    "vector:D-ERROR": "v25/vectors/v5/deltas/D-ERROR.json",
+    "vector:D-NOIO": "v25/vectors/v5/deltas/D-NOIO.json",
+    "vector:D-TOKEN": "v25/vectors/v5/deltas/D-TOKEN.json"
+  },
+  "trace_ref_syntax": "<prefix>:<section-or-pointer>; resolve by longest declared prefix in trace_ref_prefixes",
+  "universal_invariants": {
+    "db_or_journal_failure_is_never_ordinary_tool_failure": true,
+    "inflight_unfinished_effect_is_debt": true,
+    "no_forged_finished_or_settle_after_ownerstop": true,
+    "no_new_external_io_after_fault": true,
+    "old_outcome_replacement_token_rpc_count": 0,
+    "settle_total_attempts_max": 1,
+    "total_external_io_zero_not_required": true,
+    "unknown_is_never_retried": true
+  },
+  "v": 1
+}

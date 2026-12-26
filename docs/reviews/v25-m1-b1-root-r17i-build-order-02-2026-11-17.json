@@ -1,0 +1,112 @@
+{
+  "format": "r17i.root-build-order.v1",
+  "order_id": "ROOT-R17I-BUILD-02",
+  "issued": true,
+  "issued_by": "root-coordinator under explicit user authorization",
+  "issued_at": "2026-11-17",
+  "supersedes": "ROOT-R17I-BUILD-01 sections 'Build boundary' and 'authorized_actions' that required a byte-identical PREPARE.py and no execution-closure files",
+  "lane": "full1",
+  "revision": "r17i-full1-release-01",
+  "opportunity": "C01-FULL1-REPLACEMENT-02",
+  "head": "324ca7396b7f72ce5de8555766162bed618a630f",
+  "branch": "v25/m1-b1-closeout-2026-11-15",
+  "basis": {
+    "build_order_01": {
+      "path": "docs/reviews/v25-m1-b1-root-r17i-build-order-2026-11-17.json",
+      "size": 5701,
+      "sha256": "8618ef5e5d25e57abfcb78af22ebe0b2cb135bcef7f20345335e62211f5f3017"
+    },
+    "f5_blocker": {
+      "path": "docs/reviews/v25-m1-b1-full1-acceptance-pin-blocker-2026-11-17.md",
+      "size": 3446,
+      "sha256": "4b8f64cc7fda0739fabddca423a31e9111c07733bcb42bfc2e1dc91d04a25614"
+    },
+    "oracle_group": {
+      "id": "11270CDA-39BF-4437-972C-18B29940984D",
+      "lanes": [
+        {"model": "claude-opus-5-5", "chat": "new-chat-A70857", "verdict": "NEW_CLOSURE_REQUIRED"},
+        {"model": "gpt-6-astra-fast-xhigh", "chat": "new-chat-oracle-2-B07797", "verdict": "NEW_CLOSURE_REQUIRED"}
+      ],
+      "agreement": "Both lanes: a byte-identical PREPARE cannot pass load_acceptance (missing markdown member, accepted=false pin, old forward-module and static-recipe literals). A replacement execution closure is required and must be independently reviewed and root-adopted."
+    }
+  },
+  "authorization": {
+    "user": "我授权你继续推进直到B1 通过; 授权你按照默认决策进行开发，如有疑问请教 Oracle，然后再执行; 执行 Oracle 的指令",
+    "scope": "build the r17i replacement execution closure and release package only; PREPARE and execution remain locked",
+    "oracle_instruction": "amend G0; complete G1 method review and root adoption; build the closure and package; review closure and package; root-accept; new dispatch; one PREPARE"
+  },
+  "closure_files": {
+    "revision_root": [
+      "FORWARD-CAPACITY.py",
+      "PRIVATE-IO.py",
+      "PRODUCTION-CONSUMER.py",
+      "FORWARD-CAPACITY-ACCEPTANCE-R17I.json",
+      "FORWARD-CAPACITY-REVIEW-R17I.md",
+      "rendered/full1-RESERVE-RECIPE-R17I.json"
+    ],
+    "lane": [
+      "PREPARE.py",
+      "STATIC-READ-PINS.json",
+      "LITERAL-SPEC.json",
+      "INDEPENDENT-ACCEPTANCE-INPUTS.json",
+      "ROOT-OWNED-VALIDATION.py",
+      "ROOT-OWNER-LAUNCH.json",
+      "PACKAGE-MANIFEST.json",
+      "CARRIER-TEMPLATE.json",
+      "PREDECESSOR-ACCEPTANCE.json",
+      "ROOT-CANDIDATE-RELEASE.json",
+      "RESERVE-ADMISSION.json",
+      "LANE-RELEASE-FIELD-CONTRACT.json",
+      "UPSTREAM-INPUTS.json",
+      "INSTANTIATE-CARRIER-COMMAND.json"
+    ]
+  },
+  "closure_rules": {
+    "module_filename": "FORWARD-CAPACITY.py at the r17i revision root; AGGREGATE changed to 1a68e6a0, all numbers and logic unchanged, size must stay 6565",
+    "private_io": "byte copy of r17d-release-01/PRIVATE-IO.py at the r17i revision root",
+    "consumer_filename": "PRODUCTION-CONSUMER.py at the r17i revision root; only FORWARD_SHA and ACCEPTANCE may change",
+    "consumer_paths": "HERE=revision root keeps R14=revisions/r14, LIVE=revisions/r17-wi3 and HERE.parents[4]=ROOT unchanged",
+    "acceptance": "accepted=true, source_aggregate=1a68e6a0, production_authorized=false, b1_acceptance=false, m1_complete=false, markdown pin, full1+full2 lanes, forward_module pin; no sufficient_bound and no mathematical_bound=true",
+    "prepare_edits": "four literal sites only: consumer path, _acceptance (with markdown and new forward_module), _forward_module, static_recipe pin",
+    "manifest": "add rows for the six revision-root closure files; keep root_admitted=false",
+    "static_reads": "extend to the closure files; byte identity is no longer required",
+    "no_cycles": "module -> review markdown -> G1 review -> adoption -> acceptance -> consumer/recipe -> PREPARE -> manifest/static -> lane release -> upstream -> instantiate"
+  },
+  "gates": {
+    "G0": "this order",
+    "G1": "independent reserve-method review of the new module and the r17h aggregate, plus a root adoption record, before the acceptance JSON is written",
+    "G1b": "independent closure review of the module/consumer/PREPARE/acceptance/recipe deltas and of the assertion behavior on the r17-wi3 lanes; may be combined with the r17i package review but must be a different session from the builder",
+    "G2": "R4 and current-control flags named to e63169cb/7ce987b4 and re-verified in the package review",
+    "G3": "re-hash 6ff76df6, f6f176d9 and the coordination log from disk",
+    "G4": "grep the closure and lane for every old path/hash; classify historical pins as unchanged",
+    "G5": "reviewed read-only admission harness that execs the sealed PREPARE source with redirected writes and a scratch BASE-relative path, without invoking PREPARE or consuming an attempt",
+    "G6": "root acceptance of the sealed package and a new single PREPARE dispatch order"
+  },
+  "authorized_actions": [
+    "Create the r17i revision root, closure files, lane and owner-home directories; all dirs 0700, files 0600.",
+    "Build the module with AGGREGATE=1a68e6a0 and a complete diff receipt against 031ed680.",
+    "Build the consumer with exactly two deltas and a complete diff receipt.",
+    "Build the acceptance markdown, acceptance JSON, adoption record, recipe, PREPARE, manifest and static-read extension in the order above.",
+    "Write delta, diff, pin-graph and seal receipts."
+  ],
+  "prohibited_actions": [
+    "Any mutation of r17h, r17d, r17-wi3 or r11-r17h historical/signed bytes.",
+    "Any change to the 750-row source aggregate, qualification bytes, payload, external declaration or Python closure.",
+    "Any PREPARE invocation, lane run, guardian launch, PG start, provider call, carrier or launchd creation.",
+    "Any FULL2 preparation, allocation or launch; the acceptance records full2 numbers only because the consumer iterates them.",
+    "Any Git add/commit/push/reset/checkout/stash or branch switch.",
+    "Any hot-patch of the r17d consumer or the r17h PREPARE; the r17i copies are new sealed bytes."
+  ],
+  "flags": {
+    "closure_build_authorized": true,
+    "prepare_authorized": false,
+    "full1_execution_authorized": false,
+    "full2_authorized": false,
+    "production_authorized": false,
+    "git_write_authorized": false,
+    "b1_acceptance": false,
+    "m1_complete": false
+  },
+  "fallback": "If G1, G1b, G5 or the root acceptance refuses the closure, report B1 BLOCKED (not FAILED) with F5 named; opportunity C01-FULL1-REPLACEMENT-02 stays unspent and no PREPARE attempt is consumed.",
+  "next_gate": "G1 independent reserve-method review and root adoption"
+}

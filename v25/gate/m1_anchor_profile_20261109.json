@@ -1,0 +1,30 @@
+{
+  "format": "v25-m1-anchor-profile",
+  "v": 1,
+  "adjudication": "M1-ADJ-ANCHOR-RECOVERY-20261109",
+  "baseline_commit": "c1456908e3617a2e5382fbcb1bd681800269a9c3",
+  "source_manifest": {
+    "path": "v24/ui/m4_source_manifest.json",
+    "sha256": "f1459b4110a4875bb0ba578241f9e13590baca5ac39f3a756d3ffb980bfe67ce",
+    "sources_sha256": "a48971aa73c1e5793344dd854fb92f8116b9794ebf08486f8f03e30933cd0a52"
+  },
+  "slots": [
+    {
+      "id": "m4-1",
+      "original_path": "/private/tmp/v24-m4-verify-20261106T1/acceptance-receipt.json",
+      "original_sha256": "49e62c21b6e7df9ecd5c87913bb5a823c01d8c319c2bb0167590f2a161b38b48",
+      "source": "historical_exact",
+      "receipt": "slot-2/acceptance-receipt.json",
+      "sha256": "49e62c21b6e7df9ecd5c87913bb5a823c01d8c319c2bb0167590f2a161b38b48"
+    },
+    {
+      "id": "m4-2",
+      "original_path": "/private/tmp/v24-m4-fresh-20261107T011239Z/acceptance-receipt.json",
+      "original_sha256": "60c56002d41e14bae1224d3e45d0550c41ecf3e8fdb8a1f01a8ae3376d4b68da",
+      "source": "historical_exact",
+      "receipt": "slot-1/acceptance-receipt.json",
+      "sha256": "60c56002d41e14bae1224d3e45d0550c41ecf3e8fdb8a1f01a8ae3376d4b68da"
+    }
+  ],
+  "m1_registration": null
+}

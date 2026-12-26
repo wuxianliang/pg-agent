@@ -1,0 +1,289 @@
+{
+  "format": "v25-b1-resolution-overlay",
+  "a4_release_sha256": "5198a18b28fce9aa0aaaa02aeb532c61a91c1bdc1547638a79251db25fc3110d",
+  "matrix": {
+    "path": "prompt-exports/v25-m1-b1-source-draft-20261110-03/matrix/obligations-607-authoritative.json",
+    "size": 9637871,
+    "sha256": "12d1d628b59e24a71b2a704dffacec1b6ae738e7ac6b72affb3d3fdbe63bdac5"
+  },
+  "entries": [
+    {
+      "id": "B1-RESOLVE-20261111-B1.RESOURCE.004",
+      "obligation_id": "B1.RESOURCE.004",
+      "matrix_pointer": "/obligations/597",
+      "matrix_row_sha256": "2cdfcbeed72729263b2a07c4983d5ba081e8991d98c49842c740c167a4b84c92",
+      "exact_old_external_blockers": [
+        "Required original compile deep-enum raises uncaught RecursionError; current private Rust compile owns arena without recursive freeze. No global cap/rejection or success substitution authorized. Resource adjudication/final actual-caller contract required before acceptance."
+      ],
+      "exact_old_blockers_sha256": "66b9aa01ad3ae15da080c84a1570904ca21d482f76b98021b517f3e750ad5a24",
+      "old_required_assertion_ids": [
+        "B1.ASSERT.CASE.B1.DRAFT03.RESOURCE.004.deep_enum"
+      ],
+      "candidate_result_required": true,
+      "no_blanket_ignore": true,
+      "disposition": "diagnostic/resource classification and blocking detection obligation; no business accept/reject target",
+      "execution_proofs": [
+        "frozen direct original RecursionError profile/frames/reason=null retained",
+        "native resource classifier and HR-N1/N3/N6 prevent fabricated compatibility PASS",
+        "separate actual v2 constructor invalid_descriptor and compile upstream-blocked roles retained"
+      ],
+      "never_resolves": [
+        "original direct missing H bytes",
+        "arbitrary Python stack compatibility",
+        "B3 approval qualification"
+      ],
+      "status": "EXECUTION_REQUIRED",
+      "existing_authorities": [
+        {
+          "path": "docs/reviews/v25-m1-helper-resource-clarification-2026-11-09.md",
+          "size": 12581,
+          "sha256": "27ff8e7f4c5b30fa50b69b0a0897d545a5bbd2e972b95d99276bc53172105959"
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/prerequisites/b1-source-checkpoint.snapshot.md",
+          "size": 10389,
+          "sha256": "56568e91980a3ae6383eaa8212c9168cf4c93be244541b1d2c1306ccd1296fbf"
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-caller-profiles-20261110-01/RESOURCE004-PROVENANCE-final.json",
+          "size": 8322,
+          "sha256": "71e42f015bdb01e80466e0410b4ddcd3509ca02a1fa6a445a5e361ff7a9353e5"
+        }
+      ],
+      "required_proof_ids": [
+        "B1.RESOLUTION.RESOURCE004.ORIGINAL_DIRECT",
+        "B1.RESOLUTION.RESOURCE004.CALLER_ROLES",
+        "B1.CONTROL.HR-N1",
+        "B1.CONTROL.HR-N3",
+        "B1.CONTROL.HR-N6"
+      ]
+    },
+    {
+      "id": "B1-RESOLVE-20261111-B1.RESOURCE.009",
+      "obligation_id": "B1.RESOURCE.009",
+      "matrix_pointer": "/obligations/602",
+      "matrix_row_sha256": "f99efe635da974230d1bd9726572539613fc046c079f639ebec370e3da70b6ba",
+      "exact_old_external_blockers": [
+        "B1 helper equivalence in actual ApprovedTool/ApprovedAdapterRegistry match_pin/match_tool caller profiles still REQUIRED; only standalone direct observed. B3 qualification NOT_GRANTED; approved prestate/call-chain freeze remains external."
+      ],
+      "exact_old_blockers_sha256": "3c441256a5a2734832198df1a013ec3cf4f131d2f222da51a465d7c82a3a41d8",
+      "old_required_assertion_ids": [
+        "B1.ASSERT.CASE.B1.DRAFT03.RESOURCE.009.standalone"
+      ],
+      "candidate_result_required": true,
+      "no_blanket_ignore": true,
+      "disposition": "caller investigation prerequisite has evidence; actual required successful H bytes still need B1 Rust pairing; B3 qualification stays NOT_GRANTED",
+      "execution_proofs": [
+        "full68 caller profiles preserved; plain and events independent",
+        "all42 successful H complete bytes from original event observations paired with actual Rust full bytes",
+        "nine double-H equality/inequality results not reduced to hashes",
+        "resource failures classified and original constructor/match failure/order remain"
+      ],
+      "never_resolves": [
+        "A/D/I independent approval",
+        "same-response raw P and H=N=P",
+        "artifact qualification"
+      ],
+      "status": "EXECUTION_REQUIRED",
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/prerequisites/b1-source-checkpoint.snapshot.md",
+          "size": 10389,
+          "sha256": "56568e91980a3ae6383eaa8212c9168cf4c93be244541b1d2c1306ccd1296fbf"
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-caller-profiles-20261110-01/EXACT-MANIFEST.json",
+          "size": 11904,
+          "sha256": "f607209550f447991d0088f61a812d180ccffbc04400f9d009378a9b6fe8c90b"
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-caller-profiles-20261110-01/OBSERVATION-INDEX.json",
+          "size": 271096,
+          "sha256": "9b5fd828b283cb7588bb3736d783d1e6f3ebaec7fd28a45996dc6559312e46f4"
+        }
+      ],
+      "required_proof_ids": [
+        "B1.RESOLUTION.RESOURCE009.CALLER68",
+        "B1.RESOLUTION.RESOURCE009.H42",
+        "B1.RESOLUTION.RESOURCE009.DOUBLE-H9"
+      ]
+    },
+    {
+      "id": "B1-RESOLVE-20261111-B1.ORDER.DUPLICATE_FIRST_POSITION_LAST_VALUE",
+      "obligation_id": "B1.ORDER.DUPLICATE_FIRST_POSITION_LAST_VALUE",
+      "matrix_pointer": "/obligations/603",
+      "matrix_row_sha256": "732b4edc8c05fa6f1cf6cf6cc4d115658e345b546facfe22b73af3a89b260802",
+      "exact_old_external_blockers": [
+        "A4 stable exact closure and method-by-method residual subtree/builder hook rebase; no old full patch application"
+      ],
+      "exact_old_blockers_sha256": "43ab522298d74aaa0fc5d35c6b83375bcaa40df7d77af06ff006a2d742cf51de",
+      "old_required_assertion_ids": [
+        "B1.ASSERT.CASE.B1.DRAFT.ORDER.duplicate_first_position_last_value",
+        "B1.ASSERT.CASE.B1.DRAFT02.ORDER.DUPLICATE_FIRST_POSITION_LAST_VALUE.python",
+        "B1.ASSERT.CASE.B1.DRAFT02.ORDER.DUPLICATE_FIRST_POSITION_LAST_VALUE.strict",
+        "B1.ASSERT.NATIVE.ORDER_INVARIANCE"
+      ],
+      "candidate_result_required": true,
+      "no_blanket_ignore": true,
+      "disposition": "stable A4 plus new per-method rebase EXECUTION required; old private dry apply is insufficient",
+      "execution_proofs": [
+        "new exact candidate baseline and per-method reverse-preservation record",
+        "actual named order native and raw/strict duplicate-key public failure response checks",
+        "A2 224813/A3 762/A4 full229 responsibilities +27 detectors/24672 numeric regression",
+        "same frozen outputs complete bytes and ownership/resource tests"
+      ],
+      "status": "EXECUTION_REQUIRED",
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/HOOK-CONTRACTS-02.json",
+          "size": 20273,
+          "sha256": "496f965f5e52279ec19721099cfabbbd13ec17ac0d39c97aa41737230ca78c45"
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/COVERAGE-PRESERVED.json",
+          "size": 996518,
+          "sha256": "12279530b9726458bfcdb8f7df3c8043c7a74109a9404c1af81853065c0f9b22"
+        }
+      ],
+      "required_proof_ids": [
+        "B1.RESOLUTION.REBASE_METHODS",
+        "B1.NATIVE.ORDER",
+        "B1.REGRESSION.A2",
+        "B1.REGRESSION.A3",
+        "B1.REGRESSION.A4"
+      ]
+    },
+    {
+      "id": "B1-RESOLVE-20261111-B1.ORDER.DUPLICATE_VALID_OVERWRITES_INVALID",
+      "obligation_id": "B1.ORDER.DUPLICATE_VALID_OVERWRITES_INVALID",
+      "matrix_pointer": "/obligations/604",
+      "matrix_row_sha256": "b16a705e24c98fbbd292960da611fa215b88f3961e07814503cbec9d299dd060",
+      "exact_old_external_blockers": [
+        "A4 stable exact closure and method-by-method residual subtree/builder hook rebase; no old full patch application"
+      ],
+      "exact_old_blockers_sha256": "43ab522298d74aaa0fc5d35c6b83375bcaa40df7d77af06ff006a2d742cf51de",
+      "old_required_assertion_ids": [
+        "B1.ASSERT.CASE.B1.DRAFT02.ORDER.DUPLICATE_VALID_OVERWRITES_INVALID.python",
+        "B1.ASSERT.CASE.B1.DRAFT02.ORDER.DUPLICATE_VALID_OVERWRITES_INVALID.strict",
+        "B1.ASSERT.NATIVE.ORDER_INVARIANCE"
+      ],
+      "candidate_result_required": true,
+      "no_blanket_ignore": true,
+      "disposition": "stable A4 plus new per-method rebase EXECUTION required; old private dry apply is insufficient",
+      "execution_proofs": [
+        "new exact candidate baseline and per-method reverse-preservation record",
+        "actual named order native and raw/strict duplicate-key public failure response checks",
+        "A2 224813/A3 762/A4 full229 responsibilities +27 detectors/24672 numeric regression",
+        "same frozen outputs complete bytes and ownership/resource tests"
+      ],
+      "status": "EXECUTION_REQUIRED",
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/HOOK-CONTRACTS-02.json",
+          "size": 20273,
+          "sha256": "496f965f5e52279ec19721099cfabbbd13ec17ac0d39c97aa41737230ca78c45"
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/COVERAGE-PRESERVED.json",
+          "size": 996518,
+          "sha256": "12279530b9726458bfcdb8f7df3c8043c7a74109a9404c1af81853065c0f9b22"
+        }
+      ],
+      "required_proof_ids": [
+        "B1.RESOLUTION.REBASE_METHODS",
+        "B1.NATIVE.ORDER",
+        "B1.REGRESSION.A2",
+        "B1.REGRESSION.A3",
+        "B1.REGRESSION.A4"
+      ]
+    },
+    {
+      "id": "B1-RESOLVE-20261111-B1.ORDER.NO_DUPLICATE_REVERSED",
+      "obligation_id": "B1.ORDER.NO_DUPLICATE_REVERSED",
+      "matrix_pointer": "/obligations/605",
+      "matrix_row_sha256": "bdfa07cc201e509a3e1d6bf3e3ea856b8c32ba03aabe1cc2e68a2ab734dc0834",
+      "exact_old_external_blockers": [
+        "A4 stable exact closure and method-by-method residual subtree/builder hook rebase; no old full patch application"
+      ],
+      "exact_old_blockers_sha256": "43ab522298d74aaa0fc5d35c6b83375bcaa40df7d77af06ff006a2d742cf51de",
+      "old_required_assertion_ids": [
+        "B1.ASSERT.CASE.B1.DRAFT02.ORDER.NO_DUPLICATE_REVERSED.python",
+        "B1.ASSERT.NATIVE.ORDER_INVARIANCE"
+      ],
+      "candidate_result_required": true,
+      "no_blanket_ignore": true,
+      "disposition": "stable A4 plus new per-method rebase EXECUTION required; old private dry apply is insufficient",
+      "execution_proofs": [
+        "new exact candidate baseline and per-method reverse-preservation record",
+        "actual named order native and raw/strict duplicate-key public failure response checks",
+        "A2 224813/A3 762/A4 full229 responsibilities +27 detectors/24672 numeric regression",
+        "same frozen outputs complete bytes and ownership/resource tests"
+      ],
+      "status": "EXECUTION_REQUIRED",
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/HOOK-CONTRACTS-02.json",
+          "size": 20273,
+          "sha256": "496f965f5e52279ec19721099cfabbbd13ec17ac0d39c97aa41737230ca78c45"
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/COVERAGE-PRESERVED.json",
+          "size": 996518,
+          "sha256": "12279530b9726458bfcdb8f7df3c8043c7a74109a9404c1af81853065c0f9b22"
+        }
+      ],
+      "required_proof_ids": [
+        "B1.RESOLUTION.REBASE_METHODS",
+        "B1.NATIVE.ORDER",
+        "B1.REGRESSION.A2",
+        "B1.REGRESSION.A3",
+        "B1.REGRESSION.A4"
+      ]
+    },
+    {
+      "id": "B1-RESOLVE-20261111-B1.ORDER.CODEC_INVARIANCE",
+      "obligation_id": "B1.ORDER.CODEC_INVARIANCE",
+      "matrix_pointer": "/obligations/606",
+      "matrix_row_sha256": "cfefb28cd848ea51b05f63598cd7be118d3f652503a5192009d1f3815a3fadb4",
+      "exact_old_external_blockers": [
+        "A4 stable exact closure and method-by-method residual subtree/builder hook rebase; no old full patch application"
+      ],
+      "exact_old_blockers_sha256": "43ab522298d74aaa0fc5d35c6b83375bcaa40df7d77af06ff006a2d742cf51de",
+      "old_required_assertion_ids": [
+        "B1.ASSERT.NATIVE.ORDER_INVARIANCE"
+      ],
+      "candidate_result_required": true,
+      "no_blanket_ignore": true,
+      "disposition": "stable A4 plus new per-method rebase EXECUTION required; old private dry apply is insufficient",
+      "execution_proofs": [
+        "new exact candidate baseline and per-method reverse-preservation record",
+        "actual named order native and raw/strict duplicate-key public failure response checks",
+        "A2 224813/A3 762/A4 full229 responsibilities +27 detectors/24672 numeric regression",
+        "same frozen outputs complete bytes and ownership/resource tests"
+      ],
+      "status": "EXECUTION_REQUIRED",
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/HOOK-CONTRACTS-02.json",
+          "size": 20273,
+          "sha256": "496f965f5e52279ec19721099cfabbbd13ec17ac0d39c97aa41737230ca78c45"
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/COVERAGE-PRESERVED.json",
+          "size": 996518,
+          "sha256": "12279530b9726458bfcdb8f7df3c8043c7a74109a9404c1af81853065c0f9b22"
+        }
+      ],
+      "required_proof_ids": [
+        "B1.RESOLUTION.REBASE_METHODS",
+        "B1.NATIVE.ORDER",
+        "B1.REGRESSION.A2",
+        "B1.REGRESSION.A3",
+        "B1.REGRESSION.A4"
+      ]
+    }
+  ],
+  "all_require_fresh_candidate_results": true,
+  "business_pass": false,
+  "dynamic_handoff_pin": "private snapshot only; preparation original hash is historical; do not hash dynamic original at runtime"
+}

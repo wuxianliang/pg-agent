@@ -1,0 +1,17 @@
+# Current744 runtime02：私有 caller 修正静态就绪
+
+2026-11-13。**SOURCE_READY / HOLD / STOPPED；B1 UNVERIFIED，M1 INCOMPLETE。** 本轮仅新建 `prompt-exports/v25-m1-recovery-r5-current744-preparation-20261113-02/**` 和本报告。未执行 preflight、B1Inputs.capture、freeze/release、payload/control/test、FULL、PG、Cargo、provider、archive 或 Git；无正式源码、共享log或旧包写入。
+
+已读取协调记录最终 `Current744 preflight caller guard-placement failure; bounded private correction`，RepoPrompt durable binding/physicalroot/branch/HEAD仍为授权值 `wt_e291d972bddfb721be1f602c223ba24a0527c67cfe64f9c35c6bc3a3ae98169b` / `/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d` / `v25/m0-baseline` / `324ca7396b7f72ce5de8555766162bed618a630f`。旧28-member package `f97947d5ecf5a8e7c57604947291940ab7b09877b4766eb53e22f52364003e5f`、旧caller `1caa80ada821fa9cee8c026e59fcb0d0148ac7423a67d40012073ff9f15d16d4`、失败delivery `17a741dd8cbaaa7fa70c8a4621df1beb27a3a44540047ffce3d3f1cffe7859f1` 与原失败报告被保留并核pin；不重做65-record失败审计。
+
+唯一功能改动：删除旧caller的一行 `argv=['/usr/bin/sandbox-exec','-p','(version 1)\n(allow default)\n(deny network*)',*argv]`，即额外三项prefix。新caller使用完整、精确的 PROPOSED-PREFLIGHT vector，只在未来获授权时替换原约定upstream SHA尾槽。monitor-owning caller和preflight在guard外；原helper OSguard能力检查、Guardian/admitted business guards均未改。这是调用位置修正，不是正式安全策略放宽。caller其余差异仅新root与PACKAGE-MANIFEST真实size/SHA重绑定；CALLER-EXACT-DIFF.patch与最终DELIVERY-MANIFEST保存逆向逐字相等证明。有限owner、同PID execve/fd重定向完整流、原foreground监督循环、scanner与预算不变。
+
+旧包28个成员在新root构造对应28成员。CURRENT-SOURCE、原coverage、284commands/23prefix recipe、foreground loop、FULL bootstrap逐字不变。历史 BUILD-STATIC-PACKAGE.py也逐字保留作只读provenance，**不是新包构造入口**；本轮只运行具体 REBASE-STATIC-PACKAGE.py 静态构造器。PREPARE-v2仅newroot替换；owner仅newroot与新literal-spec pin替换。两者分别逆换后等于旧原件。原构造器同一AST定义提取生成完整outer/worker/preflight/owner vectors，仅compile，不执行FULL_SUPPORT或任何payload。helper `9634/208747957c87232a556edcbd26f8985283d28f7a072208913f914034c702ef6c`；owner `9924/26e314657e42ad88dbcd5720d449dc6fdab72cb76d32e140fd403aa73596217b`。完整argv/canonical与code SHA见 COMPLETE-VECTOR-BINDINGS-v2.json。
+
+当前源码全部744行前后静态展开相同，aggregate `9803e7bf359ca1e09b9481788e6703a67c5490248b17d5e18fe4bf49304798a3`；entry4892/8b77c673…、R4raw6123/35c437ce…及manifestd0edcd…保持。R4的false B1/M1/fullmemory/seal字段原样保留。135closure、9tools、125离线crate和1643index原行字节核pin；7997为原sourcefile运行义务，未解包、capture或做external metadata资格。源码/validator/外部声明/批准cache路径不改；当前log pin为 `140677/a825d1e83a345fb10206d6b84a130955e9e116c51f210bfa13b1d87a9be838e1`，未来runtime仍须绑定之后具体release log。
+
+保留284/6634/607/6679/30golden/3mutants/6overlays，A2 224813/A3 762+3locks/A4 PGNUM24672+27detectors/229职责/RESOURCE004角色；同批producer/evaluate/seal/consume与全284late保持。原125/7997、freshhome/workspace/build/target/jobs1、start13GiB/run8GiB、scratch6GiB abort5.5GiB、ownedRSS2GiB含liveparent/inner2GiB、output32MiB、command240s、Guardian14400s/foreground14430s、唯一 B1_COORDINATOR_SOLE_PG_OWNER及cleanup责任均不改。
+
+STATIC-CHECKS中的scanner结果只覆盖静态完整向量及显式synthetic schema，不代表未来actual tail/token/birth/intents已扫描。新ROOT-UPSTREAM-INPUTS、preflight-01、first-full-01、execution-01、FROZEN、release均不存在。无新运行资格、无资源/PG观察，无辅助source_controls重跑、entry/R4重测、一般framework或新review。原failedpackage/report保持immutable；不拼接旧partial。
+
+PACKAGE-MANIFEST.json精确绑定原28成员的新版本；DELIVERY-MANIFEST.json另外绑定package manifest、独立修正caller及其精确launch/diff、静态构造器和本报告。完整新文件/目录集合、各size/SHA/mode及caller逆向证明以该delivery为准，最终hash在交付消息给出。所有private文件0600/目录0700。success-delivery schema仍UNBOUND；本包仅供根静态检查，之后须另行明确授权runtime02。完成封存后停止写入。

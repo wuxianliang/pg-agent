@@ -1,0 +1,3975 @@
+{
+  "baseline_closure_sha256": "a0691a35d77e173699d137ea6ff5b9dd113c8af8126dd2e0e5e3c0074d1f5af8",
+  "deferred_rows": {
+    "r1_r2_reason": "W18 integrates only machine-proven R1 dynamic-shape rows; unproven R1 rows and all divergence-class R2 rows remain open.",
+    "r4_reason": "ordinary behavioral rows are not owner-ruling closures; W16 or future behavioral bindings own them.",
+    "r5_reason": "existing L3 receipt lacks per-row recovery-case labels for the fourteen scoped rows; bridge infrastructure validates lifecycle but leaves rows open.",
+    "w18_partition_reconciliation": {
+      "plugins_instance_failure_disposition": "retained in R1 scope because W18 adds the missing same-run source/boundary inventory; without that artifact it would remain unbound",
+      "rows_excluded_product_divergence": [
+        {
+          "evidence_test_id": "c2_spine::cases_w3::c2_w3b_prepare_preflight_order_and_credential_boundary",
+          "reason": "preflight ordering product divergence, not a Python dynamic-shape R1 row",
+          "row_id": "ORIGINAL:v24/host/worker.py:_prepare_model:1118:If"
+        },
+        {
+          "evidence_test_id": "c2_spine::cases_w3::c2_w3b_prepare_preflight_order_and_credential_boundary",
+          "reason": "preflight ordering product divergence, not a Python dynamic-shape R1 row",
+          "row_id": "ORIGINAL:v24/host/worker.py:_prepare_model:1119:Return"
+        }
+      ],
+      "rows_superseded_by_ordinary_closure": [
+        {
+          "disposition": "excluded_never_double_counted",
+          "ordinary_test_id": "c2_spine::cases_w8::c2_w8b_settlement_marker_duplicate_public_recovery_probe",
+          "row_id": "C2.TOKEN.single_entry_shared_spine.settlement_marker_duplicate"
+        },
+        {
+          "disposition": "excluded_never_double_counted",
+          "ordinary_test_id": "c2_spine::cases_w8::c2_w8b_settlement_marker_duplicate_public_recovery_probe",
+          "row_id": "C2.TOKEN.fair_entry_shared_spine.settlement_marker_duplicate"
+        }
+      ]
+    },
+    "w20_partition_reconciliation": {
+      "rows_added_to_r1_scope": [
+        {
+          "reason": "same dynamic adapter timeout_s bool/non-number input origin already machine-inventoried for the closed LEASE timeout_bool/timeout_nonnumber case rows; omission was a partition miss, not a wire-constructible divergence",
+          "row_id": "ORIGINAL:v24/host/deepseek.py:lease_ms:204:If"
+        },
+        {
+          "reason": "paired raise branch for the same dynamic adapter timeout_s scalar input origin; no public Rust non-number f64/config ingress exists",
+          "row_id": "ORIGINAL:v24/host/deepseek.py:lease_ms:205:Raise"
+        }
+      ],
+      "rows_not_added": [
+        {
+          "reason": "malformed lease_until is wire-constructible through host_effect data",
+          "row_id": "ORIGINAL:v24/host/db.py:remaining_lease_ms:211/212/213"
+        },
+        {
+          "reason": "resource and inspect behavior is wire/product-divergence scope, not R1 dynamic ingress absence",
+          "row_id": "ORIGINAL:v24/host/plugins.py resource/inspect residual branches"
+        }
+      ]
+    }
+  },
+  "format": "v25-m1-c2-w17-owner-residual-scope",
+  "owner_signoff_sha256": "70ce13e1525bbc369eea1a1acf638a9122dca2d23c51737096fedfdc7f02093d",
+  "residual_extraction_sha256": "8458ae8d88ec8a84342e472a990083e3523cd71ead250cccbeb98d81f7cd1940",
+  "rows": [
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.ERROR.fair_entry_shared_spine.bad_return",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "ERROR",
+        "implemented_in_source": false,
+        "json_pointer": "/475",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.ERROR.fair_entry_shared_spine.build_unknown_presend",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "ERROR",
+        "implemented_in_source": false,
+        "json_pointer": "/471",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.ERROR.fair_entry_shared_spine.interpret_ValueError",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "ERROR",
+        "implemented_in_source": false,
+        "json_pointer": "/476",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.ERROR.fair_entry_shared_spine.send_ValueError",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "ERROR",
+        "implemented_in_source": false,
+        "json_pointer": "/474",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.ERROR.single_entry_shared_spine.bad_return",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "ERROR",
+        "implemented_in_source": false,
+        "json_pointer": "/463",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.ERROR.single_entry_shared_spine.build_unknown_presend",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "ERROR",
+        "implemented_in_source": false,
+        "json_pointer": "/459",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.ERROR.single_entry_shared_spine.interpret_ValueError",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "ERROR",
+        "implemented_in_source": false,
+        "json_pointer": "/464",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.ERROR.single_entry_shared_spine.send_ValueError",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "ERROR",
+        "implemented_in_source": false,
+        "json_pointer": "/462",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.EXECUTE-FACTS.fair_entry_shared_spine.bad_return",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW03",
+        "family": "EXECUTE-FACTS",
+        "implemented_in_source": false,
+        "json_pointer": "/102",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.EXECUTE-FACTS.fair_entry_shared_spine.no_call",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW03",
+        "family": "EXECUTE-FACTS",
+        "implemented_in_source": false,
+        "json_pointer": "/104",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.EXECUTE-FACTS.single_entry_shared_spine.bad_return",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW03",
+        "family": "EXECUTE-FACTS",
+        "implemented_in_source": false,
+        "json_pointer": "/92",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.EXECUTE-FACTS.single_entry_shared_spine.no_call",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW03",
+        "family": "EXECUTE-FACTS",
+        "implemented_in_source": false,
+        "json_pointer": "/94",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.FINISH-MODEL.fair_entry_shared_spine.interpret_ValueError",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW04",
+        "family": "FINISH-MODEL",
+        "implemented_in_source": false,
+        "json_pointer": "/124",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.FINISH-MODEL.fair_entry_shared_spine.missing_result",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW04",
+        "family": "FINISH-MODEL",
+        "implemented_in_source": false,
+        "json_pointer": "/128",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.FINISH-MODEL.single_entry_shared_spine.interpret_ValueError",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW04",
+        "family": "FINISH-MODEL",
+        "implemented_in_source": false,
+        "json_pointer": "/112",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.FINISH-MODEL.single_entry_shared_spine.missing_result",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW04",
+        "family": "FINISH-MODEL",
+        "implemented_in_source": false,
+        "json_pointer": "/116",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.LEASE.fair_entry_shared_spine.timeout_bool",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW10",
+        "family": "LEASE",
+        "implemented_in_source": false,
+        "json_pointer": "/430",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.LEASE.fair_entry_shared_spine.timeout_nonnumber",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW10",
+        "family": "LEASE",
+        "implemented_in_source": false,
+        "json_pointer": "/431",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.LEASE.single_entry_shared_spine.timeout_bool",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW10",
+        "family": "LEASE",
+        "implemented_in_source": false,
+        "json_pointer": "/413",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.LEASE.single_entry_shared_spine.timeout_nonnumber",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW10",
+        "family": "LEASE",
+        "implemented_in_source": false,
+        "json_pointer": "/414",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.PREPARE-MODEL.fair_entry_shared_spine.build_unclassified_presend",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "PREPARE-MODEL",
+        "implemented_in_source": false,
+        "json_pointer": "/47",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R1",
+      "row_id": "C2.PREPARE-MODEL.single_entry_shared_spine.build_unclassified_presend",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "PREPARE-MODEL",
+        "implemented_in_source": false,
+        "json_pointer": "/32",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/plugins.py:_instance_failure:270:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW05"
+        ],
+        "family_ids": [
+          "PLUGIN-V2-RESULT"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/389",
+        "original_source": {
+          "file": "v24/host/plugins.py",
+          "function": "_instance_failure",
+          "function_start": 266,
+          "line": 270,
+          "sha256": "49c55e94c8b77b00e43795ef439758bc5ea56c89748b6ae6cb8fba0d7dd8af8a"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/plugins.py:_tool_v2:165:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW05",
+          "DW10"
+        ],
+        "family_ids": [
+          "PLUGIN-APPROVAL",
+          "PLUGIN-V2-RESULT",
+          "TOOLLEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/354",
+        "original_source": {
+          "file": "v24/host/plugins.py",
+          "function": "_tool_v2",
+          "function_start": 137,
+          "line": 165,
+          "sha256": "49c55e94c8b77b00e43795ef439758bc5ea56c89748b6ae6cb8fba0d7dd8af8a"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/plugins.py:_tool_v2:166:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW05",
+          "DW10"
+        ],
+        "family_ids": [
+          "PLUGIN-APPROVAL",
+          "PLUGIN-V2-RESULT",
+          "TOOLLEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/366",
+        "original_source": {
+          "file": "v24/host/plugins.py",
+          "function": "_tool_v2",
+          "function_start": 137,
+          "line": 166,
+          "sha256": "49c55e94c8b77b00e43795ef439758bc5ea56c89748b6ae6cb8fba0d7dd8af8a"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/plugins.py:_tool_v2:171:ExceptHandler",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "ExceptHandler",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW05",
+          "DW10"
+        ],
+        "family_ids": [
+          "PLUGIN-APPROVAL",
+          "PLUGIN-V2-RESULT",
+          "TOOLLEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/367",
+        "original_source": {
+          "file": "v24/host/plugins.py",
+          "function": "_tool_v2",
+          "function_start": 137,
+          "line": 171,
+          "sha256": "49c55e94c8b77b00e43795ef439758bc5ea56c89748b6ae6cb8fba0d7dd8af8a"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1529:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/3",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1529,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1531:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/6",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1531,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1532:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/4",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1532,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1534:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/7",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1534,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1535:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/9",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1535,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1536:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/11",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1536,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1537:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/10",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1537,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1538:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/8",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1538,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_call_tool_handler:1539:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04"
+        ],
+        "family_ids": [
+          "TOOL-PARENT-FINISH"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/5",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_call_tool_handler",
+          "function_start": 1527,
+          "line": 1539,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_finish_model:1212:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04",
+          "DW07",
+          "DW11"
+        ],
+        "family_ids": [
+          "FINISH-MODEL",
+          "DURABLE",
+          "ERROR"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/231",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_finish_model",
+          "function_start": 1173,
+          "line": 1212,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_finish_model:1213:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW04",
+          "DW07",
+          "DW11"
+        ],
+        "family_ids": [
+          "FINISH-MODEL",
+          "DURABLE",
+          "ERROR"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/237",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_finish_model",
+          "function_start": 1173,
+          "line": 1213,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_inline:729:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW03",
+          "DW12"
+        ],
+        "family_ids": [
+          "EXECUTE-FACTS",
+          "OWNER"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/103",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_inline",
+          "function_start": 728,
+          "line": 729,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_inline:730:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW03",
+          "DW12"
+        ],
+        "family_ids": [
+          "EXECUTE-FACTS",
+          "OWNER"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/104",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_inline",
+          "function_start": 728,
+          "line": 730,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_model:1149:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW07",
+          "DW10",
+          "DW11",
+          "DW12"
+        ],
+        "family_ids": [
+          "PREPARE-MODEL",
+          "DURABLE",
+          "LEASE",
+          "NOIO",
+          "PORTS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/218",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_model",
+          "function_start": 1108,
+          "line": 1149,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_model:1150:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW07",
+          "DW10",
+          "DW11",
+          "DW12"
+        ],
+        "family_ids": [
+          "PREPARE-MODEL",
+          "DURABLE",
+          "LEASE",
+          "NOIO",
+          "PORTS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/227",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_model",
+          "function_start": 1108,
+          "line": 1150,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_model:1164:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW07",
+          "DW10",
+          "DW11",
+          "DW12"
+        ],
+        "family_ids": [
+          "PREPARE-MODEL",
+          "DURABLE",
+          "LEASE",
+          "NOIO",
+          "PORTS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/220",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_model",
+          "function_start": 1108,
+          "line": 1164,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_model:1165:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW07",
+          "DW10",
+          "DW11",
+          "DW12"
+        ],
+        "family_ids": [
+          "PREPARE-MODEL",
+          "DURABLE",
+          "LEASE",
+          "NOIO",
+          "PORTS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/229",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_model",
+          "function_start": 1108,
+          "line": 1165,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.HISTORY-PINS.fair_entry_shared_spine.cursor_invalid",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "HISTORY-PINS",
+        "implemented_in_source": false,
+        "json_pointer": "/608",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.HISTORY-PINS.fair_entry_shared_spine.fair_duplicate_pin",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "HISTORY-PINS",
+        "implemented_in_source": false,
+        "json_pointer": "/609",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.HISTORY-PINS.fair_entry_shared_spine.fair_nonadvancing_cursor",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "HISTORY-PINS",
+        "implemented_in_source": false,
+        "json_pointer": "/610",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.HISTORY-PINS.single_entry_shared_spine.fair_duplicate_pin",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "HISTORY-PINS",
+        "implemented_in_source": false,
+        "json_pointer": "/595",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.HISTORY-PINS.single_entry_shared_spine.fair_nonadvancing_cursor",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "HISTORY-PINS",
+        "implemented_in_source": false,
+        "json_pointer": "/596",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.NOIO.fair_entry_shared_spine.preflight",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "NOIO",
+        "implemented_in_source": false,
+        "json_pointer": "/447",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.NOIO.single_entry_shared_spine.preflight",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "NOIO",
+        "implemented_in_source": false,
+        "json_pointer": "/435",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.PREPARE-MODEL.fair_entry_shared_spine.preflight_rejected",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "PREPARE-MODEL",
+        "implemented_in_source": false,
+        "json_pointer": "/44",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.PREPARE-MODEL.single_entry_shared_spine.preflight_rejected",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "PREPARE-MODEL",
+        "implemented_in_source": false,
+        "json_pointer": "/29",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.RESOURCE.fair_entry_shared_spine.handler_absent",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW05",
+        "family": "RESOURCE",
+        "implemented_in_source": false,
+        "json_pointer": "/276",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.RESOURCE.fair_entry_shared_spine.unsupported_kind",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW05",
+        "family": "RESOURCE",
+        "implemented_in_source": false,
+        "json_pointer": "/262",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.RESOURCE.single_entry_shared_spine.handler_absent",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW05",
+        "family": "RESOURCE",
+        "implemented_in_source": false,
+        "json_pointer": "/260",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.RESOURCE.single_entry_shared_spine.unsupported_kind",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW05",
+        "family": "RESOURCE",
+        "implemented_in_source": false,
+        "json_pointer": "/246",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.TOKEN.fair_entry_shared_spine.malformed_response",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW06",
+        "family": "TOKEN",
+        "implemented_in_source": false,
+        "json_pointer": "/300",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.TOKEN.fair_entry_shared_spine.settle_replay",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW06",
+        "family": "TOKEN",
+        "implemented_in_source": false,
+        "json_pointer": "/299",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.TOOL-PARENT-FINISH.fair_entry_shared_spine.handler_absent",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW04",
+        "family": "TOOL-PARENT-FINISH",
+        "implemented_in_source": false,
+        "json_pointer": "/236",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R2",
+      "row_id": "C2.TOOL-PARENT-FINISH.single_entry_shared_spine.handler_absent",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW04",
+        "family": "TOOL-PARENT-FINISH",
+        "implemented_in_source": false,
+        "json_pointer": "/218",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R3",
+      "row_id": "C2.RESUME.fair_entry_shared_spine.host_only_business",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "RESUME",
+        "implemented_in_source": false,
+        "json_pointer": "/74",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R3",
+      "row_id": "C2.RESUME.single_entry_shared_spine.host_only_business",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "RESUME",
+        "implemented_in_source": false,
+        "json_pointer": "/60",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R3",
+      "row_id": "C2.STATS.fair_entry_shared_spine.empty_sweep_no_action_progress",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW09",
+        "family": "STATS",
+        "implemented_in_source": false,
+        "json_pointer": "/573",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R3",
+      "row_id": "C2.STATS.fair_entry_shared_spine.manual_ids_union_sort",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW09",
+        "family": "STATS",
+        "implemented_in_source": false,
+        "json_pointer": "/574",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R3",
+      "row_id": "C2.STATS.single_entry_shared_spine.empty_sweep_no_action_progress",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW09",
+        "family": "STATS",
+        "implemented_in_source": false,
+        "json_pointer": "/564",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R3",
+      "row_id": "C2.STATS.single_entry_shared_spine.manual_ids_union_sort",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW09",
+        "family": "STATS",
+        "implemented_in_source": false,
+        "json_pointer": "/565",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_count_finished:820:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/134",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_count_finished",
+          "function_start": 817,
+          "line": 820,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:1000:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/189",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 1000,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:1001:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/182",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 1001,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:1002:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/187",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 1002,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:1004:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/183",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 1004,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:1005:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/188",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 1005,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:988:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/180",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 988,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:993:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/181",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 993,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:994:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/184",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 994,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:996:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/185",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 996,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_expired_claims:998:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/186",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_expired_claims",
+          "function_start": 984,
+          "line": 998,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_count:719:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/100",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_count",
+          "function_start": 711,
+          "line": 719,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_orphan:501:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/42",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_orphan",
+          "function_start": 498,
+          "line": 501,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_orphan:508:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/45",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_orphan",
+          "function_start": 498,
+          "line": 508,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_orphan:510:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/46",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_orphan",
+          "function_start": 498,
+          "line": 510,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_orphan:512:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/41",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_orphan",
+          "function_start": 498,
+          "line": 512,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_prepared:587:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/68",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_prepared",
+          "function_start": 561,
+          "line": 587,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_prepared:588:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/73",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_prepared",
+          "function_start": 561,
+          "line": 588,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_prepared:590:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/74",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_prepared",
+          "function_start": 561,
+          "line": 590,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_prepared:592:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/69",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_prepared",
+          "function_start": 561,
+          "line": 592,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_prepared:600:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/71",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_prepared",
+          "function_start": 561,
+          "line": 600,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_prepared:601:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/64",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_prepared",
+          "function_start": 561,
+          "line": 601,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:651:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/89",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 651,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:655:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/96",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 655,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:658:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/90",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 658,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:664:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/91",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 664,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:667:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/97",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 667,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:671:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/92",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 671,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:680:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/93",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 680,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:683:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/98",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 683,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:694:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/94",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 694,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_fair_visit:708:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09"
+        ],
+        "family_ids": [
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/95",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_fair_visit",
+          "function_start": 645,
+          "line": 708,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_orphan_state:967:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/175",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_orphan_state",
+          "function_start": 963,
+          "line": 967,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_orphan_state:978:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/179",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_orphan_state",
+          "function_start": 963,
+          "line": 978,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_orphan_state:982:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW08"
+        ],
+        "family_ids": [
+          "RECONCILE-ORPHAN",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/174",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_orphan_state",
+          "function_start": 963,
+          "line": 982,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:745:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/107",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 745,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:746:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/117",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 746,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:747:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/108",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 747,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:748:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/118",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 748,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:750:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/109",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 750,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:751:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/119",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 751,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:772:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/112",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 772,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:775:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/122",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 775,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:776:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/113",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 776,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:783:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/114",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 783,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepare_round:784:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW09",
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "STATS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/124",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepare_round",
+          "function_start": 742,
+          "line": 784,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepared_round:802:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "PHASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/129",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepared_round",
+          "function_start": 794,
+          "line": 802,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepared_round:803:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "PHASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/131",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepared_round",
+          "function_start": 794,
+          "line": 803,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepared_round:804:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "PHASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/133",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepared_round",
+          "function_start": 794,
+          "line": 804,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_prepared_round:807:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW12"
+        ],
+        "family_ids": [
+          "OWNER",
+          "PHASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/132",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_prepared_round",
+          "function_start": 794,
+          "line": 807,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:863:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/152",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 863,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:866:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/153",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 866,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:867:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/162",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 867,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:877:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/155",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 877,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:881:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/156",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 881,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:885:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/157",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 885,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:895:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/159",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 895,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:897:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/160",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 897,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:899:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/161",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 899,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_resume_prepared:900:Return",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Return",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02",
+          "DW08",
+          "DW10"
+        ],
+        "family_ids": [
+          "RESUME",
+          "LEASE",
+          "LOCAL-RECOVERY"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/149",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_resume_prepared",
+          "function_start": 848,
+          "line": 900,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1380:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/282",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1380,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1386:ExceptHandler",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "ExceptHandler",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/298",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1386,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1387:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/301",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1387,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1388:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/293",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1388,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1389:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/299",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1389,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1391:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/287",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1391,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1393:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/294",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1393,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1401:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/285",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1401,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1402:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/290",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1402,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1403:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/295",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1403,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1407:ExceptHandler",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "ExceptHandler",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/296",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1407,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1408:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/300",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1408,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1409:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/291",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1409,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R3",
+      "row_id": "ORIGINAL:v24/host/worker.py:_run_pins:1410:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW02"
+        ],
+        "family_ids": [
+          "HISTORY-PINS"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/297",
+        "original_source": {
+          "file": "v24/host/worker.py",
+          "function": "_run_pins",
+          "function_start": 1372,
+          "line": 1410,
+          "sha256": "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.NOIO.fair_entry_shared_spine.SIGKILL_no_memory_proof",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "NOIO",
+        "implemented_in_source": false,
+        "json_pointer": "/457",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.NOIO.single_entry_shared_spine.SIGKILL_no_memory_proof",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW11",
+        "family": "NOIO",
+        "implemented_in_source": false,
+        "json_pointer": "/445",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.corrupt_claim",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/351",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.expired_orphan",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/348",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.live_orphan",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/347",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.manual_orphan",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/349",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.fair_entry_shared_spine.terminal_no_outcome",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/350",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.corrupt_claim",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/339",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.expired_orphan",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/336",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.live_orphan",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/335",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.manual_orphan",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/337",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RECONCILE-ORPHAN.single_entry_shared_spine.terminal_no_outcome",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW08",
+        "family": "RECONCILE-ORPHAN",
+        "implemented_in_source": false,
+        "json_pointer": "/338",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RESUME.fair_entry_shared_spine.prepared_missing",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "RESUME",
+        "implemented_in_source": false,
+        "json_pointer": "/78",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "case",
+      "owner_ruling": "R5",
+      "row_id": "C2.RESUME.single_entry_shared_spine.prepared_missing",
+      "source_ref": {
+        "archive_member": "proposed-cases-02.json",
+        "done_when": "DW02",
+        "family": "RESUME",
+        "implemented_in_source": false,
+        "json_pointer": "/64",
+        "native_interface_in_source": "UNBOUND",
+        "source_anchor_inheritance": "direct_row_source"
+      },
+      "source_sha256": "b3d7b3f21e67a81e12858cbe22aceff10b129763bfecaf6921ecef7460991b62",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/deepseek.py:lease_ms:204:If",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "If",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW01",
+          "DW10"
+        ],
+        "family_ids": [
+          "CLAIM",
+          "LEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/444",
+        "original_source": {
+          "file": "v24/host/deepseek.py",
+          "function": "lease_ms",
+          "function_start": 203,
+          "line": 204,
+          "sha256": "4278fb9a55a91e0f809748a07d8dfef7bbc40d76350d351a3820310f1d236620"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    },
+    {
+      "kind": "branch",
+      "owner_ruling": "R1",
+      "row_id": "ORIGINAL:v24/host/deepseek.py:lease_ms:205:Raise",
+      "source_ref": {
+        "archive_member": "all-original-branch-obligations-02.json",
+        "branch_type": "Raise",
+        "covered_in_source": false,
+        "done_when_ids": [
+          "DW01",
+          "DW10"
+        ],
+        "family_ids": [
+          "CLAIM",
+          "LEASE"
+        ],
+        "formal_case_binding_in_source": "UNBOUND_PENDING_IMPLEMENTATION",
+        "json_pointer": "/447",
+        "original_source": {
+          "file": "v24/host/deepseek.py",
+          "function": "lease_ms",
+          "function_start": 203,
+          "line": 205,
+          "sha256": "4278fb9a55a91e0f809748a07d8dfef7bbc40d76350d351a3820310f1d236620"
+        }
+      },
+      "source_sha256": "46145c8cece945c7d87f494f891bf2bb45d0b5cb20dd86564f38a3da819f81f7",
+      "status_at_freeze": "UNBOUND",
+      "test_id_at_freeze": null
+    }
+  ],
+  "rulings": [
+    {
+      "allowed_dispositions": [
+        "not_applicable_typelevel"
+      ],
+      "cap": 45,
+      "id": "R1",
+      "name": "HOST-CALLBACK-RESIDUAL-CLASSIFICATION"
+    },
+    {
+      "allowed_dispositions": [
+        "merged_spine_proven"
+      ],
+      "cap": 17,
+      "id": "R2",
+      "name": "EXECUTE-OWNER-REJECTION-SAFETY"
+    },
+    {
+      "allowed_dispositions": [
+        "relocated_c3_carry_forward"
+      ],
+      "cap": 80,
+      "id": "R3",
+      "name": "C3-RESIDUAL-SCHEDULER-CARRY-FORWARD"
+    },
+    {
+      "allowed_dispositions": [],
+      "cap": 0,
+      "id": "R4",
+      "name": "OD3-STYLE-FAIL-CLOSED-RESIDUALS",
+      "note": "ordinary behavioral evidence required; owner-ruling closure cap zero",
+      "ordinary_behavioral_rows": [
+        "C2.CLAIM.fair_entry_shared_spine.effect_id_mismatch",
+        "C2.CLAIM.single_entry_shared_spine.effect_id_mismatch",
+        "C2.OWNER.fair_entry_shared_spine.other_scope_inspect",
+        "C2.OWNER.fair_entry_shared_spine.other_scope_prepare",
+        "C2.OWNER.fair_entry_shared_spine.other_scope_release",
+        "C2.OWNER.single_entry_shared_spine.other_scope_inspect",
+        "C2.OWNER.single_entry_shared_spine.other_scope_prepare",
+        "C2.OWNER.single_entry_shared_spine.other_scope_release",
+        "C2.RESUME.fair_entry_shared_spine.digest_mismatch",
+        "C2.RESUME.fair_entry_shared_spine.prepared_missing",
+        "C2.RESUME.single_entry_shared_spine.digest_mismatch",
+        "C2.RESUME.single_entry_shared_spine.prepared_missing"
+      ]
+    },
+    {
+      "allowed_dispositions": [
+        "relocated_l3_closed"
+      ],
+      "cap": 14,
+      "id": "R5",
+      "name": "OD2-RESUME-RECONCILE-RESIDUALS"
+    }
+  ],
+  "v": 1
+}

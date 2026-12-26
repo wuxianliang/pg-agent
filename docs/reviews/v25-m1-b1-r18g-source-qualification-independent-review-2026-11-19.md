@@ -1,0 +1,98 @@
+# R18G source qualification — independent evidence review
+
+Date: 2026-11-19. Scope: read-only inspection and hashing of the final candidate, recorded targeted executions, declared immediate evidence pins and selected consumer functions. No test, gate, PG/provider, old helper, archive, PREPARE or launch was executed. Only review documents were edited. No additional Oracle review was requested; the two implementation-review lanes are already recorded separately.
+
+**Disposition: source qualification domains 1–3 have their bounded evidence; seven-domain/package acceptance is not established. B1 remains UNVERIFIED.** No new source defect was found in the final projection implementation examined here. The remaining work is explicit affected-domain rebind, fresh W1 copy/equivalence evidence, and completed reader/schema controls and package review. Do not turn the E11 or REBASE targeted passes into a FULL/runtime acceptance claim.
+
+## 1. Exact scope and immutable evidence
+
+Root: `/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d`; bound worktree `wt_e291d972bddfb721be1f602c223ba24a0527c67cfe64f9c35c6bc3a3ae98169b`, branch `v25/m1-b1-closeout-2026-11-15`, inherited HEAD `324ca7396b7f72ce5de8555766162bed618a630f`.
+
+Abbreviations, all relative to that root:
+
+- `C = prompt-exports/v25-m1-b1-3gib-c01-20261114-01`
+- `REV = C/dp2-v6/revisions`
+- `QF = REV/r18f-device-refresh-01/qualification`
+- `QG = REV/r18g-e11-rss4-source-refresh-01/qualification`
+- `BG = prompt-exports/v25-r18g-e11-rss4-build-20261119-01`
+- `E11 = prompt-exports/v25-m1-b1-r18g-e11-qualification-20261118-01`
+- `RG = REV/r18g-schema-supplemental-rebind-01`
+
+At **00:54:51 CST**, independently read and hashed every one of QG's **753 unique source rows**; no mismatch. Independent manifest expansion also produces exactly those 753 paths. Canonical row-list SHA256 recomputes to **`d8174f998addceece053cdbefca918dba662c633372c875e5d766ed2830da8b8`**. Against QF: 749 rows exact, changed design/suite/resolutions, one added projection test, no removed rows. QF candidate record is 96,162 bytes / `62f8624271aae398b52e5a901ab5e08a351eac746e71eeb85231be4c82a0f12c`.
+
+| Artifact | Bytes / SHA256 independently checked |
+| --- | --- |
+| `QG/CANDIDATE-SOURCE.json` | 96301 / `7791d3123da859e6010a43ed711034d7120dac4742a82b6adc65b3908968ab3d` |
+| `v25/harness/m1_b1_resolutions.py` | 26142 / `08116ca6e867cb97c866e36aaaac0acf433b5e48a04c0a9529597be4d9a71a08` |
+| `v25/tests/test_b1_rebase_projection.py` | 34005 / `044cc73829815c42b9a817b9daf41e0f7337afc8e9545284485ba00d9e41d491` |
+| `v25/harness/m1_b1_regression.py` | 27337 / `7fc46402d4dc4d8e198e304b60edd405e151b734818960731c0f0861dba48ad8` — byte-frozen |
+| `BG/REBASE-CONTROLS-03.json` | 304154 / `430437c814dff88722993374fa2b600266ac6ec668797b431fb9f9b11f701ec1` |
+| `QG/SOURCE-RECHECK.json` | 4401 / `06c4845c0ee0bcd194ffb447de74db7691e3bed7f5f9f28903b8356afbf1bd70` |
+| `QG/FORMAL-B1INPUTS-CAPTURE-R18G.json` | 1215033 / `7e4c1f27078c4add63a4e082f54e1047b99b82047e272b3eee33c7d4bcff0aae` |
+| `QG/QUALIFICATION-RESULT-R18G.json` | 1531 / `cdcbbaa9b4b741d7fb72d6ddb2451ad312ea995e8a8bbe3418fc174ee7d899b0` |
+| `QG/R4-REBIND-RECEIPT.json` | 1746 / `f00a40c84e56552d49ad842cef361abc7632c5db329d03db257e267bc4916f62` |
+| `E11/LOCAL-E11-QUALIFICATION.json` | 22133 / `9a0c62b2e382642dbe7a9bdcab51aa9fee3a07fbff78954c69ed062506e24161` |
+
+The source-recheck's 11 immediate file pins, historical-authority record's five pins, capture spec's two pins and R4 input's 13 pins all matched. This was an explicit bounded check, not another recursive graph scan. Recorded capture/import/R4 stdout/stderr pins also matched. The authority record is `QG/HISTORICAL-AUTHORITY-ENDPOINTS.json`, 1672 / `a3790b87709e7088d412923f9725102a6db7b1bfc52bdb72797cc7fb85c7f478`; it joins the previously reviewed r17d/r17h receipts and route review §7. No historical authority investigation was repeated.
+
+## 2. Projection and 136-control disposition
+
+The final `rebase_facts` implementation authenticates the fixed original manifest **432640 / `35a3df838ccb5f68b854aa2bcdecd75c19c020d93383e5a5f96730d909b3a398`**, parses that same authenticated buffer with `strict_json`, and applies `typed_equal` to the separately bound JSON before traversing the authenticated object. Thus the fixed-byte check cannot authenticate one read while traversal uses another unchecked object.
+
+Candidate rows must be unique and canonical-hash to the candidate aggregate. Each inherited/current Rust byte buffer is checked against its candidate tuple. The original set remains 691 unique paths, with both Rust paths and all four fixed exception paths present; 689 inherited rows comprise **685 literal-current exact + 3 actual byte inverses + 1 expressly declared numeric identity projection**. Rust comparisons remain insert-only (canonical 302 inserted lines, lib 5). The baseline files still rely on the existing B1Inputs lifecycle for full external binding; local membership checks are not a substitute for that lifecycle.
+
+The four old/live endpoints are source-bound constants, not caller input. Design reverses the exact approved §10 suffix, then the previously authorized §9 suffix; suite reverses exactly two unique constants; reference OS reverses its precise approved provenance changes. Numeric preserves its checked live G2 tuple, returns no reconstructed G1 bytes, and states `old_bytes_reconstructed=false`. The fact `no_old_validator_widening=false` is accurate: this is four authorized, exact frozen-policy exceptions, not literal preservation of the former validator's accepted set. `historical_authority_checked_at_runtime=false` is also accurate; QG joins the authority receipts, while runtime does not reopen them. No claim of cryptographic signatures is inferred from code commentary.
+
+`REBASE-CONTROLS-03.json` contains **136 distinct IDs, all PASS**, two actual traversals, and the exact final source. Its five source/immutable watched pins matched. The test uses the real `rebase_facts` and real `verify_resolution` receipt/check path, including JSON roundtrip/type checks; isolated copies of globals cover malformed candidates, fixed-manifest/same-buffer attacks, exact-set and inverse failures, Rust replacement/deletion, false numeric facts, forged facts/receipt/schema joins and global-state preservation. The old regression remains byte-exact.
+
+Limits remain explicit: the control used retained QF input capture, synthetic unbuilt tool slots, and isolated seams for negative cases. It did not perform fresh `B1Inputs.check`, validate historical authority joins or claim B1 acceptance. Those first two missing lifecycle/authority tasks are supplied separately by QG, not silently credited to REBASE136. The earlier pending checkpoint in the implementation report is superseded by this final result, not proof that the earlier run was already complete.
+
+## 3. Actual capture and bounded original R4
+
+`QG/CAPTURE-EXECUTION.json`, `IMPORT-CLOSURE-EXECUTION.json` and `R4-EXECUTION.json` each record actual exit 0 with empty stderr. The import closure records 49 source modules; it is a qualification closure, not an asserted E11 writer closure. Formal capture has `check_completed=true`, **753 source / 1456 external / 112 Python** rows. Compared field-for-field with QF, external, Python, root and check status are equal; only source differs.
+
+`FORMAL-B1INPUTS-CAPTURE-POSTPACK-R18G.json` is byte-for-byte identical to the formal QG capture above. Its execution and `POSTPACK-INPUT-EQUIVALENCE.json` are the actual post-current-entry-pack evidence. This does not pre-certify a later archive or metadata mutation; a subsequent lifecycle check remains required when preparing a successor.
+
+R4 uses `QG/r4-rebind.py` (6359 / `c7e9368e162d63028062d070c511813ae5cf8f7f0f668402b820ed13b3ffd388`) and `R4-INPUTS-R18G.json` (4665 / `3a8100db1e99ebc963e7282fb18d5c8a3bee5bdb440db9442ec3f803c858803c`). Its **one** named predicate is `original_prior_A4_exact_function_bytes`: prior function exact `03fb5224…`, current A4 function exact `486c5d97…`, approved unique inverse `6ec44b98…`, duplicate/normalized alternatives rejected. It joins final source, source recheck, formal qualification and frozen regression. Correct status is `EXACT_NAMED_FUNCTION_REBIND_ONLY_NOT_R4_SUITE_OR_B1_ACCEPTANCE`; no FULL child or whole R4 suite ran. These are sufficient for the narrowly defined domain 3, not runtime acceptance.
+
+## 4. Rebinding the existing E11 seal without rewriting history
+
+All **137** sealed members were independently rehashed and matched. Low/above/namespace supervisors each record bootstrap validation, actual child exit 0, no surviving group, unchanged Python closure and no source mismatches. Recorded original controls are SQL15/SQL15/namespace14. Above-arm `ru_maxrss_before` is 2,350,645,248 bytes: the mmap was touched then closed before the original writer, so this is lifetime high-water evidence, not live resident-memory equivalence. The separate branch receipt contains 12 isolated actual production-code-object cases and four detected mutants; both post-write RSS predicates remain static-only coverage.
+
+The sealed execution source is **752 / `336d6fa75979441b4e3f0277a45be05f9ce7627c23e3bf9a6fda5aa6508a60e0`**, not the final753 source. Comparing its sealed `SOURCE-BASELINE.json.source` to QG gives **751 identical rows, only resolutions changed, projection test added**. Suite and design are exactly unchanged from those executions. `payload.py` imports the actual FULL worker, regression, suite, preflight and original `sql_witness_controls` / `evidence_namespace_controls`; it invokes only preflight plus the chosen original E11 writer. `budget-branch-controls.py` directly pins suite `342368ca…`. The new projection functions are not invoked on these paths, and the new test is not a payload import. The changed resolutions module can enter the worker import graph; this is therefore not a claim that the complete import graph or measured bootstrap memory is unchanged.
+
+**Compliant reuse:** publish a new, separately pinned E11 impact/rebind receipt joining (a) the immutable 137-member seal and its original execution aggregate, (b) QG final source/capture, (c) the exact 751/1/+1 delta and unchanged actual writer/bootstrap/Python dependency tuples, and (d) final REBASE136 covering the changed resolution behavior. State `executed_under_final_source=false`, same-writer behavioral reuse, old observed memory retained as historical, and `b1_acceptance=false`. Preserve all old receipts and observations. Do not overwrite the old source aggregate, describe the 137 members as a fresh final-source execution, or call the 49-module qualification closure an E11 execution trace. This bounded reuse does not itself require repeating the large allocation; final prefix/FULL execution is still separate.
+
+## 5. Seven-domain disposition and remaining work
+
+Original IDs are preserved from `REV/r5-static-v3/QUALIFICATION-DOMAINS.json`; replacing the overall source wrapper alone is insufficient.
+
+| Domain | R18G disposition |
+| --- | --- |
+| 1. source/frozen689/insert-only/three-functions | **Bounded qualification satisfied.** Final source/recheck, exact authorized four-path projection, immutable691 and regression, insert-only Rust, three function pins and REBASE136 checked. Describe 685/3/1 honestly; do not retain obsolete `frozen688_exact`/design-only assertions. |
+| 2. B1Inputs/external/Python | **Bounded qualification satisfied.** Actual QG capture/check, source closure and exact postpack equality. QF external/Python declarations retained exactly; no same-source shortcut. |
+| 3. R4-original-named-predicate | **Bounded qualification satisfied**, solely the single named predicate and checked source/input joins described above. |
+| 4. W1R/lifetime/glue | **Behavioral reuse supportable; explicit final rebind still required.** Regression, glue/lifetime tests and supporting A2/A3/common/phase facts are unchanged from QF. Glue explicitly pins the whole suite, so that pin must change honestly: its `small_run` supplies only original `file_identity` from the suite (glue lines 327, 451–455). That function is byte-identical before/after the exact two-constant inverse: 247 bytes / `8ba7caf632cf35edf57a0dff0f0efd50a584898df94a07cb643816fcaf4a7195`. E11 writer behavior is handled by §4, not by claiming the suite module stayed unchanged. |
+| 5. W2/W3 | **No new E11-driven broad rerun justified by this delta; explicit dependency/authority rebind required.** Recovery/joint/diagnostic/full-entry tests, process, outer, phase facts and build are unchanged QF→QG. Diagnostic imports unchanged A2/A3 identifiers from resolutions and its finite fixture does not execute the changed REBASE proof. Preserve original failure and actual-zero retry receipts. Do not certify every old f07 pin as current: historical process/outer pins differ from current, requiring their intervening accepted dispositions, rather than a false blanket byte-equality assertion. |
+| 6. W1 copy/equivalence | **Pending fresh source-based results.** Use current `test_b1_a4_copy_adapter.py` and `test_b1_a4_source_controls_equivalence.py`, with fresh capture/source binding. E11 changes the live producer resource policy; inherited r18d order/preflight changes also make the oldest rehome statement stale. Preserve the distinction between actual original producers and assembly differential; no whole-live-equivalence claim. No need to execute the old current744-dependent W1 qualifier. |
+| 7. schema/supplemental | **Pending completed RG controls and final reader handoff.** Rendered reader/schema bind final source/resolutions and preserve resource/supplemental reader bytes; source/resource/schema acceptance must not be inferred from render success. Historical timing can remain result-only as §6 describes. Other pair owns implementation and its independent reader validation. |
+
+Concrete row4/5 reuse baseline: `C/source-qualification/f07-sourcequal-v3/REUSE-EQUIVALENCE.json`, 7025 / `8b964d27fb587f266c31d5acdeb7a9b104873863ed74023bcc4308ea4cc1c512`. Its current-byte comparison confirms unchanged regression, glue/lifetime/recovery/joint/diagnostic/full-entry tests, copy adapter, phase facts/contracts/build. **Four historical pins differ:** process, outer, source-controls-equivalence test, A4 source-controls adapter. They are known intervening-history dependencies, not new unreported QF→QG changes. Link the accepted intervening records in the successor seven-domain receipt; do not reuse this old receipt as an all-current-pin certificate.
+
+The initial `RG/CONTROLS-EXECUTION.json` records **actual_exit=1**: the audit hook treats integer fd from `os.fchmod` as `Path`, raising `TypeError` during synthetic `small_run`. Preserve this attempt. At 01:00 CST, `CONTROLS-02-EXECUTION.json` also records exit 1; neither controller record establishes a completed aggregate pass. Individual already written results are narrower valid evidence: `controls-01/full-positive-EXECUTION.json` (2203 / `dd8e2338c2733fd8b95d075c7998708ececa56e9db28f55550836ffa5f1d72ff`) records expected actual exit 3, synthetic schema validated with no failures and `runtime_pass=false`; `controls-02/supplemental-missing-original-timing-EXECUTION.json` (3447 / `d90aae1f80c111f5fe60af9f24e436c7118b589e39bb3b8d3a4082dbd257d198`) records expected actual exit 2, `UNKNOWN_ORIGINAL_EXECUTION_TIMING`, and no production acceptance. Their script/stdout/stderr pins match. These show actual new-lane/synthetic input use without granting the missing original timing. `SCHEDULE-SCHEMA-CONTROL-RECEIPT.json` is 5030 / `7a0cb4b1467c227676270dc514569f69f9d29bf5ac02c6d0205ce2afc5e13b6c`, a separately labelled static schedule/schema pass, not runtime execution. Completed aggregate controls and final artifacts are still required before domain7 PASS. No reader implementation code was changed or its functional review duplicated here; a byte comparison confirms all 48 top-level function/class source bodies of the old/new full readers are identical.
+
+## 6. Historical timing and finite archive consumer boundaries
+
+Inspected the actual old reads, without executing either helper. `prompt-exports/v25-m1-b1-i1-p-20261113-01/supplemental-controls.py:36–50` reads one original all284 command/owner interval; `prompt-exports/v25-m1-b1-wp1-dp2-20261114-01/adapter-controls-v3.py:18–20` reads twelve intervals. Those are historical predicate/schema fixtures, explicitly `current_candidate_qualification=false`; they do not prove current run timing.
+
+The key functions are byte-identical in original supplemental reader, v2 and inherited v3 (AST source-segment bytes, without a trailing newline): `time_envelope` 1492 / `b0bcecaccf752d1b5c76782d65e2f1818b403e3dd66d09f787899608d9bc7beb`; `original_interval` 1348 / `535742a3159e0afa45f705fb7c7d81b0924fe3ad6541bf130ddf4b65fdc58baa`; `read_json` 791 / `ebe5b8c1b19eef5be62848d3d1b97d398b40cb2eb972a01a0725a56cfdd3568a`. Their comparisons use supplied historical records, labels, `canonical`/`sha256`/`require`, and capture validation; none consults suite RSS constants or REBASE facts. Their direct common/identity/phase/A3 dependencies are unchanged QF→QG. New sampled-resource limits are a separate policy from E11 lifetime RSS.
+
+Accordingly **suite/resolutions changes do not require replaying these historical timing fixtures**. Keep immutable result pins: supplemental result 15781 / `9636c6d92cb0d9e8ad1391501cb1b64099d799fa302896a60787da40ce126079`; `WP1/ADAPTER-CONTROLS-v3.json` 71173 / `2661a54072594239f6eddb14fa717e7602d4d193d1e4c781fed63339e87512ba`. Do not reissue their historical source as current. Future production supplemental timing must still read that future lane's actual evidence.
+
+`RG/READSET-AND-BUDGET.json`, 13992 / `898ea4cb6124ffbe7945c5bdb0ee41096668a049787e6c934a2444bbd70e81f5`, declares 46 derivation inputs and **zero all284 raw inputs**, `no_old_helper_main_executed=true`, and no timing-evidence reuse by its new controls. Its resource and supplemental readers are exact inherited bytes: 5101 / `4a48eb0dd2e0d401fabd69a91a82cc0be886fe3d0e813c41797717b9fc558c75`; 21120 / `b0b1cc08e9382bdddd26425b815becf5b16a50217e5e357ff003949c377d82a7`. A completed actual controls/readset receipt remains pending at this checkpoint. This supports closing the old-helper dependency **within the explicitly chosen finite route**, independently of whether synthetic controls pass; it does not grant domain7 acceptance or prove arbitrary future code has no reads.
+
+Current744's finite-closure dependency block is closed in archive review Appendix B. All284 can likewise cease being an expanded input when the final RG readset confirms this declared result-only/synthetic route and no old helper main is executed; record that final join before changing its blocked disposition. If either old helper is later scheduled, restore/review precedes execution. A4-resume remains retained. No archive operation is authorized by this source-qualification report.
+
+## 7. Closeout limits
+
+Bind the final E11 impact receipt, domain4/5 dependency dispositions, fresh domain6 evidence and completed domain7 handoff into a new seven-domain adjudication. Then independently review the fresh prefix/lane owner-validator package and its exact source/input pins. Existing consumed/stale lanes and old prefixes are not revived by source qualification. Available space, runtime admission, current resource evidence and final acceptance remain separate. **B1 UNVERIFIED; package acceptance=false; seven_domains_complete=false at this review checkpoint.**

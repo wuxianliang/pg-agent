@@ -1,0 +1,1227 @@
+{
+  "api_name_deviations": [
+    {
+      "implemented_new_name": "RegistryRevision::match_pin / RegistryRevision::match_tool",
+      "planned_old_name": "Registry::match_pin / Registry::match_tool",
+      "reason": "matching is defined over an immutable captured registry revision; Registry itself is the replaceable owner and cannot expose a stable captured view without this receiver split"
+    }
+  ],
+  "artifact": "v25-m1-b3-build-profile",
+  "artifact_attestation": {
+    "note": "historical S4 attestation is input provenance only, not proof of regenerated artifacts",
+    "registry_revision": "b3-six-language-s4-01",
+    "s4_attestation_sha256": "8e0537c6be0c78cbc033548272b7c20575bb2dea9b61b4c5e0d47cdbff789ae2",
+    "s4_launcher_sha256": "f3d5e2296fb7b2c566315d767959ec3c0b702b623aaa5486f559ad21dc7f3de2",
+    "schema_sha256": "e02329d12290728660093592bf405137a595a31f4e5f4a42cc03b29f04a15c1f"
+  },
+  "base_commit": "77fe5541a92bd527653f33e54797782c0da184b3",
+  "compile_fail_freeze": {
+    "artifact": "b3-compile-fail-freeze-fragment",
+    "crate_type": "lib",
+    "created_epoch": 1795829441.3563662,
+    "edition": "2024",
+    "emit": "metadata",
+    "error_format": "json",
+    "evidence_source": {
+      "path": "prompt-exports/v25-m1-b3-s3-20261127-01/scratch/full-workspace-run-02/compile-fail.json",
+      "sha256": "56bf0abc29af24d470b7a42bb3c1e745e81f958bc9aad2d150f1cc2a054546bc"
+    },
+    "exact_error_codes": {
+      "b3_prepared_execution_no_clone.rs": [
+        "E0277"
+      ],
+      "b3_prepared_execution_private_construct.rs": [
+        "E0451"
+      ]
+    },
+    "extern_policy": "all libpg_agent_pump rlib profiles present in the private target are probed; outcomes must be uniform",
+    "extern_probes": {
+      "b3_prepared_execution_no_clone.rs": [
+        {
+          "error_codes": [
+            "E0277"
+          ],
+          "rlib": "libpg_agent_pump-1d41a1ebad3228e7.rlib",
+          "stderr_sha256": "4e8bb1370efbf0af6726efb83ca253cd1a1861471adb697cf664b6ef2ac50ecc",
+          "success": false
+        }
+      ],
+      "b3_prepared_execution_private_construct.rs": [
+        {
+          "error_codes": [
+            "E0451"
+          ],
+          "rlib": "libpg_agent_pump-1d41a1ebad3228e7.rlib",
+          "stderr_sha256": "c617d80c3a1b67bbd6d6c794eb20d52876b8571bdd14e595ae9e87ec48f3586d",
+          "success": false
+        }
+      ]
+    },
+    "feature": "gate-fake",
+    "fixtures": {
+      "b3_prepared_execution_no_clone.rs": {
+        "imports": [
+          "pg_agent_pump::preflight::PreparedExecution"
+        ],
+        "path": "v25/tests/fixtures/b3_compile_fail/b3_prepared_execution_no_clone.rs",
+        "sha256": "b966ac7b564aa158af38842f5f561ef5a2d7b4b80442eea1264f9b11bdb6a80b",
+        "size": 254
+      },
+      "b3_prepared_execution_private_construct.rs": {
+        "imports": [
+          "pg_agent_pump::preflight::PreparedExecution"
+        ],
+        "path": "v25/tests/fixtures/b3_compile_fail/b3_prepared_execution_private_construct.rs",
+        "sha256": "bdc29c6ab2d6af1a3d2032c9ba9c11fd411da6c7dbe23b3db6a50d5002a810ca",
+        "size": 259
+      }
+    },
+    "milestone_acceptance": false,
+    "positive_control": {
+      "extern_probes": [
+        {
+          "compiled": true,
+          "error_codes": [],
+          "rlib": "libpg_agent_pump-1d41a1ebad3228e7.rlib",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "rustc": {
+      "path": "/Users/wxl/.rustup/toolchains/1.96.0-aarch64-apple-darwin/bin/rustc",
+      "version_output": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+    },
+    "rustc_arguments": [
+      "--crate-type",
+      "lib",
+      "--emit=metadata",
+      "--edition=2024",
+      "--error-format=json",
+      "--cfg",
+      "feature=\"gate-fake\"",
+      "--extern",
+      "pg_agent_pump=<private target libpg_agent_pump rlib>",
+      "-L",
+      "dependency=<private target deps>",
+      "--out-dir",
+      "<private probe out dir>",
+      "<fixture source>"
+    ],
+    "scope": "S3 private freeze evidence; v25/gate/b3_build_profile.json was not modified because WIP2 permits only test_b3_contract.py modification and S5 owns final gate/profile assembly"
+  },
+  "corpus_consumption": [
+    {
+      "artifact": {
+        "path": "v25/vectors/v6/canonical/pg_numeric.json",
+        "sha256": "2eeb35b9eb76c96037b560f8265f3664f0a19823aba111afae63aacc25263ee3",
+        "size": 111715893
+      },
+      "artifact_path": "v25/vectors/v6/canonical/pg_numeric.json",
+      "case_count": 24672,
+      "consumer_entry": "v25/tests/test_b3_contract.py -> b3_contract_driver -> pump::canonical::RawJsonbSnapshot::capture + exact_at + PgExactSource::parse/python_view composition",
+      "corpus_family": "canonical_numeric",
+      "disposition": "in_b3_replay",
+      "expected_oracle": "per-row frozen pg capture/status/sqlstate, python_view, reference_hex",
+      "s1_cost_evidence": {
+        "path": "prompt-exports/v25-m1-b3-s1-20261127-01/probe-results/pgnum_cost_probe_v3.json",
+        "sha256": "3e89458788f0851c2439f4031833aa870c9ab70bbb0b6e1955b4e33bb213012a",
+        "size": 9901
+      },
+      "s2_acceptance_evidence": {
+        "path": "prompt-exports/v25-m1-b3-s2-20261127-01/evidence/l0-l1-replay-05.json",
+        "sha256": "d248530ac176e6efbf4ffc4519cfcee82ea30804f72cb76cdf492425c9f510ce",
+        "size": 29441
+      }
+    },
+    {
+      "artifact": {
+        "path": "v25/vectors/v6/registry/pg_numeric_identity.json",
+        "sha256": "295130bf56fb47e6ae4437560ceb6bce652510ee1f3970f7eaea4037c18126bc",
+        "size": 506551
+      },
+      "artifact_path": "v25/vectors/v6/registry/pg_numeric_identity.json",
+      "case_count": 32,
+      "consumer_entry": "v25/tests/test_b3_contract.py -> b3_contract_driver -> registry.rs ApprovedAdapter::new_checked/ApprovedTool::new_checked/RegistryRevision::match_pin/RegistryRevision::match_tool",
+      "corpus_family": "registry_numeric_identity",
+      "disposition": "in_b3_replay",
+      "expected_oracle": "per-row frozen methods/tool_constructor outcome stage+reason",
+      "s1_cost_evidence": {
+        "path": "prompt-exports/v25-m1-b3-s1-20261127-01/probe-results/pgnum_cost_probe_v3.json",
+        "sha256": "3e89458788f0851c2439f4031833aa870c9ab70bbb0b6e1955b4e33bb213012a",
+        "size": 9901
+      },
+      "s2_acceptance_evidence": {
+        "path": "prompt-exports/v25-m1-b3-s2-20261127-01/evidence/l0-l1-replay-05.json",
+        "sha256": "d248530ac176e6efbf4ffc4519cfcee82ea30804f72cb76cdf492425c9f510ce",
+        "size": 29441
+      }
+    },
+    {
+      "artifact": {
+        "path": "v25/vectors/v6/registry/approval_source.json",
+        "sha256": "32ac111a1fd660d62ef530478f17a63f87a58615c5b740476daed6adef55495f",
+        "size": 192872
+      },
+      "artifact_path": "v25/vectors/v6/registry/approval_source.json",
+      "case_count": 32,
+      "consumer_entry": "registry::load_approval_snapshot",
+      "corpus_family": "approval_source",
+      "disposition": "in_b3_admission_input",
+      "expected_oracle": "capture id,row id,A_hex,digest/revision,I1-I9 join",
+      "s1_cost_evidence": {
+        "path": "prompt-exports/v25-m1-b3-s1-20261127-01/probe-results/pgnum_cost_probe_v3.json",
+        "sha256": "3e89458788f0851c2439f4031833aa870c9ab70bbb0b6e1955b4e33bb213012a",
+        "size": 9901
+      },
+      "s2_acceptance_evidence": {
+        "path": "prompt-exports/v25-m1-b3-s2-20261127-01/evidence/l0-l1-replay-05.json",
+        "sha256": "d248530ac176e6efbf4ffc4519cfcee82ea30804f72cb76cdf492425c9f510ce",
+        "size": 29441
+      }
+    },
+    {
+      "artifact": {
+        "path": "v25/vectors/v6/registry/bootstrap_approval_source.json",
+        "sha256": "b8f9c4982a9df8962b465a4facd20b11e0933c603bd5573b2e95cb85358779ad",
+        "size": 35626
+      },
+      "artifact_path": "v25/vectors/v6/registry/bootstrap_approval_source.json",
+      "case_count": 32,
+      "consumer_entry": "registry::load_approval_snapshot",
+      "corpus_family": "bootstrap_approval_source",
+      "disposition": "in_b3_admission_input",
+      "expected_oracle": "constructor_status,snapshot digest/revision,row id,I1-I9 join",
+      "s1_cost_evidence": {
+        "path": "prompt-exports/v25-m1-b3-s1-20261127-01/probe-results/pgnum_cost_probe_v3.json",
+        "sha256": "3e89458788f0851c2439f4031833aa870c9ab70bbb0b6e1955b4e33bb213012a",
+        "size": 9901
+      },
+      "s2_acceptance_evidence": {
+        "path": "prompt-exports/v25-m1-b3-s2-20261127-01/evidence/l0-l1-replay-05.json",
+        "sha256": "d248530ac176e6efbf4ffc4519cfcee82ea30804f72cb76cdf492425c9f510ce",
+        "size": 29441
+      }
+    }
+  ],
+  "fixture_languages": [
+    {
+      "argv": [
+        "/Users/wxl/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/bin/python3.12",
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python/artifact.py"
+      ],
+      "artifact": {
+        "device": 16777230,
+        "inode": 233143990,
+        "mode": 384,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python/artifact.py",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python/artifact.py",
+        "sha256": "90af86152886fd307fb5af6d9fd6643ffc538d41fbdf18af6a8802b027919a67",
+        "size": 1298
+      },
+      "build": {
+        "builder": null,
+        "command": [
+          "copy",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_python.py",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python/artifact.py"
+        ],
+        "guard": true,
+        "seconds": 0.0,
+        "version_output": "Python 3.12.11"
+      },
+      "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python",
+      "dependencies": {
+        "dynamic_libraries": [],
+        "external_dependencies": []
+      },
+      "invoke": {
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/deny-network.sb",
+          "/usr/bin/env",
+          "-i",
+          "HOME=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG=C",
+          "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp",
+          "/Users/wxl/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/bin/python3.12",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python/artifact.py"
+        ],
+        "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python",
+        "env": {
+          "HOME": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG": "C",
+          "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp"
+        },
+        "exit": 0,
+        "inner_argv": [
+          "/Users/wxl/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/bin/python3.12",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python/artifact.py"
+        ],
+        "seconds": 0.024142208996636327,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"ok\":true,\"result\":{\"meta\":{},\"value\":{\"spill_path\":\"\",\"text\":\"invoke:fixture\",\"truncated\":false}},\"v\":2}\n",
+        "stdout_sha256": "cb3235cfa8da22df22b0328013841b24c1b2405a2bf82efabd1ee9fb425e95a2",
+        "timeout": false
+      },
+      "isolated_directory": {
+        "exact_entry_names": [
+          "artifact.py"
+        ],
+        "mode": 448,
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/python"
+      },
+      "language": "python",
+      "mode": "script",
+      "network_guard": {
+        "build_guarded": true,
+        "invoke_guarded": true
+      },
+      "no_runtime_build": true,
+      "recipe": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_python_recipe.json",
+        "role": "python-recipe",
+        "sha256": "8937ac08d7bf75c32df1062afe4da8af0b363825f177e4dd70e01b6818e002c4",
+        "size": 1350
+      },
+      "runtime": {
+        "device": 16777230,
+        "inode": 96601716,
+        "mode": 493,
+        "requested": "/Users/wxl/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/bin/python3.12",
+        "resolved": "/Users/wxl/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/bin/python3.12",
+        "sha256": "d049fa6d31f8075e3fcb76517ddaaa666fc2344768d6e7698d3263f79b49db8f",
+        "size": 49968,
+        "version_output": "Python 3.12.11"
+      },
+      "source": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_python.py",
+        "role": "python-source",
+        "sha256": "90af86152886fd307fb5af6d9fd6643ffc538d41fbdf18af6a8802b027919a67",
+        "size": 1298
+      },
+      "status": "PASS",
+      "type_check": "not_applicable"
+    },
+    {
+      "argv": [
+        "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript/artifact.mjs"
+      ],
+      "artifact": {
+        "device": 16777230,
+        "inode": 233143993,
+        "mode": 384,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript/artifact.mjs",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript/artifact.mjs",
+        "sha256": "b6accf6f7b5a849c256f537b080ced3e007c05d6735272e3c0c1fdb59d22ce3f",
+        "size": 1303
+      },
+      "build": {
+        "builder": null,
+        "command": [
+          "copy",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_javascript.mjs",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript/artifact.mjs"
+        ],
+        "guard": true,
+        "seconds": 0.0,
+        "version_output": "v24.13.1"
+      },
+      "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript",
+      "dependencies": {
+        "dynamic_libraries": [],
+        "external_dependencies": []
+      },
+      "invoke": {
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/deny-network.sb",
+          "/usr/bin/env",
+          "-i",
+          "HOME=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG=C",
+          "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp",
+          "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript/artifact.mjs"
+        ],
+        "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript",
+        "env": {
+          "HOME": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG": "C",
+          "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp"
+        },
+        "exit": 0,
+        "inner_argv": [
+          "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript/artifact.mjs"
+        ],
+        "seconds": 0.03534916599892313,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"ok\":true,\"result\":{\"value\":{\"text\":\"invoke:fixture\",\"truncated\":false,\"spill_path\":\"\"},\"meta\":{}},\"v\":2}\n",
+        "stdout_sha256": "b98b821f8cee8c7bf10dad4d62f10d6bf4a51fbe01b75454469658428f6a6a9b",
+        "timeout": false
+      },
+      "isolated_directory": {
+        "exact_entry_names": [
+          "artifact.mjs"
+        ],
+        "mode": 448,
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/javascript"
+      },
+      "language": "javascript",
+      "mode": "script",
+      "network_guard": {
+        "build_guarded": true,
+        "invoke_guarded": true
+      },
+      "no_runtime_build": true,
+      "recipe": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_javascript_recipe.json",
+        "role": "javascript-recipe",
+        "sha256": "c948575a941b771a84366ec6a8439fdbe119c4d581acfc48482ea563cab50932",
+        "size": 1323
+      },
+      "runtime": {
+        "device": 16777230,
+        "inode": 47891143,
+        "mode": 493,
+        "requested": "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+        "resolved": "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+        "sha256": "d36b3d980963d44bd2c5e844fac4cfeee26a167b744287a4e74a9575af9d0559",
+        "size": 119127632,
+        "version_output": "v24.13.1"
+      },
+      "source": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_javascript.mjs",
+        "role": "javascript-source",
+        "sha256": "b6accf6f7b5a849c256f537b080ced3e007c05d6735272e3c0c1fdb59d22ce3f",
+        "size": 1303
+      },
+      "status": "PASS",
+      "type_check": "not_applicable"
+    },
+    {
+      "argv": [
+        "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/typescript/artifact.mjs"
+      ],
+      "artifact": {
+        "device": 16777230,
+        "inode": 233143997,
+        "mode": 384,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/typescript/artifact.mjs",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/typescript/artifact.mjs",
+        "sha256": "a4e2cdf3acf0a92b96e8a0ba54868286a0f08a448b5166126eb58bc31ea7c2a2",
+        "size": 1378
+      },
+      "build": {
+        "builder": {
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/private-toolchain/esbuild",
+          "role": "typescript-builder",
+          "sha256": "10b6243df618d374bb2d5c9cfbe7052e1405f6aa4e53a6164f11a91b9f2e1384",
+          "size": 10590882
+        },
+        "command": [
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/private-toolchain/esbuild",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_typescript.mts",
+          "--bundle",
+          "--platform=node",
+          "--format=esm",
+          "--outfile=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-typescript/typescript.mjs"
+        ],
+        "guard": true,
+        "seconds": 0.01682237500062911,
+        "version_output": "0.28.2"
+      },
+      "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/typescript",
+      "dependencies": {
+        "dynamic_libraries": [],
+        "external_dependencies": []
+      },
+      "invoke": {
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/deny-network.sb",
+          "/usr/bin/env",
+          "-i",
+          "HOME=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG=C",
+          "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp",
+          "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/typescript/artifact.mjs"
+        ],
+        "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/typescript",
+        "env": {
+          "HOME": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG": "C",
+          "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp"
+        },
+        "exit": 0,
+        "inner_argv": [
+          "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/typescript/artifact.mjs"
+        ],
+        "seconds": 0.03505533299903618,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"ok\":true,\"result\":{\"value\":{\"text\":\"invoke:fixture\",\"truncated\":false,\"spill_path\":\"\"},\"meta\":{}},\"v\":2}\n",
+        "stdout_sha256": "b98b821f8cee8c7bf10dad4d62f10d6bf4a51fbe01b75454469658428f6a6a9b",
+        "timeout": false
+      },
+      "isolated_directory": {
+        "exact_entry_names": [
+          "artifact.mjs"
+        ],
+        "mode": 448,
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/typescript"
+      },
+      "language": "typescript",
+      "mode": "script",
+      "network_guard": {
+        "build_guarded": true,
+        "invoke_guarded": true
+      },
+      "no_runtime_build": true,
+      "recipe": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_typescript_recipe.json",
+        "role": "typescript-recipe",
+        "sha256": "e5c611d87360a3fe96cd86a602868a87366ae55798e78adc7ed64fdf8dd57716",
+        "size": 1495
+      },
+      "runtime": {
+        "device": 16777230,
+        "inode": 47891143,
+        "mode": 493,
+        "requested": "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+        "resolved": "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+        "sha256": "d36b3d980963d44bd2c5e844fac4cfeee26a167b744287a4e74a9575af9d0559",
+        "size": 119127632,
+        "version_output": "v24.13.1"
+      },
+      "source": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_typescript.mts",
+        "role": "typescript-source",
+        "sha256": "51874a1a36a97cd24bee10c03d5e6651abd61538a5584ceeee107ee33526517c",
+        "size": 1347
+      },
+      "status": "PASS",
+      "type_check": "not_performed"
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/go/artifact"
+      ],
+      "artifact": {
+        "device": 16777230,
+        "inode": 233145055,
+        "mode": 448,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/go/artifact",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/go/artifact",
+        "sha256": "c0c5a6248886d530be7aa4006a654f322af985e51c08c6016e236869f69f5fc5",
+        "size": 3709874
+      },
+      "build": {
+        "builder": {
+          "path": "/usr/local/go/bin/go",
+          "role": "go-builder",
+          "sha256": "d914f24cd7e7d6800fd0dd47e827739fe0a25eb678f47891cf07cbc481c1da36",
+          "size": 13778224
+        },
+        "command": [
+          "/usr/local/go/bin/go",
+          "build",
+          "-trimpath",
+          "-o",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-go/artifact",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_go.go"
+        ],
+        "guard": true,
+        "seconds": 2.0766325410004356,
+        "version_output": "go version go1.24.5 darwin/arm64"
+      },
+      "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/go",
+      "dependencies": {
+        "dynamic_libraries": [
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/libSystem.B.dylib",
+            "resolved": "/usr/lib/libSystem.B.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/libresolv.9.dylib",
+            "resolved": "/usr/lib/libresolv.9.dylib"
+          }
+        ],
+        "external_dependencies": []
+      },
+      "invoke": {
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/deny-network.sb",
+          "/usr/bin/env",
+          "-i",
+          "HOME=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG=C",
+          "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/go/artifact"
+        ],
+        "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/go",
+        "env": {
+          "HOME": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG": "C",
+          "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp"
+        },
+        "exit": 0,
+        "inner_argv": [
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/go/artifact"
+        ],
+        "seconds": 0.012562249998154584,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"ok\":true,\"result\":{\"meta\":{},\"value\":{\"spill_path\":\"\",\"text\":\"invoke:fixture\",\"truncated\":false}},\"v\":2}\n",
+        "stdout_sha256": "cb3235cfa8da22df22b0328013841b24c1b2405a2bf82efabd1ee9fb425e95a2",
+        "timeout": false
+      },
+      "isolated_directory": {
+        "exact_entry_names": [
+          "artifact"
+        ],
+        "mode": 448,
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/go"
+      },
+      "language": "go",
+      "mode": "executable",
+      "network_guard": {
+        "build_guarded": true,
+        "invoke_guarded": true
+      },
+      "no_runtime_build": true,
+      "recipe": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_go_recipe.json",
+        "role": "go-recipe",
+        "sha256": "cdfe9a3d6b86d19753715d00f0bc65f45a35af3b29def843b43f2d354cfb9d6c",
+        "size": 1386
+      },
+      "runtime": {
+        "device": 16777230,
+        "inode": 233143984,
+        "mode": 448,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "sha256": "f3d5e2296fb7b2c566315d767959ec3c0b702b623aaa5486f559ad21dc7f3de2",
+        "size": 465560,
+        "version_output": "rustc 1.96.0 (ac68faa20 2026-05-25) direct-launcher-build"
+      },
+      "source": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_go.go",
+        "role": "go-source",
+        "sha256": "89ba11225f214b7d9db193a3f91769928251c2284cc764b1cfc71437ef5500b5",
+        "size": 1448
+      },
+      "status": "PASS",
+      "type_check": "not_applicable"
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/rust/artifact"
+      ],
+      "artifact": {
+        "device": 16777230,
+        "inode": 233145066,
+        "mode": 448,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/rust/artifact",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/rust/artifact",
+        "sha256": "c709e5914e878e47321402b89575b4f3df51d2208ea85af324725678762651e4",
+        "size": 511320
+      },
+      "build": {
+        "builder": {
+          "path": "/Users/wxl/.rustup/toolchains/1.96.0-aarch64-apple-darwin/bin/rustc",
+          "role": "rust-builder",
+          "sha256": "c5922366bfe3d6d028a65d626f4e629b3adad066995cf0b60c8a4b617bba5ffe",
+          "size": 412504
+        },
+        "command": [
+          "/Users/wxl/.rustup/toolchains/1.96.0-aarch64-apple-darwin/bin/rustc",
+          "--edition=2024",
+          "-O",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_rust.rs",
+          "-o",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-rust/artifact"
+        ],
+        "guard": true,
+        "seconds": 0.199137374998827,
+        "version_output": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+      },
+      "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/rust",
+      "dependencies": {
+        "dynamic_libraries": [
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/libSystem.B.dylib",
+            "resolved": "/usr/lib/libSystem.B.dylib"
+          }
+        ],
+        "external_dependencies": []
+      },
+      "invoke": {
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/deny-network.sb",
+          "/usr/bin/env",
+          "-i",
+          "HOME=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG=C",
+          "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/rust/artifact"
+        ],
+        "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/rust",
+        "env": {
+          "HOME": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG": "C",
+          "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp"
+        },
+        "exit": 0,
+        "inner_argv": [
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/rust/artifact"
+        ],
+        "seconds": 0.011594083000090905,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"ok\":true,\"result\":{\"meta\":{},\"value\":{\"text\":\"invoke:fixture\",\"truncated\":false,\"spill_path\":\"\"}},\"v\":2}\n",
+        "stdout_sha256": "be1a4266079711e84a19a90aac8bb76818abcec0b00a924d2eecbabf3e49de37",
+        "timeout": false
+      },
+      "isolated_directory": {
+        "exact_entry_names": [
+          "artifact"
+        ],
+        "mode": 448,
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/rust"
+      },
+      "language": "rust",
+      "mode": "executable",
+      "network_guard": {
+        "build_guarded": true,
+        "invoke_guarded": true
+      },
+      "no_runtime_build": true,
+      "recipe": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_rust_recipe.json",
+        "role": "rust-recipe",
+        "sha256": "bae7fb7ff0d64157cec16e8d8c8738ffa1eb4aa827c48fe8551b63692c2b06fa",
+        "size": 1322
+      },
+      "runtime": {
+        "device": 16777230,
+        "inode": 233143984,
+        "mode": 448,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "sha256": "f3d5e2296fb7b2c566315d767959ec3c0b702b623aaa5486f559ad21dc7f3de2",
+        "size": 465560,
+        "version_output": "rustc 1.96.0 (ac68faa20 2026-05-25) direct-launcher-build"
+      },
+      "source": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_rust.rs",
+        "role": "rust-source",
+        "sha256": "839e7809df82be342540274c7ba081df05f9110b5598bfc00745d52c4b66cbea",
+        "size": 1939
+      },
+      "status": "PASS",
+      "type_check": "not_applicable"
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/swift/artifact"
+      ],
+      "artifact": {
+        "device": 16777230,
+        "inode": 233145191,
+        "mode": 448,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/swift/artifact",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/swift/artifact",
+        "sha256": "ebc3d0deb4551fc1e3fb676232b10e039d6a23700b7a29cd250b498e9e4ef459",
+        "size": 65608
+      },
+      "build": {
+        "builder": {
+          "path": "/usr/bin/swiftc",
+          "role": "swift-builder",
+          "sha256": "b8763cf250e607a778bb4603cecb5b90338814d0a3dfcba0d57b1de242f610e9",
+          "size": 118640
+        },
+        "command": [
+          "/usr/bin/swiftc",
+          "-O",
+          "-module-cache-path",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-swift/swift-module-cache",
+          "-o",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-swift/artifact",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_swift.swift"
+        ],
+        "guard": true,
+        "seconds": 1.971801959000004,
+        "version_output": "Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0\nswift-driver version: 1.148.6"
+      },
+      "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/swift",
+      "dependencies": {
+        "dynamic_libraries": [
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/libSystem.B.dylib",
+            "resolved": "/usr/lib/libSystem.B.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+            "resolved": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/libobjc.A.dylib",
+            "resolved": "/usr/lib/libobjc.A.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/swift/libswiftCore.dylib",
+            "resolved": "/usr/lib/swift/libswiftCore.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "resolved": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/swift/libswiftDispatch.dylib",
+            "resolved": "/usr/lib/swift/libswiftDispatch.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/swift/libswiftIOKit.dylib",
+            "resolved": "/usr/lib/swift/libswiftIOKit.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "resolved": "/usr/lib/swift/libswiftObjectiveC.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/swift/libswiftXPC.dylib",
+            "resolved": "/usr/lib/swift/libswiftXPC.dylib"
+          },
+          {
+            "allowed_prefix": true,
+            "dependency": "/usr/lib/swift/libswift_Builtin_float.dylib",
+            "resolved": "/usr/lib/swift/libswift_Builtin_float.dylib"
+          }
+        ],
+        "external_dependencies": []
+      },
+      "invoke": {
+        "argv": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/deny-network.sb",
+          "/usr/bin/env",
+          "-i",
+          "HOME=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG=C",
+          "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR=/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/swift/artifact"
+        ],
+        "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/swift",
+        "env": {
+          "HOME": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/home",
+          "LANG": "C",
+          "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/tmp"
+        },
+        "exit": 0,
+        "inner_argv": [
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/swift/artifact"
+        ],
+        "seconds": 0.015970666994689964,
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"ok\":true,\"result\":{\"meta\":{},\"value\":{\"spill_path\":\"\",\"text\":\"invoke:fixture\",\"truncated\":false}},\"v\":2}\n",
+        "stdout_sha256": "cb3235cfa8da22df22b0328013841b24c1b2405a2bf82efabd1ee9fb425e95a2",
+        "timeout": false
+      },
+      "isolated_directory": {
+        "exact_entry_names": [
+          "artifact"
+        ],
+        "mode": 448,
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/isolated/swift"
+      },
+      "language": "swift",
+      "mode": "executable",
+      "network_guard": {
+        "build_guarded": true,
+        "invoke_guarded": true
+      },
+      "no_runtime_build": true,
+      "recipe": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_swift_recipe.json",
+        "role": "swift-recipe",
+        "sha256": "7886cead588307fd42be4d7fb5992c15079feae10ff6f23cd5fca5a3d708005f",
+        "size": 1356
+      },
+      "runtime": {
+        "device": 16777230,
+        "inode": 233143984,
+        "mode": 448,
+        "requested": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "resolved": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b3-s4-20261127-01/scratch/run-03/build-launcher/pg-agent-backend-launcher",
+        "sha256": "f3d5e2296fb7b2c566315d767959ec3c0b702b623aaa5486f559ad21dc7f3de2",
+        "size": 465560,
+        "version_output": "rustc 1.96.0 (ac68faa20 2026-05-25) direct-launcher-build"
+      },
+      "source": {
+        "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/tests/fixtures/backends/b3_swift.swift",
+        "role": "swift-source",
+        "sha256": "242f567a508490b1887c4a5dc477cb9fe18175bc9dd519c2f717c7556ae77cb9",
+        "size": 2321
+      },
+      "status": "PASS",
+      "type_check": "not_applicable"
+    }
+  ],
+  "fixture_snapshot": {
+    "digest": "075d2abf921aa7aad33b54b23d370ce63cc5678bbdb4a2bd4cbbf7fad33263af",
+    "entries": 6,
+    "regeneration_required": "S4 artifacts were authorized cleanup outputs; S5 must regenerate and re-attest before live lifecycle execution",
+    "s4_evidence_path": "prompt-exports/v25-m1-b3-s4-20261127-01/evidence/fixture_build_run-03.json",
+    "sha256": "075d2abf921aa7aad33b54b23d370ce63cc5678bbdb4a2bd4cbbf7fad33263af"
+  },
+  "freeze": {
+    "approval_snapshot_sha256": "075d2abf921aa7aad33b54b23d370ce63cc5678bbdb4a2bd4cbbf7fad33263af",
+    "compile_fail_freeze_sha256": "f927ca77cdce2137d05aa8b3d7f1fc97012f7f15ca188f45e97505ee827c6b8f",
+    "s2_profile_sha256": "d698011a7ff4a402f2596c7d0f9724741f479b060c7285f197a5cc571e5a20de",
+    "s4_fixture_build_evidence_sha256": "267218f5dff33788dfcf1d27487c8caf9d470175cb8d6dd9c6d4f4d56085fd9b"
+  },
+  "inputs": {
+    "approval_source": {
+      "path": "v25/vectors/v6/registry/approval_source.json",
+      "sha256": "32ac111a1fd660d62ef530478f17a63f87a58615c5b740476daed6adef55495f",
+      "size": 192872
+    },
+    "bootstrap_approval_source": {
+      "path": "v25/vectors/v6/registry/bootstrap_approval_source.json",
+      "sha256": "b8f9c4982a9df8962b465a4facd20b11e0933c603bd5573b2e95cb85358779ad",
+      "size": 35626
+    },
+    "canonical_numeric": {
+      "path": "v25/vectors/v6/canonical/pg_numeric.json",
+      "sha256": "2eeb35b9eb76c96037b560f8265f3664f0a19823aba111afae63aacc25263ee3",
+      "size": 111715893
+    },
+    "identity": {
+      "path": "v25/vectors/v6/registry/pg_numeric_identity.json",
+      "sha256": "295130bf56fb47e6ae4437560ceb6bce652510ee1f3970f7eaea4037c18126bc",
+      "size": 506551
+    }
+  },
+  "live_db_readback_claimed": false,
+  "measured_toolchain_notes": {
+    "swift": "Measured actual is Apple Swift 6.3.2, not the 6.2 value stated in the S5 briefing; exact measured bytes are authoritative for this profile.",
+    "typescript": "type checking not_performed; esbuild owner-attested pin only"
+  },
+  "milestone_acceptance": false,
+  "mode": "recorded_registry_replay",
+  "plan_sha256": "92bcacbf7b0aed6eea42012252ad087c831ff2c91f29dd53e55d2db3dd11dff9",
+  "r_cell_counts": {
+    "r": 16,
+    "r_accepted": 10,
+    "r_rejected": 6,
+    "total": 32
+  },
+  "r_cell_members": [
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 2,
+      "digest_kind": "H",
+      "id": "APPROVAL-00-R-H",
+      "identity_row_sha256": "ad80e859031b581a319c49b48055a61c3a06919ab15fcea34dc7526f38bb0442",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "1"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 3,
+      "digest_kind": "P",
+      "id": "APPROVAL-00-R-P",
+      "identity_row_sha256": "a8bafe75ada5937ec436a3345932244bbc9aac45f0913a6a7edf78e6d4557aa3",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "1"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 6,
+      "digest_kind": "H",
+      "id": "APPROVAL-01-R-H",
+      "identity_row_sha256": "9eb110713410b58cd41f9a34221d226e01242c16967c1fd6d08ebaebe0c68321",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "1.0"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 7,
+      "digest_kind": "P",
+      "id": "APPROVAL-01-R-P",
+      "identity_row_sha256": "c04dfed40c96114bafdd2d81e07bb19d7b67677ccd092a114f7b7ef42c8d41c7",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "1.0"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 10,
+      "digest_kind": "H",
+      "id": "APPROVAL-02-R-H",
+      "identity_row_sha256": "46bf85f6b1a0a8747d09d28cbc1194b163aaecfbc1cced51aad9607943d8376b",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "-0.0"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 11,
+      "digest_kind": "P",
+      "id": "APPROVAL-02-R-P",
+      "identity_row_sha256": "6af39fde2d95c26da3d8b64d5492d404e0020c441f43aef1d379fdc8126ffe03",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "-0.0"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": false,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 14,
+      "digest_kind": "H",
+      "id": "APPROVAL-03-R-H",
+      "identity_row_sha256": "57ed04cdab5812a7b977f7effd74577ffb89cf3fcc547453e90ebfdf16855d6f",
+      "match_pin_status": "rejected",
+      "match_tool_status": "rejected",
+      "reference_descriptor_equals_P": true,
+      "token": "1e-5"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 15,
+      "digest_kind": "P",
+      "id": "APPROVAL-03-R-P",
+      "identity_row_sha256": "ec8f5bb496f30d02941db10a2ed4d1de25214ac8700a098a13cfe42ed71f8b92",
+      "match_pin_status": "rejected",
+      "match_tool_status": "rejected",
+      "reference_descriptor_equals_P": true,
+      "token": "1e-5"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 18,
+      "digest_kind": "H",
+      "id": "APPROVAL-04-R-H",
+      "identity_row_sha256": "7a0885fcee81fb33befa1c024a94ea12c42b87c0c3e16d5284a813a7eda5eaec",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "1e16"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 19,
+      "digest_kind": "P",
+      "id": "APPROVAL-04-R-P",
+      "identity_row_sha256": "6da0414e23a7c4b2d0d6b55c887eb64c2680760f13c49db7caeaa60b004721c2",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "1e16"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 22,
+      "digest_kind": "H",
+      "id": "APPROVAL-05-R-H",
+      "identity_row_sha256": "5ef2f885ad8de0a217849e6adf45ffde3fda05fc3c20d15f0f92f211514d81b5",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "1.25"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 23,
+      "digest_kind": "P",
+      "id": "APPROVAL-05-R-P",
+      "identity_row_sha256": "aed8650f31e7e67e9abe745d301bfc933b06a0743c81ca29ff5db373f4b52ab1",
+      "match_pin_status": "accepted",
+      "match_tool_status": "accepted",
+      "reference_descriptor_equals_P": true,
+      "token": "1.25"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": false,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 26,
+      "digest_kind": "H",
+      "id": "APPROVAL-06-R-H",
+      "identity_row_sha256": "99909e64b72fc50b98852b3aa5a373989c09801eb4a2aa3a8fa04a3495d8ee25",
+      "match_pin_status": "rejected",
+      "match_tool_status": "rejected",
+      "reference_descriptor_equals_P": true,
+      "token": "1.2300"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 27,
+      "digest_kind": "P",
+      "id": "APPROVAL-06-R-P",
+      "identity_row_sha256": "96f5142ebbc194c45a2d5110ab3abfc9fcbd1488dd7b16cdc7ff7bacfb5a3e7d",
+      "match_pin_status": "rejected",
+      "match_tool_status": "rejected",
+      "reference_descriptor_equals_P": true,
+      "token": "1.2300"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": false,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 30,
+      "digest_kind": "H",
+      "id": "APPROVAL-07-R-H",
+      "identity_row_sha256": "91244c1316868e0d95ff68116e7274d5864bc85f1ed0a4a8abb469aaef7e3f27",
+      "match_pin_status": "rejected",
+      "match_tool_status": "rejected",
+      "reference_descriptor_equals_P": true,
+      "token": "0.123456789012345678901234567890"
+    },
+    {
+      "D_equals_pin_digest_equals_sha256_P": true,
+      "approval_A_equals_identity_A": true,
+      "approval_row_index": 31,
+      "digest_kind": "P",
+      "id": "APPROVAL-07-R-P",
+      "identity_row_sha256": "7166307620c63b6737348d4f3cda610b8f2e45f93bba16d7ef37235b181ea6a5",
+      "match_pin_status": "rejected",
+      "match_tool_status": "rejected",
+      "reference_descriptor_equals_P": true,
+      "token": "0.123456789012345678901234567890"
+    }
+  ],
+  "schema_version": 1,
+  "scope_exclusions": [
+    {
+      "family": "LANG-LIFECYCLE",
+      "handoff_command": "M1-LANGUAGES",
+      "handoff_stage": "C2",
+      "part": "rust_pg",
+      "status": "not_in_b3_scope"
+    },
+    {
+      "family": "PGNUM",
+      "handoff_command": "M1-SQL",
+      "handoff_stage": "C2",
+      "part": "i_live_reader_readback",
+      "status": "not_in_b3_scope"
+    }
+  ],
+  "toolchain_identities": {
+    "go": {
+      "path": "/usr/local/go/bin/go",
+      "role": "go-builder",
+      "sha256": "d914f24cd7e7d6800fd0dd47e827739fe0a25eb678f47891cf07cbc481c1da36",
+      "size": 13778224,
+      "version_output": "go version go1.24.5 darwin/arm64"
+    },
+    "node": {
+      "path": "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+      "role": "javascript-typescript-runtime",
+      "sha256": "d36b3d980963d44bd2c5e844fac4cfeee26a167b744287a4e74a9575af9d0559",
+      "size": 119127632,
+      "version_output": "v24.13.1"
+    },
+    "python": {
+      "path": "/Users/wxl/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/bin/python3.12",
+      "role": "python-runtime",
+      "sha256": "d049fa6d31f8075e3fcb76517ddaaa666fc2344768d6e7698d3263f79b49db8f",
+      "size": 49968,
+      "version_output": "Python 3.12.11"
+    },
+    "rust": {
+      "path": "/Users/wxl/.rustup/toolchains/1.96.0-aarch64-apple-darwin/bin/rustc",
+      "role": "rust-builder",
+      "sha256": "c5922366bfe3d6d028a65d626f4e629b3adad066995cf0b60c8a4b617bba5ffe",
+      "size": 412504,
+      "version_output": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+    },
+    "swift": {
+      "path": "/usr/bin/swiftc",
+      "role": "swift-builder",
+      "sha256": "b8763cf250e607a778bb4603cecb5b90338814d0a3dfcba0d57b1de242f610e9",
+      "size": 118640,
+      "version_output": "swift-driver version: 1.148.6 Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0"
+    },
+    "typescript": {
+      "builder_path": "/Users/wxl/Projects/pg-agent/v13/pi_ports/node_modules/@esbuild/darwin-arm64/bin/esbuild",
+      "builder_sha256": "10b6243df618d374bb2d5c9cfbe7052e1405f6aa4e53a6164f11a91b9f2e1384",
+      "builder_size": 10590882,
+      "runtime": "node",
+      "trust_root": "owner-attested-esbuild-pin",
+      "type_check": "not_performed",
+      "version_output": "0.28.2"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+W21 coordinator re-pin authorization — v25 M1 C2 — 2026-11-30
+
+This text is coordinator authorization and disposition only. It is authorization, not evidence. It does not close any obligation row, does not override owner rulings, and does not weaken fail-closed validation.
+
+Authorized files and exact fields, only after read-only audit and final-tree artifact comparison:
+
+1. v25/rust/crates/pump/tests/c2_spine/owner_ruling_bindings.json
+   - bindings[*].source_pins["v25/rust/crates/pump/src/dispatch/owner.rs"]
+   - bindings[*].artifacts[*].sha256 only for artifact ids w14_od1_public_surface and w14_od4_ports_controls
+   - removal/invalidation of the three OD-8 rows whose premise was the pre-W22 settle-response divergence:
+     C2.TOKEN.single_entry_shared_spine.settle_replay
+     C2.TOKEN.single_entry_shared_spine.malformed_response
+     C2.TOKEN.fair_entry_shared_spine.domain_error
+
+2. v25/rust/crates/pump/tests/c2_spine/owner_residual_bindings.json
+   - entries[*].source_pins[*].sha256 only where entries[*].source_pins[*].path is v25/rust/crates/pump/src/dispatch/owner.rs
+   - entries[*].artifacts[*].sha256 only for artifact ids w18_r1_inventory, w20_r1_inventory, and r3_c3_registry
+
+3. v25/rust/crates/pump/tests/c2_spine/repin_ledger.json
+   - new machine-readable ledger recording unchanged pin values, metadata-only artifact digest changes, and invalidated rows
+
+4. v25/rust/crates/pump/tests/c2_spine/repin.rs, c2_spine.rs, evidence.rs, cases_owner_residual.rs, owner_residual_rulings.rs, owner_rulings.rs
+   - validation machinery, negative fixtures, module registration, closure reporting, and exact R2 audit cross-checks only
+
+Explicitly not authorized here: editing frozen Python, frozen plans, gate files, Cargo files, L3 files, owner scope files, owner signoff files, owner.rs, cases_w2.rs, cases_w3.rs, cases_w4.rs, cases_r2_rejection.rs, or bindings_r2_repairs.rs; running PostgreSQL; setting V25_C2_L3_DRIVER; network or provider access; any acceptance claim.
+
+D3 fallback disposition: the byte preimage of owner.rs at e2f1c41d787f3b925bdbf22ef5436e1fb85463e9b7dc064eb1c79f6013f3263a is unavailable. The source diff is therefore recorded as unverified. Re-pinning may proceed only for artifacts whose retained old artifact and final same-run artifact are equal after masking exactly the owner.rs source_files/static_audit_files sha256 and bytes fields, followed by full dual-seed validation. Any semantic artifact difference is invalidation or stop, never rubber-stamping.
+
+The OD-8 settle-response waiver premise is invalidated by W22. The three rows above revert to open/ordinary-evidence-only status. No new waiver is created by this text.

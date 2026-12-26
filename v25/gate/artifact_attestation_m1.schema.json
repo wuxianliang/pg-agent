@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "v25-m1-artifact-attestation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "v",
+    "status",
+    "schema_sha256",
+    "source_identity",
+    "build_identity",
+    "registry_revision",
+    "approved_snapshot_sha256",
+    "guard_profile",
+    "launcher",
+    "languages",
+    "limitations"
+  ],
+  "properties": {
+    "format": {"const": "v25-m1-artifact-attestation"},
+    "v": {"const": 1},
+    "status": {"const": "PASS"},
+    "schema_sha256": {"$ref": "#/$defs/sha256"},
+    "source_identity": {"$ref": "#/$defs/sha256"},
+    "build_identity": {"$ref": "#/$defs/sha256"},
+    "registry_revision": {"type": "string", "minLength": 1},
+    "approved_snapshot_sha256": {"$ref": "#/$defs/sha256"},
+    "guard_profile": {"$ref": "#/$defs/hashed-resource"},
+    "launcher": {"$ref": "#/$defs/file-identity"},
+    "languages": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/language-row"}
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 2,
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hashed-resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "size", "sha256", "role"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "size": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "role": {"type": "string", "minLength": 1}
+      }
+    },
+    "file-identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested", "resolved", "device", "inode", "mode", "size", "sha256"],
+      "properties": {
+        "requested": {"type": "string", "minLength": 1},
+        "resolved": {"type": "string", "minLength": 1},
+        "device": {"type": "integer", "minimum": 0},
+        "inode": {"type": "integer", "minimum": 0},
+        "mode": {"type": "integer", "minimum": 0},
+        "size": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "runtime-identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested", "resolved", "device", "inode", "mode", "size", "sha256", "version_output"],
+      "properties": {
+        "requested": {"type": "string", "minLength": 1},
+        "resolved": {"type": "string", "minLength": 1},
+        "device": {"type": "integer", "minimum": 0},
+        "inode": {"type": "integer", "minimum": 0},
+        "mode": {"type": "integer", "minimum": 0},
+        "size": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "version_output": {"type": "string", "minLength": 1}
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dependency", "resolved", "allowed_prefix"],
+      "properties": {
+        "dependency": {"type": "string", "minLength": 1},
+        "resolved": {"type": "string", "minLength": 1},
+        "allowed_prefix": {"type": "boolean"}
+      }
+    },
+    "language-row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "mode",
+        "status",
+        "source",
+        "build",
+        "recipe",
+        "runtime",
+        "artifact",
+        "argv",
+        "cwd",
+        "type_check",
+        "dependencies",
+        "isolated_directory",
+        "no_runtime_build",
+        "network_guard"
+      ],
+      "properties": {
+        "language": {"enum": ["python", "javascript", "typescript", "go", "rust", "swift"]},
+        "mode": {"enum": ["script", "executable"]},
+        "status": {"const": "PASS"},
+        "source": {"$ref": "#/$defs/hashed-resource"},
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["builder", "command", "version_output", "seconds", "guard"],
+          "properties": {
+            "builder": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/hashed-resource"}]},
+            "command": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+            "version_output": {"type": "string"},
+            "seconds": {"type": "number", "minimum": 0},
+            "guard": {"const": true}
+          }
+        },
+        "recipe": {"$ref": "#/$defs/hashed-resource"},
+        "runtime": {"$ref": "#/$defs/runtime-identity"},
+        "artifact": {"$ref": "#/$defs/file-identity"},
+        "argv": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 1}},
+        "cwd": {"type": "string", "minLength": 1},
+        "type_check": {"enum": ["not_performed", "not_applicable"]},
+        "dependencies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["external_dependencies", "dynamic_libraries"],
+          "properties": {
+            "external_dependencies": {"type": "array", "maxItems": 0, "items": {"type": "string"}},
+            "dynamic_libraries": {"type": "array", "items": {"$ref": "#/$defs/dependency"}}
+          }
+        },
+        "isolated_directory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "mode", "exact_entry_names"],
+          "properties": {
+            "path": {"type": "string", "minLength": 1},
+            "mode": {"const": 448},
+            "exact_entry_names": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1}}
+          }
+        },
+        "no_runtime_build": {"const": true},
+        "network_guard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["build_guarded", "invoke_guarded"],
+          "properties": {
+            "build_guarded": {"const": true},
+            "invoke_guarded": {"const": true}
+          }
+        }
+      }
+    }
+  }
+}

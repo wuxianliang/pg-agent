@@ -1,0 +1,66 @@
+{
+  "format": "c1-tzif-resource-v1",
+  "zone": "Asia/Shanghai",
+  "version": "2026f",
+  "source_rules_version": "2026f-rearguard",
+  "carrier": "none; not a PyPI wheel",
+  "carrier_deviation": "owner-approved host-derived TZif bytes carried by the C1 pure-source archive; the original PyPI tzdata wheel carrier requirement was explicitly amended on 2026-11-28",
+  "resource": {
+    "file": "asia_shanghai.tzif",
+    "size_bytes": 561,
+    "sha256": "64ffc2e43a94435a043c040d1d3af7e92d031adc78e7737af1861baa4eeef3e6"
+  },
+  "archive_provenance": {
+    "archive": "prompt-exports-archives/v25-m1-c1-pure-source-draft-20261111-01.tar.zst",
+    "archive_size_bytes": 116866,
+    "archive_sha256": "c1ddd0bbd7941210bc6c8dd20a97bffd160a1fc76cb618cef404e8fee7c0f3d2",
+    "member": "v25-m1-c1-pure-source-draft-20261111-01/resources/asia_shanghai.tzif",
+    "member_size_bytes": 561,
+    "member_sha256": "64ffc2e43a94435a043c040d1d3af7e92d031adc78e7737af1861baa4eeef3e6"
+  },
+  "host_provenance_reference": {
+    "host_lookup": "/usr/share/zoneinfo/Asia/Shanghai",
+    "host_realpath": "/private/var/db/timezone/tz/2026f.1.0/zoneinfo/Asia/Shanghai",
+    "host_size_bytes": 561,
+    "host_sha256": "64ffc2e43a94435a043c040d1d3af7e92d031adc78e7737af1861baa4eeef3e6",
+    "note": "provenance comparison only; implementation bytes were extracted from the approved archive and must not be refreshed from the mutable host"
+  },
+  "structure": {
+    "tzif_version": "2",
+    "counts": {
+      "isutcnt": 0,
+      "isstdcnt": 0,
+      "leapcnt": 0,
+      "timecnt": 29,
+      "typecnt": 3,
+      "charcnt": 12
+    },
+    "first_transition_utc": "1900-12-31T15:54:17Z",
+    "last_transition_utc": "1991-09-14T17:00:00Z",
+    "footer_exact_bytes": "\nCST-8\n",
+    "footer_kind": "fixed_offset",
+    "types": [
+      {
+        "abbreviation": "LMT",
+        "offset_seconds": 29143,
+        "isdst": false
+      },
+      {
+        "abbreviation": "CDT",
+        "offset_seconds": 32400,
+        "isdst": true
+      },
+      {
+        "abbreviation": "CST",
+        "offset_seconds": 28800,
+        "isdst": false
+      }
+    ]
+  },
+  "license": "IANA/zic input data is public domain; no PyPI wheel carrier or PyPI wheel license is claimed",
+  "source_limitations": [
+    "Apple original zic invocation is not recorded",
+    "upstream signed release was not independently checked",
+    "the parser must use the transition table for 1986-1991 DST and must fail closed on non-fixed-footers"
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "HEAD": "324ca7396b7f72ce5de8555766162bed618a630f",
+  "blocking": [
+    "current_admission"
+  ],
+  "branch": "v25/m1-b1-closeout-2026-11-15",
+  "static_package_verdict": "PASS",
+  "concrete_detached_launcher_verdict": "PASS_NOT_EXECUTED",
+  "host_disk_admission": {
+    "verdict": "PASS_AT_FINAL_RECHECK",
+    "temporary_failure_observed": true,
+    "free_bytes": 17731547136,
+    "required_free_bytes": 16436834304,
+    "margin_bytes": 1294712832
+  },
+  "checks": {
+    "argv_env_run_path_relane": {
+      "detail": {
+        "acceptance_paths": {
+          "batch": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/run-01/guardian/batch",
+          "guardian": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/run-01/guardian",
+          "owner": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/run-01/owner"
+        },
+        "carrier_label_stem": "org.pgagent.c01.full1.replacement02.r18e.1a68e6a05d63",
+        "instantiate_tail": [
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1",
+          "1143d6fcc25cae144ba94671d2903ac280efca61519036de729767631ba93d78",
+          "f547be09387b42b13e3a743bf82c739be3935ab52dfaaf15137dd69263909c97"
+        ],
+        "old_absolute_occurrences_confined_to_parent_evidence": 5,
+        "outer_evidence_dir": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/run-01/guardian",
+        "owner_environment_keys": [
+          "HOME",
+          "LANG",
+          "LC_ALL",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONHASHSEED",
+          "TMPDIR",
+          "UV_NO_ENV_FILE",
+          "UV_NO_SYNC",
+          "UV_OFFLINE",
+          "XDG_CACHE_HOME",
+          "XDG_CONFIG_HOME",
+          "XDG_DATA_HOME",
+          "__CF_USER_TEXT_ENCODING"
+        ],
+        "worker_environment_keys": [
+          "HOME",
+          "LANG",
+          "LC_ALL",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONHASHSEED",
+          "TMPDIR",
+          "UV_NO_ENV_FILE",
+          "UV_NO_SYNC",
+          "UV_OFFLINE",
+          "V25_B1_GUARDIAN_ROOT",
+          "XDG_CACHE_HOME",
+          "XDG_CONFIG_HOME",
+          "XDG_DATA_HOME",
+          "__CF_USER_TEXT_ENCODING"
+        ],
+        "worker_evidence_dir": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/run-01/guardian/batch"
+      },
+      "pass": true
+    },
+    "concrete_detached_launcher": {
+      "detail": {
+        "path": "prompt-exports/v25-r18e-build-20261118-01/LAUNCH-DETACHED.py",
+        "size": 2587,
+        "sha256": "8e982f0770c25aab5a0b68058affc24f7a2cbec87a2b8c8efaef07e80332c69e",
+        "spec_and_validator_hard_pins_match": true,
+        "exact_spec_environment_passed_to_popen": true,
+        "start_new_session_and_close_fds": true,
+        "stdin_devnull_and_exclusive_0600_launch_log": true,
+        "returns_without_wait": true,
+        "launch_log_intent_receipt_all_absent": true,
+        "executed": false
+      },
+      "pass": true
+    },
+    "current_admission": {
+      "detail": {
+        "HEAD": "324ca7396b7f72ce5de8555766162bed618a630f",
+        "actual_device": 16777231,
+        "blocking_processes": [],
+        "branch": "v25/m1-b1-closeout-2026-11-15",
+        "expected_device": 16777229,
+        "free_bytes": 17731547136,
+        "raw_start_gate_pass": true,
+        "reserve_adjusted_free_bytes": 15253356544,
+        "reserve_adjusted_margin_bytes": 1294712832,
+        "reserve_bytes": 2478190592,
+        "start_gate_bytes": 13958643712,
+        "disk_admission_pass_at_final_recheck": true
+      },
+      "error": "reserve_same_device: actual 16777231 != pinned 16777229",
+      "pass": false
+    },
+    "old_evidence_preservation": {
+      "detail": {
+        "old_run_file_count": 13570,
+        "old_run_max_mtime_ns": 1794998264552079615,
+        "old_run_mtimes_precede_r18e": true,
+        "old_run_total_bytes": 941094421,
+        "parent_evidence_mismatches": [],
+        "parent_evidence_rows_verified": 5,
+        "parent_seal": {
+          "mode": 384,
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18d-full1-release-01/SEAL-R18D.json",
+          "sha256": "e20a485257f920077c97d0b96ca656248f8460ac0bd103bc8e554c19d16953e8",
+          "size": 5575
+        },
+        "parent_seal_members_verified": 16,
+        "r18e_oldest_file_mtime_ns": 1795003600170669062
+      },
+      "pass": true
+    },
+    "prepare_and_detached_hosting_plan": {
+      "detail": {
+        "detachment_probe": {
+          "pgid": 10596,
+          "pid": 10596,
+          "ppid": 1,
+          "sid": 10596
+        },
+        "hosting_plan_pass_with_exact_env": true,
+        "launch_argv_shape": [
+          "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+          "-I",
+          "-B",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/ROOT-OWNED-VALIDATION.py",
+          "--root-release-sha256",
+          "<actual sha256 of new ROOT-RELEASE.json>",
+          "FULL1_ONLY"
+        ],
+        "launch_required_popen": {
+          "close_fds": true,
+          "cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d",
+          "env": "exact LITERAL-SPEC.environment (14 keys)",
+          "return_immediately_without_wait": true,
+          "start_new_session": true,
+          "stdin": "subprocess.DEVNULL",
+          "stdout_stderr": "same fresh O_WRONLY|O_CREAT|O_EXCL 0600 launch.log"
+        },
+        "prepare_argv": [
+          "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+          "-I",
+          "-B",
+          "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/PREPARE.py",
+          "--root-inputs-sha256",
+          "f547be09387b42b13e3a743bf82c739be3935ab52dfaaf15137dd69263909c97"
+        ],
+        "prepare_creates_preflight_before_argument_assert": true,
+        "prepare_cwd": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d",
+        "probe_process_present": false,
+        "probe_scope": "mechanism only; not FULL1 or B1 acceptance",
+        "setsid_executable": null
+      },
+      "pass": true
+    },
+    "recursive_manifest_static_acceptance_pins": {
+      "detail": {
+        "acceptance_authorities": 8,
+        "acceptance_recipes": 5,
+        "acceptance_source_and_validators": 27,
+        "acceptance_validators": 3,
+        "manifest_count": 26,
+        "manifest_groups": {
+          "r17i-full1-release-01": 6,
+          "r18e-full1-release-01": 6,
+          "r5-static-v3": 14
+        },
+        "mismatches": [],
+        "occurrences": 288,
+        "per_file": {
+          "R18E-DELTA.json": 7,
+          "ROOT-ADOPTION-R18E.json": 11,
+          "SEAL-R18E.json": 16,
+          "lanes/full1/CARRIER-TEMPLATE.json": 15,
+          "lanes/full1/INDEPENDENT-ACCEPTANCE-INPUTS.json": 45,
+          "lanes/full1/INSTANTIATE-CARRIER-COMMAND.json": 3,
+          "lanes/full1/LANE-RELEASE-FIELD-CONTRACT.json": 10,
+          "lanes/full1/LITERAL-SPEC.json": 68,
+          "lanes/full1/PACKAGE-MANIFEST.json": 26,
+          "lanes/full1/PREDECESSOR-ACCEPTANCE.json": 4,
+          "lanes/full1/RESERVE-ADMISSION.json": 12,
+          "lanes/full1/ROOT-CANDIDATE-RELEASE.json": 4,
+          "lanes/full1/ROOT-OWNER-LAUNCH.json": 2,
+          "lanes/full1/STATIC-READ-PINS.json": 56,
+          "lanes/full1/UPSTREAM-INPUTS.json": 9
+        },
+        "prepare_verified_acceptance_rows": 35,
+        "static_pin_count": 55,
+        "unique_pinned_paths": 174
+      },
+      "pass": true
+    },
+    "retained_qualification": {
+      "detail": {
+        "file_count": 12,
+        "intentional_historical_old_rows": 2,
+        "mismatches": [],
+        "qualification_status": "SOURCE_REFRESH_R18D_FORMAL_CAPTURE_PASS_NOT_ACCEPTANCE",
+        "recursive_pin_occurrences": 4570
+      },
+      "pass": true
+    },
+    "retry_and_parent_evidence": {
+      "detail": {
+        "all_registered_gone": true,
+        "batch_result_absent": true,
+        "classified_exit": 2,
+        "cleanup_errors": [],
+        "external_terminating_actor_not_identified": true,
+        "inner_exit_counts": {
+          "0": 21,
+          "101": 2
+        },
+        "last_two_negative_controls": [
+          {
+            "cancelled": false,
+            "exit": 101,
+            "expected_exit": 101,
+            "label": "both-features",
+            "timeout": false
+          },
+          {
+            "cancelled": false,
+            "exit": 101,
+            "expected_exit": 101,
+            "label": "neither-feature",
+            "timeout": false
+          }
+        ],
+        "nested_result_hash_mismatches": [],
+        "no_gate_failure_observed": true,
+        "outer_exit": -15,
+        "parent_error": {
+          "category": "prerequisite",
+          "error_class": "ContractError",
+          "operation": "guardian.parent_identity",
+          "reason": "b1_resource_monitor_failed"
+        },
+        "reason": "parent owner/shell terminated during run; guardian aborted at guardian.parent_identity; no gate failure",
+        "retry_of": "r18d-full1-release-01/run-01"
+      },
+      "pass": true
+    },
+    "seal_and_unrun_state": {
+      "detail": {
+        "execution_artifacts_absent": [
+          "run-01",
+          "ROOT-RELEASE.json",
+          "launch.log",
+          "carrier-01",
+          "preflight-*"
+        ],
+        "execution_state": "UNRUN; RELEASE_ADMITTED; AWAITING_PREPARE",
+        "owner_home_empty_directories": true,
+        "seal": {
+          "mode": 384,
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/SEAL-R18E.json",
+          "sha256": "282c10877b626bb37322ac9e4817ff9ce26669ea8ab62944c5fab4fe7e4be290",
+          "size": 5575
+        },
+        "sealed_member_count": 16,
+        "spec": {
+          "mode": 384,
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/LITERAL-SPEC.json",
+          "sha256": "af4963e3ebcb2c3d81c94935a3e402cc3156448ae5ad2e46a35f2f44044c2899",
+          "size": 138108
+        },
+        "upstream": {
+          "mode": 384,
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/UPSTREAM-INPUTS.json",
+          "sha256": "f547be09387b42b13e3a743bf82c739be3935ab52dfaaf15137dd69263909c97",
+          "size": 3509
+        },
+        "validator": {
+          "mode": 384,
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/ROOT-OWNED-VALIDATION.py",
+          "sha256": "0a024ffbc2047c837d0521f6d53662fb7c845e4d02e69df03c575234e8148493",
+          "size": 21653
+        }
+      },
+      "pass": true
+    },
+    "source_and_frozen_regression": {
+      "detail": {
+        "aggregate": "6c7f57a782131b0538b458f36f17ad51ce089236f55a6a9361a7190fcb42cd2e",
+        "candidate_source": {
+          "mode": 384,
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18d-source-refresh-01/qualification/CANDIDATE-SOURCE.json",
+          "sha256": "62f8624271aae398b52e5a901ab5e08a351eac746e71eeb85231be4c82a0f12c",
+          "size": 96162
+        },
+        "long_qualification_rerun": false,
+        "mismatches": [],
+        "qualification_retained": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18d-source-refresh-01/qualification",
+        "r18e_source_delta": {
+          "added": [],
+          "changed": [],
+          "removed": []
+        },
+        "r4_status": "EXACT_NAMED_FUNCTION_REBIND_ONLY_NOT_R4_SUITE_OR_B1_ACCEPTANCE",
+        "regression": {
+          "mode": 420,
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/harness/m1_b1_regression.py",
+          "sha256": "7fc46402d4dc4d8e198e304b60edd405e151b734818960731c0f0861dba48ad8",
+          "size": 27337
+        },
+        "source_count": 752
+      },
+      "pass": true
+    },
+    "structural_delta_and_prepare_bytes": {
+      "detail": {
+        "byte_unchanged_lane_files": [
+          "PREDECESSOR-ACCEPTANCE.json",
+          "PREPARE.py",
+          "RESERVE-ADMISSION.json",
+          "ROOT-CANDIDATE-RELEASE.json",
+          "STATIC-READ-PINS.json"
+        ],
+        "changed_lane_files": [
+          "CARRIER-TEMPLATE.json",
+          "INDEPENDENT-ACCEPTANCE-INPUTS.json",
+          "INSTANTIATE-CARRIER-COMMAND.json",
+          "LANE-RELEASE-FIELD-CONTRACT.json",
+          "LITERAL-SPEC.json",
+          "PACKAGE-MANIFEST.json",
+          "ROOT-OWNED-VALIDATION.py",
+          "ROOT-OWNER-LAUNCH.json",
+          "UPSTREAM-INPUTS.json"
+        ],
+        "json_files_exactly_accounted_for": {
+          "CARRIER-TEMPLATE.json": true,
+          "INDEPENDENT-ACCEPTANCE-INPUTS.json": true,
+          "INSTANTIATE-CARRIER-COMMAND.json": true,
+          "LANE-RELEASE-FIELD-CONTRACT.json": true,
+          "LITERAL-SPEC.json": true,
+          "PACKAGE-MANIFEST.json": true,
+          "PREDECESSOR-ACCEPTANCE.json": true,
+          "RESERVE-ADMISSION.json": true,
+          "ROOT-CANDIDATE-RELEASE.json": true,
+          "ROOT-OWNER-LAUNCH.json": true,
+          "STATIC-READ-PINS.json": true,
+          "UPSTREAM-INPUTS.json": true
+        },
+        "prepare_sha256": "1ae2176bea27c951a7fe3a96413b59f6a241d525dbc86003919408fdd256e54f",
+        "spec_exact_rebind_plus_fields": [
+          "status",
+          "execution_state",
+          "campaign_retry_of",
+          "campaign_retry_reason",
+          "campaign_retry_authority"
+        ]
+      },
+      "pass": true
+    },
+    "validator_rebind": {
+      "detail": {
+        "changed_lines": [
+          52
+        ],
+        "exact_spec_environment_required": true,
+        "only_path_and_spec_pin_changed": true,
+        "root_release_sha256_required_at_launch": true,
+        "spec_pin": {
+          "mode": 384,
+          "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01/lanes/full1/LITERAL-SPEC.json",
+          "sha256": "af4963e3ebcb2c3d81c94935a3e402cc3156448ae5ad2e46a35f2f44044c2899",
+          "size": 138108
+        }
+      },
+      "pass": true
+    }
+  },
+  "created_at": "2026-11-18T20:24:43.004728+08:00",
+  "format": "v25-m1-b1-r18e-prelaunch-independent-review-v1",
+  "non_blocking": [
+    {
+      "finding": "Raw records are expected negative compile controls (both-features and neither-feature), expected_exit=101 and cancelled=false; they are not cancelled cargo builds. This does not change the no-gate-failure-observed conclusion.",
+      "id": "N01",
+      "topic": "wording of the two r18d cargo exit-101 records"
+    },
+    {
+      "finding": "Inherited root/upstream acceptance fields are sealed inputs and do not represent this review or B1 runtime acceptance.",
+      "id": "N02",
+      "topic": "inherited acceptance labels"
+    }
+  ],
+  "revision": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r18e-full1-release-01",
+  "scope": {
+    "b1_acceptance": false,
+    "business_acceptance": false,
+    "full1_executed": false,
+    "git_write_executed": false,
+    "long_qualification_rerun": false,
+    "m1_complete": false,
+    "prelaunch_review": true,
+    "prepare_executed": false,
+    "real_provider_or_PG_executed": false,
+    "source_or_old_package_modified": false
+  },
+  "verdict": "FAIL",
+  "worktree": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d"
+}

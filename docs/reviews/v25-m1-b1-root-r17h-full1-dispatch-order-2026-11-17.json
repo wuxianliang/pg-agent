@@ -1,0 +1,103 @@
+{
+  "format": "c01.r17h.root-full1-dispatch-order.v1",
+  "dispatch_id": "ROOT-FULL1-R17H-DISPATCH-01",
+  "issued": true,
+  "issued_by": "root-coordinator",
+  "issued_at": "2026-11-17T13:06:54+0800",
+  "lane": "full1",
+  "revision": "r17h-source-refresh-01",
+  "opportunity": "C01-FULL1-REPLACEMENT-02",
+  "scope": "single independent root dispatch for FULL1 preparation only: rebind the accepted prefix predecessor into the FULL1 release chain, materialize one PREPARE admission, and run exactly one PREPARE plus read-only confirmation. FULL1 execution remains locked.",
+  "head": "324ca7396b7f72ce5de8555766162bed618a630f",
+  "branch": "v25/m1-b1-closeout-2026-11-15",
+  "worktree": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d",
+  "basis": {
+    "prefix_acceptance": {
+      "path": "docs/reviews/v25-m1-b1-root-r17h-prefix-acceptance-2026-11-17.json",
+      "size": 12669,
+      "sha256": "6ff76df6158b8d1a6cacc992c719679ed5044c460e76e33c6d7620205bab52ca"
+    },
+    "prefix_acceptance_markdown": {
+      "path": "docs/reviews/v25-m1-b1-root-r17h-prefix-acceptance-2026-11-17.md",
+      "size": 5064,
+      "sha256": "3ec1d259050506b1f08ff4e0819d8bb454145f0103b4fb9c3e3e49fabf3181f4"
+    },
+    "prefix_audit_final": {
+      "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/PREFIX-R17H-INDEPENDENT-AUDIT-ADDENDUM-02.json",
+      "size": 56245,
+      "sha256": "f6f176d96c293a8d114d28d11a358698c55be7b850b0e328248624511a5cdcdb"
+    },
+    "root_r17_static_acceptance": {
+      "path": "docs/reviews/v25-m1-b1-root-r17-static-acceptance-2026-11-16.json",
+      "size": 15083,
+      "sha256": "50f005ed7868ce9fd485ed9df9027c7545177147219fc0372d07d0870770f771"
+    },
+    "root_r17_static_acceptance_markdown": {
+      "path": "docs/reviews/v25-m1-b1-root-r17-static-acceptance-2026-11-16.md",
+      "size": 4489,
+      "sha256": "71ff3f5df45f81b9dde990e8c59f911b24bf6796e9f7827b696ca5a464f5058c"
+    },
+    "rss_4gib_amendment": {
+      "path": "docs/reviews/v25-m1-b1-rss-4gib-amendment-2026-11-16.md",
+      "size": 4714,
+      "sha256": "1772a81e989a0a49b3e5822258107b0369810330199d2f31c20969617388477d"
+    },
+    "full1_literal_spec": {
+      "path": "prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r17h-source-refresh-01/lanes/full1/LITERAL-SPEC.json",
+      "size": 125431,
+      "sha256": "2fa20a53c315f570b104fb0d303fa42f3856fac961bafaed0fa80cfdede072c1"
+    }
+  },
+  "authorized_actions": [
+    "Create new FULL1 release/admission/pin artifacts that bind the actual independent prefix audit PASS and this root prefix acceptance as the predecessor, using new files only.",
+    "Create a new FULL1 root candidate/run release binding with the accepted predecessor audit, the accepted r17 static package, the 4 GiB sampled-RSS amendment, reserve R=2478190592, and opportunity C01-FULL1-REPLACEMENT-02.",
+    "Regenerate only the derived manifest/pin files required for the FULL1 lane to accept the new release binding; every new pin must be materialized and reported.",
+    "Create exactly one ROOT-FULL1-R17H-PREPARE-ADMISSION.json under this dispatch order.",
+    "Run exactly one lanes/full1/PREPARE.py for the full1 lane with the exact root-inputs pin, preserve stdout/stderr, preflight-01 and ROOT-RELEASE.json, and run one read-only confirmation.",
+    "Create new FULL1 prepare/confirmation receipts and a human result note; report all paths, sizes, hashes and deviations to root."
+  ],
+  "prohibited_actions": [
+    "Any FULL1 execution, lane run-01, guardian launch, PG start, provider call, carrier or launchd creation.",
+    "Any FULL2 preparation, allocation or launch.",
+    "Any prefix retry or replacement opportunity.",
+    "Any edit, rewrite or deletion of historical/signed r11-r17h evidence, the historical EVIDENCE-INDEX, or the signed/prefix mirror.",
+    "Any change to the 750-row source aggregate or to the full1 lane execution payload/static bytes; if such a change is required, stop and report that a new sealed revision is needed.",
+    "Any Git add/commit/push/reset/checkout/stash or branch switch; no force-push.",
+    "Any retry if PREPARE fails: the single attempt is consumed on failure."
+  ],
+  "conditions": [
+    "One PREPARE attempt only. A failed or partial PREPARE is consumed and must be preserved; no retry without a new root authorization.",
+    "The new predecessor binding must cite the independent audit PASS with blocking: [] and the root prefix acceptance; neither may be self-asserted by the lane.",
+    "All new artifacts are created with O_EXCL at 0600; no existing file is overwritten.",
+    "The full1 PREPARE must still prove source750/aggregate, 23-writer/forward-capacity coverage, reserve R, control/R4 receipts, HEAD/branch, free space, and the 4 GiB envelope before freezing.",
+    "If any static pin, lane byte, source identity, reserve, or contract binding cannot be made to fit without changing the accepted payload, stop and report BLOCKED; do not hot-patch.",
+    "Execution remains locked until root reviews the PREPARE result and confirmation and issues a separate execution authorization."
+  ],
+  "expected_outputs": [
+    "A new FULL1 predecessor-acceptance binding pinning the independent audit PASS and the root prefix acceptance.",
+    "A new FULL1 root candidate/run release binding (new files; no historical edits).",
+    "ROOT-FULL1-R17H-PREPARE-ADMISSION.json (single prepare authorized, execution false).",
+    "lanes/full1/preflight-01/ (FROZEN.json and prepare evidence).",
+    "lanes/full1/ROOT-RELEASE.json.",
+    "FULL1-PREPARE-RESULT.json, FULL1-PREPARE.stdout, FULL1-PREPARE.stderr.",
+    "FULL1-PREPARE-CONFIRMATION.json and a human result note under docs/reviews/."
+  ],
+  "flags": {
+    "full1_dispatch_issued": true,
+    "full1_prepare_authorized": true,
+    "full1_execution_authorized": false,
+    "full1_lane_run_authorized": false,
+    "full2_authorized": false,
+    "production_authorized": false,
+    "prefix_retry_authorized": false,
+    "git_write_authorized": false,
+    "b1_acceptance": false,
+    "m1_complete": false
+  },
+  "execution_gate": "Separate explicit root authorization after review of FULL1-PREPARE-RESULT.json and FULL1-PREPARE-CONFIRMATION.json.",
+  "markdown": {
+    "path": "docs/reviews/v25-m1-b1-root-r17h-full1-dispatch-order-2026-11-17.md",
+    "size": 3486,
+    "sha256": "19801710c262a29ce800b5318cc9aa19e40e8d7d78c7a5777a56f9bb4c236834"
+  }
+}

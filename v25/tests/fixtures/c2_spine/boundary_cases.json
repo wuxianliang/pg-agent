@@ -1,0 +1,1960 @@
+{
+  "cases": [
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_required_zero",
+      "expected": {
+        "admit": false,
+        "operator": ">"
+      },
+      "id": "BC-LEASE-RESUME-REQUIRED0-EQUAL",
+      "input": {
+        "remaining": 0,
+        "required": 0
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.resume_prepared.0.0",
+        "json_pointer": "/cases/1",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "08a050b3e6b682f3324a6fdbb95163d53a180d77740a6d7faecc6ac2c79a0277"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_required_zero",
+      "expected": {
+        "admit": true,
+        "operator": ">"
+      },
+      "id": "BC-LEASE-RESUME-REQUIRED0-ADMIT",
+      "input": {
+        "remaining": 1,
+        "required": 0
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.resume_prepared.0.1",
+        "json_pointer": "/cases/2",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "433122b176c7a04d1139bc2b798985375ec36fe98ed2d2a4808972dd6bcfec74"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_required_zero",
+      "expected": {
+        "admit": true,
+        "operator": ">="
+      },
+      "id": "BC-LEASE-PREPARE-REQUIRED0-EQUAL",
+      "input": {
+        "remaining": 0,
+        "required": 0
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.prepare_model.0.0",
+        "json_pointer": "/cases/19",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "b82ece19f5218f6bc05d633d631a8adeb7a4e79916c8a04e29733f77266f3204"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_operator_boundary",
+      "expected": {
+        "admit": true,
+        "operator": ">="
+      },
+      "id": "BC-LEASE-PREPARE-EQUAL",
+      "input": {
+        "remaining": 5000,
+        "required": 5000
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.prepare_model.5000.5000",
+        "json_pointer": "/cases/28",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "55a49e218ecf70292a751e71394b0679ac6cf39a0cde8e07b0902b70b33a0d8f"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_required_minus_equal_plus",
+      "expected": {
+        "admit": false,
+        "operator": ">="
+      },
+      "id": "BC-LEASE-LEASEOK-MINUS1",
+      "input": {
+        "remaining": 4999,
+        "required": 5000
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.lease_ok.5000.4999",
+        "json_pointer": "/cases/45",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "13dcfc3e8055b842648130966f35baff3f3ec6db04f9946e3a3511fe6245e79e"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_required_minus_equal_plus",
+      "expected": {
+        "admit": true,
+        "operator": ">="
+      },
+      "id": "BC-LEASE-LEASEOK-EQUAL",
+      "input": {
+        "remaining": 5000,
+        "required": 5000
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.lease_ok.5000.5000",
+        "json_pointer": "/cases/46",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "8bbf8001cf6bdf0fc062d7844cf14be27b7166c4a65f151726fbb816bac75a0d"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_required_minus_equal_plus",
+      "expected": {
+        "admit": true,
+        "operator": ">="
+      },
+      "id": "BC-LEASE-LEASEOK-PLUS1",
+      "input": {
+        "remaining": 5001,
+        "required": 5000
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.lease_ok.5000.5001",
+        "json_pointer": "/cases/47",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "962d5be8b9952581c7a9e5ddf4edd0a2ceeb85fd3b78f73ccd64de9e6e0a4293"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_timeout_fractional",
+      "expected": {
+        "ceil": 5001,
+        "inline_int": 5001
+      },
+      "id": "BC-LEASE-REQUIREMENT-FRAC-0001",
+      "input": {
+        "timeout_s": 0.001
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.requirement.0.001",
+        "json_pointer": "/cases/54",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "15a65ee03568688cc596f1b8a416387510448e09831dfeb223195fca9a868e28"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_timeout_fractional",
+      "expected": {
+        "ceil": 6001,
+        "inline_int": 6000
+      },
+      "id": "BC-LEASE-REQUIREMENT-FRAC-10005",
+      "input": {
+        "timeout_s": 1.0005
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.requirement.1.0005",
+        "json_pointer": "/cases/55",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "f724089b98d2facdf8cbe107294333dba1ee2e2c33ef4ce520b37dc0c31660f3"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_timeout_fractional",
+      "expected": {
+        "ceil": 6001,
+        "inline_int": 6000
+      },
+      "id": "BC-LEASE-REQUIREMENT-FRAC-1001",
+      "input": {
+        "timeout_s": 1.001
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.requirement.1.001",
+        "json_pointer": "/cases/56",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "b2e6cd8789d1e1dc00cd355277bea2914a254cfe7eb7acc8abb505ee108871aa"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_timeout_cap",
+      "expected": {
+        "ceil": 125000,
+        "inline_int": 125000
+      },
+      "id": "BC-LEASE-REQUIREMENT-CAP-120",
+      "input": {
+        "timeout_s": 120.0
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.requirement.120.0",
+        "json_pointer": "/cases/57",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "9c3aa5d5e8c24a5eab759cdb517f0bf79b6212cac441beae2169887c95b6a61b"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_timeout_cap",
+      "expected": {
+        "ceil": 244999,
+        "inline_int": 244999
+      },
+      "id": "BC-LEASE-REQUIREMENT-CAP-239999",
+      "input": {
+        "timeout_s": 239.999
+      },
+      "notes": [],
+      "source": {
+        "case_id": "lease.requirement.239.999",
+        "json_pointer": "/cases/58",
+        "path": "v25/vectors/v5/lease/contracts.json",
+        "source_case_sha256": "94de2b1c2f7cbb53b3996162cf13c2b3c93b759a5d5e33175b6f88eaca540808"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "lease_wall_clock",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "no_wall_clock_fallback": true,
+          "preserve_existing_operators": true,
+          "time_source": "database_clock"
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/0/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DLEASE-WALL-CLOCK-24H",
+      "input": {},
+      "notes": [
+        "wall clock must not control admission after database/monotonic binding",
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "minus_24h": false,
+        "plus_24h": true
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-LEASE.wall_clock_24h",
+        "json_pointer": "/trace/wall_clock_24h",
+        "path": "v25/vectors/v5/deltas/D-LEASE.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-LEASE",
+        "source_parent_case_sha256": "bbc5273e18ca626c91f274bb7880300272bb540df69da4c3528ff11914f2f9f1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "toollease_numeric",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "derived from D-TOOLLEASE expected_rust required/equal-boundary/zero-spawn constraints; aligned with the frozen v2 boundary row",
+        "target_constraints": {
+          "check_immediately_before_spawn": true,
+          "equal_boundary_admits": true,
+          "required": "timeout_ms+5000",
+          "stale_sample_zero_spawn": true
+        },
+        "target_expected": {
+          "outcome_class": "failure",
+          "reason": "lease_insufficient",
+          "spawn_count": 0
+        },
+        "target_rule_json_pointer": "/rules/5/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOOLLEASE-V2-0",
+      "input": {
+        "remaining": 9999,
+        "required": 10000
+      },
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "outcome_class": "failure",
+        "reason": "lease_insufficient",
+        "spawn_count": 0
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOOLLEASE.v2.0",
+        "json_pointer": "/trace/v2/cases/0",
+        "path": "v25/vectors/v5/deltas/D-TOOLLEASE.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOOLLEASE",
+        "source_parent_case_sha256": "5ae4ca96c8affead6b06f48182c6fe7a9ad763fc219c9dbac6b0997084e0340e"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "toollease_numeric",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "derived from D-TOOLLEASE expected_rust required/equal-boundary/zero-spawn constraints; aligned with the frozen v2 boundary row",
+        "target_constraints": {
+          "check_immediately_before_spawn": true,
+          "equal_boundary_admits": true,
+          "required": "timeout_ms+5000",
+          "stale_sample_zero_spawn": true
+        },
+        "target_expected": {
+          "outcome_class": "success",
+          "reason": null,
+          "spawn_count": 1
+        },
+        "target_rule_json_pointer": "/rules/5/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOOLLEASE-V2-1",
+      "input": {
+        "remaining": 10000,
+        "required": 10000
+      },
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "outcome_class": "success",
+        "reason": null,
+        "spawn_count": 1
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOOLLEASE.v2.1",
+        "json_pointer": "/trace/v2/cases/1",
+        "path": "v25/vectors/v5/deltas/D-TOOLLEASE.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOOLLEASE",
+        "source_parent_case_sha256": "5ae4ca96c8affead6b06f48182c6fe7a9ad763fc219c9dbac6b0997084e0340e"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "toollease_numeric",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "derived from D-TOOLLEASE expected_rust required/equal-boundary/zero-spawn constraints; aligned with the frozen v2 boundary row",
+        "target_constraints": {
+          "check_immediately_before_spawn": true,
+          "equal_boundary_admits": true,
+          "required": "timeout_ms+5000",
+          "stale_sample_zero_spawn": true
+        },
+        "target_expected": {
+          "outcome_class": "success",
+          "reason": null,
+          "spawn_count": 1
+        },
+        "target_rule_json_pointer": "/rules/5/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOOLLEASE-V2-2",
+      "input": {
+        "remaining": 10001,
+        "required": 10000
+      },
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "outcome_class": "success",
+        "reason": null,
+        "spawn_count": 1
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOOLLEASE.v2.2",
+        "json_pointer": "/trace/v2/cases/2",
+        "path": "v25/vectors/v5/deltas/D-TOOLLEASE.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOOLLEASE",
+        "source_parent_case_sha256": "5ae4ca96c8affead6b06f48182c6fe7a9ad763fc219c9dbac6b0997084e0340e"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "toollease_mode",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "check_immediately_before_spawn": true,
+          "equal_boundary_admits": true,
+          "required": "timeout_ms+5000",
+          "stale_sample_zero_spawn": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/5/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOOLLEASE-WORKER-TOOL-CALL",
+      "input": {
+        "kind": "tool_call"
+      },
+      "notes": [
+        "observed Python row is evidence of the delta, not the Rust target behavior"
+      ],
+      "observed_python": {
+        "handler_calls": 1,
+        "lease_ok": false,
+        "worker_lease_check_present": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOOLLEASE.worker.tool_call",
+        "json_pointer": "/trace/worker/cases/0",
+        "path": "v25/vectors/v5/deltas/D-TOOLLEASE.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOOLLEASE",
+        "source_parent_case_sha256": "5ae4ca96c8affead6b06f48182c6fe7a9ad763fc219c9dbac6b0997084e0340e"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "toollease_mode",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "check_immediately_before_spawn": true,
+          "equal_boundary_admits": true,
+          "required": "timeout_ms+5000",
+          "stale_sample_zero_spawn": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/5/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOOLLEASE-WORKER-INSPECT-RESOURCE",
+      "input": {
+        "kind": "inspect_resource"
+      },
+      "notes": [
+        "observed Python row is evidence of the delta, not the Rust target behavior"
+      ],
+      "observed_python": {
+        "handler_calls": 1,
+        "lease_ok": false,
+        "worker_lease_check_present": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOOLLEASE.worker.inspect_resource",
+        "json_pointer": "/trace/worker/cases/1",
+        "path": "v25/vectors/v5/deltas/D-TOOLLEASE.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOOLLEASE",
+        "source_parent_case_sha256": "5ae4ca96c8affead6b06f48182c6fe7a9ad763fc219c9dbac6b0997084e0340e"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "toollease_mode",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "check_immediately_before_spawn": true,
+          "equal_boundary_admits": true,
+          "required": "timeout_ms+5000",
+          "stale_sample_zero_spawn": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/5/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOOLLEASE-WORKER-HOST-PREPARE",
+      "input": {
+        "kind": "host_prepare"
+      },
+      "notes": [
+        "observed Python row is evidence of the delta, not the Rust target behavior"
+      ],
+      "observed_python": {
+        "handler_calls": 1,
+        "lease_ok": false,
+        "worker_lease_check_present": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOOLLEASE.worker.host_prepare",
+        "json_pointer": "/trace/worker/cases/2",
+        "path": "v25/vectors/v5/deltas/D-TOOLLEASE.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOOLLEASE",
+        "source_parent_case_sha256": "5ae4ca96c8affead6b06f48182c6fe7a9ad763fc219c9dbac6b0997084e0340e"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "toollease_mode",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "check_immediately_before_spawn": true,
+          "equal_boundary_admits": true,
+          "required": "timeout_ms+5000",
+          "stale_sample_zero_spawn": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/5/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOOLLEASE-WORKER-HOST-RELEASE",
+      "input": {
+        "kind": "host_release"
+      },
+      "notes": [
+        "observed Python row is evidence of the delta, not the Rust target behavior"
+      ],
+      "observed_python": {
+        "handler_calls": 1,
+        "lease_ok": false,
+        "worker_lease_check_present": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOOLLEASE.worker.host_release",
+        "json_pointer": "/trace/worker/cases/3",
+        "path": "v25/vectors/v5/deltas/D-TOOLLEASE.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOOLLEASE",
+        "source_parent_case_sha256": "5ae4ca96c8affead6b06f48182c6fe7a9ad763fc219c9dbac6b0997084e0340e"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "command_is_not_progress": true,
+          "count_applied_envelope": true,
+          "manual_debt_has_more_preserved": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/1/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DRECOVER-0",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "applied": 0,
+        "has_more": false,
+        "mode": "legacy",
+        "recover_seq": 1,
+        "recovered": 1,
+        "recovery_applied": 0,
+        "recovery_has_more": false,
+        "settled": 1
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-RECOVER.case.0",
+        "json_pointer": "/trace/cases/0",
+        "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-RECOVER",
+        "source_parent_case_sha256": "f3672e8f8e6eb1f9892b1387f93a24fd3b3613fe6b16bbe47259664e4c4debb1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "command_is_not_progress": true,
+          "count_applied_envelope": true,
+          "manual_debt_has_more_preserved": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/1/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DRECOVER-1",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "applied": 16,
+        "has_more": true,
+        "mode": "legacy",
+        "recover_seq": 1,
+        "recovered": 1,
+        "recovery_applied": 0,
+        "recovery_has_more": false,
+        "settled": 1
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-RECOVER.case.1",
+        "json_pointer": "/trace/cases/1",
+        "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-RECOVER",
+        "source_parent_case_sha256": "f3672e8f8e6eb1f9892b1387f93a24fd3b3613fe6b16bbe47259664e4c4debb1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "command_is_not_progress": true,
+          "count_applied_envelope": true,
+          "manual_debt_has_more_preserved": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/1/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DRECOVER-2",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "applied": 0,
+        "has_more": false,
+        "mode": "fair",
+        "recover_seq": 1,
+        "recovered": 1,
+        "recovery_applied": 0,
+        "recovery_has_more": false,
+        "settled": 0
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-RECOVER.case.2",
+        "json_pointer": "/trace/cases/2",
+        "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-RECOVER",
+        "source_parent_case_sha256": "f3672e8f8e6eb1f9892b1387f93a24fd3b3613fe6b16bbe47259664e4c4debb1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "command_is_not_progress": true,
+          "count_applied_envelope": true,
+          "manual_debt_has_more_preserved": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/1/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DRECOVER-3",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "applied": 16,
+        "has_more": true,
+        "mode": "fair",
+        "recover_seq": 1,
+        "recovered": 1,
+        "recovery_applied": 16,
+        "recovery_has_more": true,
+        "settled": 0
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-RECOVER.case.3",
+        "json_pointer": "/trace/cases/3",
+        "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-RECOVER",
+        "source_parent_case_sha256": "f3672e8f8e6eb1f9892b1387f93a24fd3b3613fe6b16bbe47259664e4c4debb1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "command_is_not_progress": true,
+          "count_applied_envelope": true,
+          "manual_debt_has_more_preserved": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/1/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DRECOVER-4",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "domain_error": true,
+        "mode": "legacy",
+        "recover_seq": 1,
+        "recovered": 0,
+        "settled": 0
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-RECOVER.case.4",
+        "json_pointer": "/trace/cases/4",
+        "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-RECOVER",
+        "source_parent_case_sha256": "f3672e8f8e6eb1f9892b1387f93a24fd3b3613fe6b16bbe47259664e4c4debb1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "command_is_not_progress": true,
+          "count_applied_envelope": true,
+          "manual_debt_has_more_preserved": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/1/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DRECOVER-5",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "applied": 0,
+        "has_more": false,
+        "kind": "manual_only",
+        "manual_debt": 1,
+        "mode": "fair"
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-RECOVER.case.5",
+        "json_pointer": "/trace/cases/5",
+        "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-RECOVER",
+        "source_parent_case_sha256": "f3672e8f8e6eb1f9892b1387f93a24fd3b3613fe6b16bbe47259664e4c4debb1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "command_is_not_progress": true,
+          "count_applied_envelope": true,
+          "manual_debt_has_more_preserved": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/1/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DRECOVER-6",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair_error": "malformed recovery response",
+        "kind": "malformed",
+        "legacy_recovered": 1,
+        "mode": "legacy_and_fair"
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-RECOVER.case.6",
+        "json_pointer": "/trace/cases/6",
+        "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-RECOVER",
+        "source_parent_case_sha256": "f3672e8f8e6eb1f9892b1387f93a24fd3b3613fe6b16bbe47259664e4c4debb1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "command_is_not_progress": true,
+          "count_applied_envelope": true,
+          "manual_debt_has_more_preserved": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/1/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DRECOVER-7",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair_error": "duplicate recovery effect identity",
+        "kind": "duplicate",
+        "legacy_recovered": 1,
+        "mode": "legacy_and_fair"
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-RECOVER.case.7",
+        "json_pointer": "/trace/cases/7",
+        "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-RECOVER",
+        "source_parent_case_sha256": "f3672e8f8e6eb1f9892b1387f93a24fd3b3613fe6b16bbe47259664e4c4debb1"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "token_replacement",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "conflict_records_no_new_io": true,
+          "current_token_must_not_settle_old_outcome": true,
+          "settle_original_token_only": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/2/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOKEN-0",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "changed": false,
+        "fair_progressed": true,
+        "fair_reconciled": 1,
+        "legacy_claim": {
+          "attempt": 1,
+          "fence": 1,
+          "owner": "original"
+        },
+        "legacy_settled": 1,
+        "settle_rpc_count": 1,
+        "stored_claim": {
+          "attempt": 1,
+          "fence": 1,
+          "owner": "original"
+        }
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOKEN.case.0",
+        "json_pointer": "/trace/cases/0",
+        "path": "v25/vectors/v5/deltas/D-TOKEN.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOKEN",
+        "source_parent_case_sha256": "f609d722c0b333591a21f8a7f80b9648a29566ed74b5660202c5d3c3c471ef65"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "token_replacement",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "conflict_records_no_new_io": true,
+          "current_token_must_not_settle_old_outcome": true,
+          "settle_original_token_only": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/2/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOKEN-1",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "changed": true,
+        "fair_progressed": true,
+        "fair_reconciled": 0,
+        "legacy_claim": {
+          "attempt": 2,
+          "fence": 2,
+          "owner": "replacement"
+        },
+        "legacy_settled": 0,
+        "settle_rpc_count": 0,
+        "stored_claim": {
+          "attempt": 1,
+          "fence": 1,
+          "owner": "original"
+        }
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOKEN.case.1",
+        "json_pointer": "/trace/cases/1",
+        "path": "v25/vectors/v5/deltas/D-TOKEN.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOKEN",
+        "source_parent_case_sha256": "f609d722c0b333591a21f8a7f80b9648a29566ed74b5660202c5d3c3c471ef65"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "token_replacement",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "conflict_records_no_new_io": true,
+          "current_token_must_not_settle_old_outcome": true,
+          "settle_original_token_only": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/2/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOKEN-2",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "conflict": false,
+        "reason": "database_terminal",
+        "same_outcome": true,
+        "terminal": true
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOKEN.case.2",
+        "json_pointer": "/trace/cases/2",
+        "path": "v25/vectors/v5/deltas/D-TOKEN.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOKEN",
+        "source_parent_case_sha256": "f609d722c0b333591a21f8a7f80b9648a29566ed74b5660202c5d3c3c471ef65"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "token_replacement",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "conflict_records_no_new_io": true,
+          "current_token_must_not_settle_old_outcome": true,
+          "settle_original_token_only": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/2/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DTOKEN-3",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "conflict": true,
+        "reason": "database_terminal",
+        "same_outcome": false,
+        "terminal": true
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-TOKEN.case.3",
+        "json_pointer": "/trace/cases/3",
+        "path": "v25/vectors/v5/deltas/D-TOKEN.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-TOKEN",
+        "source_parent_case_sha256": "f609d722c0b333591a21f8a7f80b9648a29566ed74b5660202c5d3c3c471ef65"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-ADAPTER-ABSENT-SINGLE",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": false,
+        "finished": false,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "adapter_absent",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.0",
+        "json_pointer": "/trace/cases/0",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-ADAPTER-ABSENT-FAIR",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": true,
+        "finished": true,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "adapter_absent",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.1",
+        "json_pointer": "/trace/cases/1",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-PREFLIGHT-SINGLE",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": false,
+        "finished": false,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "preflight",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.2",
+        "json_pointer": "/trace/cases/2",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-PREFLIGHT-FAIR",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": true,
+        "finished": true,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "preflight",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.3",
+        "json_pointer": "/trace/cases/3",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-BUILD-SINGLE",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": false,
+        "finished": false,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "build",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.4",
+        "json_pointer": "/trace/cases/4",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-BUILD-FAIR",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": true,
+        "finished": true,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "build",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.5",
+        "json_pointer": "/trace/cases/5",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-MISSING-PARENT-SINGLE",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": false,
+        "finished": false,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "missing_parent",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.6",
+        "json_pointer": "/trace/cases/6",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-MISSING-PARENT-FAIR",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": true,
+        "finished": true,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "missing_parent",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.7",
+        "json_pointer": "/trace/cases/7",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-LEASE-INSUFFICIENT-SINGLE",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": false,
+        "finished": false,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "lease_insufficient",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.8",
+        "json_pointer": "/trace/cases/8",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-LEASE-INSUFFICIENT-FAIR",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": true,
+        "finished": true,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 0,
+        "reason": "lease_insufficient",
+        "settled": true,
+        "spawn_count": 0,
+        "started": false
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.9",
+        "json_pointer": "/trace/cases/9",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-SETTLE-RECEIPT-LOST-SINGLE",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": false,
+        "finished": true,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 1,
+        "reason": "settle_receipt_lost",
+        "settled": false,
+        "spawn_count": 0,
+        "started": true
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.10",
+        "json_pointer": "/trace/cases/10",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "no_io",
+      "expected": {
+        "binding_status": "needs_test_binding",
+        "derivation": "not_exactly_derivable_for_this_row; requires S1-S9 test binding",
+        "target_constraints": {
+          "always_write_dispatch_finished": true,
+          "no_http_spawn": true,
+          "preserve_next_provider_request_bytes": true
+        },
+        "target_expected": null,
+        "target_rule_json_pointer": "/rules/3/rust_spec_trace_ref/expected_rust"
+      },
+      "id": "BC-DNOIO-SETTLE-RECEIPT-LOST-FAIR",
+      "input": {},
+      "notes": [
+        "observed Python row is preservation evidence; target behavior is constrained separately by delta_rules expected_rust"
+      ],
+      "observed_python": {
+        "fair": true,
+        "finished": true,
+        "next_request_unchanged": true,
+        "prepared": true,
+        "provider_calls": 1,
+        "reason": "settle_receipt_lost",
+        "settled": false,
+        "spawn_count": 0,
+        "started": true
+      },
+      "observed_python_is_not_target_expected": true,
+      "source": {
+        "case_id": "D-NOIO.case.11",
+        "json_pointer": "/trace/cases/11",
+        "path": "v25/vectors/v5/deltas/D-NOIO.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": "D-NOIO",
+        "source_parent_case_sha256": "eeefd5aea075b0c903b1e87e33afaa848ba567db44cede7019d32d63113f5307"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "journal_storage_poison",
+      "expected": {
+        "directory_mode": "0o700",
+        "file_mode": "0o600",
+        "records": 1,
+        "trimmed_bytes": 0
+      },
+      "id": "BC-JOURNAL-VALID-LEGACY-NO-CLAIM",
+      "input": {
+        "$hex": "7b226566666563745f6964223a2265222c226576656e745f74797065223a226566666563745f7072657061726564222c227061796c6f6164223a7b7d2c22726571756573745f646967657374223a2230303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030222c22736571223a312c2276223a317d0a",
+        "length": 160
+      },
+      "notes": [],
+      "source": {
+        "case_id": "journal.failure.valid_legacy_without_claim",
+        "json_pointer": "/cases/0",
+        "path": "v25/vectors/v5/journal/failures.json",
+        "source_case_sha256": "f57e3f3c4af998c715797cf36ec6e73e02461e6a442452debff864233dcc4e80"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "journal_storage_poison",
+      "expected": {
+        "directory_mode": "0o700",
+        "file_mode": "0o600",
+        "records": 1,
+        "trimmed_bytes": 6
+      },
+      "id": "BC-JOURNAL-TRUNCATED-TAIL",
+      "input": {
+        "$hex": "7b226566666563745f6964223a2265222c226576656e745f74797065223a226566666563745f7072657061726564222c227061796c6f6164223a7b7d2c22726571756573745f646967657374223a2230303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030222c22736571223a312c2276223a317d0a7b2276223a31",
+        "length": 166
+      },
+      "notes": [],
+      "source": {
+        "case_id": "journal.failure.truncated_tail",
+        "json_pointer": "/cases/1",
+        "path": "v25/vectors/v5/journal/failures.json",
+        "source_case_sha256": "64a141c4b55c4825414046f0fa1c13985928c30c525fcb9b71c93909b6cef378"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "journal_storage_poison",
+      "expected": {
+        "error": "JournalCorrupt"
+      },
+      "id": "BC-JOURNAL-BLANK-LINE",
+      "input": {
+        "$hex": "7b226566666563745f6964223a2265222c226576656e745f74797065223a226566666563745f7072657061726564222c227061796c6f6164223a7b7d2c22726571756573745f646967657374223a2230303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030222c22736571223a312c2276223a317d0a0a",
+        "length": 161
+      },
+      "notes": [],
+      "source": {
+        "case_id": "journal.failure.blank_line",
+        "json_pointer": "/cases/2",
+        "path": "v25/vectors/v5/journal/failures.json",
+        "source_case_sha256": "0f5fa8b470cffaf5a8c01ff7183084c3eceeeff6066dd8c28c30bc7e40b15fcb"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "journal_storage_poison",
+      "expected": {
+        "error": "JournalCorrupt"
+      },
+      "id": "BC-JOURNAL-SEQUENCE-GAP",
+      "input": {
+        "$hex": "7b226566666563745f6964223a2265222c226576656e745f74797065223a226566666563745f7072657061726564222c227061796c6f6164223a7b7d2c22726571756573745f646967657374223a2230303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030222c22736571223a312c2276223a317d0a7b226566666563745f6964223a2265222c226576656e745f74797065223a226566666563745f7072657061726564222c227061796c6f6164223a7b7d2c22726571756573745f646967657374223a2230303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030222c22736571223a332c2276223a317d0a",
+        "length": 320
+      },
+      "notes": [],
+      "source": {
+        "case_id": "journal.failure.sequence_gap",
+        "json_pointer": "/cases/4",
+        "path": "v25/vectors/v5/journal/failures.json",
+        "source_case_sha256": "92db43a4b3b096a2e92851ae46945dae7619c0886e5c2698f185b346dc344414"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "journal_storage_poison",
+      "expected": {
+        "error": "OSError",
+        "phase": "write"
+      },
+      "id": "BC-JOURNAL-WRITE-FAILURE",
+      "input": {},
+      "notes": [],
+      "source": {
+        "case_id": "journal.failure.write",
+        "json_pointer": "/cases/8",
+        "path": "v25/vectors/v5/journal/failures.json",
+        "source_case_sha256": "6f5ebf57b64cef422806b6a8ff111daf69546f57fc1a08425fd22afd7a07fc28"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "recovery_journal_index",
+      "expected": {
+        "pending_settlements": [
+          "finished-only"
+        ],
+        "prepared_without_dispatch": [
+          "prepared-only"
+        ],
+        "unfinished_dispatches": [
+          "started-only"
+        ]
+      },
+      "id": "BC-JOURNAL-RECOVERY-QUERY-LABELS",
+      "input": {},
+      "notes": [],
+      "source": {
+        "case_id": "journal.recovery",
+        "json_pointer": "/",
+        "path": "v25/vectors/v5/journal/recovery.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": null,
+        "source_parent_case_sha256": "07d79c666f600994de29978b0cd2256e5af5c3c6be3d784974c2a8a93e90629b"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "stats_numeric",
+      "expected": {
+        "merged": {
+          "claim_conflicts": 0,
+          "claimed": 2,
+          "executed": 1,
+          "idle": true,
+          "last_reply": null,
+          "manual_debt_ids": [],
+          "new_opportunities": 0,
+          "orphan_blocked": 0,
+          "pending_work": false,
+          "prepared_attempts": 0,
+          "reconciled": 0,
+          "recovered": 1,
+          "recovery_applied": 0,
+          "recovery_commands": 0,
+          "recovery_has_more": false,
+          "rounds": 1,
+          "scope_visits": 1,
+          "settled": 1,
+          "skipped": 0,
+          "stop_reason": null
+        },
+        "progress": 5
+      },
+      "id": "BC-STATS-SINGLE-MERGE-PROGRESS",
+      "input": {
+        "left": {
+          "claim_conflicts": 0,
+          "claimed": 2,
+          "executed": 1,
+          "idle": true,
+          "last_reply": null,
+          "manual_debt_ids": [],
+          "new_opportunities": 0,
+          "orphan_blocked": 0,
+          "pending_work": false,
+          "prepared_attempts": 0,
+          "reconciled": 0,
+          "recovered": 0,
+          "recovery_applied": 0,
+          "recovery_commands": 0,
+          "recovery_has_more": false,
+          "rounds": 1,
+          "scope_visits": 1,
+          "settled": 1,
+          "skipped": 0,
+          "stop_reason": null
+        },
+        "right": {
+          "claim_conflicts": 0,
+          "claimed": 0,
+          "executed": 0,
+          "idle": true,
+          "last_reply": null,
+          "manual_debt_ids": [],
+          "new_opportunities": 1,
+          "orphan_blocked": 0,
+          "pending_work": false,
+          "prepared_attempts": 0,
+          "reconciled": 0,
+          "recovered": 1,
+          "recovery_applied": 1,
+          "recovery_commands": 0,
+          "recovery_has_more": false,
+          "rounds": 1,
+          "scope_visits": 0,
+          "settled": 0,
+          "skipped": 0,
+          "stop_reason": null
+        }
+      },
+      "notes": [],
+      "source": {
+        "case_id": "stats.single",
+        "json_pointer": "/",
+        "path": "v25/vectors/v5/stats/single.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": null,
+        "source_parent_case_sha256": "5a93222b80daccddbf106d5fd7f0545555c5bdfd1862a137cf45a105fe51d036"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "stats_numeric",
+      "expected": {
+        "pending_work": false,
+        "progress": 5,
+        "stop_reason": null
+      },
+      "id": "BC-STATS-FAIR-PROGRESS",
+      "input": {},
+      "notes": [],
+      "source": {
+        "case_id": "stats.fair",
+        "json_pointer": "/",
+        "path": "v25/vectors/v5/stats/fair.json",
+        "source_case_sha256": null,
+        "source_parent_case_id": null,
+        "source_parent_case_sha256": "19ad8db647440fc7c6fee0dabd3754b5b18c73f40a70c797eed8a1ddfeb53c01"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "numeric_result_boundary",
+      "expected": {
+        "consumption": "shape_boundary_only_not_m2_acceptance",
+        "first_production_stage": "M2",
+        "status": "m2_pending",
+        "vector_expected": {
+          "allowed_keys": [
+            "wall_ms"
+          ],
+          "tool_errors_outside_sql_error_v1": true
+        }
+      },
+      "id": "BC-RESULT-USAGE-WALL-MS",
+      "input": [
+        {
+          "expected": "accepted",
+          "usage": {
+            "wall_ms": 0
+          }
+        },
+        {
+          "expected": "accepted",
+          "usage": {
+            "wall_ms": 15
+          }
+        },
+        {
+          "expected": "invalid_outcome",
+          "usage": {
+            "tokens": 1,
+            "wall_ms": 0
+          }
+        }
+      ],
+      "notes": [
+        "result vector status remains pending for its owning milestone; C2 consumes shape/boundary only"
+      ],
+      "source": {
+        "case_id": "result.usage_wall_ms",
+        "json_pointer": "/cases/3",
+        "path": "v25/vectors/v5/results/contracts.json",
+        "source_case_sha256": "f77ced661c3ebbc3a0861ec4cb9a0906af524af655f7dd734b8896a3996777b2"
+      }
+    },
+    {
+      "binding_status": "needs_test_binding",
+      "category": "numeric_result_boundary",
+      "expected": {
+        "consumption": "shape_boundary_only_not_m2_acceptance",
+        "first_production_stage": "M2",
+        "status": "m2_pending",
+        "vector_expected": {
+          "frame_target": 60000,
+          "overhead": 49,
+          "transport_hard_cap": 65536
+        }
+      },
+      "id": "BC-RESULT-FRAME-NUMERIC-BOUNDARY",
+      "input": [
+        {
+          "classification": "within_builtin_target",
+          "repeat_count": 59951,
+          "target": 60000,
+          "text_repeat": "x"
+        },
+        {
+          "classification": "over_builtin_target_transport_valid",
+          "repeat_count": 59952,
+          "target": 60001,
+          "text_repeat": "x"
+        },
+        {
+          "classification": "over_builtin_target_transport_valid",
+          "repeat_count": 65487,
+          "target": 65536,
+          "text_repeat": "x"
+        },
+        {
+          "classification": "stdout_limit_unknown",
+          "repeat_count": 65488,
+          "target": 65537,
+          "text_repeat": "x"
+        }
+      ],
+      "notes": [
+        "result vector status remains pending for its owning milestone; C2 consumes shape/boundary only"
+      ],
+      "source": {
+        "case_id": "result.frame_60000_60001_65536_65537",
+        "json_pointer": "/cases/7",
+        "path": "v25/vectors/v5/results/contracts.json",
+        "source_case_sha256": "5d68263a6ab6e27f9c36fa19573f26c57cf7c472db7c3fd8a55a834639972574"
+      }
+    }
+  ],
+  "counts": {
+    "by_category": {
+      "journal_storage_poison": 5,
+      "lease_operator_boundary": 1,
+      "lease_required_minus_equal_plus": 3,
+      "lease_required_zero": 3,
+      "lease_timeout_cap": 2,
+      "lease_timeout_fractional": 3,
+      "lease_wall_clock": 1,
+      "no_io": 12,
+      "numeric_result_boundary": 2,
+      "recovery": 8,
+      "recovery_journal_index": 1,
+      "stats_numeric": 2,
+      "token_replacement": 4,
+      "toollease_mode": 4,
+      "toollease_numeric": 3
+    },
+    "cases": 54,
+    "delta_observed_rows_relabeled": 32,
+    "open": 7
+  },
+  "format": "v25-m1-c2-boundary-cases-spec",
+  "non_goal": "These rows reference existing frozen boundary evidence; they are not newly invented duplicate vectors and do not mark obligations covered/bound.",
+  "open": [
+    {
+      "id": "BC-OPEN-TIMEOUT-NEGATIVE-NONFINITE",
+      "reason": "no frozen v5 lease row mechanically found for negative, NaN, or infinite timeout_s",
+      "requirement": "timeout_s negative/non-finite handling",
+      "status": "needs_test_binding"
+    },
+    {
+      "id": "BC-OPEN-R-RECEIVE-ZERO-RTT",
+      "reason": "lease zero/equality rows exist, but no frozen row identifies RTT as the cause",
+      "requirement": "R_receive eaten to zero by RTT",
+      "status": "needs_test_binding"
+    },
+    {
+      "id": "BC-OPEN-R-DISPATCH-ZERO-ELAPSED",
+      "reason": "D-TOOLLEASE numeric rows cover required−1/equal/+1 but not a named zero-after-elapsed row",
+      "requirement": "R_dispatch eaten to zero by elapsed dispatch/queue time",
+      "status": "needs_test_binding"
+    },
+    {
+      "id": "BC-OPEN-EMPTY-RECOVER",
+      "reason": "D-RECOVER applied=0 rows still represent a recovery command; no frozen row mechanically proves an entirely empty sweep",
+      "requirement": "empty recover sweep",
+      "status": "needs_test_binding"
+    },
+    {
+      "id": "BC-OPEN-DUPLICATE-FINISH",
+      "reason": "the rule is bound in the report/plan, but no dedicated frozen vector row was found",
+      "requirement": "duplicate finish does not append a second finished record",
+      "status": "needs_test_binding"
+    },
+    {
+      "id": "BC-OPEN-PROTOCOL-UNKNOWN",
+      "reason": "no v5 spine payload row directly encodes protocol uncertainty; fault_matrix.json carries the required OwnerStop cell expectation, while concrete injection labels require S8 test binding",
+      "requirement": "DB protocol uncertain/commit uncertain boundary",
+      "status": "needs_test_binding"
+    },
+    {
+      "id": "BC-OPEN-NOIO-JOURNAL-BYTES",
+      "reason": "D-NOIO behavior rows exist, but journal/records.json contains no no_io payload case",
+      "requirement": "exact durable no_io journal payload bytes",
+      "status": "needs_test_binding"
+    }
+  ],
+  "source_refs": [
+    {
+      "path": "docs/plans/v25-m1-c2-shared-worker-spine-plan-2026-11-29.md",
+      "sha256": "8d00c3b7c754486bb72ef2f2a99f4999f75a84801ab7ef56804429f2df534468",
+      "size": 68525
+    },
+    {
+      "path": "v25/gate/delta_rules.json",
+      "sha256": "6cf270ebe1c9a27c7fbb4a82c3280ed425b77b93cb0b242da1cc7e5078df8532",
+      "size": 9258
+    },
+    {
+      "path": "v25/tests/fixtures/c2_spine/binding_report.json",
+      "sha256": "165d046b7f4119c7671598e3edc93c77e21911e758c640698538919ad41b10cc",
+      "size": 52961
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-LEASE.json",
+      "sha256": "feebea724ac8f626f55b398adc4e27ab93579679236386c4287805f88895a34a",
+      "size": 2605
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-NOIO.json",
+      "sha256": "8be30b0fb2a718fe8c3a1e404b58df2c194a2645c32a164b909a3887844edf5b",
+      "size": 7275
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-RECOVER.json",
+      "sha256": "30d71b3fbf590499662c3ea8f9731089054403a380d419778f1d091303abc6b5",
+      "size": 1119
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-TOKEN.json",
+      "sha256": "5a58e6329b01924ad26d19d00c9140e82362c20cbdf644f410d8c2cb716db57e",
+      "size": 724
+    },
+    {
+      "path": "v25/vectors/v5/deltas/D-TOOLLEASE.json",
+      "sha256": "2816b24eaf657f2c57227a50f7124f1ff5ed7a2031a1fd6f4fb3423620830268",
+      "size": 907
+    },
+    {
+      "path": "v25/vectors/v5/journal/failures.json",
+      "sha256": "2c6d82f6ddf04e9544b50df4a0f1f1a4cc7e17fdb3eeb963a70c0866c49f1a78",
+      "size": 4312
+    },
+    {
+      "path": "v25/vectors/v5/journal/recovery.json",
+      "sha256": "a9efc56bea85edec24b2af8812bfa9448d7e50188f71b1595f8ead8a742d8e2e",
+      "size": 183
+    },
+    {
+      "path": "v25/vectors/v5/lease/contracts.json",
+      "sha256": "919e3a4e42e2c730d838c2e25fa85b9c75c3d3207ea9c40b77a873eb80a7e81a",
+      "size": 10434
+    },
+    {
+      "path": "v25/vectors/v5/results/contracts.json",
+      "sha256": "c4f50fd6278b0a9f6bf0708c6d33d26f00411b95072288fc33848d5d5d08c4f0",
+      "size": 238767
+    },
+    {
+      "path": "v25/vectors/v5/stats/fair.json",
+      "sha256": "5d135727ce00592122863105a27010e5864a099ca4de427c42b0765eef8e9b1b",
+      "size": 100
+    },
+    {
+      "path": "v25/vectors/v5/stats/single.json",
+      "sha256": "dd783ec3f8e0fc01f960eaf76fecb7c9782c5c7fa25c7e1f5523931c4b5dd7ae",
+      "size": 1149
+    },
+    {
+      "path": "v25/vectors/v6/v5-applicability.json",
+      "sha256": "e497533603e1395dd50c6033e7f9e2346dd99b89c7710fd3ce6c10deca3af11d",
+      "size": 920650
+    }
+  ],
+  "status": "input_spec_only_not_coverage_evidence",
+  "v": 1
+}

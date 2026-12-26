@@ -1,0 +1,45 @@
+{
+  "format": "c01.wi3.root-package-static-acceptance.v1",
+  "accepted": true,
+  "accepted_by": "root-coordinator",
+  "accepted_at": "2026-11-15",
+  "scope": "r16 static package bytes only; not production authorization, not B1 release, not M1 completion",
+  "revision": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r16-wi3-production-lane-overlay-01",
+  "seal": {
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r16-wi3-production-lane-overlay-01/FINAL-CAPACITY-SEAL.json",
+    "size": 5051,
+    "sha256": "ca73dc0b5144c092667d46fcbd823b09c6a406eb35cbc01f7e3fe3e82d313890"
+  },
+  "index": {
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r16-wi3-production-lane-overlay-01/REVIEWABLE-STATIC-INDEX.json",
+    "size": 34588,
+    "sha256": "d35bcf156b0f751e312acab02f7b942b388abd766e61ea5762f04abbda60cdd2"
+  },
+  "stage": {
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/prompt-exports/v25-m1-b1-3gib-c01-20261114-01/dp2-v6/revisions/r16-wi3-production-lane-overlay-01/STAGE-RESULT.json",
+    "size": 91087,
+    "sha256": "9822684fe6086f1dfc2d9b7bf0a2f84dca958a6c023d58c450f50a305d08202f"
+  },
+  "forward_method_acceptance": {
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/docs/reviews/v25-m1-b1-root-forward-capacity-acceptance-2026-11-15.json",
+    "size": 3213,
+    "sha256": "d1c7d6e7cc8e0a8d0bf6e1fe30b50fea10c54cc585fdbab8bcfaacd4fa40ed64"
+  },
+  "markdown": {
+    "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/docs/reviews/v25-m1-b1-root-package-static-acceptance-2026-11-15.md",
+    "size": 3753,
+    "sha256": "00b6301a1abc6371d6ae89d014b8d6299f520c1b3af7833e19a769736c6d8321"
+  },
+  "independent_review_session": "88BE642D-A508-46D5-BAD7-7C3C8C935C78",
+  "independent_verdict": "ACCEPTED_FOR_ROOT_STATIC_ACCEPTANCE",
+  "known_boundaries": [
+    "full PREPARE and ROOT-OWNED-VALIDATION not executed; only gate fragments",
+    "production lanes are clean and not instantiated",
+    "D_fwd is budget synthesis, not a new free observation",
+    "16384 and 262144 are not mathematical bounds and were not remeasured",
+    "full_entry_argv is not separately pinned; payload path/sha are pinned"
+  ],
+  "production_authorized": false,
+  "b1_acceptance": false,
+  "m1_complete": false
+}

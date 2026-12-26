@@ -1,0 +1,479 @@
+{
+  "B3_qualification": "NOT_GRANTED",
+  "b1_acceptance": false,
+  "business_pass": false,
+  "component_modes": {
+    "a4-regressions": {
+      "status": "SOURCE_INTEGRATED_UNEXECUTED_COMPONENT_ONLY",
+      "entry_requirement": "independent full guardian; sole PG owner; exact runtime/process admission",
+      "expected_exit_only_if_all_checks_pass": 0
+    },
+    "compile-only": {
+      "status": "SOURCE_INTEGRATED_EXECUTION_REQUIRED",
+      "entry_requirement": "fresh batch; static/fmt and named owner prerequisites; approved offline cache",
+      "expected_exit_only_if_all_checks_pass": 0,
+      "Rust_business_execution": false
+    },
+    "full": {
+      "status": "SOURCE_INTEGRATED_UNEXECUTED_NOT_ACCEPTANCE",
+      "entry_requirement": "new scope review and independent authorization; all assertion/resolution validators",
+      "expected_exit_only_if_all_checks_pass": 0,
+      "current_candidate_exit": "NOT_MEASURED; no full execution authorized in this run"
+    },
+    "prior-regressions": {
+      "status": "SOURCE_INTEGRATED_UNEXECUTED_COMPONENT_ONLY",
+      "expected_exit_only_if_all_checks_pass": 0
+    },
+    "pure-candidate": {
+      "status": "COMPONENT_ONLY_FAILS_CLOSED_WITHOUT_MUTANTS_AND_FULL_RESOLUTIONS",
+      "expected_exit_after_successful_components": 2
+    },
+    "failure_exits": "1=contract/build/cleanup failure; 2=resource/prerequisite/UNVERIFIED; nonzero preserves original raw and never authorizes retry"
+  },
+  "coverage": {
+    "assertions": 6679,
+    "concrete": 903,
+    "golden": 30,
+    "leaf": 5731,
+    "obligations": 607,
+    "unique_cases": 6634
+  },
+  "execution": "NO_RUST_BUSINESS_OR_PG_EXECUTED; static and infrastructure evidence are private candidate-bound artifacts",
+  "format": "v25-b1-execution-plan",
+  "formatting": {
+    "code_or_business_test_pass": false,
+    "files": 13,
+    "status": "OWNED_INSERTIONS_FORMATTED; FINAL_CHECK_RECORDED_IN_PRIVATE_CANDIDATE",
+    "historical_rustfmt_exit": 1,
+    "historical_failure_overwritten": false
+  },
+  "m1_complete": false,
+  "resources": {
+    "abort_minimum_free_bytes": 8589934592,
+    "compile_only_estimate_GiB": [
+      4,
+      5
+    ],
+    "early_stop_bytes": 5905580032,
+    "estimate_basis": "A4 full03 measured allocated3173609472bytes; B1 six native binaries/new modules/full bytes add space; estimates not measured",
+    "full_estimate_GiB": [
+      4.5,
+      5.5
+    ],
+    "inner_monitor": "m1_b1_process: bounded sampling of command process group, batch files/output; sampled RSS is not hard allocation limit",
+    "on_failure": "stop immediately; exit1 semantic mismatch or cleanup failure, exit2 resource/prerequisite; preserve evidence/partial output/owned group cleanup; no automatic retry, cap, corpus reduction, PG fallback or binary/source reuse",
+    "outer_monitor": "independent m1_b1_outer guardian: continuous parent birth/RSS, worker/cache-copy/batch+launcher/all registered groups and exact sole fixture runtime; .5s samples, bounded TERM/KILL/reap, raw first-failure preservation; explicit pre-exec admission for B1 launches and fixture; frozen legacy descendant groups registered when actually observed; no claim of arbitrary unknown fork+immediate setsid exhaustion",
+    "per_batch_scratch_maximum_bytes": 6442450944,
+    "scope": "one fresh guardian evidence tree including batch copied cargo-home/work/all targets/responses plus launcher, and its one exact admitted /tmp fixture runtime; no unrelated prompt-exports root",
+    "start_minimum_free_bytes": 13958643712
+  },
+  "six_resolution_executors": [
+    {
+      "existing_authorities": [
+        {
+          "path": "docs/reviews/v25-m1-helper-resource-clarification-2026-11-09.md",
+          "sha256": "27ff8e7f4c5b30fa50b69b0a0897d545a5bbd2e972b95d99276bc53172105959",
+          "size": 12581
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/prerequisites/b1-source-checkpoint.snapshot.md",
+          "sha256": "56568e91980a3ae6383eaa8212c9168cf4c93be244541b1d2c1306ccd1296fbf",
+          "size": 10389
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-caller-profiles-20261110-01/RESOURCE004-PROVENANCE-final.json",
+          "sha256": "71e42f015bdb01e80466e0410b4ddcd3509ca02a1fa6a445a5e361ff7a9353e5",
+          "size": 8322
+        }
+      ],
+      "obligation_id": "B1.RESOURCE.004",
+      "required_proof_ids": [
+        "B1.RESOLUTION.RESOURCE004.ORIGINAL_DIRECT",
+        "B1.RESOLUTION.RESOURCE004.CALLER_ROLES",
+        "B1.CONTROL.HR-N1",
+        "B1.CONTROL.HR-N3",
+        "B1.CONTROL.HR-N6"
+      ],
+      "resolution_id": "B1-RESOLVE-20261111-B1.RESOURCE.004",
+      "status": "EXECUTION_REQUIRED_NOT_CLOSED"
+    },
+    {
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-formal-integration-20261111-01/prerequisites/b1-source-checkpoint.snapshot.md",
+          "sha256": "56568e91980a3ae6383eaa8212c9168cf4c93be244541b1d2c1306ccd1296fbf",
+          "size": 10389
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-caller-profiles-20261110-01/EXACT-MANIFEST.json",
+          "sha256": "f607209550f447991d0088f61a812d180ccffbc04400f9d009378a9b6fe8c90b",
+          "size": 11904
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-caller-profiles-20261110-01/OBSERVATION-INDEX.json",
+          "sha256": "9b5fd828b283cb7588bb3736d783d1e6f3ebaec7fd28a45996dc6559312e46f4",
+          "size": 271096
+        }
+      ],
+      "obligation_id": "B1.RESOURCE.009",
+      "required_proof_ids": [
+        "B1.RESOLUTION.RESOURCE009.CALLER68",
+        "B1.RESOLUTION.RESOURCE009.H42",
+        "B1.RESOLUTION.RESOURCE009.DOUBLE-H9"
+      ],
+      "resolution_id": "B1-RESOLVE-20261111-B1.RESOURCE.009",
+      "status": "EXECUTION_REQUIRED_NOT_CLOSED"
+    },
+    {
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/HOOK-CONTRACTS-02.json",
+          "sha256": "496f965f5e52279ec19721099cfabbbd13ec17ac0d39c97aa41737230ca78c45",
+          "size": 20273
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/COVERAGE-PRESERVED.json",
+          "sha256": "12279530b9726458bfcdb8f7df3c8043c7a74109a9404c1af81853065c0f9b22",
+          "size": 996518
+        }
+      ],
+      "obligation_id": "B1.ORDER.DUPLICATE_FIRST_POSITION_LAST_VALUE",
+      "required_proof_ids": [
+        "B1.RESOLUTION.REBASE_METHODS",
+        "B1.NATIVE.ORDER",
+        "B1.REGRESSION.A2",
+        "B1.REGRESSION.A3",
+        "B1.REGRESSION.A4"
+      ],
+      "resolution_id": "B1-RESOLVE-20261111-B1.ORDER.DUPLICATE_FIRST_POSITION_LAST_VALUE",
+      "status": "EXECUTION_REQUIRED_NOT_CLOSED"
+    },
+    {
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/HOOK-CONTRACTS-02.json",
+          "sha256": "496f965f5e52279ec19721099cfabbbd13ec17ac0d39c97aa41737230ca78c45",
+          "size": 20273
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/COVERAGE-PRESERVED.json",
+          "sha256": "12279530b9726458bfcdb8f7df3c8043c7a74109a9404c1af81853065c0f9b22",
+          "size": 996518
+        }
+      ],
+      "obligation_id": "B1.ORDER.DUPLICATE_VALID_OVERWRITES_INVALID",
+      "required_proof_ids": [
+        "B1.RESOLUTION.REBASE_METHODS",
+        "B1.NATIVE.ORDER",
+        "B1.REGRESSION.A2",
+        "B1.REGRESSION.A3",
+        "B1.REGRESSION.A4"
+      ],
+      "resolution_id": "B1-RESOLVE-20261111-B1.ORDER.DUPLICATE_VALID_OVERWRITES_INVALID",
+      "status": "EXECUTION_REQUIRED_NOT_CLOSED"
+    },
+    {
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/HOOK-CONTRACTS-02.json",
+          "sha256": "496f965f5e52279ec19721099cfabbbd13ec17ac0d39c97aa41737230ca78c45",
+          "size": 20273
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/COVERAGE-PRESERVED.json",
+          "sha256": "12279530b9726458bfcdb8f7df3c8043c7a74109a9404c1af81853065c0f9b22",
+          "size": 996518
+        }
+      ],
+      "obligation_id": "B1.ORDER.NO_DUPLICATE_REVERSED",
+      "required_proof_ids": [
+        "B1.RESOLUTION.REBASE_METHODS",
+        "B1.NATIVE.ORDER",
+        "B1.REGRESSION.A2",
+        "B1.REGRESSION.A3",
+        "B1.REGRESSION.A4"
+      ],
+      "resolution_id": "B1-RESOLVE-20261111-B1.ORDER.NO_DUPLICATE_REVERSED",
+      "status": "EXECUTION_REQUIRED_NOT_CLOSED"
+    },
+    {
+      "existing_authorities": [
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/HOOK-CONTRACTS-02.json",
+          "sha256": "496f965f5e52279ec19721099cfabbbd13ec17ac0d39c97aa41737230ca78c45",
+          "size": 20273
+        },
+        {
+          "path": "prompt-exports/v25-m1-b1-a4-rebase-prep-20261110-01/COVERAGE-PRESERVED.json",
+          "sha256": "12279530b9726458bfcdb8f7df3c8043c7a74109a9404c1af81853065c0f9b22",
+          "size": 996518
+        }
+      ],
+      "obligation_id": "B1.ORDER.CODEC_INVARIANCE",
+      "required_proof_ids": [
+        "B1.RESOLUTION.REBASE_METHODS",
+        "B1.NATIVE.ORDER",
+        "B1.REGRESSION.A2",
+        "B1.REGRESSION.A3",
+        "B1.REGRESSION.A4"
+      ],
+      "resolution_id": "B1-RESOLVE-20261111-B1.ORDER.CODEC_INVARIANCE",
+      "status": "EXECUTION_REQUIRED_NOT_CLOSED"
+    }
+  ],
+  "status": "FORMAL_PATH_SOURCE_INTEGRATED_EXECUTION_UNVERIFIED_NOT_B1_PASS",
+  "source_implemented_specialized_assertions": [
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.registry.manifest_adapter.ff1fc983fc18c915",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "866088acc2f8526e4330debaab51bd286d5cac354d777b83c21ab71ef989930a",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.registry.manifest_adapter.89a5cd2b0e55b25a",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "512564cad0779bf851d8ace2d68c46aba9eac16c1b997632faf8aa49e1c2cfbb",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.registry.manifest_adapter.1e89c601f4bd80f1",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "c339dcc1b667975fa4e40efb54d55446335e09a6d68bb2d41cb69ddba0f4b8cd",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.337d506e3c120003.ROW.2387ce6d3ac953be",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "ed147981e94641a3d4f145294f18b71d8034e08d7fb70bd48c42589d75c4d513",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.337d506e3c120003.ROW.61d3e3009cb50bb0",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "2ab8b09c35b13d7460db170d681070baff92b434fc65ae018855d9b64b9839cb",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.337d506e3c120003.ROW.304a5ba045912b36",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "ad9b5b9d1537616cd4aa09484505f5af2c277ebb365fb895439dee8bd0cd8e28",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.337d506e3c120003.ROW.02b84edaecda8ab5",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "1e2265bdf58e96a65af892ba6dde6fd6476aa070fa7b9b927220db623a8a0bff",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.69534b6b74929840.ROW.9e731e9bc0944cb6",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "c018229ae48ef1dc8fde641cda661542734606da1dd566341fa96637951c814f",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.69534b6b74929840.ROW.cad2f5e2b93f7821",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "ae5c80a8b518848b8dac2dda8ac7bfa76374a6901cf55e0a63760f6387049c73",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.69534b6b74929840.ROW.d1abafc63723ca5c",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "6d0866b43d14f70b2445f45f735b8bea5ac6325729f73891afe49d0a743f41dc",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.69534b6b74929840.ROW.22cc25bd032c57ab",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "cf26bb990ac80c9ac363b407e61ff57b3a62941555113dae04cc3f0178622e20",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.69534b6b74929840.ROW.21f848eda592511f",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "5a3da992b0377411861f5ae3fca3dc2b6328cd4294ceba44c7712fd9b6985903",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.69534b6b74929840.ROW.361a054b75a5ea61",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "a691700b98ba6642ecb9973c999cf89e77771ec3d6cd67656de04120e6e8058d",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.035078a455aa9325.ROW.c2c51af7e780e966",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "bad3658c5909146bbfcb2746b418e09deaeb915bc815e2be3aeebb1491766652",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.d28d61d5bc12a921",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "66f98837c430bc6d735bc0127b9dd9ea3f3d8c6080cc73f244d9745f6b8c6d76",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.ec62f0938af1507a",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "881ba112fc15c7a1156b29dae108b114964cc1e6efac47a6803b4e288751da32",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.61f50b9b6dfa2722",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "969f0d6c56000ad7c04df4cabae75fbcfced4f185ca14af272bbba565469b79c",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.08c560f9a73f60da",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "91573e7f1e88a67cdf8bbb963ccfc12688aeefc8f17a85d6a745110437ad3c4f",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.ef8768791edbdad8",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "963433992d51e6f533115f9eba3833a3505f1ca29da2bcd04a052fc6e0d70941",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.e9f088d8ae5f46f1",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "91f9fa0a25213410f5b0882b4c108e338586e50d20ee4d162996a920dd375c2d",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.7d08bc7e55605e8c",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "31de95cc61b9e9531de0f8e5c96bddeaa2ccf7a4b2d7f01a7dfb681ddb7b4401",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.ac69f7e3327a5148",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "3bd5e2b52aa2bc272379cb6cd46df3a7880cf091e41874d7c120e3de9cd8b531",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.0d46f5a2af2e58be",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "7733d6b2fd9f8679eeea84dc5da7f9a44d01f4a6a3e68d5bba99d6b777f4ba32",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.HANDOFF.B1.FROZEN.results.contracts.3a557f52741bd727.ROW.41bdd15db64b00aa",
+      "kind": "READ_ONLY_APPLICABILITY_HANDOFF",
+      "spec_sha256": "cc540b52041f009fe3cdefeb586a8bc50088372de5d22774baeecf350bd3820a",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.missing_case",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "589ae0cd4b8352736d4ca589820a9ce0e017f9affd8f89f2d4bf700392204f75",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.duplicate_id",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "59c3be525f7ab64a865b84ddd0d5571c9964b485f45a5fa5e26b650c93e1f39f",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.wrong_reason",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "3c928ae0901f122cd8422404e8a01d32d53836bfaf25e5579003e594a0e0c1a4",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.wrong_path",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "fa8669fe74e1e1844a32efec3a5a13cf8933f5dd26b0b8b8fc52fed52da539fa",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.budget_off_by_one",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "595bcf4ab65d0b187a5018e250895402ae02365b817fc5ba34ebe4c367d5b2ea",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.golden_digest",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "ec178e1565501a8d24503e692e9d3df5b7b929aecc63a2d7c2e8610caa9a60ae",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.strictJ_global",
+      "kind": "ISOLATED_RUST_SEMANTIC_MUTANT",
+      "spec_sha256": "8ffdb3c1bf3255e0949468224c81974acc7a26551bc8f5805054e76d0b6276c5",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.pgnum_as_helper",
+      "kind": "ISOLATED_RUST_SEMANTIC_MUTANT",
+      "spec_sha256": "bf10f6232a3ce06757d5dd103bf016205f68ca95ce17981d9990b41318a3d758",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.schema_sort",
+      "kind": "ISOLATED_RUST_SEMANTIC_MUTANT",
+      "spec_sha256": "d896787358621a7d1c46d1bd77cc8a392f78e8aa96902c3cebb29af720051aca",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.resource_as_reject",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "2ed6923e5f35dd1ae90cc109799725cf6923b81475966efda935c8f42ebb2eec",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.source_drift",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "a187db71749cd05b332a1873ea5c419d7e4d570816f6ab5c6726dc67061d9da9",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.unexpected_file",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "8d25f93219eafc16d4ffb69ac9669fa1776d31ef9c79c8d05dab5e1fad88bf09",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.response_missing",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "9b07169b12b0c87caf7afbea2e3448aaed291410d9ec3b2c39ab3dc06fc41805",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.response_duplicate",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "67933b6afdc73e2697aacd7931f530d34b414abb3fff1c8266380d5dec6a0fca",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CONTROL.failure_receipt",
+      "kind": "GATE_COMPONENT_CONTROL",
+      "spec_sha256": "3aa154d1334d0931997a3c7c596ef88a056dfe7340767406c6be9d6e85812670",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.NATIVE.ORDER_INVARIANCE",
+      "kind": "RUST_NATIVE_AND_FULL_REGRESSIONS",
+      "spec_sha256": "fbc5f058db68546f09bc6fdf2b133c1e78e05d668907675aa266ab1d3cee4c7e",
+      "status": "SOURCE_IMPLEMENTED; EXECUTION_AND_REVALIDATION_REQUIRED"
+    },
+    {
+      "assertion_id": "B1.ASSERT.CASE.B1.DRAFT03.RESOURCE.004.deep_enum",
+      "kind": "TYPED_EXPECTED_COMPARISON",
+      "status": "SOURCE_IMPLEMENTED_RESOURCE004_EXACT_ROLE; original direct diagnostic preserved, no Rust equivalence"
+    }
+  ],
+  "source_implemented_specialized_by_kind": {
+    "GATE_COMPONENT_CONTROL": 12,
+    "ISOLATED_RUST_SEMANTIC_MUTANT": 3,
+    "READ_ONLY_APPLICABILITY_HANDOFF": 24,
+    "RUST_NATIVE_AND_FULL_REGRESSIONS": 1,
+    "TYPED_EXPECTED_COMPARISON": 1
+  }
+}

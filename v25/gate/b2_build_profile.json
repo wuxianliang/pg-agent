@@ -1,0 +1,4649 @@
+{
+  "b2_acceptance": false,
+  "cleanup_profile": {
+    "grace_ms": 5000,
+    "independent_absolute_deadline": true
+  },
+  "counts": {
+    "execution_members": 107,
+    "historical_only": 163,
+    "nested": 64,
+    "synthetic_v2": 9,
+    "top_level": 46
+  },
+  "development_only": true,
+  "fixture_generators": {
+    "behavior_ids": [
+      "stdout_valid_65536",
+      "stdout_valid_65537",
+      "stderr_valid_16384",
+      "stderr_valid_16385",
+      "abnormal_exit_v2_success",
+      "stdin_not_read_exit0",
+      "stdin_not_read_hold",
+      "dual_output_backpressure",
+      "closed_outputs_leader_alive",
+      "leader_exit_descendant_hold",
+      "descendant_hold_both_pipes",
+      "env_secret_probe",
+      "fd_probe"
+    ],
+    "direct_reap_only": true,
+    "path": "v25/tests/fixtures/b2_process_fixture_generator.py",
+    "readiness": "O_NOFOLLOW JSON+LF fsync; direct/descendant birth registration before business action"
+  },
+  "format": "v25-b2-build-profile-dev",
+  "historical_case_rebase": [
+    {
+      "case_id": "legacy/splitlines/LF",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "LF",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/CR",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "CR",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/CRLF",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "CRLF",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/VT",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "VT",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/FF",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "FF",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/FS001C",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "FS001C",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/GS001D",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "GS001D",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/RS001E",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "RS001E",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/NEL0085",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "NEL0085",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/LS2028",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "LS2028",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/splitlines/PS2029",
+      "contract": "single terminal separator accepted; doubled separator extra_frame; blank first line eof before extra_frame",
+      "disposition": "historical_only",
+      "parameter": "PS2029",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/framing/empty",
+      "contract": "Python str.splitlines and Python strip differ at001F",
+      "disposition": "historical_only",
+      "parameter": "empty",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/framing/blank_U001F_first",
+      "contract": "Python str.splitlines and Python strip differ at001F",
+      "disposition": "historical_only",
+      "parameter": "blank_U001F_first",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/framing/U001F_not_separator",
+      "contract": "Python str.splitlines and Python strip differ at001F",
+      "disposition": "historical_only",
+      "parameter": "U001F_not_separator",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/framing/unterminated",
+      "contract": "legacy accepts missing LF; unicode separator inside string is still str.splitlines separator",
+      "disposition": "historical_only",
+      "parameter": "unterminated",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/framing/CRLF",
+      "contract": "legacy accepts missing LF; unicode separator inside string is still str.splitlines separator",
+      "disposition": "historical_only",
+      "parameter": "CRLF",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/framing/separator_in_string",
+      "contract": "legacy accepts missing LF; unicode separator inside string is still str.splitlines separator",
+      "disposition": "historical_only",
+      "parameter": "separator_in_string",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/domain/NaN",
+      "contract": "legacy Python value domain; no strict-J shortcut",
+      "disposition": "historical_only",
+      "parameter": "NaN",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/domain/Infinity",
+      "contract": "legacy Python value domain; no strict-J shortcut",
+      "disposition": "historical_only",
+      "parameter": "Infinity",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/domain/minusInfinity",
+      "contract": "legacy Python value domain; no strict-J shortcut",
+      "disposition": "historical_only",
+      "parameter": "minusInfinity",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/domain/float",
+      "contract": "legacy Python value domain; no strict-J shortcut",
+      "disposition": "historical_only",
+      "parameter": "float",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/domain/unsafe_integer",
+      "contract": "legacy Python value domain; no strict-J shortcut",
+      "disposition": "historical_only",
+      "parameter": "unsafe_integer",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/domain/negative_zero_integer",
+      "contract": "legacy Python value domain; no strict-J shortcut",
+      "disposition": "historical_only",
+      "parameter": "negative_zero_integer",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/domain/duplicate_last_wins",
+      "contract": "legacy Python value domain; no strict-J shortcut",
+      "disposition": "historical_only",
+      "parameter": "duplicate_last_wins",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/domain/escaped_lone_surrogate",
+      "contract": "legacy Python value domain; no strict-J shortcut",
+      "disposition": "historical_only",
+      "parameter": "escaped_lone_surrogate",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/transcode/literal_surrogate_inside_inner_source",
+      "contract": "UTF32BE transport adaptation preserves original codepoints/BOM; differential proof UNVERIFIED",
+      "disposition": "historical_only",
+      "parameter": "literal_surrogate_inside_inner_source",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/transcode/inner_BOM",
+      "contract": "UTF32BE transport adaptation preserves original codepoints/BOM; differential proof UNVERIFIED",
+      "disposition": "historical_only",
+      "parameter": "inner_BOM",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/transcode/outer_BOM",
+      "contract": "UTF32BE transport adaptation preserves original codepoints/BOM; differential proof UNVERIFIED",
+      "disposition": "historical_only",
+      "parameter": "outer_BOM",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/envelope/bool_only",
+      "contract": "v1 exact envelope and legacy error acceptance; no v2 safe error restrictions",
+      "disposition": "historical_only",
+      "parameter": "bool_only",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/envelope/result_must_string",
+      "contract": "v1 exact envelope and legacy error acceptance; no v2 safe error restrictions",
+      "disposition": "historical_only",
+      "parameter": "result_must_string",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/envelope/inner_must_object",
+      "contract": "v1 exact envelope and legacy error acceptance; no v2 safe error restrictions",
+      "disposition": "historical_only",
+      "parameter": "inner_must_object",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/envelope/exact_keys",
+      "contract": "v1 exact envelope and legacy error acceptance; no v2 safe error restrictions",
+      "disposition": "historical_only",
+      "parameter": "exact_keys",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/envelope/loose_v1_error",
+      "contract": "v1 exact envelope and legacy error acceptance; no v2 safe error restrictions",
+      "disposition": "historical_only",
+      "parameter": "loose_v1_error",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "legacy/envelope/nonUTF8_precedes_extra",
+      "contract": "v1 exact envelope and legacy error acceptance; no v2 safe error restrictions",
+      "disposition": "historical_only",
+      "parameter": "nonUTF8_precedes_extra",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/empty",
+      "contract": "single terminal raw LF/UTF8/strict-J/version precedence",
+      "disposition": "historical_only",
+      "parameter": "empty",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/nonUTF8_before_extra",
+      "contract": "single terminal raw LF/UTF8/strict-J/version precedence",
+      "disposition": "historical_only",
+      "parameter": "nonUTF8_before_extra",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/BOM_with_twoLF_extra",
+      "contract": "single terminal raw LF/UTF8/strict-J/version precedence",
+      "disposition": "historical_only",
+      "parameter": "BOM_with_twoLF_extra",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/twoLF",
+      "contract": "single terminal raw LF/UTF8/strict-J/version precedence",
+      "disposition": "historical_only",
+      "parameter": "twoLF",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/missingLF",
+      "contract": "single terminal raw LF/UTF8/strict-J/version precedence",
+      "disposition": "historical_only",
+      "parameter": "missingLF",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/BOM",
+      "contract": "single terminal raw LF/UTF8/strict-J/version precedence",
+      "disposition": "historical_only",
+      "parameter": "BOM",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/missingVersion",
+      "contract": "single terminal raw LF/UTF8/strict-J/version precedence",
+      "disposition": "historical_only",
+      "parameter": "missingVersion",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/wrongVersion_beforeOk",
+      "contract": "single terminal raw LF/UTF8/strict-J/version precedence",
+      "disposition": "historical_only",
+      "parameter": "wrongVersion_beforeOk",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/SP_HT_CR",
+      "contract": "only SP HT CR trim; no splitlines rule for v2",
+      "disposition": "historical_only",
+      "parameter": "SP_HT_CR",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/unicode_separators_in_string",
+      "contract": "only SP HT CR trim; no splitlines rule for v2",
+      "disposition": "historical_only",
+      "parameter": "unicode_separators_in_string",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/framing/LS_outside_reject",
+      "contract": "only SP HT CR trim; no splitlines rule for v2",
+      "disposition": "historical_only",
+      "parameter": "LS_outside_reject",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/float",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "float",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/negative_zero",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "negative_zero",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/upper_unsafe_integer",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "upper_unsafe_integer",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/lower_unsafe_integer",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "lower_unsafe_integer",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/NaN",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "NaN",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/Infinity",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "Infinity",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/lone_surrogate",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "lone_surrogate",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/duplicate",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "duplicate",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/null",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "null",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/true",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "true",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/false",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "false",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/array",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "array",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/object",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "object",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/safe_max",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "safe_max",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/safe_min",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "safe_min",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/unicode",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "unicode",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/J/depth2048",
+      "contract": "compact-J only; explicit-stack codec; no serde depth cap in product",
+      "disposition": "historical_only",
+      "parameter": "depth2048",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/prepare_true",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "prepare_true",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/release_true",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "release_true",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/inspect_known",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "inspect_known",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/inspect_absent",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "inspect_absent",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/invoke_value_meta",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "invoke_value_meta",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/meta_null",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "meta_null",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/extra_key",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "extra_key",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/empty_result",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "empty_result",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/prepared_numeric",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "prepared_numeric",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/result/success_exit3",
+      "contract": "operation-specific exact result keys and true bool; exit0 success only",
+      "disposition": "historical_only",
+      "parameter": "success_exit3",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/error/unbound_refusal",
+      "contract": "actual B1 assert_unknown_output wrapper; formal interface UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "unbound_refusal",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/error/current_B1_adapter",
+      "contract": "actual B1 assert_unknown_output wrapper; formal interface UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "current_B1_adapter",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/error/exit0_error_reject",
+      "contract": "actual B1 assert_unknown_output wrapper; formal interface UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "exit0_error_reject",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "v2/error/unsafe_error_reject",
+      "contract": "actual B1 assert_unknown_output wrapper; formal interface UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "unsafe_error_reject",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/valid_invoke",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "valid_invoke",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/null",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "null",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/agent.spawn",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "agent.spawn",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/uppercase",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "uppercase",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/empty",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "empty",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/missing",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "missing",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/legacy_ignored_tool",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "legacy_ignored_tool",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/prepare_tool",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "prepare_tool",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/protocol_bool",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "protocol_bool",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "request/tool/protocol_float",
+      "contract": "invoke tool regex and reserved key; non-invoke non-None forbidden; v1 ignores tool",
+      "disposition": "historical_only",
+      "parameter": "protocol_float",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/timeout",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "timeout",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/stdout_limit",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "stdout_limit",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/stderr_limit",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "stderr_limit",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/abnormal_exit",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "abnormal_exit",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/cancel",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "cancel",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/io",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "io",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/panic",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "panic",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/cleanup_not_proven",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "cleanup_not_proven",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "classification/precedence/B1_resource_exception",
+      "contract": "PURE fabricated facts only; no OS credit; unknown after send; cleanup failure fail-stop",
+      "disposition": "historical_only",
+      "parameter": "B1_resource_exception",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/wire_native.rs"
+    },
+    {
+      "case_id": "process/stdout/65535",
+      "contract": "actual exact raw byte edges; cap+1 retention; KILL/direct wait/true EOF/groupgone",
+      "disposition": "historical_only",
+      "parameter": 65535,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stdout/65536",
+      "contract": "actual exact raw byte edges; cap+1 retention; KILL/direct wait/true EOF/groupgone",
+      "disposition": "historical_only",
+      "parameter": 65536,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stdout/65537",
+      "contract": "actual exact raw byte edges; cap+1 retention; KILL/direct wait/true EOF/groupgone",
+      "disposition": "historical_only",
+      "parameter": 65537,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stderr/16383",
+      "contract": "actual stderr limits independently of stdout",
+      "disposition": "historical_only",
+      "parameter": 16383,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stderr/16384",
+      "contract": "actual stderr limits independently of stdout",
+      "disposition": "historical_only",
+      "parameter": 16384,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stderr/16385",
+      "contract": "actual stderr limits independently of stdout",
+      "disposition": "historical_only",
+      "parameter": 16385,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/smaller_stdout/31",
+      "contract": "smaller approved cap32 preserved; no race assumption about both streams crossing",
+      "disposition": "historical_only",
+      "parameter": 31,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/smaller_stdout/32",
+      "contract": "smaller approved cap32 preserved; no race assumption about both streams crossing",
+      "disposition": "historical_only",
+      "parameter": 32,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/smaller_stdout/33",
+      "contract": "smaller approved cap32 preserved; no race assumption about both streams crossing",
+      "disposition": "historical_only",
+      "parameter": 33,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/smaller_stderr/7",
+      "contract": "smaller cap8 independently exercised",
+      "disposition": "historical_only",
+      "parameter": 7,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/smaller_stderr/8",
+      "contract": "smaller cap8 independently exercised",
+      "disposition": "historical_only",
+      "parameter": 8,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/smaller_stderr/9",
+      "contract": "smaller cap8 independently exercised",
+      "disposition": "historical_only",
+      "parameter": 9,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stdin/0",
+      "contract": "concurrent chunked stdin/stdout/stderr; no sequential pipe deadlock; finite D",
+      "disposition": "historical_only",
+      "parameter": 0,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stdin/1048575",
+      "contract": "concurrent chunked stdin/stdout/stderr; no sequential pipe deadlock; finite D",
+      "disposition": "historical_only",
+      "parameter": 1048575,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stdin/1048576",
+      "contract": "concurrent chunked stdin/stdout/stderr; no sequential pipe deadlock; finite D",
+      "disposition": "historical_only",
+      "parameter": 1048576,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stdin/partial_reader",
+      "contract": "concurrent chunked stdin/stdout/stderr; no sequential pipe deadlock; finite D",
+      "disposition": "historical_only",
+      "parameter": "partial_reader",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/stdin/duplex",
+      "contract": "concurrent chunked stdin/stdout/stderr; no sequential pipe deadlock; finite D",
+      "disposition": "historical_only",
+      "parameter": "duplex",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/zero_spawn/1048577",
+      "contract": "preflight rejects, sidecar absent; independent real spawn counter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": 1048577,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/zero_spawn/timeout0",
+      "contract": "preflight rejects, sidecar absent; independent real spawn counter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "timeout0",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/zero_spawn/timeout300001",
+      "contract": "preflight rejects, sidecar absent; independent real spawn counter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "timeout300001",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/zero_spawn/stdout0",
+      "contract": "preflight rejects, sidecar absent; independent real spawn counter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "stdout0",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/zero_spawn/stdout65537",
+      "contract": "preflight rejects, sidecar absent; independent real spawn counter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "stdout65537",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/zero_spawn/stderr0",
+      "contract": "preflight rejects, sidecar absent; independent real spawn counter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "stderr0",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/zero_spawn/stderr16385",
+      "contract": "preflight rejects, sidecar absent; independent real spawn counter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "stderr16385",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/zero_spawn/FD_unbound",
+      "contract": "preflight rejects, sidecar absent; independent real spawn counter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "FD_unbound",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/deadline/stdin_not_read",
+      "contract": "D covers stdin, pipes, wait; rustix group KILL, direct child reap",
+      "disposition": "historical_only",
+      "parameter": "stdin_not_read",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/deadline/outputs_closed_child_alive",
+      "contract": "D covers stdin, pipes, wait; rustix group KILL, direct child reap",
+      "disposition": "historical_only",
+      "parameter": "outputs_closed_child_alive",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/deadline/TERM_ignored",
+      "contract": "D covers stdin, pipes, wait; rustix group KILL, direct child reap",
+      "disposition": "historical_only",
+      "parameter": "TERM_ignored",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/deadline/main_exits_without_reading",
+      "contract": "D covers stdin, pipes, wait; rustix group KILL, direct child reap",
+      "disposition": "historical_only",
+      "parameter": "main_exits_without_reading",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/descendant_pipe/stdout_only",
+      "contract": "main exit0 does not end D while descendant holds pipe; no non-direct wait",
+      "disposition": "historical_only",
+      "parameter": "stdout_only",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/descendant_pipe/stderr_only",
+      "contract": "main exit0 does not end D while descendant holds pipe; no non-direct wait",
+      "disposition": "historical_only",
+      "parameter": "stderr_only",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/descendant_pipe/both",
+      "contract": "main exit0 does not end D while descendant holds pipe; no non-direct wait",
+      "disposition": "historical_only",
+      "parameter": "both",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/0",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": 0,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/3",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": 3,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/1",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": 1,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/17",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": 17,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/127",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": 127,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/SIGTERM",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": "SIGTERM",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/SIGKILL",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": "SIGKILL",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/partial_malformed_bytes",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": "partial_malformed_bytes",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/exits/UTF8_chunks",
+      "contract": "retain actual returncode/signal/raw bytes before classification",
+      "disposition": "historical_only",
+      "parameter": "UTF8_chunks",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/cancel/explicit_cancel_and_join",
+      "contract": "Drop not proof; live owner registry/C2 qualification UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "explicit_cancel_and_join",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/fault/io_errno_once",
+      "contract": "record reached-site; original bytes/facts survive exception; actual bounded cleanup required",
+      "disposition": "historical_only",
+      "parameter": "io_errno_once",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/fault/wait_errno_once",
+      "contract": "record reached-site; original bytes/facts survive exception; actual bounded cleanup required",
+      "disposition": "historical_only",
+      "parameter": "wait_errno_once",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/fault/panic_once",
+      "contract": "record reached-site; original bytes/facts survive exception; actual bounded cleanup required",
+      "disposition": "historical_only",
+      "parameter": "panic_once",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/fault/kill_ESRCH",
+      "contract": "cleanup failure remains failed after independent outer rescue; synthetic ESRCH is not OS absence",
+      "disposition": "historical_only",
+      "parameter": "kill_ESRCH",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/fault/kill_EPERM",
+      "contract": "cleanup failure remains failed after independent outer rescue; synthetic ESRCH is not OS absence",
+      "disposition": "historical_only",
+      "parameter": "kill_EPERM",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/fault/kill_EINTR",
+      "contract": "cleanup failure remains failed after independent outer rescue; synthetic ESRCH is not OS absence",
+      "disposition": "historical_only",
+      "parameter": "kill_EINTR",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/fault/reader_closed_without_EOF",
+      "contract": "cleanup failure remains failed after independent outer rescue; synthetic ESRCH is not OS absence",
+      "disposition": "historical_only",
+      "parameter": "reader_closed_without_EOF",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/spawn_deadline/pre_spawn_expired_zero_spawn",
+      "contract": "no deadline reset; actual blocked synchronous spawn hard bound UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "pre_spawn_expired_zero_spawn",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/spawn_deadline/in_spawn_delay_charged_on_return",
+      "contract": "no deadline reset; actual blocked synchronous spawn hard bound UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "in_spawn_delay_charged_on_return",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/env/PG",
+      "contract": "captured approved allowlist plus second unconditional strip; actual inherited FD security UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "PG",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/env/DSN",
+      "contract": "captured approved allowlist plus second unconditional strip; actual inherited FD security UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "DSN",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/env/bootstrap",
+      "contract": "captured approved allowlist plus second unconditional strip; actual inherited FD security UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "bootstrap",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/env/IPC_FD",
+      "contract": "captured approved allowlist plus second unconditional strip; actual inherited FD security UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "IPC_FD",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/env/provider",
+      "contract": "captured approved allowlist plus second unconditional strip; actual inherited FD security UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "provider",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/env/known_secret_substring",
+      "contract": "captured approved allowlist plus second unconditional strip; actual inherited FD security UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "known_secret_substring",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/env/LANG_positive",
+      "contract": "captured approved allowlist plus second unconditional strip; actual inherited FD security UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "LANG_positive",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/pre_spawn/cancel_before_schedule",
+      "contract": "no synthetic not-sent after real creation; actual process-spawn failure diagnostics",
+      "disposition": "historical_only",
+      "parameter": "cancel_before_schedule",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "process/pre_spawn/missing_executable",
+      "contract": "no synthetic not-sent after real creation; actual process-spawn failure diagnostics",
+      "disposition": "historical_only",
+      "parameter": "missing_executable",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "cross/full_frame/60000",
+      "contract": "original {value:{text:x*N}} form exact overhead49;60000 builtin target is B1,65536 transport cap B2",
+      "disposition": "historical_only",
+      "parameter": 60000,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "cross/full_frame/60001",
+      "contract": "original {value:{text:x*N}} form exact overhead49;60000 builtin target is B1,65536 transport cap B2",
+      "disposition": "historical_only",
+      "parameter": 60001,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "cross/full_frame/65536",
+      "contract": "original {value:{text:x*N}} form exact overhead49;60000 builtin target is B1,65536 transport cap B2",
+      "disposition": "historical_only",
+      "parameter": 65536,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "cross/full_frame/65537",
+      "contract": "original {value:{text:x*N}} form exact overhead49;60000 builtin target is B1,65536 transport cap B2",
+      "disposition": "historical_only",
+      "parameter": 65537,
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "cross/wire_exit/exit3_error",
+      "contract": "actual native ProcessFacts passed to wire classifier; B1 adapter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "exit3_error",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "cross/wire_exit/exit0_error_unknown",
+      "contract": "actual native ProcessFacts passed to wire classifier; B1 adapter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "exit0_error_unknown",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "cross/wire_exit/abnormal_before_parse",
+      "contract": "actual native ProcessFacts passed to wire classifier; B1 adapter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "abnormal_before_parse",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    },
+    {
+      "case_id": "cross/wire_exit/partial_frame",
+      "contract": "actual native ProcessFacts passed to wire classifier; B1 adapter still UNBOUND",
+      "disposition": "historical_only",
+      "parameter": "partial_frame",
+      "reason": "E1 original-vector closure only; E2/E3 must rebind any promoted synthetic control",
+      "test_source": "tests/process_native.rs"
+    }
+  ],
+  "legacy_profile": {
+    "authority": "v25/gate/a2_python_profile.json",
+    "int_max_str_digits": 4300,
+    "max_container_depth": 9997
+  },
+  "method_rebase": [
+    {
+      "authority": "plan §3.2; v24 build_frame/build_frame_v2",
+      "current": "build_v1/build_v2",
+      "difference": "split protocol entry; explicit null tool is present; both enforce full-frame 1MiB",
+      "old": "build_request"
+    },
+    {
+      "authority": "v24 _frames/CPython splitlines",
+      "current": "legacy_lines/python_whitespace",
+      "difference": "retain CPython separators; U+001F strips but does not split",
+      "old": "legacy_lines/python_whitespace"
+    },
+    {
+      "authority": "B1 canonical.py + v24 json.loads",
+      "current": "inner_python_string",
+      "difference": "retain UTF32BE transport BOM to preserve lone surrogates",
+      "old": "inner_python_string"
+    },
+    {
+      "authority": "v24 run/_frames/_success_frame/_error_frame",
+      "current": "classify_v1",
+      "difference": "abnormal exit precedes parsing; success/known_error decoded flat-projection capable",
+      "old": "parse_v1"
+    },
+    {
+      "authority": "B1 released methods; v24 _classify_v2",
+      "current": "classify_v2 + internal validate_v2_error",
+      "difference": "replace UNBOUND trait with released schema::Value::from_python + tool_results::assert_error",
+      "old": "parse_v2 + V2ErrorValidator trait"
+    },
+    {
+      "authority": "plan §3.2/§3.3; types.rs",
+      "current": "interpret_attempt(ProcessCompletion)",
+      "difference": "execution reason precedence; DispatchOutcome KnownNotSent/SendUncertain/Responded",
+      "old": "classify(ProcessFacts)"
+    },
+    {
+      "authority": "plan §3.3",
+      "current": "OwnedProcessSpec + validate",
+      "difference": "absolute executable/cwd, caps, 5s cleanup, owned excluded_fds",
+      "old": "ProcessSpec::validate"
+    },
+    {
+      "authority": "E1 pre_exec probe + plan §3.3 FD/secret",
+      "current": "OwnedFd + narrow pre_exec close",
+      "difference": "registered descriptors held through spawn; production path re-probed, no CLOEXEC_DEFAULT assumption",
+      "old": "FdBoundary/UNBOUND refusal"
+    },
+    {
+      "authority": "final three-scene E1 creation probe + plan §3.3",
+      "current": "dedicated OS thread + oneshot waiter + spawn_blocking D supervision",
+      "difference": "caller drop/runtime shutdown cannot abandon supervisor; raw-pipe PID/PGID registration and D kill bound pre-exec stalls",
+      "old": "ExecutionOwner tokio::spawn JoinHandle"
+    },
+    {
+      "authority": "prompt-exports/v25-b2-e1-spawn-creation-0a9f5f54-bc9e-4c32-a2a7-be6df0b43c0d/probe-receipt.json",
+      "current": "spawn_blocking + raw-pipe pre_exec registration",
+      "difference": "pre_exec setpgid/verify/write/deadline-check; no COW atomic registration and no late exec",
+      "old": "synchronous command.spawn before child identity"
+    },
+    {
+      "authority": "plan §3.3 PGID ownership + production process smoke",
+      "current": "waitid WNOWAIT observation + post-signal Tokio reap",
+      "difference": "WNOWAIT observation, bounded registration drain, coordinated pre-reap interrupt kills; normal zombie reap precedes final ESRCH; no stale PGID kill",
+      "old": "poll child.wait throughout execute"
+    },
+    {
+      "authority": "plan §3.3 +1 byte/EOF",
+      "current": "Output::poll_one",
+      "difference": "retain cap+1 and bounded discard-to-real-EOF during cleanup",
+      "old": "Output::poll_one"
+    },
+    {
+      "authority": "plan §3.4/§3.5",
+      "current": "ignored b2_contract_stream",
+      "difference": "V25_B2 request/response files; flat lossless v1 projection; no private draft imports",
+      "old": "wire_driver/process_driver"
+    }
+  ],
+  "mutant_anchors": {
+    "b2_stdout_limit_off_by_one": {
+      "after": "                    self.limited |= self.bytes.len() >= self.cap;",
+      "before": "                    self.limited |= self.bytes.len() > self.cap;",
+      "discriminant": "process.stdout.65536",
+      "positive_case_ids": [
+        "process.stdout.65537",
+        "process.stdin.not_read"
+      ],
+      "replacement_count": 1,
+      "source": "crates/pump/src/process_io.rs"
+    },
+    "b2_v1_require_terminal_lf": {
+      "after": "    if !raw.ends_with(b\"\\n\") {\n        return Ok(reject(\"bad_frame\"));\n    }\n    let lines = legacy_lines(text);",
+      "before": "    let lines = legacy_lines(text);",
+      "discriminant": "v1.parser.missing_lf",
+      "positive_case_ids": [
+        "v1.parser.crlf",
+        "v1.stdout.python.prepare"
+      ],
+      "replacement_count": 1,
+      "source": "crates/pump/src/line_json.rs"
+    },
+    "b2_v2_allow_missing_lf": {
+      "after": "    if text.starts_with('\\u{feff}') {\n        return Ok(reject(\"bad_frame\"));\n    }\n    let body = text.strip_suffix('\\n').unwrap_or(text).trim_matches([' ', '\\t', '\\r']);",
+      "before": "    if lf_count != 1 || !raw.ends_with(b\"\\n\") || text.starts_with('\\u{feff}') {\n        return Ok(reject(\"bad_frame\"));\n    }\n    let body = text[..text.len() - 1].trim_matches([' ', '\\t', '\\r']);",
+      "discriminant": "wire.v2.missing_lf",
+      "positive_case_ids": [
+        "wire.v2.valid",
+        "wire.v2.cr_whitespace"
+      ],
+      "replacement_count": 1,
+      "source": "crates/pump/src/line_json.rs"
+    }
+  },
+  "native_selectors": {
+    "flags": [
+      "--include-ignored"
+    ],
+    "mode": "include_ignored",
+    "names": [
+      "b2_wire_v1_splitlines_contract",
+      "b2_wire_v1_legacy_domain",
+      "b2_wire_v2_version_j_and_envelope",
+      "b2_wire_v2_operation_result_shapes",
+      "b2_process_validate_zero_spawn_bounds",
+      "b2_process_stdout_stderr_boundaries",
+      "b2_process_stdin_not_read_and_hold",
+      "b2_process_deadline_closed_outputs_and_backpressure",
+      "b2_process_group_descendant_and_leader_exit",
+      "b2_process_env_and_fd_boundary",
+      "b2_process_cancel_before_and_after",
+      "b2_interpret_abnormal_exit_and_signal"
+    ],
+    "target": "b2_native"
+  },
+  "nested_execution_members": [
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.leading_sp",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "leading_sp",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.leading_sp",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "207b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[0]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.leading_ht",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "leading_ht",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.leading_ht",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "097b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[1]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.trailing_crlf",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "trailing_crlf",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.trailing_crlf",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[2]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.sp_ht_cr",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "sp_ht_cr",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.sp_ht_cr",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "20097b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d20090d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[3]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.u2028_string",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "u2028_string",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.u2028_string",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2276616c7565223a7b2274657874223a2261e280a862e280a963227d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[4]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.prepare_True",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "prepare_True",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.prepare_True",
+        "input": {
+          "exit_code": 0,
+          "operation": "prepare",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b227072657061726564223a747275657d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[5]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.release_True",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "release_True",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.release_True",
+        "input": {
+          "exit_code": 0,
+          "operation": "release",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2272656c6561736564223a747275657d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[6]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.inspect_known",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "inspect_known",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.inspect_known",
+        "input": {
+          "exit_code": 0,
+          "operation": "inspect",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226f62736572766564223a226b6e6f776e227d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[7]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus.inspect_absent",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "inspect_absent",
+      "parent_id": "v2.frame.response.whitespace_corpus",
+      "request": {
+        "case_id": "v2.frame.response.whitespace_corpus.inspect_absent",
+        "input": {
+          "exit_code": 0,
+          "operation": "inspect",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226f62736572766564223a22616273656e74227d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7].input[8]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.eof",
+      "execution": true,
+      "expected": {
+        "classification": "eof"
+      },
+      "family": "WIRE-V2",
+      "original_id": "eof",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.eof",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": ""
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[0]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.empty_prefix",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "empty_prefix",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.empty_prefix",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[1]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.bom",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "bom",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.bom",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "efbbbf7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[2]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.missing_lf",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "missing_lf",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.missing_lf",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[3]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.nonfinal_lf",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "nonfinal_lf",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.nonfinal_lf",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0a20"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[4]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.double_lf",
+      "execution": true,
+      "expected": {
+        "classification": "extra_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "double_lf",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.double_lf",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0a0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[5]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.extra_frame",
+      "execution": true,
+      "expected": {
+        "classification": "extra_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "extra_frame",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.extra_frame",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0a7b7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[6]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.tail_junk",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "tail_junk",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.tail_junk",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d580a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[7]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.invalid_utf8",
+      "execution": true,
+      "expected": {
+        "classification": "stdout_not_utf8"
+      },
+      "family": "WIRE-V2",
+      "original_id": "invalid_utf8",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.invalid_utf8",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "ff0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[8]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.duplicate_keys",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "duplicate_keys",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.duplicate_keys",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a7b7d7d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[9]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.nan",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "nan",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.nan",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a7b2278223a4e614e7d7d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[10]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.infinity",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "infinity",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.infinity",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a7b2278223a496e66696e6974797d7d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[11]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.lone_surrogate",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "lone_surrogate",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.lone_surrogate",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a7b2278223a225c7564383030227d7d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[12]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.wrong_v",
+      "execution": true,
+      "expected": {
+        "classification": "version_mismatch"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wrong_v",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.wrong_v",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a312c22726573756c74223a7b2276616c7565223a7b7d7d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[13]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.wrong_keys",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wrong_keys",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.wrong_keys",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a7b7d7d2c226578747261223a317d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[14]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.wrong_ok",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wrong_ok",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.wrong_ok",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a312c2276223a322c22726573756c74223a7b2276616c7565223a7b7d7d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[15]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.wrong_result",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wrong_result",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.wrong_result",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a5b5d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[16]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.wrong_error",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wrong_error",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.wrong_error",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a66616c73652c2276223a322c226572726f72223a7b22636f6465223a2241222c226d657373616765223a2278227d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[17]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.u2028_outside",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "u2028_outside",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.u2028_outside",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652ce280a82276223a322c22726573756c74223a7b2276616c7565223a7b7d7d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[18]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.exit_mismatch",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "exit_mismatch",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.exit_mismatch",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[19]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.generic_value_20",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "generic_value_20",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.generic_value_20",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2276616c7565223a6e756c6c7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[20]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.generic_value_21",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "generic_value_21",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.generic_value_21",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2276616c7565223a5b5d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[21]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.generic_value_22",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "generic_value_22",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.generic_value_22",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2276616c7565223a5b312c325d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[22]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.generic_value_23",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "generic_value_23",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.generic_value_23",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2276616c7565223a2274657874227d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[23]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.generic_value_24",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "generic_value_24",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.generic_value_24",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2276616c7565223a317d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[24]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.generic_value_25",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "generic_value_25",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.generic_value_25",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2276616c7565223a747275657d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[25]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.safe_error_26",
+      "execution": true,
+      "expected": {
+        "classification": "known_error"
+      },
+      "family": "WIRE-V2",
+      "original_id": "safe_error_26",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.safe_error_26",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a222e2f612f62227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[26]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.safe_error_27",
+      "execution": true,
+      "expected": {
+        "classification": "known_error"
+      },
+      "family": "WIRE-V2",
+      "original_id": "safe_error_27",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.safe_error_27",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a22312f322f78227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[27]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.safe_error_28",
+      "execution": true,
+      "expected": {
+        "classification": "known_error"
+      },
+      "family": "WIRE-V2",
+      "original_id": "safe_error_28",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.safe_error_28",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a2272656c61746976652f66696c65227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[28]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.safe_error_29",
+      "execution": true,
+      "expected": {
+        "classification": "known_error"
+      },
+      "family": "WIRE-V2",
+      "original_id": "safe_error_29",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.safe_error_29",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a2278787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[29]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.empty_code",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "empty_code",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.empty_code",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a22222c226d657373616765223a2278227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[30]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.long_code",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "long_code",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.long_code",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a226161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c226d657373616765223a2278227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[31]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.message_1025",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "message_1025",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.message_1025",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a227878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[32]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.absolute_path",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "absolute_path",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.absolute_path",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a222f707269766174652f746d702f66696c65227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[33]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.unix_single",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "unix_single",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.unix_single",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a222f657463227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[34]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.windows",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "windows",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.windows",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a22433a5c5c707269766174655c5c66696c65227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[35]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.unc",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "unc",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.unc",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a225c5c5c5c686f73745c5c7368617265227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[36]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.stack",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "stack",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.stack",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a2254726163656261636b202863616c6c29227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[37]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.env",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "env",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.env",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a224f50454e41495f4150495f4b45593d7265646163746564227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[38]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.nul_message",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "nul_message",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.nul_message",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226d657373616765223a22785c7530303030227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[39]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.extra_error",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "extra_error",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.extra_error",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a2278222c226578747261223a747275652c226d657373616765223a2278227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[40]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.prepare_shape_41",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "prepare_shape_41",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.prepare_shape_41",
+        "input": {
+          "exit_code": 0,
+          "operation": "prepare",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b227072657061726564223a317d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[41]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.release_shape_42",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "release_shape_42",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.release_shape_42",
+        "input": {
+          "exit_code": 0,
+          "operation": "release",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2272656c6561736564223a66616c73657d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[42]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.inspect_shape_43",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "inspect_shape_43",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.inspect_shape_43",
+        "input": {
+          "exit_code": 0,
+          "operation": "inspect",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226f62736572766564223a226d61796265227d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[43]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.invoke_shape_44",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "invoke_shape_44",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.invoke_shape_44",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a5b5d2c2276616c7565223a7b7d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[44]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus.prepare_shape_45",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V2",
+      "original_id": "prepare_shape_45",
+      "parent_id": "v2.frame.response.invalid_corpus",
+      "request": {
+        "case_id": "v2.frame.response.invalid_corpus.prepare_shape_45",
+        "input": {
+          "exit_code": 0,
+          "operation": "prepare",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b2276616c7565223a7b7d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8].input[45]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.timeout",
+      "execution": true,
+      "expected": {
+        "classification": "unknown",
+        "reason": "timeout"
+      },
+      "family": "PROCESS-DEADLINE",
+      "original_id": "timeout",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": null,
+      "role": "process_witness",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.outcomes[0]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.stdout_limit",
+      "execution": true,
+      "expected": {
+        "classification": "unknown",
+        "reason": "stdout_limit"
+      },
+      "family": "PROCESS-DEADLINE",
+      "original_id": "stdout_limit",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": null,
+      "role": "process_witness",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.outcomes[1]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.stderr_limit",
+      "execution": true,
+      "expected": {
+        "classification": "unknown",
+        "reason": "stderr_limit"
+      },
+      "family": "PROCESS-DEADLINE",
+      "original_id": "stderr_limit",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": null,
+      "role": "process_witness",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.outcomes[2]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.abnormal_exit",
+      "execution": true,
+      "expected": {
+        "classification": "unknown",
+        "reason": "abnormal_exit"
+      },
+      "family": "PROCESS-GROUP",
+      "original_id": "abnormal_exit",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": null,
+      "role": "process_witness",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.outcomes[3]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.preflight.prepare_with_tool",
+      "execution": true,
+      "expected": {
+        "classification": "bad_request"
+      },
+      "family": "WIRE-V2",
+      "original_id": "prepare_with_tool",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": {
+        "case_id": "v2.frame.process.unknown_outcomes.preflight.prepare_with_tool",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b7d"
+          },
+          "operation": "prepare",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "22773122"
+          },
+          "tool": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227265616422"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "zero_spawn_preflight",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.preflight[0]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.preflight.invoke_missing_tool",
+      "execution": true,
+      "expected": {
+        "classification": "bad_request"
+      },
+      "family": "WIRE-V2",
+      "original_id": "invoke_missing_tool",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": {
+        "case_id": "v2.frame.process.unknown_outcomes.preflight.invoke_missing_tool",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b7d"
+          },
+          "operation": "invoke",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "22773122"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "zero_spawn_preflight",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.preflight[1]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.preflight.reserved_tool_agent.spawn",
+      "execution": true,
+      "expected": {
+        "classification": "bad_request"
+      },
+      "family": "WIRE-V2",
+      "original_id": "reserved_tool_agent.spawn",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": {
+        "case_id": "v2.frame.process.unknown_outcomes.preflight.reserved_tool_agent.spawn",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b7d"
+          },
+          "operation": "invoke",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "22773122"
+          },
+          "tool": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "226167656e742e737061776e22"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "zero_spawn_preflight",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.preflight[2]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.preflight.invalid_tool",
+      "execution": true,
+      "expected": {
+        "classification": "bad_request"
+      },
+      "family": "WIRE-V2",
+      "original_id": "invalid_tool",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": {
+        "case_id": "v2.frame.process.unknown_outcomes.preflight.invalid_tool",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b7d"
+          },
+          "operation": "invoke",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "22773122"
+          },
+          "tool": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "224122"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "zero_spawn_preflight",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.preflight[3]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes.preflight.args_not_object",
+      "execution": true,
+      "expected": {
+        "classification": "bad_request"
+      },
+      "family": "WIRE-V2",
+      "original_id": "args_not_object",
+      "parent_id": "v2.frame.process.unknown_outcomes",
+      "request": {
+        "case_id": "v2.frame.process.unknown_outcomes.preflight.args_not_object",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "5b5d"
+          },
+          "operation": "invoke",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "22773122"
+          },
+          "tool": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227265616422"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "zero_spawn_preflight",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9].input.preflight[4]"
+      }
+    }
+  ],
+  "reservation": {
+    "confirmation": "v24/s13/test_line_json.py:V1_RESERVATION",
+    "not_derived_from_expected_bytes": true,
+    "pointer": "v24/b0/golden_cases.py:FIXED_RESERVATION",
+    "value": "v24:host_prepare:b0-golden-reservation"
+  },
+  "source_vectors": {
+    "v25/vectors/v5/wire/process.json": {
+      "mode": 384,
+      "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/vectors/v5/wire/process.json",
+      "sha256": "3c6e7ac1d09e4f95ca2b6a973418d8722d75f79ea8cd0801f4a3a3e5a442a01f",
+      "size": 984
+    },
+    "v25/vectors/v5/wire/v1.json": {
+      "mode": 384,
+      "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/vectors/v5/wire/v1.json",
+      "sha256": "c69adea268a90f95786fafb034a385dc51c842eebdf531f01bd2cd35a4570f9c",
+      "size": 15646
+    },
+    "v25/vectors/v5/wire/v2.json": {
+      "mode": 384,
+      "path": "/Users/wxl/Projects/.repoprompt-worktrees/pg-agent/rp-worktree-v25-m0-baseline-68610da6-7baf963d/v25/vectors/v5/wire/v2.json",
+      "sha256": "4e63c44cc9ab74cdf566cac32c5e414fb42712f7fde88ebb342d636c59877080",
+      "size": 27473
+    }
+  },
+  "stage": "B2",
+  "top_cases": [
+    {
+      "case_id": "v1.frame.prepare",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b7d2c226f7065726174696f6e223a2270726570617265222c227265736572766174696f6e223a227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e222c2276223a317d0a",
+        "length": 95,
+        "sha256": "a2b59e9df51a2d7a5600ce7bbc1a6472046d9d97c3e8f6a3379f2b188e3ea704"
+      },
+      "family": "WIRE-V1",
+      "original_id": "frame.prepare",
+      "request": {
+        "case_id": "v1.frame.prepare",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b7d"
+          },
+          "operation": "prepare",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e22"
+          }
+        },
+        "op": "wire.v1.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:frame.prepare",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[0]"
+      }
+    },
+    {
+      "case_id": "v1.frame.invoke",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b22656d707479223a22222c226e6573746564223a7b2261223a6e756c6c2c227a223a5b312c7b2261223a747275657d5d7d2c226e65776c696e65223a226c696e65315c6e6c696e6532222c22736570617261746f72223a226c656674e280a87269676874222c22756e69636f6465223a22e99baaf09f9982222c227a65726f223a307d2c226f7065726174696f6e223a22696e766f6b65222c227265736572766174696f6e223a227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e222c2276223a317d0a",
+        "length": 224,
+        "sha256": "b5df900ca0769e5f78315fcf667813d4affd9fc8f8abf0e60dd9669d01bd7239"
+      },
+      "family": "WIRE-V1",
+      "original_id": "frame.invoke",
+      "request": {
+        "case_id": "v1.frame.invoke",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b22656d707479223a22222c226e6573746564223a7b2261223a6e756c6c2c227a223a5b312c7b2261223a747275657d5d7d2c226e65776c696e65223a226c696e65315c6e6c696e6532222c22736570617261746f72223a226c6566745c75323032387269676874222c22756e69636f6465223a225c75393665615c75643833645c7564653432222c227a65726f223a307d"
+          },
+          "operation": "invoke",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e22"
+          }
+        },
+        "op": "wire.v1.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:frame.invoke",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[1]"
+      }
+    },
+    {
+      "case_id": "v1.frame.release",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b7d2c226f7065726174696f6e223a2272656c65617365222c227265736572766174696f6e223a227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e222c2276223a317d0a",
+        "length": 95,
+        "sha256": "9418c66c9b5dd311393dcd4117dcead723cb9f37b31095f89ed43c94d7365d25"
+      },
+      "family": "WIRE-V1",
+      "original_id": "frame.release",
+      "request": {
+        "case_id": "v1.frame.release",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b7d"
+          },
+          "operation": "release",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e22"
+          }
+        },
+        "op": "wire.v1.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:frame.release",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[2]"
+      }
+    },
+    {
+      "case_id": "v1.frame.inspect",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b7d2c226f7065726174696f6e223a22696e7370656374222c227265736572766174696f6e223a227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e222c2276223a317d0a",
+        "length": 95,
+        "sha256": "1398f1e9d14c40f4d5a0a5e76ceba32596f84e121e0e4796c0a430c3015aea5e"
+      },
+      "family": "WIRE-V1",
+      "original_id": "frame.inspect",
+      "request": {
+        "case_id": "v1.frame.inspect",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b7d"
+          },
+          "operation": "inspect",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e22"
+          }
+        },
+        "op": "wire.v1.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:frame.inspect",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[3]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.python.prepare",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded_python": {
+          "language": "python",
+          "prepared": true,
+          "reservation": "v24:host_prepare:b0-golden"
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.python.prepare",
+      "request": {
+        "case_id": "v1.stdout.python.prepare",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b5c226c616e67756167655c223a5c22707974686f6e5c222c5c2270726570617265645c223a747275652c5c227265736572766174696f6e5c223a5c227632343a686f73745f707265706172653a62302d676f6c64656e5c227d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.python.prepare",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[4]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.python.invoke_success",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded_python": {
+          "echo": {
+            "text": "snow 雪",
+            "zero": 0
+          },
+          "language": "python"
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.python.invoke_success",
+      "request": {
+        "case_id": "v1.stdout.python.invoke_success",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b5c226563686f5c223a7b5c22746578745c223a5c22736e6f7720e99baa5c222c5c227a65726f5c223a307d2c5c226c616e67756167655c223a5c22707974686f6e5c227d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.python.invoke_success",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[5]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.python.invoke_error",
+      "execution": true,
+      "expected": {
+        "classification": "known_error",
+        "decoded_python": {
+          "code": "echo_tool_error",
+          "message": "requested known tool error"
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.python.invoke_error",
+      "request": {
+        "case_id": "v1.stdout.python.invoke_error",
+        "input": {
+          "exit_code": 3,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226572726f72223a226563686f5f746f6f6c5f6572726f72222c226d657373616765223a22726571756573746564206b6e6f776e20746f6f6c206572726f72222c226f6b223a66616c73657d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.python.invoke_error",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[6]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.python.release",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded_python": {
+          "language": "python",
+          "released": true,
+          "reservation": "v24:host_release:b0-golden"
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.python.release",
+      "request": {
+        "case_id": "v1.stdout.python.release",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b5c226c616e67756167655c223a5c22707974686f6e5c222c5c2272656c65617365645c223a747275652c5c227265736572766174696f6e5c223a5c227632343a686f73745f72656c656173653a62302d676f6c64656e5c227d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.python.release",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[7]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.python.inspect",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded_python": {
+          "observed": "known",
+          "reservation": "v24:host_prepare:b0-golden-reservation",
+          "v": 1
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.python.inspect",
+      "request": {
+        "case_id": "v1.stdout.python.inspect",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b5c226f627365727665645c223a5c226b6e6f776e5c222c5c227265736572766174696f6e5c223a5c227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e5c222c5c22765c223a317d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.python.inspect",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[8]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.node.prepare",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded_python": {
+          "language": "node",
+          "prepared": true,
+          "reservation": "v24:host_prepare:b0-golden"
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.node.prepare",
+      "request": {
+        "case_id": "v1.stdout.node.prepare",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b5c2270726570617265645c223a747275652c5c226c616e67756167655c223a5c226e6f64655c222c5c227265736572766174696f6e5c223a5c227632343a686f73745f707265706172653a62302d676f6c64656e5c227d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.node.prepare",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[9]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.node.invoke_success",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded_python": {
+          "echo": {
+            "text": "snow 雪",
+            "zero": 0
+          },
+          "language": "node"
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.node.invoke_success",
+      "request": {
+        "case_id": "v1.stdout.node.invoke_success",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b5c226563686f5c223a7b5c22746578745c223a5c22736e6f7720e99baa5c222c5c227a65726f5c223a307d2c5c226c616e67756167655c223a5c226e6f64655c227d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.node.invoke_success",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[10]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.node.invoke_error",
+      "execution": true,
+      "expected": {
+        "classification": "known_error",
+        "decoded_python": {
+          "code": "echo_tool_error",
+          "message": "requested known tool error"
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.node.invoke_error",
+      "request": {
+        "case_id": "v1.stdout.node.invoke_error",
+        "input": {
+          "exit_code": 3,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a66616c73652c226572726f72223a226563686f5f746f6f6c5f6572726f72222c226d657373616765223a22726571756573746564206b6e6f776e20746f6f6c206572726f72227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.node.invoke_error",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[11]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.node.release",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded_python": {
+          "language": "node",
+          "released": true,
+          "reservation": "v24:host_release:b0-golden"
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.node.release",
+      "request": {
+        "case_id": "v1.stdout.node.release",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b5c2272656c65617365645c223a747275652c5c226c616e67756167655c223a5c226e6f64655c222c5c227265736572766174696f6e5c223a5c227632343a686f73745f72656c656173653a62302d676f6c64656e5c227d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.node.release",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[12]"
+      }
+    },
+    {
+      "case_id": "v1.stdout.node.inspect",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded_python": {
+          "observed": "known",
+          "reservation": "v24:host_prepare:b0-golden-reservation",
+          "v": 1
+        }
+      },
+      "family": "WIRE-V1",
+      "original_id": "stdout.node.inspect",
+      "request": {
+        "case_id": "v1.stdout.node.inspect",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b5c22765c223a312c5c226f627365727665645c223a5c226b6e6f776e5c222c5c227265736572766174696f6e5c223a5c227632343a686f73745f707265706172653a62302d676f6c64656e2d7265736572766174696f6e5c227d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:stdout.node.inspect",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[13]"
+      }
+    },
+    {
+      "case_id": "v1.parser.eof",
+      "execution": true,
+      "expected": {
+        "classification": "eof"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.eof",
+      "request": {
+        "case_id": "v1.parser.eof",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": ""
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.eof",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[14]"
+      }
+    },
+    {
+      "case_id": "v1.parser.bad_json",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.bad_json",
+      "request": {
+        "case_id": "v1.parser.bad_json",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b6261647d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.bad_json",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[15]"
+      }
+    },
+    {
+      "case_id": "v1.parser.non_object_result",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.non_object_result",
+      "request": {
+        "case_id": "v1.parser.non_object_result",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a225b5d227d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.non_object_result",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[16]"
+      }
+    },
+    {
+      "case_id": "v1.parser.missing_lf",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.missing_lf",
+      "request": {
+        "case_id": "v1.parser.missing_lf",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b7d227d"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.missing_lf",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[17]"
+      }
+    },
+    {
+      "case_id": "v1.parser.crlf",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.crlf",
+      "request": {
+        "case_id": "v1.parser.crlf",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b7d227d0d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.crlf",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[18]"
+      }
+    },
+    {
+      "case_id": "v1.parser.extra_frame",
+      "execution": true,
+      "expected": {
+        "classification": "extra_frame"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.extra_frame",
+      "request": {
+        "case_id": "v1.parser.extra_frame",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b7d227d0a7b7d0a"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.extra_frame",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[19]"
+      }
+    },
+    {
+      "case_id": "v1.parser.non_utf8",
+      "execution": true,
+      "expected": {
+        "classification": "stdout_not_utf8"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.non_utf8",
+      "request": {
+        "case_id": "v1.parser.non_utf8",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "fffe00"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.non_utf8",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[20]"
+      }
+    },
+    {
+      "case_id": "v1.parser.u2028",
+      "execution": true,
+      "expected": {
+        "classification": "extra_frame"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.u2028",
+      "request": {
+        "case_id": "v1.parser.u2028",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b7d227de280a87b7d"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.u2028",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[21]"
+      }
+    },
+    {
+      "case_id": "v1.parser.u2029",
+      "execution": true,
+      "expected": {
+        "classification": "extra_frame"
+      },
+      "family": "WIRE-V1",
+      "original_id": "parser.u2029",
+      "request": {
+        "case_id": "v1.parser.u2029",
+        "input": {
+          "exit_code": 0,
+          "int_max_str_digits": 4300,
+          "max_container_depth": 9997,
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a227b7d227de280a97b7d"
+        },
+        "op": "wire.v1.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/b0/golden/frames_v1.json:parser.u2029",
+        "path": "v25/vectors/v5/wire/v1.json",
+        "pointer": "cases[22]"
+      }
+    },
+    {
+      "case_id": "v2.frame.request.invoke",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b226f6666736574223a312c2270617468223a22524541444d452e6d64227d2c226f7065726174696f6e223a22696e766f6b65222c227265736572766174696f6e223a227632343a746f6f6c5f63616c6c3a7731222c22746f6f6c223a2272656164222c2276223a327d0a",
+        "length": 115,
+        "sha256": "67632bc3eaffc5427e09d7161efa63d7ebcfa6d4f7b6b11bfe8a589bdadc757c"
+      },
+      "family": "WIRE-V2",
+      "original_id": "frame.request.invoke",
+      "request": {
+        "case_id": "v2.frame.request.invoke",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b226f6666736574223a312c2270617468223a22524541444d452e6d64227d"
+          },
+          "operation": "invoke",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a746f6f6c5f63616c6c3a773122"
+          },
+          "tool": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227265616422"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.request.invoke",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[0]"
+      }
+    },
+    {
+      "case_id": "v2.frame.request.prepare",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b22696e7374616c6c5f6964223a2230303030303030302d303030302d303030302d303030302d303030303030303030303031227d2c226f7065726174696f6e223a2270726570617265222c227265736572766174696f6e223a227632343a707265706172653a7731222c2276223a327d0a",
+        "length": 122,
+        "sha256": "bb25867b11ac8179126f531834448462146feda23f0417f7190b522e5a224953"
+      },
+      "family": "WIRE-V2",
+      "original_id": "frame.request.prepare",
+      "request": {
+        "case_id": "v2.frame.request.prepare",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b22696e7374616c6c5f6964223a2230303030303030302d303030302d303030302d303030302d303030303030303030303031227d"
+          },
+          "operation": "prepare",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a707265706172653a773122"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.request.prepare",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[1]"
+      }
+    },
+    {
+      "case_id": "v2.frame.request.release",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b22696e7374616c6c5f6964223a2230303030303030302d303030302d303030302d303030302d303030303030303030303031227d2c226f7065726174696f6e223a2272656c65617365222c227265736572766174696f6e223a227632343a72656c656173653a7731222c2276223a327d0a",
+        "length": 122,
+        "sha256": "9c9b81e211a5a5761f445f10bf317b5387119178d91c1eece8828df6af446798"
+      },
+      "family": "WIRE-V2",
+      "original_id": "frame.request.release",
+      "request": {
+        "case_id": "v2.frame.request.release",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b22696e7374616c6c5f6964223a2230303030303030302d303030302d303030302d303030302d303030303030303030303031227d"
+          },
+          "operation": "release",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a72656c656173653a773122"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.request.release",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[2]"
+      }
+    },
+    {
+      "case_id": "v2.frame.request.inspect",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b22696e7374616c6c5f6964223a2230303030303030302d303030302d303030302d303030302d303030303030303030303031227d2c226f7065726174696f6e223a22696e7370656374222c227265736572766174696f6e223a227632343a696e73706563743a7731222c2276223a327d0a",
+        "length": 122,
+        "sha256": "e2008403fd7873dc32fab9c71d8f6ff09ec89931e65baa1e63bb45ca24c930ea"
+      },
+      "family": "WIRE-V2",
+      "original_id": "frame.request.inspect",
+      "request": {
+        "case_id": "v2.frame.request.inspect",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b22696e7374616c6c5f6964223a2230303030303030302d303030302d303030302d303030302d303030303030303030303031227d"
+          },
+          "operation": "inspect",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a696e73706563743a773122"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.request.inspect",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[3]"
+      }
+    },
+    {
+      "case_id": "v2.frame.request.utf8_sort_trap",
+      "execution": true,
+      "expected": {
+        "frame_hex": "7b2261726773223a7b2261223a332c22ee8080223a312c22f0908080223a327d2c226f7065726174696f6e223a22696e766f6b65222c227265736572766174696f6e223a227632343a746f6f6c5f63616c6c3a736f7274222c22746f6f6c223a2272656164222c2276223a327d0a",
+        "length": 110,
+        "sha256": "b358802fe19c6646238b6584cd39d2d15981c0dfbc560106a819effc3bb88c48"
+      },
+      "family": "WIRE-V2",
+      "original_id": "frame.request.utf8_sort_trap",
+      "request": {
+        "case_id": "v2.frame.request.utf8_sort_trap",
+        "input": {
+          "args": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "7b2261223a332c225c7565303030223a312c225c75643830305c7564633030223a327d"
+          },
+          "operation": "invoke",
+          "reservation": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227632343a746f6f6c5f63616c6c3a736f727422"
+          },
+          "tool": {
+            "int_max_str_digits": 4300,
+            "kind": "python_bytes",
+            "max_container_depth": 9997,
+            "raw_hex": "227265616422"
+          }
+        },
+        "op": "wire.v2.build"
+      },
+      "role": "build",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.request.utf8_sort_trap",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[4]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.success",
+      "execution": true,
+      "expected": {
+        "classification": "success"
+      },
+      "family": "WIRE-V2",
+      "original_id": "frame.response.success",
+      "request": {
+        "case_id": "v2.frame.response.success",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c22726573756c74223a7b226d657461223a7b7d2c2276616c7565223a7b2270617468223a22524541444d452e6d64227d7d2c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.success",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[5]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.known_error",
+      "execution": true,
+      "expected": {
+        "classification": "known_error"
+      },
+      "family": "WIRE-V2",
+      "original_id": "frame.response.known_error",
+      "request": {
+        "case_id": "v2.frame.response.known_error",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226572726f72223a7b22636f6465223a226e6f745f666f756e64222c226d657373616765223a2246696c65206e6f7420666f756e642e227d2c226f6b223a66616c73652c2276223a327d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "classify",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.known_error",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[6]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.whitespace_corpus",
+      "execution": false,
+      "execution_member_ids": [
+        "v2.frame.response.whitespace_corpus.leading_sp",
+        "v2.frame.response.whitespace_corpus.leading_ht",
+        "v2.frame.response.whitespace_corpus.trailing_crlf",
+        "v2.frame.response.whitespace_corpus.sp_ht_cr",
+        "v2.frame.response.whitespace_corpus.u2028_string",
+        "v2.frame.response.whitespace_corpus.prepare_True",
+        "v2.frame.response.whitespace_corpus.release_True",
+        "v2.frame.response.whitespace_corpus.inspect_known",
+        "v2.frame.response.whitespace_corpus.inspect_absent"
+      ],
+      "expected": null,
+      "family": "WIRE-V2",
+      "original_id": "frame.response.whitespace_corpus",
+      "request": null,
+      "role": "nested_table",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.whitespace_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[7]"
+      }
+    },
+    {
+      "case_id": "v2.frame.response.invalid_corpus",
+      "execution": false,
+      "execution_member_ids": [
+        "v2.frame.response.invalid_corpus.eof",
+        "v2.frame.response.invalid_corpus.empty_prefix",
+        "v2.frame.response.invalid_corpus.bom",
+        "v2.frame.response.invalid_corpus.missing_lf",
+        "v2.frame.response.invalid_corpus.nonfinal_lf",
+        "v2.frame.response.invalid_corpus.double_lf",
+        "v2.frame.response.invalid_corpus.extra_frame",
+        "v2.frame.response.invalid_corpus.tail_junk",
+        "v2.frame.response.invalid_corpus.invalid_utf8",
+        "v2.frame.response.invalid_corpus.duplicate_keys",
+        "v2.frame.response.invalid_corpus.nan",
+        "v2.frame.response.invalid_corpus.infinity",
+        "v2.frame.response.invalid_corpus.lone_surrogate",
+        "v2.frame.response.invalid_corpus.wrong_v",
+        "v2.frame.response.invalid_corpus.wrong_keys",
+        "v2.frame.response.invalid_corpus.wrong_ok",
+        "v2.frame.response.invalid_corpus.wrong_result",
+        "v2.frame.response.invalid_corpus.wrong_error",
+        "v2.frame.response.invalid_corpus.u2028_outside",
+        "v2.frame.response.invalid_corpus.exit_mismatch",
+        "v2.frame.response.invalid_corpus.generic_value_20",
+        "v2.frame.response.invalid_corpus.generic_value_21",
+        "v2.frame.response.invalid_corpus.generic_value_22",
+        "v2.frame.response.invalid_corpus.generic_value_23",
+        "v2.frame.response.invalid_corpus.generic_value_24",
+        "v2.frame.response.invalid_corpus.generic_value_25",
+        "v2.frame.response.invalid_corpus.safe_error_26",
+        "v2.frame.response.invalid_corpus.safe_error_27",
+        "v2.frame.response.invalid_corpus.safe_error_28",
+        "v2.frame.response.invalid_corpus.safe_error_29",
+        "v2.frame.response.invalid_corpus.empty_code",
+        "v2.frame.response.invalid_corpus.long_code",
+        "v2.frame.response.invalid_corpus.message_1025",
+        "v2.frame.response.invalid_corpus.absolute_path",
+        "v2.frame.response.invalid_corpus.unix_single",
+        "v2.frame.response.invalid_corpus.windows",
+        "v2.frame.response.invalid_corpus.unc",
+        "v2.frame.response.invalid_corpus.stack",
+        "v2.frame.response.invalid_corpus.env",
+        "v2.frame.response.invalid_corpus.nul_message",
+        "v2.frame.response.invalid_corpus.extra_error",
+        "v2.frame.response.invalid_corpus.prepare_shape_41",
+        "v2.frame.response.invalid_corpus.release_shape_42",
+        "v2.frame.response.invalid_corpus.inspect_shape_43",
+        "v2.frame.response.invalid_corpus.invoke_shape_44",
+        "v2.frame.response.invalid_corpus.prepare_shape_45"
+      ],
+      "expected": null,
+      "family": "WIRE-V2",
+      "original_id": "frame.response.invalid_corpus",
+      "request": null,
+      "role": "nested_table",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.response.invalid_corpus",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[8]"
+      }
+    },
+    {
+      "case_id": "v2.frame.process.unknown_outcomes",
+      "execution": false,
+      "execution_member_ids": [
+        "v2.frame.process.unknown_outcomes.timeout",
+        "v2.frame.process.unknown_outcomes.stdout_limit",
+        "v2.frame.process.unknown_outcomes.stderr_limit",
+        "v2.frame.process.unknown_outcomes.abnormal_exit",
+        "v2.frame.process.unknown_outcomes.preflight.prepare_with_tool",
+        "v2.frame.process.unknown_outcomes.preflight.invoke_missing_tool",
+        "v2.frame.process.unknown_outcomes.preflight.reserved_tool_agent.spawn",
+        "v2.frame.process.unknown_outcomes.preflight.invalid_tool",
+        "v2.frame.process.unknown_outcomes.preflight.args_not_object"
+      ],
+      "expected": null,
+      "family": "PROCESS-DEADLINE",
+      "original_id": "frame.process.unknown_outcomes",
+      "request": null,
+      "role": "nested_process_table",
+      "source": {
+        "original_source": "v24/s13/vectors/frames_v2.json:frame.process.unknown_outcomes",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[9]"
+      }
+    },
+    {
+      "case_id": "wire.v2.valid",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded": {
+          "value": 1
+        },
+        "hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a",
+        "length": 39,
+        "sha256": "b77208803d4af4f2699f6fe0296cfe9b87616ef327d1bb0c1feee30f935da818"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.valid",
+      "request": {
+        "case_id": "wire.v2.valid",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[10]"
+      },
+      "synthetic_role": {
+        "exit_code": 0,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "wire.v2.bom",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame",
+        "decoded": null,
+        "hex": "efbbbf7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a",
+        "length": 42,
+        "sha256": "b295fdb1263bbe5ca584f4bab4b6ef27a2bad1e04aa8b6eda649fd8dc0e2148c"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.bom",
+      "request": {
+        "case_id": "wire.v2.bom",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "efbbbf7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[11]"
+      },
+      "synthetic_role": {
+        "exit_code": 0,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "wire.v2.missing_lf",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame",
+        "decoded": null,
+        "hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d",
+        "length": 38,
+        "sha256": "e34242725bd97fd5d8b533695433d046fcdbeb6a1caed53306f2e66397d5282b"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.missing_lf",
+      "request": {
+        "case_id": "wire.v2.missing_lf",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[12]"
+      },
+      "synthetic_role": {
+        "exit_code": 0,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "wire.v2.extra_frame",
+      "execution": true,
+      "expected": {
+        "classification": "extra_frame",
+        "decoded": null,
+        "hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a",
+        "length": 78,
+        "sha256": "ba63222d0a2c452b43669fb44e8a4acb1ff72e27fa71c23b49d231acd3c16ec3"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.extra_frame",
+      "request": {
+        "case_id": "wire.v2.extra_frame",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[13]"
+      },
+      "synthetic_role": {
+        "exit_code": 0,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "wire.v2.bad_utf8",
+      "execution": true,
+      "expected": {
+        "classification": "stdout_not_utf8",
+        "decoded": null,
+        "hex": "ff0a",
+        "length": 2,
+        "sha256": "e4688624e5f1ad0629505e6768e3bb36244f2f3e33e751215afa820334a76ed3"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.bad_utf8",
+      "request": {
+        "case_id": "wire.v2.bad_utf8",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "ff0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[14]"
+      },
+      "synthetic_role": {
+        "exit_code": 0,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "wire.v2.exit_mismatch",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame",
+        "decoded": null,
+        "hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a",
+        "length": 39,
+        "sha256": "b77208803d4af4f2699f6fe0296cfe9b87616ef327d1bb0c1feee30f935da818"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.exit_mismatch",
+      "request": {
+        "case_id": "wire.v2.exit_mismatch",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[15]"
+      },
+      "synthetic_role": {
+        "exit_code": 3,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "wire.v2.cr_whitespace",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "decoded": {
+          "value": 1
+        },
+        "hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d200d0a",
+        "length": 41,
+        "sha256": "b889e1e6380e4e484c82ec36004907705dea191e156f7d2f1ade010937845e2d"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.cr_whitespace",
+      "request": {
+        "case_id": "wire.v2.cr_whitespace",
+        "input": {
+          "exit_code": 0,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a747275652c2276223a322c22726573756c74223a7b2276616c7565223a317d7d200d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[16]"
+      },
+      "synthetic_role": {
+        "exit_code": 0,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "wire.v2.known_error",
+      "execution": true,
+      "expected": {
+        "classification": "known_error",
+        "decoded": {
+          "code": "tool_failed",
+          "message": "synthetic"
+        },
+        "hex": "7b226f6b223a66616c73652c2276223a322c226572726f72223a7b22636f6465223a22746f6f6c5f6661696c6564222c226d657373616765223a2273796e746865746963227d7d0a",
+        "length": 72,
+        "sha256": "d0bec0c9478f456170e0812cb53f3517dcbe66c7d067454213eb5579c1786157"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.known_error",
+      "request": {
+        "case_id": "wire.v2.known_error",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a66616c73652c2276223a322c226572726f72223a7b22636f6465223a22746f6f6c5f6661696c6564222c226d657373616765223a2273796e746865746963227d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[17]"
+      },
+      "synthetic_role": {
+        "exit_code": 3,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "wire.v2.unknown_with_content",
+      "execution": true,
+      "expected": {
+        "classification": "bad_frame",
+        "decoded": null,
+        "hex": "7b226f6b223a66616c73652c2276223a322c226572726f72223a7b22636f6465223a22746f6f6c5f6661696c6564222c226d657373616765223a2273796e746865746963227d2c22636f6e74656e74223a5b5d7d0a",
+        "length": 85,
+        "sha256": "c8301ec02cb52243969ea541f4ba5d3aff9a21c7343a144f46a6d1ce006c3998"
+      },
+      "family": "WIRE-V2",
+      "original_id": "wire.v2.unknown_with_content",
+      "request": {
+        "case_id": "wire.v2.unknown_with_content",
+        "input": {
+          "exit_code": 3,
+          "operation": "invoke",
+          "raw_hex": "7b226f6b223a66616c73652c2276223a322c226572726f72223a7b22636f6465223a22746f6f6c5f6661696c6564222c226d657373616765223a2273796e746865746963227d2c22636f6e74656e74223a5b5d7d0a"
+        },
+        "op": "wire.v2.classify"
+      },
+      "role": "synthetic_classify",
+      "source": {
+        "original_source": "synthetic",
+        "path": "v25/vectors/v5/wire/v2.json",
+        "pointer": "cases[18]"
+      },
+      "synthetic_role": {
+        "exit_code": 3,
+        "operation": "invoke"
+      }
+    },
+    {
+      "case_id": "process.stdout.65536",
+      "execution": true,
+      "expected": {
+        "classification": "success",
+        "limited": false
+      },
+      "family": "PROCESS-LIMITS",
+      "original_id": "process.stdout.65536",
+      "request": null,
+      "role": "process_witness",
+      "source": {
+        "original_source": "process_io",
+        "path": "v25/vectors/v5/wire/process.json",
+        "pointer": "cases[0]"
+      }
+    },
+    {
+      "case_id": "process.stdout.65537",
+      "execution": true,
+      "expected": {
+        "classification": "unknown",
+        "limited": true,
+        "reason": "stdout_limit"
+      },
+      "family": "PROCESS-LIMITS",
+      "original_id": "process.stdout.65537",
+      "request": null,
+      "role": "process_witness",
+      "source": {
+        "original_source": "process_io",
+        "path": "v25/vectors/v5/wire/process.json",
+        "pointer": "cases[1]"
+      }
+    },
+    {
+      "case_id": "process.stdin.not_read",
+      "execution": true,
+      "expected": {
+        "parent_blocks": false,
+        "process_group_reaped": true
+      },
+      "family": "PROCESS-DEADLINE",
+      "original_id": "process.stdin.not_read",
+      "request": null,
+      "role": "process_witness",
+      "source": {
+        "original_source": "process_io",
+        "path": "v25/vectors/v5/wire/process.json",
+        "pointer": "cases[2]"
+      }
+    },
+    {
+      "case_id": "process.timeout_descendant_pipe",
+      "execution": true,
+      "expected": {
+        "classification": "unknown",
+        "kill_group": true,
+        "reaped": true,
+        "reason": "timeout"
+      },
+      "family": "PROCESS-DEADLINE",
+      "original_id": "process.timeout_descendant_pipe",
+      "request": null,
+      "role": "process_witness",
+      "source": {
+        "original_source": "process_io",
+        "path": "v25/vectors/v5/wire/process.json",
+        "pointer": "cases[3]"
+      }
+    }
+  ],
+  "unbound_disposition": [
+    {
+      "detail": "released constructors/subtree/schema/assert_error; no draft adapter file",
+      "disposition": "REBOUND_E1",
+      "id": "B1-REBASE"
+    },
+    {
+      "detail": "OwnedFd plus raw-pipe pre_exec path probe; sentinel negative family remains E3",
+      "disposition": "MECHANISM_GO_E1_CONTROLS_E3",
+      "id": "FD-SECURITY"
+    },
+    {
+      "detail": "dedicated supervisor thread; C2 permits/journal remain out of scope",
+      "disposition": "B2_MECHANISM_GO_E1",
+      "id": "OWNER-C2"
+    },
+    {
+      "detail": "prompt-exports/v25-b2-e1-spawn-creation-0a9f5f54-bc9e-4c32-a2a7-be6df0b43c0d/probe-receipt.json",
+      "disposition": "GO_E1",
+      "id": "BLOCKED-SPAWN"
+    },
+    {
+      "detail": "int_max_str_digits=4300,max_container_depth=9997 from A2 profile",
+      "disposition": "FROZEN_E1",
+      "id": "LEGACY-PROFILE"
+    },
+    {
+      "detail": "independent cleanup C=5000ms",
+      "disposition": "FROZEN_E1",
+      "id": "CLEANUP-PROFILE"
+    },
+    {
+      "detail": "bounded parent runner present; full fake-child suite not run in E1",
+      "disposition": "FRAMEWORK_E1_CONTROLS_E3",
+      "id": "OS-GUARD-GUARDIAN"
+    },
+    {
+      "detail": "canonical LF/O_EXCL receipts; C2 operation intents out of scope",
+      "disposition": "SKELETON_E1",
+      "id": "RECEIPTS"
+    },
+    {
+      "detail": "ResourceFailure/CleanupUnverified mappings; reached-site native controls later",
+      "disposition": "MAPPED_E1_CONTROLS_E3",
+      "id": "RESOURCE-FAULTS"
+    },
+    {
+      "detail": "fail-closed spawn/pipe/supervisor states; panic fault suite later",
+      "disposition": "MECHANISM_GO_E1_CONTROLS_E3",
+      "id": "EARLY-INVARIANTS"
+    }
+  ],
+  "v": 1,
+  "wire_v2_synthetic_roles": {
+    "wire.v2.bad_utf8": {
+      "exit_code": 0,
+      "expected_classification": "stdout_not_utf8",
+      "operation": "invoke"
+    },
+    "wire.v2.bom": {
+      "exit_code": 0,
+      "expected_classification": "bad_frame",
+      "operation": "invoke"
+    },
+    "wire.v2.cr_whitespace": {
+      "exit_code": 0,
+      "expected_classification": "success",
+      "operation": "invoke"
+    },
+    "wire.v2.exit_mismatch": {
+      "exit_code": 3,
+      "expected_classification": "bad_frame",
+      "operation": "invoke"
+    },
+    "wire.v2.extra_frame": {
+      "exit_code": 0,
+      "expected_classification": "extra_frame",
+      "operation": "invoke"
+    },
+    "wire.v2.known_error": {
+      "exit_code": 3,
+      "expected_classification": "known_error",
+      "operation": "invoke"
+    },
+    "wire.v2.missing_lf": {
+      "exit_code": 0,
+      "expected_classification": "bad_frame",
+      "operation": "invoke"
+    },
+    "wire.v2.unknown_with_content": {
+      "exit_code": 3,
+      "expected_classification": "bad_frame",
+      "operation": "invoke"
+    },
+    "wire.v2.valid": {
+      "exit_code": 0,
+      "expected_classification": "success",
+      "operation": "invoke"
+    }
+  }
+}
