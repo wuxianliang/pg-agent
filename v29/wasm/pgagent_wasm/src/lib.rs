@@ -1,17 +1,24 @@
-//! Minimal pgrx extension skeleton for the V29 G5 native toolchain closure.
+//! V29 G5 in-database WebAssembly executor extension.
 //!
-//! This crate intentionally implements no executor, trust-chain, budget,
-//! firewall or admission logic. It only pins the pgrx 0.20.1 / Rust 1.99.1 /
-//! PostgreSQL 18.4 / Wasmtime 44.0.0 toolchain and proves that a PostgreSQL
-//! 18.4 backend can load the built extension.
+//! WP1 installs the extension and a fail-closed native binding. This file does
+//! not decode an execution envelope, call Wasmtime, or instantiate a guest.
 
 use pgrx::prelude::*;
 
 pgrx::pg_module_magic!();
 
-/// Minimal load probe. Its only purpose is to prove that the extension SQL
-/// script and shared library are installed and callable from PostgreSQL 18.4.
+/// Canonical closed denial. Key order matches `pgagent_wasm.canonical_json`.
+const EXECUTOR_UNWIRED: &[u8] =
+    br#"{"disposition":"refused","reason_code":"executor_unwired"}"#;
+
+/// Load probe. Proves the extension SQL script and shared library are callable.
 #[pg_extern]
 fn pgagent_wasm_smoke() -> &'static str {
     "pgagent_wasm 1.0.0"
+}
+
+/// Private step binding. Returns `executor_unwired` until the trust chain is wired.
+#[pg_extern]
+fn _execute_step_native(_payload: Vec<u8>) -> Vec<u8> {
+    EXECUTOR_UNWIRED.to_vec()
 }

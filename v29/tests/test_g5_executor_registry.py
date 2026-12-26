@@ -1,0 +1,481 @@
+#!/usr/bin/env python3
+"""V29 G5 executor registry: version 15 installs pgagent_wasm and fails closed.
+
+WP1 does not claim parser, budget, firewall, or revoke coverage. The native
+binding returns executor_unwired and does not instantiate a guest. Historical
+admission closeout evidence that stopped at version 14 stays where it is.
+"""
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+import json
+import os
+import shutil
+import subprocess
+import sys
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import v29.migrations as migrations  # noqa: E402
+
+CASES = 0
+STEP14_DIGEST = "57e1f9fbfd4ed98b2920c1ab42141f0ec627f86b07816a7b8c4715faaa985a8d"
+DENIAL = b'{"disposition":"refused","reason_code":"executor_unwired"}'
+PG_CONFIG = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config"
+SHARED_PREFIX = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
+CRATE = ROOT / "v29" / "wasm" / "pgagent_wasm"
+SCRATCH = ROOT / "v29" / ".scratch" / "g5-executor-wp1"
+PACKAGE = SCRATCH / "package"
+TARGET = SCRATCH / "target"
+EVIDENCE = SCRATCH / "executor-registry"
+FROZEN_PATHS = (
+    "v29/wasm/pgagent_wasm/sql/schema.sql",
+    "v29/wasm/pgagent_wasm/ddl_manifest.json",
+)
+
+
+def check(value: bool, detail: str) -> None:
+    global CASES
+    CASES += 1
+    if not value:
+        raise AssertionError(detail)
+
+
+def _package_files() -> tuple[list[Path], list[Path], list[Path]]:
+    libraries = sorted(
+        path for path in PACKAGE.rglob("*")
+        if path.name in {"pgagent_wasm.dylib", "pgagent_wasm.so"} and path.is_file()
+    )
+    controls = sorted(path for path in PACKAGE.rglob("pgagent_wasm.control") if path.is_file())
+    scripts = sorted(path for path in PACKAGE.rglob("pgagent_wasm--1.0.0.sql") if path.is_file())
+    return libraries, controls, scripts
+
+
+def _package_ready() -> bool:
+    libraries, controls, scripts = _package_files()
+    if len(libraries) != 1 or len(controls) != 1 or len(scripts) != 1:
+        return False
+    pin = migrations.G5_EXECUTOR_INSTALL_SQL_SHA256
+    if not migrations.G5_EXECUTOR_INSTALL_SQL_PATH.is_file():
+        return False
+    return (
+        migrations._sha256_file(scripts[0]) == pin
+        and migrations._sha256_file(migrations.G5_EXECUTOR_INSTALL_SQL_PATH) == pin
+    )
+
+
+def _assert_shared_prefix_clean() -> None:
+    leaked = sorted(SHARED_PREFIX.rglob("pgagent_wasm*"))
+    if leaked:
+        raise RuntimeError(f"shared pgembed prefix contains extension files: {leaked[:5]}")
+
+
+def ensure_g5_executor_package() -> None:
+    """Build the private pgrx package, or keep it when the pinned SQL matches."""
+    SCRATCH.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(SCRATCH, 0o700)
+    if _package_ready():
+        _assert_shared_prefix_clean()
+        return
+    if PACKAGE.exists():
+        shutil.rmtree(PACKAGE)
+    PACKAGE.mkdir(mode=0o700)
+    env = os.environ.copy()
+    env.update({
+        "RUSTUP_TOOLCHAIN": "1.99.1",
+        "CARGO_NET_OFFLINE": "true",
+        "CLANG_NO_DEFAULT_CONFIG": "1",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": str(TARGET),
+        "RUSTFLAGS": "-Clink-arg=-Wl,-undefined,dynamic_lookup",
+        "PGRX_PG_CONFIG_PATH": PG_CONFIG,
+    })
+    command = [
+        "cargo", "+1.99.1", "pgrx", "package",
+        "--pg-config", PG_CONFIG,
+        "--cargo", "--offline --locked",
+        "--no-default-features",
+        "--features", "pg18",
+        "--out-dir", str(PACKAGE),
+    ]
+    completed = subprocess.run(
+        command,
+        cwd=CRATE,
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    log_path = SCRATCH / "pgrx-package.log"
+    log_path.write_text(completed.stdout + "\n" + completed.stderr, encoding="utf-8")
+    os.chmod(log_path, 0o600)
+    os.chmod(PACKAGE, 0o700)
+    if completed.returncode != 0 or not _package_ready():
+        tail = (completed.stderr or completed.stdout)[-2000:]
+        raise RuntimeError(f"pgrx package exit {completed.returncode}; log {log_path}; tail {tail}")
+    _assert_shared_prefix_clean()
+
+
+def _registry_without(full: migrations.StepRegistry, version: int, step: migrations.ExecutableStep | None = None) -> migrations.StepRegistry:
+    steps = dict(full.steps)
+    if step is None:
+        steps.pop(version, None)
+    else:
+        steps[version] = step
+    declarations = {key: value for key, value in full.declarations.items() if key in steps}
+    return migrations.StepRegistry(
+        steps=steps,
+        runtime_registrar_present=full.runtime_registrar_present,
+        wasm_registrar_present=full.wasm_registrar_present,
+        declarations=declarations,
+    )
+
+
+def _expect_invalid(step: migrations.ExecutableStep, detail: str) -> None:
+    try:
+        migrations._validate_g5_executor_step(step)
+    except migrations.MigrationApplyError as exc:
+        check(exc.reason == "guard_artifact_invalid", f"{detail}: {exc.reason} {exc.detail}")
+    else:
+        raise AssertionError(detail)
+
+
+def check_static() -> None:
+    expected = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+    check(15 in migrations.MIGRATION_CATALOG, "version 15 is registered")
+    check(migrations.MIGRATION_CATALOG[15].step_name == "0015_wasm_executor", "version 15 step name")
+    check(migrations.MIGRATION_CATALOG[15].depends_on == (14,), "version 15 depends on 14")
+    check(migrations.MIGRATION_CATALOG[15].deferred is False, "version 15 is executable")
+    check(16 not in migrations.MIGRATION_CATALOG, "probe 16 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 16, "unknown probe is max(catalog)+1")
+    check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
+    check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions include 15")
+    check(migrations.G5_ADMISSION_REQUIRED_VERSIONS == expected[:-1], "admission versions stop at 14")
+    for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
+        check(6 not in versions, f"profile {profile} does not require version 6")
+    check(14 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g1"], "g1 does not allow 14")
+    check(15 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g1"], "g1 does not allow 15")
+    g1 = migrations._load_step_registry(profile="g1")
+    check(14 not in g1.steps and 15 not in g1.steps, "g1 loads neither 14 nor 15")
+
+    registry = migrations._load_step_registry(profile="g5")
+    check(tuple(sorted(registry.steps)) == expected, "g5 loads the executor chain")
+    manifest = migrations._load_g5_guarded_manifest()
+    check(manifest["step_sha256"] == STEP14_DIGEST, "step 14 manifest digest is unchanged")
+    check(migrations._sha256_text(registry.steps[14].buffer) == STEP14_DIGEST, "loaded step 14 digest is unchanged")
+    diff = subprocess.run(
+        ["git", "diff", "HEAD", "--", *FROZEN_PATHS],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    check(diff.returncode == 0 and diff.stdout == "", "schema.sql or ddl_manifest.json differs from HEAD")
+    install_path = migrations.G5_EXECUTOR_INSTALL_SQL_PATH
+    check(install_path.is_file() and not install_path.is_symlink(), "install script is a regular file")
+    check(
+        migrations._sha256_file(install_path) == migrations.G5_EXECUTOR_INSTALL_SQL_SHA256,
+        "install script digest matches the pin",
+    )
+    source = (CRATE / "src" / "lib.rs").read_text(encoding="utf-8")
+    check("wasmtime::" not in source and "Instance::" not in source, "native binding does not instantiate a guest")
+    migrations._validate_g5_executor_step(registry.steps[15])
+    check(True, "real step 15 passes the executor validator")
+
+    step = registry.steps[15]
+    replaced = step.buffer.replace("VERSION '1.0.0'", "VERSION '9.9.9'", 1)
+    _expect_invalid(
+        dataclasses.replace(step, buffer=replaced, digest=migrations._sha256_text(replaced)),
+        "version 9.9.9 is rejected",
+    )
+    for label, extra in (
+        ("CREATE TABLE", "CREATE TABLE pgagent_wasm.executor_should_not_exist(id integer);\n"),
+        ("CREATE SCHEMA", "CREATE SCHEMA executor_should_not_exist;\n"),
+        (
+            "self-insert",
+            "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (15, 'x', '00');\n",
+        ),
+    ):
+        mutated = step.buffer + extra
+        _expect_invalid(
+            dataclasses.replace(step, buffer=mutated, digest=migrations._sha256_text(mutated)),
+            f"{label} in step 15 is rejected",
+        )
+
+
+def _extension_snapshot(connection) -> dict[str, object]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT extversion FROM pg_extension WHERE extname = 'pgagent_wasm' ORDER BY 1")
+        versions = [row[0] for row in cursor.fetchall()]
+        cursor.execute("SELECT pgagent_wasm.pgagent_wasm_smoke()")
+        smoke = cursor.fetchone()[0]
+        cursor.execute("SELECT pgagent_wasm._execute_step_native(%s)", (b"\x00",))
+        denial = bytes(cursor.fetchone()[0])
+        cursor.execute(
+            """
+            SELECT p.proname
+            FROM pg_depend AS dependency
+            JOIN pg_extension AS extension ON extension.oid = dependency.refobjid
+            JOIN pg_proc AS p ON p.oid = dependency.objid
+            WHERE dependency.refclassid = 'pg_extension'::regclass
+              AND dependency.classid = 'pg_proc'::regclass
+              AND dependency.deptype = 'e'
+              AND extension.extname = 'pgagent_wasm'
+            ORDER BY p.proname
+            """
+        )
+        members = [row[0] for row in cursor.fetchall()]
+        cursor.execute(
+            """
+            SELECT p.proname, p.prosrc, r.rolname
+            FROM pg_proc AS p
+            JOIN pg_namespace AS n ON n.oid = p.pronamespace
+            JOIN pg_roles AS r ON r.oid = p.proowner
+            WHERE n.nspname = 'pgagent_wasm'
+              AND p.proname IN ('_execute_step_native', 'pgagent_wasm_smoke')
+            ORDER BY p.proname
+            """
+        )
+        bindings = [list(row) for row in cursor.fetchall()]
+        cursor.execute(
+            "SELECT has_function_privilege('v29_wasm_executor', 'pgagent_wasm._execute_step_native(bytea)', 'EXECUTE')"
+        )
+        executor_execute = bool(cursor.fetchone()[0])
+        cursor.execute(
+            """
+            SELECT c.relname
+            FROM pg_class AS c
+            JOIN pg_namespace AS n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'pgagent_wasm' AND c.relkind = 'r'
+            ORDER BY 1
+            """
+        )
+        tables = [row[0] for row in cursor.fetchall()]
+        cursor.execute(
+            "SELECT to_regclass('pgagent_wasm.query_registrations'), to_regclass('pgagent_wasm.step_query_logs')"
+        )
+        absent = list(cursor.fetchone())
+    return {
+        "extversion": versions,
+        "smoke": smoke,
+        "denial": denial.hex(),
+        "members": members,
+        "bindings": bindings,
+        "executor_execute": executor_execute,
+        "tables": tables,
+        "query_tables": absent,
+    }
+
+
+def _assert_snapshot(snapshot: dict[str, object], label: str) -> None:
+    check(snapshot["extversion"] == ["1.0.0"], f"{label} extversion {snapshot['extversion']}")
+    check(snapshot["smoke"] == "pgagent_wasm 1.0.0", f"{label} smoke {snapshot['smoke']}")
+    check(snapshot["denial"] == DENIAL.hex(), f"{label} denial {snapshot['denial']}")
+    check(snapshot["members"] == ["_execute_step_native", "pgagent_wasm_smoke"], f"{label} members {snapshot['members']}")
+    check(
+        snapshot["bindings"] == [
+            ["_execute_step_native", "_execute_step_native_wrapper", "v29_wasm_extension_owner"],
+            ["pgagent_wasm_smoke", "pgagent_wasm_smoke_wrapper", "v29_wasm_extension_owner"],
+        ],
+        f"{label} bindings {snapshot['bindings']}",
+    )
+    check(snapshot["executor_execute"] is False, f"{label} executor can execute native")
+    check(
+        snapshot["tables"] == ["artifact_admission_rejections", "artifact_admissions", "expected_wit_contracts"],
+        f"{label} tables {snapshot['tables']}",
+    )
+    check(snapshot["query_tables"] == [None, None], f"{label} query tables {snapshot['query_tables']}")
+
+
+def _restart(cluster: migrations.ScratchCluster) -> None:
+    """Stop the postmaster and start it again on the same private socket.
+
+    A bare ``pg_ctl restart`` drops the scratch ``-k`` and ``-p`` options and
+    does not come back. Stop plus start is the restart this disposable prefix uses.
+    """
+    pg_ctl = str(cluster.install_dir / "bin" / "pg_ctl")
+    migrations._run_copied_binary([pg_ctl, "-D", str(cluster.data_dir), "-m", "fast", "-w", "stop"], timeout=30)
+    migrations._run_copied_binary(
+        [
+            pg_ctl,
+            "-D",
+            str(cluster.data_dir),
+            "-l",
+            str(cluster.root / "postgres.log"),
+            "-o",
+            f"-k {cluster.socket_dir} -c listen_addresses='' -p {cluster.port}",
+            "-w",
+            "start",
+        ],
+        timeout=90,
+    )
+    check((cluster.data_dir / "postmaster.pid").is_file(), "postmaster.pid is absent after restart")
+
+
+def _reject_step15(connection, registry: migrations.StepRegistry, reason: str | None) -> str:
+    observed = ""
+    try:
+        migrations._apply_registered_steps(connection, registry)
+    except migrations.MigrationApplyError as exc:
+        observed = exc.reason
+        if reason is not None:
+            check(exc.reason == reason, f"expected {reason} but got {exc.reason}: {exc.detail}")
+    except Exception as exc:
+        observed = f"{type(exc).__name__}:{getattr(exc, 'pgcode', '')}"
+        check(reason is None, f"expected {reason} but got {observed}: {exc}")
+    else:
+        raise AssertionError("step 15 apply succeeded")
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM v29_migrations.schema_migrations WHERE version = 15")
+        check(cursor.fetchone() is None, "version 15 row remains after rejection")
+        cursor.execute("SELECT 1 FROM pg_extension WHERE extname = 'pgagent_wasm'")
+        check(cursor.fetchone() is None, "pg_extension remains after rejection")
+        cursor.execute("SELECT 1")
+        check(cursor.fetchone() == (1,), "SELECT 1 failed after step 15 rejection")
+    return observed
+
+
+def _round(index: int) -> dict[str, object]:
+    print(f"[round {index}] fresh cluster", flush=True)
+    full = migrations._load_step_registry(profile="g5")
+    facts: dict[str, object] = {}
+    with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-r{index}") as cluster:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
+        connection = cluster.connect()
+        try:
+            version, version_num = migrations._check_server_version(connection)
+            check(version_num == 180004, f"server version {version}")
+            applied = migrations._apply_registered_steps(connection, full)
+            check(applied == list(migrations.G5_REQUIRED_VERSIONS), f"fresh applied {applied}")
+            replay = migrations._apply_registered_steps(connection, full)
+            check(replay == [], f"replay applied {replay}")
+            snapshot = _extension_snapshot(connection)
+            _assert_snapshot(snapshot, "fresh")
+            connection.close()
+            _restart(cluster)
+            connection = cluster.connect()
+            restarted = _extension_snapshot(connection)
+            _assert_snapshot(restarted, "restart")
+            try:
+                migrations._apply_registered_steps(connection, full, requested_version=6)
+            except migrations.MigrationApplyError as exc:
+                check(exc.reason == "deferred_unregistered", f"version 6 reason {exc.reason}")
+                facts["version6"] = exc.reason
+            else:
+                raise AssertionError("version 6 was executable")
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1 FROM v29_migrations.schema_migrations WHERE version = 6")
+                check(cursor.fetchone() is None, "version 6 row was written")
+                cursor.execute(
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (16, '0016_unknown', %s)",
+                    ("0" * 64,),
+                )
+            connection.commit()
+            try:
+                migrations._apply_registered_steps(connection, full)
+            except migrations.MigrationApplyError as exc:
+                check(exc.reason == "unknown_higher_version", f"probe 16 reason {exc.reason}")
+                facts["probe16"] = exc.reason
+            else:
+                raise AssertionError("version 16 was accepted")
+            facts["applied"] = applied
+            facts["replay"] = replay
+            facts["fresh"] = snapshot
+            facts["restart"] = restarted
+        finally:
+            if connection.closed == 0:
+                connection.close()
+
+    print(f"[round {index}] upgrade cluster", flush=True)
+    with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-up-r{index}") as cluster:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
+        connection = cluster.connect()
+        try:
+            baseline = _registry_without(full, 15)
+            before = migrations._apply_registered_steps(connection, baseline)
+            check(before == list(migrations.G5_REQUIRED_VERSIONS[:-1]), f"upgrade baseline {before}")
+            upgraded = migrations._apply_registered_steps(connection, full)
+            check(upgraded == [15], f"upgrade applied {upgraded}")
+            upgrade_snapshot = _extension_snapshot(connection)
+            _assert_snapshot(upgrade_snapshot, "upgrade")
+            facts["upgrade_from"] = before
+            facts["upgrade_applied"] = upgraded
+            facts["upgrade"] = upgrade_snapshot
+        finally:
+            connection.close()
+
+    bad_buffer = full.steps[15].buffer.replace("VERSION '1.0.0'", "VERSION '9.9.9'", 1)
+    bad_step = dataclasses.replace(full.steps[15], buffer=bad_buffer, digest=migrations._sha256_text(bad_buffer))
+    bad_registry = _registry_without(full, 15, bad_step)
+    print(f"[round {index}] bad-version cluster", flush=True)
+    with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-ver-r{index}") as cluster:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
+        connection = cluster.connect()
+        try:
+            facts["bad_version"] = _reject_step15(connection, bad_registry, "guard_artifact_invalid")
+        finally:
+            connection.close()
+
+    print(f"[round {index}] missing-script cluster", flush=True)
+    with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-miss-r{index}") as cluster:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
+        staged_sql = cluster.install_dir / "share" / "postgresql" / "extension" / "pgagent_wasm--1.0.0.sql"
+        check(staged_sql.is_file(), "staged install script is absent before the negative")
+        staged_sql.unlink()
+        connection = cluster.connect()
+        try:
+            facts["missing_script"] = _reject_step15(connection, full, None)
+        finally:
+            connection.close()
+
+    print(f"[round {index}] digest cluster", flush=True)
+    original = migrations.G5_EXECUTOR_INSTALL_SQL_SHA256
+    migrations.G5_EXECUTOR_INSTALL_SQL_SHA256 = "0" * 64
+    try:
+        with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-digest-r{index}") as cluster:
+            try:
+                migrations._stage_g5_executor_extension(cluster.install_dir)
+            except migrations.MigrationApplyError as exc:
+                check(exc.reason == "guard_artifact_invalid", f"staged digest reason {exc.reason}")
+                connection = cluster.connect()
+                try:
+                    facts["digest"] = _reject_step15(connection, full, "guard_artifact_invalid")
+                finally:
+                    connection.close()
+            else:
+                raise AssertionError("packaged SQL was accepted under a mismatched pin")
+    finally:
+        migrations.G5_EXECUTOR_INSTALL_SQL_SHA256 = original
+    return facts
+
+
+def check_two_rounds() -> None:
+    ensure_g5_executor_package()
+    first = _round(1)
+    second = _round(2)
+    check(first == second, f"the two executor rounds disagree: {first} vs {second}")
+    EVIDENCE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(EVIDENCE, 0o700)
+    path = EVIDENCE / "rounds.json"
+    path.write_text(json.dumps({"round1": first, "round2": second}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.chmod(path, 0o600)
+
+
+def main() -> int:
+    check_static()
+    check_two_rounds()
+    print(f"[passed] v29 g5 executor registry; cases={CASES}; live=true")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"[failed] v29 g5 executor registry; cases={CASES}; error={exc}", file=sys.stderr)
+        raise

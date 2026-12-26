@@ -40,7 +40,7 @@ from v29.g1_vector_runner import (  # noqa: E402
 )
 
 CASES = 0
-STATIC_CONTRACT_CASES = 399
+STATIC_CONTRACT_CASES = 400
 
 SCHEMA_ID_RECEIPT = "v29-g1-receipt-v1"
 SCHEMA_ID_COVERAGE = "v29-g1-coverage-v1"
@@ -1504,16 +1504,16 @@ def check_sparse_migration_registry_policy() -> None:
                 profile=profile,
             )
 
-        # Versions 13 and 14 are real steps; the probe uses a version no catalog names.
+        # Versions 13 through 15 are real steps; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 15 rejected in current profile",
-            "unknown version 15",
-            lambda: load_with((step7._replace(version=15),) + base_cordis[1:]),
+            "unknown registrar version 16 rejected in current profile",
+            "unknown version 16",
+            lambda: load_with((step7._replace(version=16),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 15 rejected in frozen G1 profile",
-            "unknown version 15",
-            lambda: load_with((step7._replace(version=15),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 16 rejected in frozen G1 profile",
+            "unknown version 16",
+            lambda: load_with((step7._replace(version=16),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1562,11 +1562,14 @@ def check_sparse_migration_registry_policy() -> None:
             lambda: migrations._load_step_registry(registrar_modules=symlink_modules),
         )
 
+        unknown_version = max(migrations.MIGRATION_CATALOG) + 1
+        check(unknown_version == 16, "unknown version is max(catalog)+1 == 16")
+
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(15, "0015_unknown", "0" * 64)]
+        unknown_probe.rows = [(16, "0016_unknown", "0" * 64)]
         expect_apply_rejection(
-            "ledger version 15 remains unknown and rejected",
+            "ledger version 16 remains unknown and rejected",
             "unknown_higher_version",
             lambda: migrations._validate_ledger(unknown_probe.cursor(), registry),
         )
@@ -1639,9 +1642,12 @@ def check_g4r_successor_ready_policy() -> None:
     if 14 in current.steps:
         check(
             13 in current.steps
+            and 15 in current.steps
             and tuple(sorted(current.steps)) == migrations.G5_REQUIRED_VERSIONS
-            and current.declarations[14].domain == "wasm",
-            "current profile discovers version 13 and wasm admission version 14",
+            and current.declarations[14].domain == "wasm"
+            and current.declarations[15].domain == "wasm"
+            and current.declarations[15].depends_on == (14,),
+            "current profile discovers version 13, wasm admission 14, and executor 15",
         )
     else:
         check(

@@ -180,6 +180,7 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(13, "0013_runtime_successor_ready", "runtime", "registrar_file", ("schema_v2_ready.sql",), (9, 11, 12), True, False, False),
     # Version 14 is wasm admission. 13 was already taken by the G4R runtime successor.
     MigrationCatalogEntry(14, "0014_wasm_admission", "wasm", "registrar_file", ("sql/schema.sql",), (1, 7), True, False, False),
+    MigrationCatalogEntry(15, "0015_wasm_executor", "wasm", "registrar_file", ("sql/schema_v2_executor.sql",), (14,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -204,9 +205,10 @@ G4V2_REQUIRED_VERSIONS = tuple(sorted(set(G4_REQUIRED_VERSIONS) | {10, 11, 12}))
 # G4R adds successor-readiness/debt serialization to the complete G4V2 product
 # chain.  It is a registry profile only, not an accept profile or base gate.
 G4R_REQUIRED_VERSIONS = tuple(sorted(set(G4V2_REQUIRED_VERSIONS) | {13}))
-# G5 is the production admission chain: the complete G4R chain plus wasm
-# admission version 14. It is a separate profile so g1..g4r keep their sets.
-G5_REQUIRED_VERSIONS = tuple(sorted(set(G4R_REQUIRED_VERSIONS) | {14}))
+# Admission stays the G4R chain plus wasm admission version 14. The executor
+# profile adds version 15 on top of that baseline. g1..g4r keep their sets.
+G5_ADMISSION_REQUIRED_VERSIONS = tuple(sorted(set(G4R_REQUIRED_VERSIONS) | {14}))
+G5_REQUIRED_VERSIONS = tuple(sorted(set(G5_ADMISSION_REQUIRED_VERSIONS) | {15}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -859,7 +861,7 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
         if present_holes:
             raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
-        required = {7, 8, 9, 10, 11, 12, 13, 14}
+        required = {7, 8, 9, 10, 11, 12, 13, 14, 15}
         missing = sorted(required - set(steps))
         if missing:
             raise MigrationConfigurationError(f"G5 profile requires versions {sorted(required)}; missing {missing}")
@@ -1542,6 +1544,7 @@ def _check_step5_catalog_and_step6_absence(registry: StepRegistry, stats: dict[s
     _static_check(9 not in registry.steps, "version 9 must not be in the G1 profile registry")
     _static_check(13 not in registry.steps, "version 13 must not be in the G1 profile registry")
     _static_check(14 not in registry.steps, "version 14 must not be in the G1 profile registry")
+    _static_check(15 not in registry.steps, "version 15 must not be in the G1 profile registry")
     stats["step6_executable_buffers"] = 0 if not registry.wasm_registrar_present else 1
 
 
@@ -2031,11 +2034,11 @@ def _validate_cross_schema_dependency(cursor, version: int) -> None:
         cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'v29_runtime')")
         if not cursor.fetchone()[0]:
             raise MigrationApplyError("missing_dependency", "step 5 requires role v29_runtime")
-    if version == 14:
+    if version in (14, 15):
         for role_name in ("v29_wasm_extension_owner", "v29_wasm_executor", "v29_cordis_executor"):
             cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
             if not cursor.fetchone()[0]:
-                raise MigrationApplyError("missing_dependency", f"step 14 requires role {role_name}")
+                raise MigrationApplyError("missing_dependency", f"step {version} requires role {role_name}")
 
 
 def _validate_ledger_readonly(connection, registry: StepRegistry) -> list[tuple[int, str, str]]:
@@ -2109,6 +2112,10 @@ def _apply_one_step(
                     # v29_-only scanner, is what makes an empty observed set fail
                     # when pgagent_wasm functions are present.
                     _validate_g5_guarded_step(step)
+                elif step.version == 15:
+                    # Step 15 is guarded on its own manifest. Do not send CREATE
+                    # EXTENSION through the G2 function guard.
+                    _validate_g5_executor_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -5404,6 +5411,120 @@ def _validate_g5_guarded_step(step: ExecutableStep) -> None:
         )
 
 
+G5_EXECUTOR_STEP_VERSION = 15
+G5_EXECUTOR_STEP_NAME = "0015_wasm_executor"
+G5_EXECUTOR_INSTALL_SQL_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "sql" / "pgagent_wasm--1.0.0.sql"
+G5_EXECUTOR_PACKAGE_DIR = SCRATCH_ROOT / "g5-executor-wp1" / "package"
+# Pinned to the committed `cargo pgrx schema` output. WP1 rejects drift here
+# instead of recording the digest in the step 14 ddl manifest.
+G5_EXECUTOR_INSTALL_SQL_SHA256 = "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b"
+_G5_EXECUTOR_EXTENSION_SQL = re.compile(
+    r"CREATE\s+EXTENSION\s+pgagent_wasm\s+WITH\s+SCHEMA\s+pgagent_wasm\s+VERSION\s+'1\.0\.0'\s*;",
+    re.IGNORECASE,
+)
+
+
+def _validate_g5_executor_step(step: ExecutableStep) -> None:
+    """Admit step 15 only as the extension install plus owner/ACL fixups.
+
+    WP1 checks the marker, the absence of BEGIN/COMMIT and a self-inserted
+    version row, the exact CREATE EXTENSION statement, the install-script
+    digest, and the absence of CREATE SCHEMA / CREATE TABLE. Later work
+    packages add the rest of the executor manifest checks.
+    """
+    if step.version != G5_EXECUTOR_STEP_VERSION or step.name != G5_EXECUTOR_STEP_NAME:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded executor step identity does not match version 15")
+    if "BEGIN;" in step.buffer or "COMMIT;" in step.buffer:
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 owns BEGIN/COMMIT")
+    normalized = _normalize_sql(step.buffer)
+    if re.search(r"(?i)\bINSERT\s+INTO\s+v29_migrations\.schema_migrations\b", normalized):
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 writes its own version marker")
+    if re.search(r"(?i)\bCREATE\s+SCHEMA\b", normalized) or re.search(r"(?i)\bCREATE\s+TABLE\b", normalized):
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 creates a schema or table")
+    if re.search(r"(?i)\bIF\s+NOT\s+EXISTS\b", normalized):
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 uses IF NOT EXISTS")
+    if len(_G5_EXECUTOR_EXTENSION_SQL.findall(normalized)) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 extension install is not pgagent_wasm 1.0.0")
+    if not G5_EXECUTOR_INSTALL_SQL_PATH.is_file() or G5_EXECUTOR_INSTALL_SQL_PATH.is_symlink():
+        raise MigrationApplyError("guard_artifact_invalid", "extension install script is absent")
+    if _sha256_file(G5_EXECUTOR_INSTALL_SQL_PATH) != G5_EXECUTOR_INSTALL_SQL_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "extension install script digest drifted")
+    install_normalized = _normalize_sql(G5_EXECUTOR_INSTALL_SQL_PATH.read_text(encoding="utf-8"))
+    if re.search(r"(?i)\bCREATE\s+SCHEMA\b", install_normalized) or re.search(r"(?i)\bCREATE\s+TABLE\b", install_normalized):
+        raise MigrationApplyError("guard_artifact_invalid", "extension install script creates a schema or table")
+
+
+def _stage_g5_executor_extension(install_dir: Path) -> None:
+    """Copy the private pgrx package into one disposable PostgreSQL prefix."""
+    package = G5_EXECUTOR_PACKAGE_DIR
+    if not package.is_dir():
+        raise MigrationApplyError("extension_package_absent", f"package directory is absent: {package}")
+    lib_dir = install_dir / "lib" / "postgresql"
+    ext_dir = install_dir / "share" / "postgresql" / "extension"
+    if not lib_dir.is_dir() or not ext_dir.is_dir():
+        raise MigrationApplyError("extension_package_absent", "scratch PostgreSQL layout is missing lib or extension directory")
+    install_root = install_dir.resolve()
+    shared_root = PGINSTALL_SOURCE.resolve()
+    for directory in (lib_dir, ext_dir):
+        resolved = directory.resolve()
+        if resolved != install_root and install_root not in resolved.parents:
+            raise MigrationApplyError("extension_package_absent", "scratch extension path escapes the disposable prefix")
+        if resolved == shared_root or shared_root in resolved.parents:
+            raise MigrationApplyError("extension_package_absent", "refusing to write the shared PostgreSQL prefix")
+    libraries = sorted(path for path in package.rglob("*") if path.name in {"pgagent_wasm.dylib", "pgagent_wasm.so"} and path.is_file())
+    controls = sorted(path for path in package.rglob("pgagent_wasm.control") if path.is_file())
+    scripts = sorted(path for path in package.rglob("pgagent_wasm--1.0.0.sql") if path.is_file())
+    if len(libraries) != 1 or len(controls) != 1 or len(scripts) != 1:
+        raise MigrationApplyError(
+            "extension_package_absent",
+            f"package layout is incomplete libraries={len(libraries)} controls={len(controls)} scripts={len(scripts)}",
+        )
+    if _sha256_file(scripts[0]) != G5_EXECUTOR_INSTALL_SQL_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "packaged extension SQL digest does not match the pinned install script")
+    destinations = (
+        (libraries[0], lib_dir / libraries[0].name),
+        (controls[0], ext_dir / "pgagent_wasm.control"),
+        (scripts[0], ext_dir / "pgagent_wasm--1.0.0.sql"),
+    )
+    for _source, destination in destinations:
+        if destination.resolve().is_relative_to(shared_root):
+            raise MigrationApplyError("extension_package_absent", "refusing to write the shared PostgreSQL prefix")
+        if not destination.resolve().is_relative_to(install_root):
+            raise MigrationApplyError("extension_package_absent", "scratch extension path escapes the disposable prefix")
+    for source, destination in destinations:
+        shutil.copy2(source, destination)
+        os.chmod(destination, 0o600)
+
+
+def _assert_g5_executor_extension_loaded(connection) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT extversion FROM pg_extension WHERE extname = 'pgagent_wasm' ORDER BY extversion")
+        rows = cursor.fetchall()
+        if rows != [("1.0.0",)]:
+            raise MigrationApplyError("extension_invalid", f"pg_extension rows were {rows}")
+        cursor.execute("SELECT pgagent_wasm.pgagent_wasm_smoke()")
+        smoke = cursor.fetchone()
+        if smoke != ("pgagent_wasm 1.0.0",):
+            raise MigrationApplyError("extension_invalid", f"smoke returned {smoke}")
+        cursor.execute(
+            """
+            SELECT p.proname
+            FROM pg_depend AS dependency
+            JOIN pg_extension AS extension ON extension.oid = dependency.refobjid
+            JOIN pg_proc AS p ON p.oid = dependency.objid
+            WHERE dependency.refclassid = 'pg_extension'::regclass
+              AND dependency.classid = 'pg_proc'::regclass
+              AND dependency.deptype = 'e'
+              AND extension.extname = 'pgagent_wasm'
+            ORDER BY p.proname
+            """
+        )
+        names = [row[0] for row in cursor.fetchall()]
+        if names != ["_execute_step_native", "pgagent_wasm_smoke"]:
+            raise MigrationApplyError("extension_invalid", f"extension members were {names}")
+    connection.rollback()
+
+
 G4R_GUARDED_READY_SCHEMA_ID = "v29-g4r-guarded-ready-manifest-v1"
 G4R_GUARDED_READY_STEP_VERSION = 13
 G4R_GUARDED_READY_STEP_NAME = "0013_runtime_successor_ready"
@@ -6504,8 +6625,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-14 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (15, '0015_unknown', %s)",
+                # Versions 10-15 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (16, '0016_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -7580,6 +7701,7 @@ def _accept_g5_registry() -> int:
     expected = list(G5_REQUIRED_VERSIONS)
     try:
         with ScratchCluster.create(run_id, "g5-registry") as cluster:
+            _stage_g5_executor_extension(cluster.install_dir)
             connection = cluster.connect()
             try:
                 _check_server_version(connection)
@@ -7588,6 +7710,7 @@ def _accept_g5_registry() -> int:
                     raise MigrationApplyError("apply_incomplete", f"applied versions were {applied}")
                 if _apply_registered_steps(connection, registry) != []:
                     raise MigrationApplyError("replay_not_idempotent", "g5 replay applied versions")
+                _assert_g5_executor_extension_loaded(connection)
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
