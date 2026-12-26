@@ -99,8 +99,11 @@
       "v29/tests/test_g5_expected_contract.py",
       "v29/tests/test_g5_admission.py",
       "v29/tests/test_g5_trust_chain_matrix.py",
-      "v29/tests/test_g5_resolver_pin.py"
+      "v29/tests/test_g5_resolver_pin.py",
+      "v29/tests/test_g5_role_audit.py",
+      "v29/tests/test_g5_approval.py"
     ],
-    "behavior": "Each gate loads this manifest, verifies the resolver source/binary/parser pin, and builds or reuses the pinned binary; no gate defaults to the observation-only v1 resolver."
+    "behavior": "Each gate loads this manifest, verifies the resolver source/binary/parser pin, and builds or reuses the pinned binary; no gate defaults to the observation-only v1 resolver.",
+    "d_g5_07": "closed: v29/tests/test_g5_role_audit.py and v29/tests/test_g5_approval.py now resolve the pinned resolver through resolver_pin.py and this manifest; no G5 gate reads the spike v1 binary."
   }
 }

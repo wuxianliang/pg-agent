@@ -55,7 +55,7 @@ OLD_RAW = "6f572861727327a9dcdf88edfaa6888b6e79a5fab723832cb48027b31e4644db"
 OLD_EMBEDDED = "d9e498f6d2907531d5436d1e005fab360be39c42e35a77b9cfde32d926ef065d"
 V29_EMBEDDED = "1cf86272d0cf288484015051cd95b9a10c8655e4080b98bc1397cdd953d6fd01"
 PINNED_SAMPLE_ARTIFACT = "e70f6a8b9f280ff95a63ffd8d61b4fb6516309fbaa245e74716690e4cc9ec9cc"
-OLD_TEST_RESOLVER_DIGEST = "fc713059c8b061d7cbba5ddfbdc52fdef54e470efa247d354707ebaf96a70a78"
+HISTORICAL_V1_RESOLVER_DIGEST = "fc713059c8b061d7cbba5ddfbdc52fdef54e470efa247d354707ebaf96a70a78"
 PINNED_SAMPLE = CORPUS / "components/v29_core_impl_b.embedded.wasm"
 OLD_WIT = CORPUS / "wit/old_fiber"
 RICH_WIT = CORPUS / "wit/rich"
@@ -739,14 +739,28 @@ def main() -> int:
             "Python oracle expected-WIT handling is header-only; it does not resolve WIT types or functions.",
             "Top-level function aliases from component instances and cross-interface outer aliases remain primary-only in the spike oracle; this gate does not count those cases as oracle-covered.",
         ],
-        "existing_test_mismatch": {
-            "paths": [
+        "historical_observation_only_v1": {
+            "digest": HISTORICAL_V1_RESOLVER_DIGEST,
+            "note": (
+                "The spike v1 resolver (wasmparser/wit-parser 0.264.0 build, self-reporting 0.263.0) "
+                "is historical spike evidence only. All G5 gates now resolve through resolver_pin.py "
+                "and resolver_manifest.json; no G5 test defaults to this binary."
+            ),
+        },
+        "integration": {
+            "helper": "v29/wasm/pgagent_wasm/resolver/resolver_pin.py",
+            "tests": [
+                "v29/tests/test_g5_expected_contract.py",
                 "v29/tests/test_g5_admission.py",
                 "v29/tests/test_g5_trust_chain_matrix.py",
-                "v29/tests/test_g5_expected_contract.py",
+                "v29/tests/test_g5_role_audit.py",
+                "v29/tests/test_g5_approval.py",
+                "v29/tests/test_g5_resolver_pin.py",
             ],
-            "digest": OLD_TEST_RESOLVER_DIGEST,
-            "note": "Existing tests still point at the observation-only spike v1 binary built with wasmparser/wit-parser 0.264.0; those files are outside this change's write set and were not modified.",
+            "note": (
+                "Expected-contract, admission, trust-chain, role-audit and approval gates use "
+                "resolver_pin.py; D-G5-07 is closed."
+            ),
         },
     }
     evidence_path = EVIDENCE_DIR / "resolver-pin-evidence.json"

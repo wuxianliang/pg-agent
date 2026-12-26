@@ -11,7 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "v29/wasm/pgagent_wasm/resolver"))
 
+import resolver_pin  # noqa: E402
 import v29.migrations as migrations  # noqa: E402
 from v29.wasm.pgagent_wasm.admission import (  # noqa: E402
     CONTRACT_ID,
@@ -32,11 +34,8 @@ from v29.wasm.pgagent_wasm.approval import (  # noqa: E402
 
 PACKAGE = ROOT / "v29/wasm/pgagent_wasm"
 CONTRACT_PATH = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber/contract.json"
+CONTRACT_WIT_PATH = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber/expected.wit"
 COMPONENT_PATH = ROOT / "v29/.scratch/g5-spikes/dig-surface/corpus/components/v29_core_impl_b.wasm"
-RESOLVER_PATH = ROOT / (
-    "v29/.scratch/g5-spikes/dig-surface/runs/carrier-final-1/builds/v1/target/debug/"
-    "v29-dig-surface-resolver-v1"
-)
 PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
 CANONICAL = (
     '{"capabilities":[],"component":{"package":"pgagent:fiber-core","version":"1.0.0","world":"fiber"},'
@@ -193,12 +192,40 @@ def main() -> int:
     if sys.argv[1:] != ["--live"]:
         print("usage: test_g5_approval.py --live", file=sys.stderr)
         return 2
-    check(COMPONENT_PATH.is_file() and RESOLVER_PATH.is_file(), "approval fixtures are present")
+    check(COMPONENT_PATH.is_file(), "approval fixtures are present")
+    resolver_path = resolver_pin.pinned_resolver_binary()
+    resolver_manifest = resolver_pin.load_manifest()
+    check(resolver_path.is_file(), "pinned resolver binary is present")
+    check(
+        hashlib.sha256(resolver_path.read_bytes()).hexdigest() == resolver_manifest["binary"]["sha256"],
+        "resolver binary digest matches manifest",
+    )
+    check(
+        resolver_pin.source_tree_sha256() == resolver_manifest["resolver"]["source_tree_sha256"],
+        "resolver source digest matches manifest",
+    )
+    check(resolver_manifest["parser"]["coordinate"] == PARSER, "resolver manifest parser coordinate")
+    check(
+        resolver_manifest["admission_envelope"]["required_resolver_digest"] == resolver_manifest["binary"]["sha256"],
+        "manifest envelope binds resolver digest",
+    )
     contract = json.loads(CONTRACT_PATH.read_text())
     surface = contract["expected_surface_digest"]
     wit = contract["expected_wit_source_digest"]
     document_digest = hashlib.sha256(CONTRACT_PATH.read_bytes()).hexdigest()
-    resolver_digest = hashlib.sha256(RESOLVER_PATH.read_bytes()).hexdigest()
+    rc, resolved, _ = resolver_pin.resolve(
+        resolver_path,
+        COMPONENT_PATH,
+        CONTRACT_WIT_PATH,
+        "fiber",
+        mode="surface",
+        embedded="ignore",
+    )
+    check(rc == 0 and resolved is not None and resolved.get("status") == "ok", "pinned resolver resolves fixture")
+    check(resolved.get("surface_digest") == surface, "pinned resolver surface matches contract")
+    check(resolved.get("expected_surface_match") is True, "pinned resolver expected/actual match")
+    resolver_digest = hashlib.sha256(resolver_path.read_bytes()).hexdigest()
+    check(resolver_digest == resolver_manifest["binary"]["sha256"], "resolver binary digest matches manifest")
     check(admission_context_digest() == CONTEXT, "context digest constant")
     base = append_custom_section(COMPONENT_PATH.read_bytes(), "pgagent:component", CANONICAL.encode())
     other = append_custom_section(base, "pgagent:note", b"x")
