@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """V29 G5 executor registry: version 15 installs pgagent_wasm and fails closed.
 
-WP1 does not claim parser, budget, firewall, or revoke coverage. The native
-binding returns executor_unwired and does not instantiate a guest. Historical
-admission closeout evidence that stopped at version 14 stays where it is.
+WP1 does not claim parser, budget, firewall, or revoke coverage. A one-byte
+probe is not an envelope. The native binding returns malformed_envelope with
+entered 0 and does not instantiate a guest. execute_step still masks that
+denial as executor_unwired. Historical admission closeout evidence that
+stopped at version 14 stays where it is.
 """
 from __future__ import annotations
 
@@ -25,7 +27,7 @@ import v29.migrations as migrations  # noqa: E402
 
 CASES = 0
 STEP14_DIGEST = "57e1f9fbfd4ed98b2920c1ab42141f0ec627f86b07816a7b8c4715faaa985a8d"
-DENIAL = b'{"disposition":"refused","reason_code":"executor_unwired"}'
+DENIAL = b'{"disposition":"refused","entered":0,"reason_code":"malformed_envelope"}'
 PG_CONFIG = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config"
 SHARED_PREFIX = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
 CRATE = ROOT / "v29" / "wasm" / "pgagent_wasm"

@@ -444,3 +444,26 @@ isolated_pgdata = "v29/.scratch/g5-toolchain-closure/pg-isolated/pgdata"
 build1_artifact = "v29/.scratch/g5-toolchain-closure/artifacts/build1/libpgagent_wasm.dylib"
 build2_artifact = "v29/.scratch/g5-toolchain-closure/artifacts/build2/libpgagent_wasm.dylib"
 build3_artifact = "v29/.scratch/g5-toolchain-closure/artifacts/build3/libpgagent_wasm.dylib"
+
+[g5_executor_wp6]
+status = "two_rounds_exit_0"
+recorded_on = "2026-12-26"
+host = "aarch64-apple-darwin (macOS 26.6.2, build 25G83)"
+applied = "1,2,3,4,5,7,8,9,10,11,12,13,14,15"
+step14_digest = "57e1f9fbfd4ed98b2920c1ab42141f0ec627f86b07816a7b8c4715faaa985a8d"
+step15_digest = "fe04cd8c843cb928ddb3271220eca94c24045996940a6d32bcfe8a099b79e915"
+resolver_binary_sha256 = "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb"
+install_sql = "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0.sql"
+install_sql_sha256 = "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b"
+executor_step_sql = "v29/wasm/pgagent_wasm/sql/schema_v2_executor.sql"
+executor_step_sql_sha256 = "d7598320ff5c7b1a5cca16bb34b63999a814a16e4a3150ead60dd946b2ed5574"
+round_1_dylib = "v29/.scratch/g5-executor-wp6/round-1/cargo-target/release/libpgagent_wasm.dylib"
+round_1_dylib_sha256 = "32245a24c41116e99d42297ff1685cbc6b1d069759364fdb789920fd8ae104d0"
+round_2_dylib = "v29/.scratch/g5-executor-wp6/round-2/cargo-target/release/libpgagent_wasm.dylib"
+round_2_dylib_sha256 = "7505f44df5c7b458f0c99ef3e432fd4024a271b65f0d58e43d588041e5ebefbc"
+dylib_byte_length = 13347632
+dylib_sha256_equal = false
+dylib_difference = "249 bytes differ: the private CARGO_TARGET_DIR path embeds round-1 or round-2, and the Mach-O LC_UUID differs"
+pins_changed = false
+historical_skeleton_sql_sha256 = "4e8c29aff2837b33b8af61f451831849e4e67155a26da0eafdcb65c4c1dd76ba"
+note = "Fact record for the WP6 rounds. Pin versions and the earlier skeleton build digests are unchanged. The two release cdylibs are the same length and are not byte-identical."

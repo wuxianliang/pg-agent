@@ -275,7 +275,7 @@ def main() -> int:
     observed = sorted(migrations._scan_g5_guarded_step_functions(step.buffer))
     declared = sorted((str(entry["name"]).lower(), str(entry["signature"]).lower()) for entry in guarded["functions"])
     check(observed == declared, "manifest function inventory matches the step")
-    check(14 in registry.steps and 6 not in registry.steps, "g5 loads version 14 and not version 6")
+    check(14 in registry.steps and 15 in registry.steps and 6 not in registry.steps, "g5 loads versions 14 and 15 and not version 6")
 
     surface = contract["expected_surface_digest"]
     resolver_digest = hashlib.sha256(resolver_path.read_bytes()).hexdigest()
@@ -284,12 +284,13 @@ def main() -> int:
 
     cluster = migrations.ScratchCluster.create(str(uuid.uuid4()), "g5-admission")
     try:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
         bootstrap = cluster.connect()
         try:
             version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14], f"applied chain {applied}")
+            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15], f"applied chain {applied}")
             with bootstrap.cursor() as cursor:
                 cursor.execute(
                     "SELECT c.relname, r.rolname FROM pg_class c "
@@ -324,9 +325,13 @@ def main() -> int:
                 )
                 duplicate = cursor.fetchone()[0]
             check(tables == [
+                ("artifact", "v29_wasm_extension_owner"),
                 ("artifact_admission_rejections", "v29_wasm_extension_owner"),
                 ("artifact_admissions", "v29_wasm_extension_owner"),
+                ("artifact_build", "v29_wasm_extension_owner"),
+                ("artifact_build_attestation", "v29_wasm_extension_owner"),
                 ("expected_wit_contracts", "v29_wasm_extension_owner"),
+                ("step_receipts", "v29_wasm_extension_owner"),
             ], f"wasm tables {tables}")
             check(forbidden == [], f"rejection table exposes admission facts {forbidden}")
             check(sql_uuid == str(uuid.uuid5(uuid.NAMESPACE_URL, "v29-wasm-admission:abc")), f"uuid5 {sql_uuid}")
@@ -456,7 +461,26 @@ def main() -> int:
                             ["SET ROLE v29_wasm_extension_owner", statement],
                             f"owner {verb} {table}",
                         )
-                        check("55000" in error or "append-only" in error, f"owner {verb} {table}: {error}")
+                        if verb == "TRUNCATE" and table == "artifact_admissions":
+                            check(
+                                "cannot truncate a table referenced in a foreign key constraint" in error
+                                and 'Table "artifact" references "artifact_admissions"' in error,
+                                f"owner {verb} {table}: {error}",
+                            )
+                            cascade = expect_failure(
+                                bootstrap,
+                                [
+                                    "SET ROLE v29_wasm_extension_owner",
+                                    "TRUNCATE pgagent_wasm.artifact_admissions CASCADE",
+                                ],
+                                "owner TRUNCATE artifact_admissions cascade",
+                            )
+                            check(
+                                "55000" in cascade or "append-only" in cascade,
+                                f"owner TRUNCATE artifact_admissions cascade: {cascade}",
+                            )
+                        else:
+                            check("55000" in error or "append-only" in error, f"owner {verb} {table}: {error}")
                         error = expect_failure(loader, [statement], f"loader {verb} {table}")
                         check(
                             "42501" in error or "55000" in error or "permission denied" in error.lower() or "append-only" in error,

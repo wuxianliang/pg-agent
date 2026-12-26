@@ -762,3 +762,51 @@ The conformance matrix and the deviation ledger are
 `docs/reviews/v29-g5-admission-deviation-ledger.md`. G5 does not add these
 gates to the G3 protective-regression denominator. No `v29_cordis.requests`
 writer was added, and frozen G0/G1/G2/G3/G4 SQL was not edited.
+
+## G5 executor
+
+The admission section above is the historical closeout. It applies versions
+through 14, probes unknown version 15, and does not execute a guest. The
+executor profile applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15` on a scratch
+cluster. Version 6 stays deferred. The unknown probe is 16.
+`pgagent_wasm.execute_step(bytea)` runs one guest `step` for an admitted,
+approved, and build-bound zero-import component. Each call uses a fresh Store
+and a fresh Instance. `_execute_step_native` keeps that name.
+
+This entry does not complete G6 or G7. Production activation is not authorized
+and is not enabled. Wall-clock and process RSS are not hard guarantees. The
+resolver pin is the binary measured on this Darwin host.
+
+Non-goals: a G6 multi-language pipeline, a G7 host import or query path, a
+second ledger or approval authority, edits to frozen G0–G4 SQL, and installation
+into the shared PostgreSQL prefix.
+
+```bash
+cargo +1.99.1 metadata --locked --offline
+cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18
+uv run --frozen python -m v29.migrations accept --profile g5
+uv run --frozen python v29/tests/test_contracts.py
+uv run --frozen python v29/tests/test_g5_expected_contract.py
+uv run --frozen python v29/tests/test_g5_resolver_pin.py
+uv run --frozen python v29/tests/test_g5_registry.py
+uv run --frozen python v29/tests/test_g5_admission.py --live
+uv run --frozen python v29/tests/test_g5_role_audit.py --live
+uv run --frozen python v29/tests/test_g5_approval.py --live
+uv run --frozen python v29/tests/test_g5_trust_chain_matrix.py --live
+uv run --frozen python v29/tests/test_g5_cbor_profile.py
+uv run --frozen python v29/tests/test_g5_executor_registry.py
+uv run --frozen python v29/tests/test_g5_executor_role_audit.py
+uv run --frozen python v29/tests/test_g5_executor_trust_chain.py
+uv run --frozen python v29/tests/test_g5_executor_budget.py
+uv run --frozen python v29/tests/test_g5_executor_firewall.py
+uv run --frozen python v29/tests/test_wasm_executor.py --live
+uv run --frozen python v29/tests/test_g3_registry_catalog.py
+python3 docs/designs/v29-g0/validate_g0_artifacts.py
+python3 docs/designs/v29-g0/validate_pgagent_component_freeze.py
+uv run --frozen python tools/check_g3_regression.py --through G3-S8 --full
+```
+
+Cargo runs in `v29/wasm/pgagent_wasm`. The WP6 matrix and ledger are
+`docs/reviews/v29-g5-conformance-matrix.md` and
+`docs/reviews/v29-g5-deviation-ledger.md`. These gates stay outside the G3
+protective-regression denominator.

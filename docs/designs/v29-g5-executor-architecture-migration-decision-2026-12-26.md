@@ -214,7 +214,7 @@ v29/README.md
 | Native toolchain 版本 | GO — 已裁决 |
 | Executor 前置收口工作 | GO — 可以立即开展 |
 | 正式 executor deep plan | HOLD — 满足 §7 后进入 |
-| Production executor 实现 | HOLD — 前置条件尚未全部证明 |
+| Production executor 实现 | 已实现，WP6 两轮证据成立（applied 至 15，step 14/15 digest 与 resolver pin 一致）— production activation 仍未授权 |
 | Production activation | 未授权、未启用 |
 
 **最终技术路线固定为：PostgreSQL 18.4 backend + pgrx 0.20.1 + Rust 1.99.1 + Wasmtime 44.0.0 + migration 0015_wasm_executor。**
