@@ -38,14 +38,29 @@
 
 ## 3. 验证（全部在 disposable scratch，未写共享 prefix）
 
-| Gate | 结果 |
+Executor gates（两个独立进程轮次）：
+
+| Gate | Round 1 | Round 2 |
+|---|---|---|
+| `test_g5_executor_budget.py` | 244 exit 0 | 244 exit 0 |
+| `test_g5_executor_firewall.py` | 195 exit 0 | 195 exit 0 |
+| `test_g5_executor_trust_chain.py` | 111 exit 0 | 111 exit 0 |
+| `test_g5_executor_role_audit.py` | 101 exit 0 | 101 exit 0 |
+| `test_g5_g3_g4_integration.py` | 238 live exit 0 | 238 live exit 0 |
+| `test_g5_executor_registry.py` | 131 live exit 0 | 131 live exit 0 |
+
+G5 回归 gates（单轮，均 exit 0）：
+
+| Gate | Cases |
 |---|---|
-| `test_g5_executor_budget.py` | **244 cases exit 0** |
-| `test_g5_executor_firewall.py` | **195 cases exit 0** |
-| `test_g5_executor_trust_chain.py` | **111 cases exit 0** |
-| `test_g5_executor_role_audit.py` | **101 cases exit 0** |
-| `test_g5_g3_g4_integration.py` | **238 cases live exit 0** |
-| `test_g5_executor_registry.py` | **131 cases live exit 0（两轮 fresh/upgrade/bad-version/missing-script/digest）** |
+| `test_g5_cbor_profile.py` | 6814（corpus 199） |
+| `test_g5_expected_contract.py` | 20 |
+| `test_g5_resolver_pin.py` | 122 |
+| `test_g5_registry.py`（admission trust chain） | 79 live |
+| `test_g5_admission.py` | 355 live |
+| `test_g5_approval.py --live` | 74 live |
+| `test_g5_role_audit.py --live`（admission） | 542 live |
+| `test_g5_trust_chain_matrix.py --live` | 92 live |
 
 构建：`cargo +1.99.1 build --release --no-default-features --features pg18`，
 首次成功 142s；`cargo tree -i wasmtime` 只有 `wasmtime v52.0.1`。
@@ -64,11 +79,13 @@
    不同（`69707a6a…` vs `d002af93…`），按 observed 记录，不声称字节复现。
 5. **镜像 504：** 首次 online build 多次遇到 rsproxy 504，重试后拉齐；不影响
    代码与 lock 语义。
+6. **fresh worktree 缺 scratch fixture：** `test_g5_resolver_pin.py` 依赖
+   `v29/.scratch/g5-spikes/dig-surface/{corpus,oracle}`；fresh worktree 需从既有
+   scratch 复制这两个目录，否则 oracle 子进程不存在。不是代码问题。
 
 ## 5. 未完成
 
-- WP4 的其余 8 个 G5 回归 gate、以及 6 个 executor gate 的第二轮（registry 已两轮）。
-- conformance matrix / deviation ledger 的 engine-v2 段。
+- conformance matrix / deviation ledger 的 engine-v2 段（本报告先承载结果，避免改 G5 历史文件）。
 - `v29/README.md` 更新。
 - `parser-v2`（resolver 0.264 + migration 17）。
 - main 合并、push、production activation。
