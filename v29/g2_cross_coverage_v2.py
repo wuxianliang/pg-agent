@@ -31,7 +31,7 @@ CROSS_DOMAIN_V2 = b"v29-g2-cross-coverage-v2"
 TERMINAL_DOMAIN_V2 = b"v29-g2-cross-terminal-v2"
 EXPECTED_MATRIX_DIGEST = "d127ba7a48119c7cfb0c88a85a981406712fe5d52b3e11d8f26d0944ad171487"
 EXPECTED_SCOPE_DIGEST = "b360070a05ffe93a3e736ac6eace6f5a4d6f60f876f9ac2f1685e6676a0e0e4b"
-EXPECTED_SOURCE_BINDINGS_DIGEST = "4ba461d135f0dbee02d004177fd3a844be840dbd4d09e53019b90665e74a25d7"
+EXPECTED_SOURCE_BINDINGS_DIGEST = "93de3e301ef06dde585ee5a933b4f7a5d8c0fb718881909cc0e98d4abf5f922d"
 BASE_CASE_COUNT = 2585
 CROSS_STORAGE_RELATIVE = "v29/.scratch/g2-cross-coverage-v2"
 PYTHON_INTERNAL = ".venv/bin/python"
@@ -129,13 +129,13 @@ GATE_SPECS = (
     GateSpec("m2_boundary", "static", "g2", "v29/tests/test_m2_port_boundary.py", "[passed] v29 m2 port boundary checks; cases=445; live_cases=0; live=no", 445, False),
     GateSpec("m2_command", "live", "g2", "v29/tests/test_m2_command_port.py", "[passed] v29 m2 command port checks; cases=610; live_cases=266; live=yes", 610),
     GateSpec("m2_query", "live", "g2/g4", "v29/tests/test_m2_query_port.py", "[passed] v29 m2 query port checks; static_cases=603; live_cases=61; live=yes; cleanup_proof=true,true; exit_code=0", 61),
-    GateSpec("m2_session", "live", "g4", "v29/tests/test_m2_session_port.py", "[passed] v29 m2 session port; mode=static+live; cases=287; live_cases=57", 287),
-    GateSpec("m2_driver", "live", "g4v2/g4", "v29/tests/test_m2_driver_port.py", "PASS static_cases=128 live_cases=74 mode=live", 74),
+    GateSpec("m2_session", "live", "g4", "v29/tests/test_m2_session_port.py", "[passed] v29 m2 session port; mode=static+live; static_cases=357; live_cases=87", 444),
+    GateSpec("m2_driver", "live", "g4v2/g4", "v29/tests/test_m2_driver_port.py", "PASS static_cases=258 live_cases=187 mode=live", 187),
     GateSpec("m3_scanner", "live", "g2", "v29/tests/test_m3_dispose_scanner.py", "[passed] v29 m3 dispose scanner checks; static_cases=224; live_cases=97; live=yes; cleanup_proof=true,true; exit_code=0", 97),
     GateSpec("m3_driver", "live", "g2", "v29/tests/test_m3_dispose_driver.py", "[passed] v29 m3 dispose driver checks; static_cases=187; live_cases=77; live=yes; cleanup_proof=true,true,true; exit_code=0", 77),
-    GateSpec("m3_recovery", "live", "g2", "v29/tests/test_m3_dispose_recovery.py", "[passed] v29 m3 dispose recovery checks; static_cases=37; live_cases=293; live=yes; cleanup_proof=true,true,true,true; exit_code=0", 293),
+    GateSpec("m3_recovery", "live", "g2", "v29/tests/test_m3_dispose_recovery.py", "[passed] v29 m3 dispose recovery checks; static_cases=37; live_cases=296; live=yes; cleanup_proof=true,true,true,true; exit_code=0", 296),
     GateSpec("settlement_projection", "local", "gc08", "v29/tests/test_settlement_projection.py", "[passed] v29 settlement projection; cases=130", 130, False),
-    GateSpec("g2_driver_core_v2", "live", "g4v2", "v29/tests/test_g2_driver_core_v2.py", "[passed] g2-driver-core-v2; live=yes; lanes=4; cleanup=pass", 133),
+    GateSpec("g2_driver_core_v2", "live", "g4v2", "v29/tests/test_g2_driver_core_v2.py", "[passed] g2-driver-core-v2; live=yes; lanes=4; cleanup=pass", 45),
     GateSpec("g2_upgrade_switch", "live", "g2", "v29/tests/test_g2_upgrade_switch.py", "[passed] v29-g2-upgrade-switch; live=yes; lanes=18; cleanup=pass", 145),
     GateSpec("g2_lifecycle_recovery", "live", "g2", "v29/tests/test_g2_lifecycle_recovery.py", "[passed] g2-lifecycle-recovery; static_cases=50; live_cases=43785; live=yes; lanes=47; cleanup=pass", 43785),
     GateSpec("g2_core_matrices", "live", "g2", "v29/tests/test_g2_core_matrices.py", "[passed] g2-core-matrices; live=yes; lanes=3729; cleanup=pass", 4976),
