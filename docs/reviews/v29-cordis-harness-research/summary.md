@@ -46,7 +46,8 @@
 
 ### T5 — 社区形态
 
-- calcit：单 typed core → Native/JS/WASI；闭合类型边界；effect 标注；realtime world 5 生命周期入口 + 快照 + 热替换；最小 component 10,144 B、zero-import、两轮一致；未验 Wasmtime 44。
+- calcit（仅方法参考，用户已决定不纳入交付）：单 typed core → Native/JS/WASI；闭合类型边界；effect 标注；realtime world 形态；最小 component 10,144 B、zero-import、两轮一致；未验 Wasmtime 44。
+- MoonBit：Wasm/Wasm GC/JS/C 后端；Wasm 后端线性内存 + 引用计数；`#export_name` 可导出；Component Model/canonical ABI 无现行文档，需 preflight。
 - erlang_wasm：Erlang/OTP 实现的 Wasm host（WASI 0.3 + async ABI + worker/actor），**不是** Erlang→Wasm 编译器。
 - rattle-wasm：component-async-v1 实验 profile，Wasmtime 51；`go: false`。
 
@@ -69,9 +70,10 @@
 - Host 必须维护 effect↔step 关联；prepared 后崩溃 → unknown/debt，不盲重试。
 - `{op}` 可显式收窄为 closed-op；否则 descriptor 扩展是前置。
 - G6 语言集应重裁：C17/Rust 首批；JS/TS 走 process 或 deferred；不放宽 G5 限额。
-- WASI 0.3 async 独立探索；Calcit 限时 canary，非阻塞。
+- WASI 0.3 async 独立探索；Calcit 不纳入；MoonBit 作为与 Rust 同级的 S1 目标，但准入待 preflight。
+- 关联用 `v29_cordis.events`（`UNIQUE(entity_type, entity_id, entity_seq)`），不建平行关联表；仍需 migration 18 注册 harness kind 与窄 append 函数。
 
 ## 5. 未决与下一步
 
 完整开发计划、阶段、写域与退出条件见 `docs/plans/v29-cordis-harness-plan-2026-12-26.md`。  
-待用户拍板：migration 17 的分配、association 归属、inverse 收窄、JS/TS 路线、Calcit 定位、WASI 0.3 async 立项。
+待用户拍板：migration 18/19 的分配、association 事件化、inverse 收窄、JS/TS 路线、MoonBit 准入、S4 host 立项、WASI 0.3 async 立项。
