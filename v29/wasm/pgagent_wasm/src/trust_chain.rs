@@ -26,6 +26,7 @@ static GUEST_ENTRIES: AtomicU64 = AtomicU64::new(0);
 
 const RESOLVER_DIGEST: &str = "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb";
 const PARSER: &str = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0";
+const ENGINE_VERSION: &str = "52.0.1";
 const ABI: &str = "pgagent:fiber-core@1.0.0#fiber";
 const SURFACE_DOMAIN: &str = "v29-wasm-admission-profile-v1/surface";
 const WIT_DOMAIN: &str = "v29-wasm-admission-profile-v1/expected-wit";
@@ -438,7 +439,7 @@ fn runtime_pins() -> Result<RuntimePins, ChainError> {
     }
     let engine = doc.get("engine").ok_or_else(|| ChainError::new("manifest_digest_mismatch"))?;
     if json_str(engine, "name")? != "wasmtime"
-        || json_str(engine, "version")? != "44.0.0"
+        || json_str(engine, "version")? != ENGINE_VERSION
         || json_str(engine, "epoch_interruption")? != "on"
         || json_str(engine, "fuel")? != "on"
         || json_str(engine, "wasi")? != "off"

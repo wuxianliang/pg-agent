@@ -20,11 +20,11 @@
     "epoch_interruption": "on",
     "fuel": "on",
     "name": "wasmtime",
-    "version": "44.0.0",
+    "version": "52.0.1",
     "wasi": "off"
   },
-  "engine_fingerprint": "36389dc81e7130f04b67baee5af0e83d62a995d524347f9c468727ee33c1f602",
-  "manifest_digest": "0d0593ac0fb1dcce735d73817661a52403322a4ae071906081f5e5b91911b486",
+  "engine_fingerprint": "92f0f5dc433c1a6ab688fcce4f474208c5af692276269b95c0d1d2abf64dc5a5",
+  "manifest_digest": "2837f946f6aeb18f3fe4b0a72eb1afa107a896ee1142aa6b4a0868520461f26d",
   "parser_coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
   "resolver_digest": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
   "schema": "v29-g5-runtime-manifest-v1"

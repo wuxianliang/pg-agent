@@ -51,6 +51,7 @@ TARGET = SCRATCH / "target"
 PG_CONFIG = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config"
 PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
 RESOLVER_DIGEST = "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb"
+ENGINE_VERSION = "52.0.1"
 CONTEXT = "3fdd25bf1a224773603176c93c6ed80693a3fe5a6b6bcc6150a8ff08988b0700"
 SURFACE = "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334"
 ABI = CONTRACT_ID
@@ -437,7 +438,7 @@ def manifest_exact() -> dict:
     check(document["resolver_digest"] == RESOLVER_DIGEST, "runtime manifest resolver pin")
     check(document["parser_coordinate"] == PARSER, "runtime manifest parser pin")
     check(document["abi"] == ABI, "runtime manifest abi")
-    check(document["engine"]["name"] == "wasmtime" and document["engine"]["version"] == "44.0.0", "runtime manifest engine")
+    check(document["engine"]["name"] == "wasmtime" and document["engine"]["version"] == ENGINE_VERSION, "runtime manifest engine")
     check(document["engine"]["epoch_interruption"] == "on" and document["engine"]["wasi"] == "off", "runtime manifest switches")
     check(document["compiler"]["name"] == "cranelift", "runtime manifest compiler")
     check(document["engine_fingerprint"] == engine, "engine fingerprint exact")
@@ -529,7 +530,7 @@ def main() -> int:
     check(SAMPLE.is_file() and SIGNATURE.is_file(), "surface fixtures are present")
     manifest = manifest_exact()
     tree = subprocess.run(
-        ["cargo", "+1.99.1", "tree", "-p", "pgagent_wasm", "--offline", "--locked", "-i", "wasmparser", "--prefix", "none"],
+        ["cargo", "+1.99.1", "tree", "-p", "pgagent_wasm", "--offline", "--locked", "--prefix", "none"],
         cwd=CRATE,
         check=False,
         capture_output=True,
@@ -537,7 +538,7 @@ def main() -> int:
         env={**os.environ, "CARGO_NET_OFFLINE": "true", "RUSTUP_TOOLCHAIN": "1.99.1"},
     )
     tree_text = tree.stdout + tree.stderr
-    check("0.263.0" in tree_text and "0.246.2" in tree_text, f"wasmparser pins collapsed: {tree_text}")
+    check("wasmparser v0.263.0" in tree_text and "wasmparser v0.264.0" in tree_text, f"wasmparser pins collapsed: {tree_text}")
     library = ensure_library()
     binary = resolver_pin.pinned_resolver_binary()
     check(sha256(binary.read_bytes()) == RESOLVER_DIGEST, "pinned resolver binary digest")

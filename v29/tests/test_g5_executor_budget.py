@@ -452,7 +452,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-wasmtime = { version = "=44.0.0", default-features = false, features = ["runtime", "cranelift", "component-model"] }
+wasmtime = { version = "=52.0.1", default-features = false, features = ["runtime", "cranelift", "component-model"] }
 """
     main = (
         "#[path = \"" + runtime.as_posix() + "\"]\nmod runtime;\n\n"

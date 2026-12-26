@@ -118,7 +118,7 @@ fn export_is_step(engine: &Engine, component: &Component) -> bool {
     if exports.len() != 1 || exports[0].0 != "step" {
         return false;
     }
-    let ComponentItem::ComponentFunc(func) = &exports[0].1 else {
+    let ComponentItem::ComponentFunc(func) = &exports[0].1.ty else {
         return false;
     };
     let params: Vec<_> = func.params().collect();

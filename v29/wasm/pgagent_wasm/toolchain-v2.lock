@@ -1,0 +1,69 @@
+# V29 engine-v2 candidate toolchain record — 2026-12-27
+#
+# Facts observed in the isolated worktree /Users/wxl/Projects/pg-agent-engine-v2
+# on branch v29/engine-v2 (baseline f09ab297). This is a candidate record, not a
+# production coordinate and not a gate PASS. The historical 44.0.0 record stays
+# in toolchain.lock and is not edited.
+#
+# Network scope: cargo fetch from the configured rsproxy-sparse mirror only,
+# with retries against transient 504 responses. No provider or business network.
+
+schema_version = 1
+locked_on = "2026-12-27"
+status = "candidate_partial"
+branch = "v29/engine-v2"
+worktree = "/Users/wxl/Projects/pg-agent-engine-v2"
+baseline_head = "f09ab297ceefea201b255c92d1ec7dfa20d63412"
+host = "aarch64-apple-darwin (macOS 26.6.2, build 25G83)"
+extension_version = "1.0.0 (unchanged; engine identity is the runtime manifest)"
+
+[pins]
+rust = "1.99.1"
+cargo_pgrx = "0.20.1"
+pgrx = "=0.20.1"
+wasmtime = "=52.0.1"
+wasmparser_direct = "=0.263.0"
+wasmparser_engine = "0.264.0"
+wit_parser_direct = "=0.263.0"
+wit_parser_engine = "0.264.0"
+wasm_tools = "1.263.0 (unchanged; resolver is not migrated in engine-v2)"
+postgresql = "18.4"
+
+[artifacts]
+cargo_toml_sha256 = "83c3d62abf1c6ffaa05b63bd6f0662371636d82b42132585c83657037475be0a"
+cargo_lock_sha256 = "3abc2386538f44dae1f4de1962f982f272ab19bb500b3942a798ef1bf5a357bb"
+runtime_manifest_sha256 = "d50fabe051b47f8fca38bfe4a24f76d51f810fccee51d6d11b409aef4b9d4093"
+engine_fingerprint = "92f0f5dc433c1a6ab688fcce4f474208c5af692276269b95c0d1d2abf64dc5a5"
+manifest_digest = "2837f946f6aeb18f3fe4b0a72eb1afa107a896ee1142aa6b4a0868520461f26d"
+compiler_options_digest = "2cef3cf6ed34cd0d1f3c85b0a2b0936e1eec29692faa72d3e2cce905dcd9a92f (unchanged)"
+resolver_digest = "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb (unchanged)"
+install_sql_sha256 = "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b (unchanged)"
+control_sha256 = "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5 (unchanged)"
+
+[build]
+command = "cargo +1.99.1 build --release --no-default-features --features pg18"
+env = { RUSTUP_TOOLCHAIN = "1.99.1", CLANG_NO_DEFAULT_CONFIG = "1", PGRX_PG_CONFIG_PATH = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config", RUSTFLAGS = "-Clink-arg=-Wl,-undefined,dynamic_lookup", CARGO_NET_OFFLINE = "false for the first fetch, true afterwards" }
+first_successful_build_seconds = 142
+dylib_path = "target/release/libpgagent_wasm.dylib"
+dylib_bytes = 11891472
+dylib_sha256 = "69707a6a714f7d191ec2f175e9fe7f7b692368b39dc93eb91bceadcd35a58b45"
+second_build_dylib_sha256 = "d002af93cb61376f626d59a53cee91dcc0524160bd26c6812fabe97f6d4c4e94 (separate scratch target; Mach-O path/LC_UUID differ)"
+two_builds_byte_identical = false
+
+[package]
+dir = "v29/.scratch/g5-executor-wp1/package"
+layout = "pinned pgagent_wasm--1.0.0.sql + control + fresh pgagent_wasm.dylib"
+dylib_sha256 = "69707a6a714f7d191ec2f175e9fe7f7b692368b39dc93eb91bceadcd35a58b45"
+
+[gates_observed]
+budget = "244 cases exit 0"
+trust_chain = "111 cases exit 0"
+firewall = "195 cases exit 0"
+g3_g4_integration = "238 cases live exit 0"
+registry = "pending"
+role_audit = "pending"
+
+[notes]
+- "Direct wasmparser/wit-parser stay at 0.263.0 for the admission resolver; wasmtime 52 carries 0.264.0 transitively. The two generations coexist by design until parser-v2."
+- "The trust-chain gate assertion was updated from a 0.246.2 expectation to 'wasmparser v0.263.0' + 'wasmparser v0.264.0' and no longer uses an ambiguous `-i wasmparser` spec."
+- "The budget gate helper crate was repinned from 44.0.0 to 52.0.1 so its cwasm matches the extension engine."
