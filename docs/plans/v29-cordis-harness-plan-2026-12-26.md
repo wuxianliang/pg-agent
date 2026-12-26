@@ -184,6 +184,8 @@ payload     = { effect_id, run_id, episode_id, fiber_id, attempt, fence,
 
 > **范围与状态：** 本节把 G5H 开发计划映射为可交给 LoopX 的 Goal/Todo；只写执行映射，不复制合同正文，不新增合同条款。**本节不是 gate PASS，不是任何机器验证结果；所有验证命令均未运行，`期望退出码 0` 只是未来目标。** H2 按 Oracle A+ 裁决拆为 H2a/H2b（见 §7.3）。
 
+> **前置引擎坐标（2026-12-27）：** H2a 的机器证据必须绑定 G5 executor 的已接受 engine 坐标。当前候选为 `wasmtime 52.0.1`（branch `v29/engine-v2`，`engine_fingerprint 92f0f5dc…`；14 个 G5 gate 已在候选树全绿，见 `docs/reviews/v29-engine-v2-candidate-2026-12-27.md` 与 `docs/reviews/v29-g5-conformance-matrix.md` 的 engine-v2 段）。候选合入前，H2a 若在 44 坐标运行，必须标注坐标并在引擎换代后重跑，不得把 44 坐标证据当作最终 PASS。H1 与引擎无关，可在任一坐标开发；parser 0.264 不属于本前置，且不得占用 17（G8-S WP1）或 18（H1），需另排 19+。
+
 **编号说明：** 主计划原 §7 分阶段计划顺延为 §8，原 §8–§13 顺延为 §9–§14；本节为新增 LoopX 任务书 §7。
 
 **简称：** `HM` = `docs/reviews/v29-g5h-conformance-matrix.md`；`HL` = `docs/reviews/v29-g5h-deviation-ledger.md`；`HA` = `docs/designs/v29-g5h-g8s-interface-addendum-2026-12-27.md`；`HC` = `docs/designs/v29-cordis-harness-contract-2026-12-26.md`。`raw` = `v29/.scratch/g5h/<todo-id>/`（gitignored、0700/0600，不提交、不覆盖既有证据）。

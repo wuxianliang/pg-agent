@@ -96,7 +96,7 @@ SQL 变更需求时再裁决。
 
 ### 2.2 非目标
 
-- parser 0.264 / resolver 重 pin / migration 17（→ `parser-v2`）。
+- parser 0.264 / resolver 重 pin / migration 19+（→ `parser-v2`；17 归 G8-S WP1，18 归 G5H H1）。
 - G6 语言流水线、JS/TS 准入、G7 host import / async / WASI。
 - 改 ceilings、profile、extension 版本、install SQL、`0006_wasm.sql`、G0 freeze。
 - production activation、共享 PG prefix 安装、性能优化。
@@ -264,9 +264,10 @@ SQL 变更需求时再裁决。
 
 1. resolver `Cargo.toml` 的 `wasmparser` / `wit-parser` → `=0.264.0`；
    `resolver/build.py` 的 coordinate/版本常量同步；`wasm-tools` 升到 1.264.x 并记录 digest。
-2. 新增 migration 17：替换 `expected_wit_contracts_parser` CHECK
+2. 新增 migration **19+**：替换 `expected_wit_contracts_parser` CHECK
    （`schema.sql:43`）与 admission 函数的 0.263 常量（`schema.sql:830`），移动
-   unknown probe；profile `g5` 扩到 17。
+   unknown probe；profile 扩到新版本。17 已归 G8-S WP1、18 已归 G5H H1，
+   `parser-v2` 不得占用。
 3. 重新固化 resolver binary digest，更新 `resolver_manifest.json`、
    `runtime_manifest.json.resolver_digest`、`expected_contract_manifest.json` 与各测试常量；
    重跑 admission/approval/expected-contract/resolver-pin 四组证据。
