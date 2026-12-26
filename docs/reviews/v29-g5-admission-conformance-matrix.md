@@ -52,3 +52,7 @@ The applied version list and the guarded step digest match. `accept("g5")` appli
 | T14 | admit before the pin row: `expected_contract_absent`, zero admissions; approve of that id: `admission_required`, zero approvals |
 
 Version 6 is not loaded. The step contains no `INSERT INTO v29_cordis.requests`.
+
+## Dual-round admission reproduction (2026-12-26)
+
+After the closeout above, the full G5 admission/approval/trust-chain suite was rerun twice on fresh disposable PostgreSQL 18.4 scratch clusters with `uv run --frozen`; the command-level evidence is recorded in [v29-g5-admission-dual-reproduction-2026-12-26.md](v29-g5-admission-dual-reproduction-2026-12-26.md). Both rounds exited 0 with identical final counts (expected contract 20, resolver pin 122, registry 61, admission 354, role audit 339, approval 71, trust chain 92) and identical pinned resolver/expected-surface digests. `validate_g0_artifacts.py`, `validate_pgagent_component_freeze.py`, `test_contracts.py`, and `test_g5_cbor_profile.py` also passed. After D-G5-07 was closed by commit `059d3a7`, only role audit and approval were rerun in both rounds (332 → 339 and 62 → 71); the other five gates retain their original dual-round evidence. D-G5-07 is closed in the deviation ledger; the step 14 SQL 64-hex-only `resolver_digest` constraint remains and is owned by the executor trust chain. The historical rows above are unchanged; this section only appends the later reproduction evidence.
