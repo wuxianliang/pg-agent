@@ -255,7 +255,7 @@
 | ID | Requirement | Contract | Basis | Class | Doc Status | Machine Status | Owner Phase | Positive | Negative | Invariant | Target | Evidence | Deviation |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | MIG-01 | 当前基线必须是 catalog max 16、unknown probe 17、`g5` 精确 `1–5,7–16`、版本 6 deferred。 | HC §12.1 / HC:800-826；HA §10.1 / HA:349-351 | HC:800-826；HA:349-351 | hard | FROZEN | PENDING | H1 | 当前基线只读核对 → 一致 | 6 被加载、probe 不是 17、g5 多版本 → fail | 不修改已发布 1–16 | H1:test_g5_registry.py | 未运行 | 无 |
-| MIG-02 | G8-S WP1 注册 17 后：catalog max 17、unknown probe 18、既有 profile+g8s。 | HC §12.1 / HC:803；HA §10.2 / HA:358 | HC:803；HA:358 | hard | FROZEN | PENDING | G8-S WP1 | 17 真实注册、probe=18 → 通过 | 17 未注册、probe 仍 17、g8s 缺失 → fail | 17 可独立安装 | G8-S:test_stream_contract.py | 未运行 | 无 |
+| MIG-02 | G8-S WP1 注册 17 后：catalog max 17、unknown probe 18、既有 profile+g8s。 | HC §12.1 / HC:803；HA §10.2 / HA:358 | HC:803；HA:358 | hard | FROZEN | PASS | G8-S WP1 | 17 真实注册、probe=18 → 通过 | 17 未注册、probe 仍 17、g8s 缺失 → fail | 17 可独立安装 | v29/tests/test_stream_registry.py | 172 cases + accept g8s ×2（27c93c5f） | 无 |
 | MIG-03 | G5H H1 注册 18 后：catalog max 18、unknown probe 19、g5h 精确 `1–5,7–18`（含完整 g8s）。 | HC §12.1 / HC:804；HA §10.2 / HA:359 | HC:804；HA:359 | hard | FROZEN | PENDING | H1 | 18 真实注册、probe=19、g5h 精确 → 通过 | g5h 缺 17/18、probe 仍 18、g5h 多余版本 → fail | 不污染 g5/g8s | H1:test_g5h_registry.py | 未运行 | 无 |
 | MIG-04 | 17 必须能独立安装，不依赖尚不存在的 18；18 显式依赖 17；两者不得循环依赖。 | HC §12.1 / HC:818；HA §10.3 / HA:383 | HC:818；HA:383 | hard | FROZEN | PENDING | H1/G8-S | 17 单独安装 → 通过；18 依赖 17 → 通过 | 17 依赖 18、18 无 17 安装、循环依赖 → fail closed | 零循环、零提前依赖 | H1:test_g5h_registry.py；G8-S:test_stream_contract.py | 未运行 | 无 |
 | MIG-05 | 19 是最终联合基线的 unknown probe，不是预注册空 migration；6 始终 deferred，不得作为替代编号。 | HC §12.1 / HC:806；HA §10.2 / HA:361 | HC:806；HA:361 | hard | FROZEN | PENDING | H1 | probe=19、6 deferred → 通过 | 预注册 19、复用 6、抢占 17/18 → fail | 零抢号、零覆盖 | H1:test_g5h_registry.py | 未运行 | 无 |
@@ -263,7 +263,7 @@
 | MIG-07 | 17/18 已发布字节、旧 SQL、旧 manifest digest 不可修改；implementation defect 使用新的 additive 修复步骤。 | HC §12.4 / HC:878 | HC:878 | hard | FROZEN | PENDING | H1/G8-S | 发布后只读核对 → digest 一致 | 修改 17/18 字节/manifest → fail | 零改写、零破坏性 down migration | H1:test_contracts.py | 未运行 | 无 |
 | MIG-08 | Step 18 必须为 `0018_cordis_harness_attempts`、domain `cordis`、SQL `schema_v4_harness.sql`、depends_on `(7,12,13,16,17)`、sparse true、deferred false、g1_required false。 | HC §12.1 / HC:808-816；HA §10.3 / HA:371-375 | HC:808-816；HA:371-375 | hard | FROZEN | PENDING | H1 | 元数据精确匹配 → 通过 | 任一字段错误 → fail | 零错误注册 | H1:test_g5h_registry.py | 未运行 | 无 |
 | MIG-09 | 18 缺少已声明的 17 时必须 fail closed；不得静默安装或降级。 | HC §12.4 / HC:878；HA §10.3 / HA:383 | HC:878；HA:383 | hard | FROZEN | PENDING | H1 | 17 已安装 → 18 安装通过 | 18 在无 17 环境安装 → fail closed | 零半安装、零静默降级 | H1:test_g5h_registry.py | 未运行 | 无 |
-| MIG-10 | 两轮 clean scratch fresh apply、replay、cleanup；17 与 18 分别两轮 accept，probe 随 catalog max 迁移。 | HC §12.4 / HC:878；PLAN §6.2 / PLAN:3254-3268 | HC:878；PLAN:3254-3268 | hard | INCOMPLETE | PENDING | H1 | 两轮独立 clean 记录 → 一致 | 单轮、dirty scratch、无 cleanup、probe 未迁移 → fail | 两轮可复现、失败证据保留 | H1:accept --profile g5h | 未运行 | D-G5H-07 |
+| MIG-10 | 两轮 clean scratch fresh apply、replay、cleanup；17 与 18 分别两轮 accept，probe 随 catalog max 迁移。 | HC §12.4 / HC:878；PLAN §6.2 / PLAN:3254-3268 | HC:878；PLAN:3254-3268 | hard | INCOMPLETE | PENDING | H1 | 两轮独立 clean 记录 → 一致 | 单轮、dirty scratch、无 cleanup、probe 未迁移 → fail | 两轮可复现、失败证据保留 | H1:accept --profile g5h | 17: accept g8s ×2 pass；18 未注册 | D-G5H-07 |
 | MIG-11 | 不得 destructive down migration；禁用新功能时保留已提交 events/receipt/stream/debt，不自动重派未判明工作。 | HC §12.4 / HC:878 | HC:878 | hard | FROZEN | PENDING | H1 | 禁用功能 → 保留事实、无自动重派 | destructive down、丢事实、自动重派 → fail | 零事实丢失、零自动重派 | H1:test_g5h_registry.py | 未运行 | 无 |
 | MIG-12 | 17+18 联合 profile 跨阶段向量必须由 H1 在联合 profile 中完成；WP2 不得在 17-only 环境声称通过。 | HC §12.4 / HC:878；HA §11.3 / HA:454 | HC:878；HA:454 | hard | INCOMPLETE | PENDING | H1 | 17+18 联合 profile → 跨阶段向量通过 | 17-only 声称 18 业务语义 → fail | 零跨阶段虚假证据 | H1:test_g5h_registry.py | 未运行 | D-G5H-07 |
 | MIG-13 | 17/18/probe 的三个时间点必须严格串行：当前 16/17 → 17 后 17/18 → 18 后 18/19。 | HC §12.1 / HC:800-806；HA §10.2 / HA:353-361 | HC:800-806；HA:353-361 | hard | INCOMPLETE | PENDING | H1/G8-S | 三时间点逐一核对 → 一致 | 固定阶段序号与连续序号混用、抢号、probe 错位 → fail | 零时序漂移 | H1:test_g5h_registry.py | 未运行 | D-G5H-07 |
@@ -788,8 +788,8 @@
 | Doc Status：FROZEN | 282 |
 | Doc Status：DOCUMENTED | 36 |
 | Doc Status：INCOMPLETE | 19 |
-| Machine Status：PENDING | 337 |
-| Machine Status：PASS | 0 |
+| Machine Status：PENDING | 336 |
+| Machine Status：PASS | 1 |
 | Machine Status：FAIL | 0 |
 | 历史输入区历史失败条目 | 1（仅历史区，不计入矩阵行） |
 | T1 H-01–H-14 追踪行 | 14 |

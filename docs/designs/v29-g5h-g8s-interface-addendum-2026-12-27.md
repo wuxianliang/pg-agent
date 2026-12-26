@@ -436,6 +436,25 @@
 | WP1-09 | G8-S manifest/guard 目标未覆盖 G5H 联合 ACL 证据 | 17 自有 manifest、guard、完整 profile 和 ACL 证据 |
 | WP1-10 | G8-S 未声明 stream disabled 下既有恢复事实的解释 | stream disabled 不产生新的 stream 写入，既有恢复事实不得被错误解释为未执行 |
 
+### WP1 执行状态（2026-12-27 G0-02）
+
+**[事实]** migration 17 已注册并安装：`v29/cordis/schema_v3_streams.sql`（6 表 + 3 函数 + 六 kind registry）、`v29/cordis/stream_ddl_manifest.json`（guard `step_sha256=bffb4a09…`）；`g8s` profile = `1–5,7–17`；unknown probe = 18；两轮 clean PostgreSQL 18.4 accept 均通过（commit `27c93c5f`）。依据：`v29/cordis/schema_v3_streams.sql:1-228`、`v29/cordis/stream_ddl_manifest.json:1-160`、`v29/migrations.py`（G8S_REQUIRED_VERSIONS）、`v29/tests/test_stream_registry.py`。
+
+| WP1 | 状态 | 证据 / 残留 |
+|---|---|---|
+| WP1-01 独立安装 | 通过 | 17 只依赖 7/9/13；`g8s` accept 未需要 18 |
+| WP1-02 受控内部能力 | 部分 | 表/CAS 基础与 `seal_run_stream` 已建；append/CAS/cursor 属 WP2，未实现 |
+| WP1-03 seal 判定与 marker validator | 通过 | `run_stream_closed_payload_valid`、`run_stream_is_sealed`、`seal_run_stream` |
+| WP1-04 来源 kind 与展示 kind 分离 | 通过 | `run_stream_event_kinds` 六行 registry |
+| WP1-05 18 前普通调用者不可发布 Harness fact | 通过 | 六表 owner `v29_cordis_executor`；runtime/readonly 仅 SELECT；无 stream DML |
+| WP1-06 拒绝伪造 `harness_attempt` | 待 WP2 | 需要 append 入口实现后才能验证 |
+| WP1-07 不静态依赖 18 | 通过 | 17 SQL 不引用 `harness_event_append` |
+| WP1-08 probe 迁移 | 通过 | 17 注册后 probe = 18（硬编码与动态 max+1） |
+| WP1-09 自有 manifest/guard/ACL | 通过 | `stream_ddl_manifest.json` + `test_stream_registry` 172 cases |
+| WP1-10 stream disabled 语义 | 文档 | 17 不创建 terminal trigger、不写 stream；恢复事实解释待 WP2 |
+
+**[裁决]** P-13 的“17 实际注册、probe 迁移、两轮 accept”已闭合；18 部分仍归 H1。WP1-02/WP1-06/WP1-10 的剩余部分属 G8-S WP2，不阻塞 H1 合同，但阻塞 G5H 真实 append。
+
 ### 11.3 WP2 — Append writer
 
 | ID | 当前缺口/风险 | 必须同步的结论 |
@@ -526,7 +545,7 @@
 | P-10 | feature disabled 与既有恢复事实 | WP0/WP1 | disabled 语义未写清 | 不得错误解释为未执行 |
 | P-11 | producer dedupe 覆盖 replay 窗口 | WP0/WP1 | 去重过期窗口未确定 | ACK loss 可能产生新事件；STOP |
 | P-12 | §13.4 联合路径登记 | H0/H1 | §13.4 尚无 G5H/G8-S 联合行 | 不得进行生产写入 |
-| P-13 | 17/18 实际注册、probe 迁移、两轮 accept | WP1/H1 | 尚未执行 | 不能宣称 migration 已接受 |
+| P-13 | 17/18 实际注册、probe 迁移、两轮 accept | WP1/H1 | 17 已注册并两轮 accept；18 未注册 | 17 可宣称已接受；18 仍待 H1 |
 | P-14 | HC/HA 最终一致性 | H0-50 | 写作时未取得已完成 HC 输入；event 模型待交叉校对 | 不得宣称 H0 四文件一致 |
 
 ### 13.2 H0 必须停止完整冻结声明的情况
