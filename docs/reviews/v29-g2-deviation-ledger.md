@@ -458,3 +458,19 @@ unchanged; binding-set `819a94f1b3b91c40209aacb3db4bbfb2cd08c35c364f2c138f2ceed9
 and manifest `a308fda92bd36e76d0d3a938cfe5fbfdd520a61da3b51e78bda760a911302791` do not
 cover the new tree (`v29/README.md` is an EXACT dependency and now has new bytes). A separate
 M9 successor binding revision is required. M8-R does not claim integrated/full G2 closed.
+
+## 2026-12-26 integrated M2/M3 successor re-evaluation
+
+The M2 port remediation and M3 recovery fault-cleanup branches were merged into `main` without
+replacing main's later Command, G4, or G5 behavior. The Driver keeps main's transaction-local
+finish reread, while Session/Driver adopt the branch remediations; M2/M3 focused live gates and
+the full G3 protective regression pass. The cross-coverage v2 gate contracts were updated to the
+actual merged outputs (M2 Session 357/87, M2 Driver 258/187, M3 Recovery 37/296, M4 driver-core
+435/45), and the source bindings were re-pinned to the integrated tree.
+
+Authoritative run: `64c062d8-4fba-48b9-a664-5e467ff85eed`; binding-set
+`705067a73db2d533c78f6a649717f0e7c5b00f72f69dce01c498e8814b3ebf27`; manifest
+`93de3e301ef06dde585ee5a933b4f7a5d8c0fb718881909cc0e98d4abf5f922d`; document digest
+`6ed0abc1f344aa01d5f2c5f362ffb41f9258c8406fa963b88f3ef997796abea6`. The verdict remains
+Core `closed` at `9/2/4/7` and integrated `incomplete`; this successor run does not close the four
+deferred parks or change the protective denominator.
