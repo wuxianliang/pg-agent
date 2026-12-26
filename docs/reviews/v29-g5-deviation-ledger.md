@@ -21,3 +21,19 @@ Plan §6.3 says the `execute_step` body does not INSERT into `step_receipts` and
 ## D-G5-12 (recorded): pre-guest chain is observed through the native binding
 
 `execute_step` is SECURITY DEFINER owned by `v29_wasm_extension_owner`, and `_execute_step_native` is INVOKER, so a nested call runs as the extension owner. That role owns the `pgagent_wasm` catalog. `v29_cordis.wasm_artifact_approvals` grants SELECT only to `v29_readonly`, and `v29_cordis.wasm_build_bindings` has no SELECT grant. `SELECT … FOR SHARE` needs that privilege. WP3 does not add a GRANT and does not add a second approval function. The trust-chain gate calls `_execute_step_native` as superuser. `execute_step` still masks every native bytea, including `b'\\x00'`, to `executor_unwired`. A full envelope through `execute_step` is not a WP3 observation path.
+
+## D-G5-13 (recorded): guest output returns through execute_step
+
+`execute_step` is SECURITY DEFINER and `_execute_step_native` is INVOKER, so the nested call runs as `v29_wasm_extension_owner`. That role needs SELECT on `v29_cordis.wasm_artifact_approvals` and `v29_cordis.wasm_build_bindings` to take the share locks from D-G5-12. Step 15 grants SELECT only. It does not grant INSERT, UPDATE, DELETE, or TRUNCATE, and it does not change D-G5-09 ownership. Approve, revoke, and supersede stay ungranted. The executor and the receipt writer receive no new DML.
+
+`execute_step` returns the native bytea only when it is UTF-8 and its first 15 characters are `{"backend_pid":`. That document is the guest output. Every other native result, including `b'\\x00'`, remains the `executor_unwired` denial. The function still does not call `step_receipt_append`. Its body still contains no INSERT and no reference to `step_receipts`. Denial paths do not write receipts.
+
+Placeholder cwasm no longer returns `guest_not_entered`. Deserialize fails closed as `cwasm_invalid` with entered 0, no instantiate, and no receipt. Fuel exhaustion is visible as `fuel_exhausted` and is not yet a receipt. Receipt append stays in WP5.
+
+## D-G5-14 (recorded): share locks run as the table owner
+
+PostgreSQL 18 defines the `FOR SHARE` privilege bit as `ACL_UPDATE` (`ACL_SELECT_FOR_UPDATE` is `ACL_UPDATE`). D-G5-13 grants the extension owner SELECT only, and the step 15 guard rejects `GRANT UPDATE`. The extension owner cannot take the plan's share locks directly. `v29_cordis.wasm_execution_share_lock(uuid, uuid)` is SECURITY DEFINER, owned by `v29_cordis_executor`, and returns the locked approval and binding rows. It does not approve, revoke, or write. EXECUTE goes to the extension owner only. The extension owner also receives `USAGE` on schema `v29_cordis` so the existing binding read and that function resolve. Table privileges stay SELECT on the two cordis relations. The executor and the receipt writer receive no new privilege. `wasm_artifact_approval_require` remains the approval authority.
+
+## D-G5-15 (recorded): a 1 MiB input does not fit in the CBOR document
+
+`src/cbor.rs` enforces the frozen profile cap `MAX_INPUT` of 1,048,576 bytes on the whole document. An exec envelope carrying 1,048,577 input bytes is larger than that cap, so decode fails before the input field can be measured. The host returns `malformed_envelope` with entered 0 and does not instantiate. A decoded input that exceeds the caller `input_bytes` budget returns `input_too_large` with entered 0. Either way the guest does not receive more than 1 MiB.

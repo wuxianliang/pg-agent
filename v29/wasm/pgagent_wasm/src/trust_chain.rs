@@ -1,8 +1,8 @@
 //! Pre-guest trust chain for `v29-wasm-exec-envelope-v1`.
 //!
 //! Steps 1–10 follow the executor plan. This module never instantiates a
-//! guest and never appends a step receipt. A success return is the closed
-//! denial `guest_not_entered`.
+//! guest and never appends a step receipt. A success return is the prepared
+//! cwasm, input, and clamped budget. Denial bytes always report entered 0.
 
 use std::ffi::CString;
 use std::path::{Component, Path, PathBuf};
@@ -14,6 +14,9 @@ use pgrx::spi::SpiClient;
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
 
+use crate::budget::{
+    Budget, BYTE_CEILING, COMPONENT_LIMIT, DEPTH_CEILING, FUEL_CEILING, MEMORY_CEILING, TABLE_CEILING,
+};
 use crate::cbor::{self, Value};
 use crate::resolver;
 
@@ -26,12 +29,6 @@ const PARSER: &str = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0";
 const ABI: &str = "pgagent:fiber-core@1.0.0#fiber";
 const SURFACE_DOMAIN: &str = "v29-wasm-admission-profile-v1/surface";
 const WIT_DOMAIN: &str = "v29-wasm-admission-profile-v1/expected-wit";
-const FUEL_CEILING: u64 = 1_000_000_000;
-const MEMORY_CEILING: u64 = 16 * 1024 * 1024;
-const TABLE_CEILING: u64 = 1024;
-const BYTE_CEILING: u64 = 1024 * 1024;
-const DEPTH_CEILING: u64 = 1;
-const COMPONENT_LIMIT: usize = 65_536;
 const CWASM_LIMIT: usize = 1024 * 1024;
 
 const EXPECTED_WIT_BYTES: &[u8] = include_bytes!("../contracts/pgagent-fiber-core-1.0.0-fiber/expected.wit");
@@ -72,9 +69,17 @@ struct Envelope {
     logical_artifact_id: String,
     build_id: String,
     input: Vec<u8>,
+    budget: Budget,
     effect_id: Option<String>,
     run_id: Option<String>,
     external_execution_id: Option<String>,
+}
+
+pub struct Prepared {
+    pub cwasm: Vec<u8>,
+    pub cwasm_digest: String,
+    pub input: Vec<u8>,
+    pub budget: Budget,
 }
 
 struct ArtifactRow {
@@ -129,24 +134,22 @@ pub fn guest_entries() -> u64 {
     GUEST_ENTRIES.load(Ordering::SeqCst)
 }
 
-pub fn execute(payload: &[u8]) -> Vec<u8> {
+pub fn prepare(payload: &[u8]) -> Result<Prepared, Vec<u8>> {
     match run(payload) {
-        Ok(()) => {
-            if guest_entries() == 0 {
-                denial("guest_not_entered")
-            } else {
-                denial("guest_entered")
-            }
-        }
-        Err(err) => denial(&err.code),
+        Ok(prepared) => Ok(prepared),
+        Err(err) => Err(denial(&err.code)),
     }
 }
 
-fn run(payload: &[u8]) -> Result<(), ChainError> {
+fn run(payload: &[u8]) -> Result<Prepared, ChainError> {
     let envelope = decode_envelope(payload)?;
     check_associations(&envelope)?;
     let root = cas_root()?;
     let artifact = load_artifact(&envelope.logical_artifact_id)?;
+    let component_len = cas_len(&root, &artifact.cas_digest, "cas_miss")?;
+    if component_len > COMPONENT_LIMIT as u64 {
+        return Err(ChainError::new("component_too_large"));
+    }
     let component = read_cas(
         &root,
         &artifact.cas_digest,
@@ -204,14 +207,20 @@ fn run(payload: &[u8]) -> Result<(), ChainError> {
     if build.compiler_options_digest != runtime.compiler_options_digest {
         return Err(ChainError::new("compiler_options_mismatch"));
     }
-    let _cwasm = read_cas(
+    let cwasm = read_cas(
         &root,
         &build.cwasm_digest,
         CWASM_LIMIT,
         "cwasm_digest_mismatch",
         "cwasm_digest_mismatch",
     )?;
-    lock_and_require(&envelope, &artifact, &admission, &build, &binding, &artifact_digest, &surface_digest)
+    lock_and_require(&envelope, &artifact, &admission, &build, &binding, &artifact_digest, &surface_digest)?;
+    Ok(Prepared {
+        cwasm,
+        cwasm_digest: build.cwasm_digest,
+        input: envelope.input,
+        budget: envelope.budget,
+    })
 }
 
 fn decode_envelope(payload: &[u8]) -> Result<Envelope, ChainError> {
@@ -253,7 +262,14 @@ fn decode_envelope(payload: &[u8]) -> Result<Envelope, ChainError> {
     if input.len() as u64 > input_budget || input.len() as u64 > BYTE_CEILING {
         return Err(ChainError::new("input_too_large"));
     }
-    let _clamped = (fuel, memory, tables, output_budget, depth.min(DEPTH_CEILING));
+    let clamped = Budget {
+        fuel,
+        memory_bytes: memory,
+        table_elements: tables,
+        input_bytes: input_budget,
+        output_bytes: output_budget,
+        depth,
+    };
     let effect_id = optional_uuid(&pairs, "effect_id")?;
     let run_id = optional_uuid(&pairs, "run_id")?;
     let external_execution_id = optional_external(&pairs)?;
@@ -262,6 +278,7 @@ fn decode_envelope(payload: &[u8]) -> Result<Envelope, ChainError> {
         logical_artifact_id,
         build_id,
         input,
+        budget: clamped,
         effect_id,
         run_id,
         external_execution_id,
@@ -311,13 +328,7 @@ fn cas_root() -> Result<PathBuf, ChainError> {
     Ok(path.to_path_buf())
 }
 
-fn read_cas(
-    root: &Path,
-    digest: &str,
-    limit: usize,
-    missing: &str,
-    mismatch: &str,
-) -> Result<Vec<u8>, ChainError> {
+fn cas_canon(root: &Path, digest: &str, missing: &str) -> Result<PathBuf, ChainError> {
     if !is_hex64(digest) {
         return Err(ChainError::new("cas_escape"));
     }
@@ -331,6 +342,26 @@ fn read_cas(
     if !canon.starts_with(&root_canon) {
         return Err(ChainError::new("cas_escape"));
     }
+    Ok(canon)
+}
+
+fn cas_len(root: &Path, digest: &str, missing: &str) -> Result<u64, ChainError> {
+    let canon = cas_canon(root, digest, missing)?;
+    let meta = std::fs::metadata(&canon).map_err(|_| ChainError::new(missing))?;
+    if !meta.is_file() {
+        return Err(ChainError::new(missing));
+    }
+    Ok(meta.len())
+}
+
+fn read_cas(
+    root: &Path,
+    digest: &str,
+    limit: usize,
+    missing: &str,
+    mismatch: &str,
+) -> Result<Vec<u8>, ChainError> {
+    let canon = cas_canon(root, digest, missing)?;
     let meta = std::fs::metadata(&canon).map_err(|_| ChainError::new(missing))?;
     if !meta.is_file() {
         return Err(ChainError::new(missing));
@@ -478,39 +509,46 @@ fn lock_and_require(
         ("surface_digest", json_string(surface_digest)),
         ("v", "1".to_string()),
     ]);
-    let approval_sql = format!(
-        "SELECT approval_id::text FROM v29_cordis.wasm_artifact_approvals WHERE admission_id = '{}'::uuid AND state = 'active' FOR SHARE",
-        envelope.admission_id
-    );
-    let binding_sql = format!(
-        "SELECT approval_id::text, approved_builder_identity, build_policy_digest, build_policy_version, logical_artifact_id::text, admission_id::text FROM v29_cordis.wasm_build_bindings WHERE approval_id = '{}'::uuid FOR SHARE",
-        binding.approval_id
+    // PostgreSQL treats FOR SHARE as UPDATE. The extension owner has SELECT
+    // only, so the table owner takes both share locks and returns the rows.
+    let lock_sql = format!(
+        "SELECT v29_cordis.wasm_execution_share_lock('{}'::uuid, '{}'::uuid)",
+        envelope.admission_id, binding.approval_id
     );
     let require_sql = format!(
         "SELECT v29_cordis.wasm_artifact_approval_require(decode('{}', 'hex'))",
         hex_encode(require_body.as_bytes())
     );
     Spi::connect_mut(|client| {
-        let approvals = query_rows(client, &approval_sql, 1)?;
-        let locked = match approvals.len() {
+        let locked_bytes = one_bytea(client, &lock_sql)?;
+        let locked_doc = parse_object(&locked_bytes)?;
+        let locked_rows = locked_doc
+            .get("rows")
+            .and_then(Json::as_u64)
+            .ok_or_else(|| ChainError::new("catalog_unreadable"))?;
+        let locked = match locked_rows {
             0 => None,
-            1 => Some(approvals[0][0].clone()),
+            1 => Some(json_str(&locked_doc, "active_approval_id")?),
             _ => return Err(ChainError::new("catalog_conflict")),
         };
         if locked.is_some() {
-            let rows = query_rows(client, &binding_sql, 6)?;
-            let row = match rows.len() {
-                1 => &rows[0],
-                0 => return Err(ChainError::new("binding_absent")),
-                _ => return Err(ChainError::new("catalog_conflict")),
-            };
+            let binding_rows = locked_doc
+                .get("binding_rows")
+                .and_then(Json::as_u64)
+                .ok_or_else(|| ChainError::new("catalog_unreadable"))?;
+            if binding_rows == 0 {
+                return Err(ChainError::new("binding_absent"));
+            }
+            if binding_rows != 1 {
+                return Err(ChainError::new("catalog_conflict"));
+            }
             let locked_binding = BindingRow {
-                approval_id: row[0].clone(),
-                builder: row[1].clone(),
-                policy_digest: row[2].clone(),
-                policy_version: row[3].clone(),
-                logical_artifact_id: row[4].clone(),
-                admission_id: row[5].clone(),
+                approval_id: json_str(&locked_doc, "approval_id")?,
+                builder: json_str(&locked_doc, "approved_builder_identity")?,
+                policy_digest: json_str(&locked_doc, "build_policy_digest")?,
+                policy_version: json_str(&locked_doc, "build_policy_version")?,
+                logical_artifact_id: json_str(&locked_doc, "logical_artifact_id")?,
+                admission_id: json_str(&locked_doc, "admission_id")?,
             };
             if locked_binding.builder != build.builder_identity {
                 return Err(ChainError::new("builder_mismatch"));
@@ -896,7 +934,7 @@ fn base64_encode(bytes: &[u8]) -> String {
 
 fn denial(code: &str) -> Vec<u8> {
     let code = if safe_code(code) { code } else { "catalog_unreadable" };
-    format!(r#"{{"disposition":"refused","reason_code":"{code}"}}"#).into_bytes()
+    format!(r#"{{"disposition":"refused","entered":0,"reason_code":"{code}"}}"#).into_bytes()
 }
 
 fn safe_code(code: &str) -> bool {

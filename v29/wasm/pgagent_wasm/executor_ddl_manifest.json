@@ -3,7 +3,7 @@
   "version": 15,
   "step_name": "0015_wasm_executor",
   "depends_on": [14],
-  "step_sha256": "2fb427209b7259e73482f6ba4122c6ce59a857bc4d6d0d52e57b8c58dd2f8dc9",
+  "step_sha256": "52c138d4a9d692d87c913c586367d97733213097ab48805498e4b29fe2933ba7",
   "control_sha256": "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5",
   "install_sql_sha256": "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b",
   "extension": {
@@ -60,6 +60,13 @@
       "returns": "trigger",
       "search_path": "v29_cordis, pg_catalog",
       "owner": "v29_cordis_executor"
+    },
+    {
+      "name": "v29_cordis.wasm_execution_share_lock",
+      "arguments": ["uuid", "uuid"],
+      "returns": "bytea",
+      "search_path": "v29_cordis, pgagent_wasm, pg_catalog",
+      "owner": "v29_cordis_executor"
     }
   ],
   "tables": [
@@ -81,6 +88,7 @@
     {"object": "pgagent_wasm.step_receipts", "owner": "v29_wasm_extension_owner"},
     {"object": "v29_cordis.wasm_artifact_approve_for_execution(bytea)", "owner": "v29_cordis_executor"},
     {"object": "v29_cordis.wasm_build_binding_guard()", "owner": "v29_cordis_executor"},
+    {"object": "v29_cordis.wasm_execution_share_lock(uuid,uuid)", "owner": "v29_cordis_executor"},
     {"object": "v29_cordis.wasm_build_bindings", "owner": "v29_cordis_executor"}
   ],
   "execute_grants": [
@@ -89,6 +97,7 @@
     {"function": "pgagent_wasm.execute_step(bytea)", "grantee": "v29_wasm_executor"},
     {"function": "pgagent_wasm.pgagent_wasm_smoke()", "grantee": "v29_migration_admin"},
     {"function": "v29_cordis.wasm_artifact_approval_require(bytea)", "grantee": "v29_wasm_extension_owner"},
+    {"function": "v29_cordis.wasm_execution_share_lock(uuid,uuid)", "grantee": "v29_wasm_extension_owner"},
     {"function": "v29_cordis.wasm_artifact_approve_for_execution(bytea)", "grantee": "v29_loader_admin"}
   ]
 }

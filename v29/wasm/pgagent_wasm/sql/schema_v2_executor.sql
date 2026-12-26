@@ -269,14 +269,18 @@ BEGIN
       'reason_code', 'malformed_envelope'
     ));
   END IF;
-  -- Identity fields in a caller envelope are not read. While the native
-  -- binding returns executor_unwired, return that denial and do not append.
+  -- Identity fields in a caller envelope are not read. A native success
+  -- document starts with the host backend pid and is returned as guest
+  -- output. Any other native bytea stays the unwired denial. This function
+  -- does not append.
   native_result := pgagent_wasm._execute_step_native(payload);
   unwired := pgagent_wasm.closed_response(jsonb_build_object(
     'disposition', 'refused',
     'reason_code', 'executor_unwired'
   ));
-  IF native_result IS NOT DISTINCT FROM unwired THEN
+  IF native_result IS NOT NULL
+     AND octet_length(native_result) >= 15
+     AND left(convert_from(native_result, 'UTF8'), 15) = '{"backend_pid":' THEN
     RETURN native_result;
   END IF;
   RETURN unwired;
@@ -539,6 +543,96 @@ ALTER FUNCTION v29_cordis.wasm_artifact_approve_for_execution(bytea) OWNER TO v2
 REVOKE ALL ON FUNCTION v29_cordis.wasm_artifact_approve_for_execution(bytea) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approve_for_execution(bytea) TO v29_loader_admin;
 
+CREATE FUNCTION v29_cordis.wasm_execution_share_lock(target_admission uuid, target_approval uuid)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_cordis, pgagent_wasm, pg_catalog
+AS $lock$
+<<fn>>
+DECLARE
+  approval_pin record;
+  binding_pin record;
+  active_count integer := 0;
+  binding_count integer := 0;
+  active_id text;
+  locked_approval text;
+  builder text;
+  policy_digest text;
+  policy_version text;
+  logical_id text;
+  binding_admission text;
+BEGIN
+  FOR approval_pin IN
+    SELECT pin.approval_id::text AS approval_id
+      FROM v29_cordis.wasm_artifact_approvals AS pin
+     WHERE pin.admission_id = target_admission
+       AND pin.state = 'active'
+       FOR SHARE
+  LOOP
+    active_count := active_count + 1;
+    active_id := approval_pin.approval_id;
+  END LOOP;
+  IF active_count = 0 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('rows', 0));
+  END IF;
+  IF active_count <> 1 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('rows', 2));
+  END IF;
+  FOR binding_pin IN
+    SELECT pin.approval_id::text AS approval_id,
+           pin.approved_builder_identity,
+           pin.build_policy_digest,
+           pin.build_policy_version,
+           pin.logical_artifact_id::text AS logical_artifact_id,
+           pin.admission_id::text AS admission_id
+      FROM v29_cordis.wasm_build_bindings AS pin
+     WHERE pin.approval_id = target_approval
+       FOR SHARE
+  LOOP
+    binding_count := binding_count + 1;
+    locked_approval := binding_pin.approval_id;
+    builder := binding_pin.approved_builder_identity;
+    policy_digest := binding_pin.build_policy_digest;
+    policy_version := binding_pin.build_policy_version;
+    logical_id := binding_pin.logical_artifact_id;
+    binding_admission := binding_pin.admission_id;
+  END LOOP;
+  IF binding_count = 0 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object(
+      'active_approval_id', active_id,
+      'binding_rows', 0,
+      'rows', 1
+    ));
+  END IF;
+  IF binding_count <> 1 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object(
+      'active_approval_id', active_id,
+      'binding_rows', 2,
+      'rows', 1
+    ));
+  END IF;
+  RETURN pgagent_wasm.closed_response(jsonb_build_object(
+    'active_approval_id', active_id,
+    'admission_id', binding_admission,
+    'approval_id', locked_approval,
+    'approved_builder_identity', builder,
+    'binding_rows', 1,
+    'build_policy_digest', policy_digest,
+    'build_policy_version', policy_version,
+    'logical_artifact_id', logical_id,
+    'rows', 1
+  ));
+END;
+$lock$;
+
+ALTER FUNCTION v29_cordis.wasm_execution_share_lock(uuid,uuid) OWNER TO v29_cordis_executor;
+REVOKE ALL ON FUNCTION v29_cordis.wasm_execution_share_lock(uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION v29_cordis.wasm_execution_share_lock(uuid,uuid) TO v29_wasm_extension_owner;
+
 GRANT EXECUTE ON FUNCTION pgagent_wasm.artifact_admission_verify(bytea) TO v29_wasm_extension_owner;
 GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approval_require(bytea) TO v29_wasm_extension_owner;
+GRANT USAGE ON SCHEMA v29_cordis TO v29_wasm_extension_owner;
+GRANT SELECT ON TABLE v29_cordis.wasm_artifact_approvals TO v29_wasm_extension_owner;
+GRANT SELECT ON TABLE v29_cordis.wasm_build_bindings TO v29_wasm_extension_owner;
 -- v29-migration-step-end: 0015_wasm_executor

@@ -1,10 +1,14 @@
 //! V29 G5 in-database WebAssembly executor extension.
 //!
-//! WP3 runs the pre-guest trust chain and returns `guest_not_entered`.
-//! This file does not instantiate a guest.
+//! The native binding runs the trust chain. Only a successful chain enters
+//! the executor. Denial paths do not instantiate a guest and do not write a
+//! receipt.
 
+mod budget;
 mod cbor;
+mod executor;
 mod resolver;
+mod runtime;
 mod trust_chain;
 
 use pgrx::guc::{GucContext, GucFlags, GucRegistry};
@@ -30,10 +34,13 @@ fn pgagent_wasm_smoke() -> &'static str {
     "pgagent_wasm 1.0.0"
 }
 
-/// Private step binding. Runs the trust chain, then stops before any guest.
+/// Private step binding. Enters the guest only after the trust chain succeeds.
 #[pg_extern]
 fn _execute_step_native(payload: Vec<u8>) -> Vec<u8> {
-    trust_chain::execute(&payload)
+    match trust_chain::prepare(&payload) {
+        Ok(prepared) => executor::execute(prepared),
+        Err(denial) => denial,
+    }
 }
 
 /// Differential hook for the pinned resolver oracle. Not an extension member.
@@ -66,8 +73,8 @@ pub unsafe extern "C" fn pgagent_wasm_surface_payload(
     }
 }
 
-/// Guest-entry counter. WP3 never increments it.
+/// Guest-entry counter. The trust-chain half stays at zero.
 #[unsafe(no_mangle)]
 pub extern "C" fn pgagent_wasm_guest_entries() -> u64 {
-    trust_chain::guest_entries()
+    executor::guest_entries().saturating_add(trust_chain::guest_entries())
 }

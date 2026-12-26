@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """V29 G5 WP3 gate: in-process resolver and the pre-guest trust chain.
 
-The native binding runs steps 1–10 and returns guest_not_entered. It does not
-instantiate a guest and it does not write step_receipts. execute_step still
-masks every native result to executor_unwired.
+The native binding runs steps 1–10. Placeholder cwasm fails closed as
+cwasm_invalid with entered 0. It does not instantiate a guest and it does
+not write step_receipts. execute_step still masks a non-ok native result,
+including this placeholder, to executor_unwired.
 """
 from __future__ import annotations
 
@@ -741,9 +742,9 @@ def main() -> int:
             approvals_before = int(cursor.fetchone()[0])
         success_payload = envelope(success_admission, success_logical, builds[success_logical])
         first = native(bootstrap, success_payload)
-        check(first["disposition"] == "refused" and first["reason_code"] == "guest_not_entered", f"success {first}")
+        check(first["disposition"] == "refused" and first["reason_code"] == "cwasm_invalid" and first["entered"] == 0, f"success {first}")
         second = native(bootstrap, success_payload)
-        check(second["reason_code"] == "guest_not_entered", f"replay {second}")
+        check(second["reason_code"] == "cwasm_invalid" and second["entered"] == 0, f"replay {second}")
         with bootstrap.cursor() as cursor:
             cursor.execute("SELECT count(*) FROM v29_cordis.wasm_artifact_approvals")
             approvals_after = int(cursor.fetchone()[0])
@@ -792,7 +793,7 @@ def main() -> int:
         )
         check(required["verdict"] == "approved" and required["approval_id"] == success_approval, f"restart require {required}")
         restarted = native(bootstrap, success_payload)
-        check(restarted["reason_code"] == "guest_not_entered", f"restart execute {restarted}")
+        check(restarted["reason_code"] == "cwasm_invalid" and restarted["entered"] == 0, f"restart execute {restarted}")
         revoked = call_function(loader, "SELECT v29_cordis.wasm_artifact_approval_revoke(%s)", revoke_envelope(success_approval))
         check(revoked["disposition"] == "committed", f"revoke {revoked}")
         denied = native(bootstrap, success_payload)
