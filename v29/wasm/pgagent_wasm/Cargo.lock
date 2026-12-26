@@ -739,6 +739,8 @@ name = "pgagent_wasm"
 version = "1.0.0"
 dependencies = [
  "pgrx",
+ "serde_json",
+ "sha2 0.10.9",
  "wasmparser 0.263.0",
  "wasmtime",
  "wit-parser 0.263.0",

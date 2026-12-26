@@ -18,9 +18,11 @@ pg18 = ["pgrx/pg18"]
 
 [dependencies]
 pgrx = "=0.20.1"
+serde_json = "=1.0.157"
+sha2 = "=0.10.9"
 wasmtime = { version = "=44.0.0", default-features = false, features = ["runtime", "cranelift", "component-model"] }
-wasmparser = "=0.263.0"
-wit-parser = "=0.263.0"
+wasmparser = { version = "=0.263.0", features = ["component-model", "validate", "simd", "features"] }
+wit-parser = { version = "=0.263.0", features = ["decoding", "serde"] }
 
 [profile.dev]
 panic = "unwind"

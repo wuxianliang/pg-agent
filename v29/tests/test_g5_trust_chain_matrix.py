@@ -254,12 +254,13 @@ def main() -> int:
     loader = None
     executor = None
     try:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
         bootstrap = cluster.connect()
         try:
             version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14], f"applied chain {applied}")
+            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15], f"applied chain {applied}")
             migration_login = "v29a_" + uuid.uuid4().hex[:12]
             loader_login = "v29a_" + uuid.uuid4().hex[:12]
             executor_login = "v29a_" + uuid.uuid4().hex[:12]

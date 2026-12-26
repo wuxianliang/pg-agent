@@ -1,0 +1,31 @@
+{
+  "abi": "pgagent:fiber-core@1.0.0#fiber",
+  "ceilings": {
+    "component_bytes": 65536,
+    "depth": 1,
+    "fuel": 1000000000,
+    "input_bytes": 1048576,
+    "memory_bytes": 16777216,
+    "output_bytes": 1048576,
+    "serialization_bytes": 1048576,
+    "table_elements": 1024
+  },
+  "compiler": {
+    "name": "cranelift"
+  },
+  "compiler_options_digest": "2cef3cf6ed34cd0d1f3c85b0a2b0936e1eec29692faa72d3e2cce905dcd9a92f",
+  "engine": {
+    "epoch": "1s",
+    "epoch_basis": "coarse",
+    "epoch_interruption": "on",
+    "fuel": "on",
+    "name": "wasmtime",
+    "version": "44.0.0",
+    "wasi": "off"
+  },
+  "engine_fingerprint": "36389dc81e7130f04b67baee5af0e83d62a995d524347f9c468727ee33c1f602",
+  "manifest_digest": "0d0593ac0fb1dcce735d73817661a52403322a4ae071906081f5e5b91911b486",
+  "parser_coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
+  "resolver_digest": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
+  "schema": "v29-g5-runtime-manifest-v1"
+}

@@ -1,15 +1,28 @@
 //! V29 G5 in-database WebAssembly executor extension.
 //!
-//! WP1 installs the extension and a fail-closed native binding. This file does
-//! not decode an execution envelope, call Wasmtime, or instantiate a guest.
+//! WP3 runs the pre-guest trust chain and returns `guest_not_entered`.
+//! This file does not instantiate a guest.
 
+mod cbor;
+mod resolver;
+mod trust_chain;
+
+use pgrx::guc::{GucContext, GucFlags, GucRegistry};
 use pgrx::prelude::*;
 
 pgrx::pg_module_magic!();
 
-/// Canonical closed denial. Key order matches `pgagent_wasm.canonical_json`.
-const EXECUTOR_UNWIRED: &[u8] =
-    br#"{"disposition":"refused","reason_code":"executor_unwired"}"#;
+#[pg_guard]
+pub extern "C-unwind" fn _PG_init() {
+    GucRegistry::define_string_guc(
+        c"pgagent_wasm.cas_root",
+        c"CAS root for admitted WebAssembly bytes.",
+        c"Cluster setting. Object paths are derived only from digests.",
+        &trust_chain::CAS_ROOT,
+        GucContext::Suset,
+        GucFlags::default(),
+    );
+}
 
 /// Load probe. Proves the extension SQL script and shared library are callable.
 #[pg_extern]
@@ -17,8 +30,44 @@ fn pgagent_wasm_smoke() -> &'static str {
     "pgagent_wasm 1.0.0"
 }
 
-/// Private step binding. Returns `executor_unwired` until the trust chain is wired.
+/// Private step binding. Runs the trust chain, then stops before any guest.
 #[pg_extern]
-fn _execute_step_native(_payload: Vec<u8>) -> Vec<u8> {
-    EXECUTOR_UNWIRED.to_vec()
+fn _execute_step_native(payload: Vec<u8>) -> Vec<u8> {
+    trust_chain::execute(&payload)
+}
+
+/// Differential hook for the pinned resolver oracle. Not an extension member.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pgagent_wasm_surface_payload(
+    input: *const u8,
+    input_len: usize,
+    out: *mut u8,
+    out_cap: usize,
+) -> i32 {
+    if input.is_null() && input_len != 0 {
+        return -1;
+    }
+    let bytes = if input_len == 0 {
+        &[]
+    } else {
+        unsafe { std::slice::from_raw_parts(input, input_len) }
+    };
+    match resolver::canonical_payload(bytes) {
+        Ok(payload) => {
+            if payload.len() > out_cap || payload.len() > i32::MAX as usize || out.is_null() {
+                return -2;
+            }
+            unsafe {
+                std::ptr::copy_nonoverlapping(payload.as_ptr(), out, payload.len());
+            }
+            payload.len() as i32
+        }
+        Err(_) => -3,
+    }
+}
+
+/// Guest-entry counter. WP3 never increments it.
+#[unsafe(no_mangle)]
+pub extern "C" fn pgagent_wasm_guest_entries() -> u64 {
+    trust_chain::guest_entries()
 }
