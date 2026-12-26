@@ -9,8 +9,8 @@
     16,
     17
   ],
-  "step_sha256": "198506ac0ca4435968ba963fa761fd7f5a2cd2a1f5ef916821828f10e022b86b",
-  "step_bytes": 23066,
+  "step_sha256": "0b9ae9f92e4ee0dbbacb6a4ad623e230f8083632195affbe1cf54e0349fa5621",
+  "step_bytes": 56686,
   "owner": "v29_cordis_executor",
   "search_path": "pg_catalog,v29_cordis,pg_temp",
   "predecessor": {
@@ -33,6 +33,26 @@
       "volatility": "immutable",
       "security_definer": false,
       "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.harness_event_append",
+      "signature": "harness_event_append(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.harness_attempt_fold",
+      "signature": "harness_attempt_fold(uuid)",
+      "create": "create",
+      "returns": "jsonb",
+      "language": "plpgsql",
+      "volatility": "stable",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
     }
   ],
   "replacements": [
@@ -47,6 +67,22 @@
       "signature": "event_payload_valid(text, jsonb)",
       "revoke_public": true,
       "execute_grantees": []
+    },
+    {
+      "name": "v29_cordis.harness_event_append",
+      "signature": "harness_event_append(bytea)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
+    },
+    {
+      "name": "v29_cordis.harness_attempt_fold",
+      "signature": "harness_attempt_fold(uuid)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
     }
   ],
   "preserved_event_kinds": [

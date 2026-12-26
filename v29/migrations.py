@@ -5789,7 +5789,7 @@ G8S_STREAM_GUARDED_STEP_NAME = "0017_cordis_durable_run_streams"
 G8S_STREAM_GUARDED_OWNER = "v29_cordis_executor"
 G8S_STREAM_GUARDED_DEPENDS_ON = (7, 9, 13)
 G8S_STREAM_GUARDED_SEARCH_PATH = "pg_catalog,v29_cordis,pg_temp"
-G8S_STREAM_GUARDED_STEP_SHA256 = "af4bb55313e297f7c8eb4453624191d8cd6bb5ce0fbadb53db42670c57174d45"
+G8S_STREAM_GUARDED_STEP_SHA256 = "e33d4136e46f8ab5ac6e6d80113a6a022aa0eb9e15ee2e08256d714c81705bdc"
 _G8S_STREAM_MANIFEST_KEYS = frozenset({
     "schema", "version", "step_name", "depends_on", "step_sha256", "step_bytes",
     "owner", "search_path", "functions", "tables", "acl", "table_grants",
@@ -5844,6 +5844,16 @@ _G8S_STREAM_EXPECTED_FUNCTIONS = (
         "security_definer": True,
         "search_path": G8S_STREAM_GUARDED_SEARCH_PATH,
     },
+    {
+        "name": "v29_cordis.run_stream_project_entry",
+        "signature": "run_stream_project_entry(bytea)",
+        "create": "create",
+        "returns": "bytea",
+        "language": "plpgsql",
+        "volatility": "volatile",
+        "security_definer": True,
+        "search_path": G8S_STREAM_GUARDED_SEARCH_PATH,
+    },
 )
 _G8S_STREAM_EXPECTED_TABLES = (
     "v29_cordis.run_stream_event_kinds",
@@ -5877,6 +5887,12 @@ _G8S_STREAM_EXPECTED_ACL = (
         "signature": "run_stream_append(bytea)",
         "revoke_public": True,
         "execute_grantees": [],
+    },
+    {
+        "name": "v29_cordis.run_stream_project_entry",
+        "signature": "run_stream_project_entry(bytea)",
+        "revoke_public": True,
+        "execute_grantees": ["v29_runtime"],
     },
 )
 _G8S_STREAM_EXPECTED_TABLE_GRANTS = tuple(
@@ -6360,7 +6376,7 @@ G5H_HARNESS_GUARDED_STEP_NAME = "0018_cordis_harness_attempts"
 G5H_HARNESS_GUARDED_OWNER = "v29_cordis_executor"
 G5H_HARNESS_GUARDED_DEPENDS_ON = (7, 12, 13, 16, 17)
 G5H_HARNESS_GUARDED_SEARCH_PATH = "pg_catalog,v29_cordis,pg_temp"
-G5H_HARNESS_GUARDED_STEP_SHA256 = "198506ac0ca4435968ba963fa761fd7f5a2cd2a1f5ef916821828f10e022b86b"
+G5H_HARNESS_GUARDED_STEP_SHA256 = "0b9ae9f92e4ee0dbbacb6a4ad623e230f8083632195affbe1cf54e0349fa5621"
 G5H_HARNESS_PREDECESSOR_DEFINITION_SHA256 = "54aec5aa874e3642ef76a18e3fa2e9026d9864eb592ee2c4e757aaec330b7f43"
 G5H_HARNESS_REPLACEMENT_FUNCTIONS = frozenset({"v29_cordis.event_payload_valid"})
 _G5H_HARNESS_MANIFEST_KEYS = frozenset({
@@ -6428,6 +6444,26 @@ _G5H_HARNESS_EXPECTED_FUNCTIONS = (
         "security_definer": False,
         "search_path": G5H_HARNESS_GUARDED_SEARCH_PATH,
     },
+    {
+        "name": "v29_cordis.harness_event_append",
+        "signature": "harness_event_append(bytea)",
+        "create": "create",
+        "returns": "bytea",
+        "language": "plpgsql",
+        "volatility": "volatile",
+        "security_definer": True,
+        "search_path": G5H_HARNESS_GUARDED_SEARCH_PATH,
+    },
+    {
+        "name": "v29_cordis.harness_attempt_fold",
+        "signature": "harness_attempt_fold(uuid)",
+        "create": "create",
+        "returns": "jsonb",
+        "language": "plpgsql",
+        "volatility": "stable",
+        "security_definer": True,
+        "search_path": G5H_HARNESS_GUARDED_SEARCH_PATH,
+    },
 )
 _G5H_HARNESS_EXPECTED_REPLACEMENTS = (
     {"name": "v29_cordis.event_payload_valid", "signature": "event_payload_valid(text, jsonb)"},
@@ -6438,6 +6474,18 @@ _G5H_HARNESS_EXPECTED_ACL = (
         "signature": "event_payload_valid(text, jsonb)",
         "revoke_public": True,
         "execute_grantees": [],
+    },
+    {
+        "name": "v29_cordis.harness_event_append",
+        "signature": "harness_event_append(bytea)",
+        "revoke_public": True,
+        "execute_grantees": ["v29_runtime"],
+    },
+    {
+        "name": "v29_cordis.harness_attempt_fold",
+        "signature": "harness_attempt_fold(uuid)",
+        "revoke_public": True,
+        "execute_grantees": ["v29_runtime"],
     },
 )
 _G5H_HARNESS_FUNCTION_HEADER_RE = re.compile(
@@ -6725,6 +6773,51 @@ def _g5h_harness_validate_event_kind_inventory(body: str, manifest: Mapping[str,
         raise MigrationApplyError("guard_artifact_invalid", "guarded harness step does not use exact_keys for Harness payloads")
 
 
+def _g5h_harness_validate_function_body(
+    function_key: tuple[str, tuple[str, ...]],
+    body: str,
+    manifest: Mapping[str, Any],
+) -> None:
+    stripped = _strip_sql_comments(body)
+    if re.search(r"\b(?:DELETE|TRUNCATE|CREATE|ALTER|DROP|GRANT|REVOKE|EXECUTE|COPY)\b", stripped, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function body contains forbidden DDL or DML")
+    validator_key = _g5h_harness_function_key("v29_cordis.event_payload_valid", ("text", "jsonb"))
+    append_key = _g5h_harness_function_key("v29_cordis.harness_event_append", ("bytea",))
+    fold_key = _g5h_harness_function_key("v29_cordis.harness_attempt_fold", ("uuid",))
+    if function_key == validator_key:
+        if re.search(r"\b(?:INSERT|UPDATE)\b", stripped, re.IGNORECASE):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness validator body contains DML")
+        allowed_tables = frozenset()
+    elif function_key == fold_key:
+        if re.search(r"\b(?:INSERT|UPDATE)\b", stripped, re.IGNORECASE):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness fold body contains DML")
+        allowed_tables = frozenset({"v29_cordis.events"})
+    elif function_key == append_key:
+        insert_targets = re.findall(r"\bINSERT\s+INTO\s+([A-Za-z_][A-Za-z0-9_.]*)", stripped, re.IGNORECASE)
+        update_targets = re.findall(r"\bUPDATE\s+([A-Za-z_][A-Za-z0-9_.]*)", stripped, re.IGNORECASE)
+        if any(target.lower() != "v29_cordis.events" for target in insert_targets):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness append writes an undeclared table")
+        if any(target.lower() != "v29_cordis.event_allocator" for target in update_targets):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness append updates an undeclared table")
+        if len(re.findall(r"\bINSERT\b", stripped, re.IGNORECASE)) != len(insert_targets):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness append has an unsupported INSERT form")
+        update_tokens = re.findall(r"\bUPDATE\b", stripped, re.IGNORECASE)
+        row_lock_updates = re.findall(r"\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b", stripped, re.IGNORECASE)
+        if len(update_tokens) - len(row_lock_updates) != len(update_targets):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness append has an unsupported UPDATE form")
+        allowed_tables = frozenset({
+            "v29_cordis.events",
+            "v29_cordis.event_allocator",
+            "v29_cordis.effects",
+            "v29_cordis.runs",
+        })
+    else:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function is not on the allowlist")
+    for table in manifest["direct_table_writes_forbidden"]:
+        if table.lower() in stripped.lower() and table.lower() not in allowed_tables:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded harness function references a forbidden table")
+
+
 def _validate_harness_guarded_step(step: ExecutableStep) -> None:
     """Admit step 18 only through the closed G5H H1 harness manifest."""
     manifest = _load_harness_guarded_manifest()
@@ -6742,14 +6835,6 @@ def _validate_harness_guarded_step(step: ExecutableStep) -> None:
     normalized_buffer = _normalize_sql(step.buffer)
     if re.search(r"\bINSERT\s+INTO\s+v29_migrations\.schema_migrations\b", normalized_buffer, re.IGNORECASE):
         raise MigrationApplyError("guard_artifact_invalid", "guarded harness step writes its own version marker")
-    for table in manifest["direct_table_writes_forbidden"]:
-        pattern = (
-            r"(?i)\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE(?:\s+TABLE)?)\s+"
-            + re.escape(table) + r"\b"
-        )
-        if re.search(pattern, normalized_buffer):
-            raise MigrationApplyError("guard_artifact_invalid", "guarded harness step directly writes a forbidden table")
-
     expected_functions = _g5h_harness_expected_function_map()
     expected_acl = _g5h_harness_expected_acl_map()
     expected_replacements = {
@@ -6830,17 +6915,49 @@ def _validate_harness_guarded_step(step: ExecutableStep) -> None:
 
     if set(observed_functions) != set(expected_functions):
         raise MigrationApplyError("guard_artifact_invalid", "guarded harness function set differs from the manifest")
-    if set(observed_functions) != set(expected_replacements):
-        raise MigrationApplyError("guard_artifact_invalid", "guarded harness function is not on the replacement allowlist")
+    if not set(expected_replacements).issubset(set(observed_functions)):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step is missing its replacement function")
+    validator_key = _g5h_harness_function_key("v29_cordis.event_payload_valid", ("text", "jsonb"))
+    append_key = _g5h_harness_function_key("v29_cordis.harness_event_append", ("bytea",))
+    fold_key = _g5h_harness_function_key("v29_cordis.harness_attempt_fold", ("uuid",))
     for function_key, parsed in observed_functions.items():
         _g5h_harness_validate_function_attributes(parsed, expected_functions[function_key])
-        _g5h_harness_validate_event_kind_inventory(parsed["prosrc"], manifest)
-        body = parsed["prosrc"]
-        for table in manifest["direct_table_writes_forbidden"]:
-            if table.lower() in body.lower():
-                raise MigrationApplyError("guard_artifact_invalid", "guarded harness function references a forbidden table")
-        if re.search(r"\b(?:INSERT|UPDATE|DELETE|TRUNCATE|CREATE|ALTER|DROP|GRANT|REVOKE)\b", body, re.IGNORECASE):
-            raise MigrationApplyError("guard_artifact_invalid", "guarded harness function body contains forbidden DDL or DML")
+        if function_key == validator_key:
+            _g5h_harness_validate_event_kind_inventory(parsed["prosrc"], manifest)
+        _g5h_harness_validate_function_body(function_key, parsed["prosrc"], manifest)
+
+    validator_body = _strip_sql_comments(observed_functions[validator_key]["prosrc"])
+    append_body = _strip_sql_comments(observed_functions[append_key]["prosrc"])
+    fold_body = _strip_sql_comments(observed_functions[fold_key]["prosrc"])
+    advisory_tokens = re.findall(r"\bpg_advisory\w*", _strip_sql_comments(normalized_buffer), re.IGNORECASE)
+    validator_advisories = re.findall(r"\bpg_advisory\w*", validator_body, re.IGNORECASE)
+    append_advisories = re.findall(r"\bpg_advisory\w*", append_body, re.IGNORECASE)
+    fold_advisories = re.findall(r"\bpg_advisory\w*", fold_body, re.IGNORECASE)
+    if len(advisory_tokens) != 1 or len(append_advisories) != 1 or validator_advisories or fold_advisories:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            "guarded harness step may take exactly one advisory lock and only inside harness_event_append",
+        )
+    if append_advisories[0].lower() != "pg_advisory_xact_lock":
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step advisory lock kind is unsupported")
+    advisory_match = re.search(
+        r"\bpg_advisory_xact_lock\s*\(\s*24\s*,\s*1\s*\)", append_body, re.IGNORECASE
+    )
+    if advisory_match is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step advisory lock key is unsupported")
+    first_lock_position: int | None = None
+    for lock_pattern in (
+        r"\bFOR\s+NO\s+KEY\s+UPDATE\b",
+        r"\bFOR\s+UPDATE\b",
+        r"\bFOR\s+KEY\s+SHARE\b",
+        r"\bFOR\s+SHARE\b",
+        r"\bUPDATE\s+v29_cordis\.",
+    ):
+        lock_match = re.search(lock_pattern, append_body, re.IGNORECASE)
+        if lock_match is not None and (first_lock_position is None or lock_match.start() < first_lock_position):
+            first_lock_position = lock_match.start()
+    if first_lock_position is not None and advisory_match.start() > first_lock_position:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step takes its advisory lock after a row lock")
     if set(function_owners) != set(expected_functions):
         raise MigrationApplyError("guard_artifact_invalid", "guarded harness function owner set differs from the manifest")
     if any(owner != manifest["owner"] for owner in function_owners.values()):
@@ -6949,17 +7066,23 @@ def _g5h_harness_predecessor_spec(manifest: Mapping[str, Any]) -> dict[str, Any]
 
 def _g5h_harness_replacement_spec(step: ExecutableStep) -> dict[str, Any]:
     manifest = _load_harness_guarded_manifest()
-    parsed_functions: list[dict[str, Any]] = []
+    expected_replacements = {
+        _g5h_harness_function_key(entry["name"], _g5h_harness_signature_types(entry["signature"])): entry
+        for entry in _G5H_HARNESS_EXPECTED_REPLACEMENTS
+    }
+    parsed_replacements: list[tuple[tuple[str, tuple[str, ...]], dict[str, Any]]] = []
     for statement in _split_sql_statements(step.buffer):
         normalized = _normalize_sql(statement)
         if not normalized:
             continue
         if normalized.upper().startswith(("CREATE FUNCTION ", "CREATE OR REPLACE FUNCTION ")):
-            parsed_functions.append(_g5h_harness_parse_function_statement(normalized))
-    if len(parsed_functions) != 1:
-        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step must declare exactly one function")
-    parsed = parsed_functions[0]
-    function_key = _g5h_harness_function_key(parsed["qualified_name"], tuple(parsed["argument_types"]))
+            parsed = _g5h_harness_parse_function_statement(normalized)
+            function_key = _g5h_harness_function_key(parsed["qualified_name"], tuple(parsed["argument_types"]))
+            if function_key in expected_replacements:
+                parsed_replacements.append((function_key, parsed))
+    if len(parsed_replacements) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded harness step must declare exactly one replacement function")
+    function_key, parsed = parsed_replacements[0]
     expected = _g5h_harness_expected_function_map().get(function_key)
     if expected is None:
         raise MigrationApplyError("guard_artifact_invalid", "guarded harness function is not on the replacement allowlist")

@@ -431,6 +431,218 @@ ALTER FUNCTION v29_cordis.run_stream_append(bytea) OWNER TO v29_cordis_executor;
 COMMENT ON FUNCTION v29_cordis.run_stream_append(bytea) IS 'G8-S WP2 internal stream append seam. It takes the fixed advisory transaction lock before any row lock, then locks run, producer, and stream state, performs producer dedupe/sequence/seal checks, allocates one global_seq from event_allocator, and writes one authoritative event plus one stream entry in the caller transaction. Non-committed dispositions consume no allocator sequence and advance no producer watermark.';
 REVOKE ALL ON FUNCTION v29_cordis.run_stream_append(bytea) FROM PUBLIC;
 
+CREATE FUNCTION v29_cordis.run_stream_project_entry(request bytea) RETURNS bytea
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
+DECLARE
+  req jsonb;
+  v_global_seq bigint;
+  v_run_id uuid;
+  v_stream_id text;
+  v_producer_id text;
+  v_producer_seq bigint;
+  v_kind text;
+  v_payload_digest text;
+  v_payload_ref text;
+  v_byte_length integer;
+  v_identity_kind text;
+  v_identity_id text;
+  v_entity_type text;
+  v_entity_id uuid;
+  v_event v29_cordis.events%ROWTYPE;
+  v_run v29_cordis.runs%ROWTYPE;
+  v_producer v29_cordis.run_stream_producers%ROWTYPE;
+  v_producer_found boolean := false;
+  v_state v29_cordis.run_stream_state%ROWTYPE;
+  v_entry v29_cordis.run_stream_entries%ROWTYPE;
+  v_entry_by_global v29_cordis.run_stream_entries%ROWTYPE;
+  v_rows integer;
+BEGIN
+  IF request IS NULL OR octet_length(request)=0 OR octet_length(request)>1048576 THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+     'global_seq',NULL,'entry_id',NULL,'reason','invalid_request'));
+  END IF;
+  BEGIN
+    req := convert_from(request,'UTF8')::jsonb;
+  EXCEPTION WHEN others THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+     'global_seq',NULL,'entry_id',NULL,'reason','invalid_request'));
+  END;
+  IF jsonb_typeof(req)<>'object'
+   OR convert_to(v29_cordis.canonical_json(req),'UTF8')<>request
+   OR NOT coalesce(v29_cordis.exact_keys(req,ARRAY['v','global_seq','run_id','stream_id',
+    'producer_id','producer_seq','kind','payload_digest','payload_ref','byte_length']),false)
+   OR req->'v'<>'1'::jsonb
+   OR NOT v29_cordis.json_int(req->'global_seq',1,9223372036854775807)
+   OR NOT v29_cordis.json_uuid(req->'run_id')
+   OR NOT v29_cordis.json_text(req->'stream_id')
+   OR (req->>'stream_id') !~ '[^[:space:]]'
+   OR NOT v29_cordis.json_text(req->'producer_id')
+   OR (req->>'producer_id') !~ '[^[:space:]]'
+   OR NOT v29_cordis.json_int(req->'producer_seq',1,9223372036854775807)
+   OR NOT v29_cordis.json_text(req->'kind')
+   OR NOT v29_cordis.json_hex64(req->'payload_digest')
+   OR NOT (req->'payload_ref'='null'::jsonb
+    OR (jsonb_typeof(req->'payload_ref')='string'
+     AND length(req->>'payload_ref') BETWEEN 1 AND 512
+     AND (req->>'payload_ref') ~ '[^[:space:]]'))
+   OR NOT v29_cordis.json_int(req->'byte_length',0,2147483647)
+  THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+     'global_seq',NULL,'entry_id',NULL,'reason','invalid_request'));
+  END IF;
+  IF NOT EXISTS(SELECT 1 FROM v29_cordis.run_stream_event_kinds k
+   WHERE k.kind=req->>'kind' AND k.enabled) THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+     'global_seq',NULL,'entry_id',NULL,'reason','unknown_kind'));
+  END IF;
+
+  v_global_seq := (req->>'global_seq')::bigint;
+  v_run_id := (req->>'run_id')::uuid;
+  v_stream_id := req->>'stream_id';
+  v_producer_id := req->>'producer_id';
+  v_producer_seq := (req->>'producer_seq')::bigint;
+  v_kind := req->>'kind';
+  v_payload_digest := req->>'payload_digest';
+  v_byte_length := (req->>'byte_length')::integer;
+  IF req->'payload_ref'='null'::jsonb THEN
+    v_payload_ref := NULL;
+  ELSE
+    v_payload_ref := req->>'payload_ref';
+  END IF;
+
+  IF v_producer_id ~ '^harness:' THEN
+    IF v_producer_id !~ '^harness:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+       'global_seq',NULL,'entry_id',NULL,'reason','invalid_producer_identity'));
+    END IF;
+    v_identity_kind := 'harness_attempt';
+    v_identity_id := substr(v_producer_id,9);
+    v_entity_type := 'harness_attempt';
+    v_entity_id := v_identity_id::uuid;
+    IF v_stream_id <> 'control:' || v_run_id::text THEN
+      RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+       'global_seq',NULL,'entry_id',NULL,'reason','invalid_stream_identity'));
+    END IF;
+  ELSE
+    v_identity_kind := 'producer';
+    v_identity_id := v_producer_id;
+    v_entity_type := 'run';
+    v_entity_id := v_run_id;
+  END IF;
+
+  SELECT * INTO v_event FROM v29_cordis.events ev WHERE ev.global_seq=v_global_seq;
+  IF NOT FOUND THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+     'global_seq',NULL,'entry_id',NULL,'reason','event_not_found'));
+  END IF;
+  IF NOT (
+    (v_kind='harness.inverse' AND v_event.event_kind IN ('harness.inverse_started','harness.inverse_done'))
+    OR (v_kind='harness.teardown' AND v_event.event_kind='harness.torn_down')
+    OR (v_kind NOT IN ('harness.inverse','harness.teardown') AND v_event.event_kind=v_kind)
+  ) OR v_event.payload_digest<>v_payload_digest
+   OR v_event.entity_type<>v_entity_type OR v_event.entity_id<>v_entity_id
+   OR coalesce(v_event.payload->>'audit_only','false')='true' THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+     'global_seq',NULL,'entry_id',NULL,'reason','event_mismatch'));
+  END IF;
+
+  SELECT * INTO v_run FROM v29_cordis.runs r WHERE r.run_id=v_run_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+     'global_seq',NULL,'entry_id',NULL,'reason','run_not_found'));
+  END IF;
+
+  SELECT * INTO v_producer FROM v29_cordis.run_stream_producers p
+   WHERE p.run_id=v_run_id AND p.stream_id=v_stream_id AND p.producer_id=v_producer_id
+   FOR UPDATE;
+  v_producer_found := FOUND;
+
+  SELECT * INTO v_state FROM v29_cordis.run_stream_state s
+   WHERE s.run_id=v_run_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','refused',
+     'global_seq',NULL,'entry_id',NULL,'reason','stream_state_missing'));
+  END IF;
+
+  SELECT * INTO v_entry FROM v29_cordis.run_stream_entries e
+   WHERE e.run_id=v_run_id AND e.stream_id=v_stream_id
+     AND e.producer_id=v_producer_id AND e.producer_seq=v_producer_seq;
+  IF FOUND THEN
+    IF v_entry.global_seq=v_global_seq AND v_entry.payload_digest=v_payload_digest
+     AND v_entry.kind=v_kind THEN
+      RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','replay',
+       'global_seq',v_entry.global_seq,'entry_id',v_event.event_id,'reason',NULL));
+    END IF;
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','conflict',
+     'global_seq',NULL,'entry_id',NULL,'reason','producer_payload_conflict'));
+  END IF;
+
+  SELECT * INTO v_entry_by_global FROM v29_cordis.run_stream_entries e
+   WHERE e.global_seq=v_global_seq;
+  IF FOUND THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','conflict',
+     'global_seq',NULL,'entry_id',NULL,'reason','event_conflict'));
+  END IF;
+
+  IF v_state.closed THEN
+    RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','sealed',
+     'global_seq',NULL,'entry_id',NULL,'reason','stream_sealed'));
+  END IF;
+
+  IF v_producer_found THEN
+    IF v_producer.identity_kind<>v_identity_kind OR v_producer.identity_id<>v_identity_id THEN
+      RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','conflict',
+       'global_seq',NULL,'entry_id',NULL,'reason','producer_identity_conflict'));
+    END IF;
+    IF v_producer_seq>v_producer.next_seq THEN
+      RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','gap',
+       'global_seq',NULL,'entry_id',NULL,'reason','sequence_gap'));
+    END IF;
+    IF v_producer_seq<v_producer.next_seq THEN
+      RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','conflict',
+       'global_seq',NULL,'entry_id',NULL,'reason','producer_sequence_conflict'));
+    END IF;
+  ELSE
+    IF v_producer_seq>1 THEN
+      RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','gap',
+       'global_seq',NULL,'entry_id',NULL,'reason','sequence_gap'));
+    END IF;
+  END IF;
+
+  IF v_producer_found THEN
+    UPDATE v29_cordis.run_stream_producers
+       SET next_seq=v_producer_seq+1,last_payload_digest=v_payload_digest
+     WHERE run_id=v_run_id AND stream_id=v_stream_id AND producer_id=v_producer_id
+       AND next_seq=v_producer_seq
+    RETURNING * INTO v_producer;
+    GET DIAGNOSTICS v_rows=ROW_COUNT;
+    IF v_rows<>1 THEN
+      RAISE EXCEPTION 'run_stream_producers CAS conflict' USING ERRCODE='23514';
+    END IF;
+  ELSE
+    INSERT INTO v29_cordis.run_stream_producers
+      (run_id,stream_id,producer_id,identity_kind,identity_id,next_seq,last_payload_digest)
+    VALUES
+      (v_run_id,v_stream_id,v_producer_id,v_identity_kind,v_identity_id,
+       v_producer_seq+1,v_payload_digest)
+    RETURNING * INTO v_producer;
+  END IF;
+
+  INSERT INTO v29_cordis.run_stream_entries
+    (global_seq,run_id,stream_id,producer_id,producer_seq,kind,payload_ref,
+     payload_digest,byte_length,retention_class)
+  VALUES
+    (v_global_seq,v_run_id,v_stream_id,v_producer_id,v_producer_seq,v_kind,
+     v_payload_ref,v_payload_digest,v_byte_length,'R1 authority');
+
+  RETURN v29_cordis.respond(jsonb_build_object('v',1,'disposition','committed',
+   'global_seq',v_global_seq,'entry_id',v_event.event_id,'reason',NULL));
+END $$;
+ALTER FUNCTION v29_cordis.run_stream_project_entry(bytea) OWNER TO v29_cordis_executor;
+COMMENT ON FUNCTION v29_cordis.run_stream_project_entry(bytea) IS 'G8-S controlled entry projection seam. It projects one already-authoritative event global_seq into one stream entry and advances the producer without allocating a global_seq or writing an event. Callers hold the shared advisory lock when composing it with an event writer.';
+REVOKE ALL ON FUNCTION v29_cordis.run_stream_project_entry(bytea) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION v29_cordis.run_stream_project_entry(bytea) TO v29_runtime;
+
 GRANT SELECT ON v29_cordis.run_stream_event_kinds TO v29_runtime, v29_readonly;
 GRANT SELECT ON v29_cordis.run_stream_entries TO v29_runtime, v29_readonly;
 GRANT SELECT ON v29_cordis.run_stream_producers TO v29_runtime, v29_readonly;

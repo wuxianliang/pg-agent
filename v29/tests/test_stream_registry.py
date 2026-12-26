@@ -147,13 +147,23 @@ def check_static() -> None:
     check(manifest["step_bytes"] == len(registry.steps[17].buffer.encode("utf-8")), "stream manifest byte count")
     check(manifest["owner"] == "v29_cordis_executor", "stream manifest owner")
     check(manifest["search_path"] == "pg_catalog,v29_cordis,pg_temp", "stream manifest search_path")
-    check(len(manifest["functions"]) == 4, "stream manifest declares four functions")
+    check(len(manifest["functions"]) == 5, "stream manifest declares five functions")
     check(len(manifest["tables"]) == 6, "stream manifest declares six tables")
     check(len(manifest["stream_event_kinds"]) == 6, "stream manifest declares six stream kinds")
     check(manifest["marker"]["event_kind"] == "run_stream_closed", "stream marker event kind")
     check(
         manifest["marker"]["validator"] == "v29_cordis.run_stream_closed_payload_valid",
         "stream marker validator name",
+    )
+    function_map = {entry["name"]: entry for entry in manifest["functions"]}
+    check(
+        "v29_cordis.run_stream_project_entry" in function_map,
+        "stream manifest declares run_stream_project_entry",
+    )
+    project_acl = {entry["name"]: entry for entry in manifest["acl"]}
+    check(
+        project_acl["v29_cordis.run_stream_project_entry"]["execute_grantees"] == ["v29_runtime"],
+        "project_entry execute grantee is runtime only",
     )
 
     step = registry.steps[17]
@@ -348,11 +358,11 @@ def _assert_acl(cursor) -> None:
         (list(functions),),
     )
     rows = cursor.fetchall()
-    check(len(rows) == 4, "stream function ACL rows count")
+    check(len(rows) == 5, "stream function ACL rows count")
     for name, owner, security_definer, config, source, runtime_execute, loader_execute, public_rows in rows:
         check(owner == "v29_cordis_executor", f"{name} owner is the cordis executor")
         check(
-            bool(security_definer) == (name in {"seal_run_stream", "run_stream_append"}),
+            bool(security_definer) == (name in {"seal_run_stream", "run_stream_append", "run_stream_project_entry"}),
             f"{name} security definer flag",
         )
         config_text = " ".join(config or ())
@@ -360,11 +370,16 @@ def _assert_acl(cursor) -> None:
             all(part in config_text for part in ("pg_catalog", "v29_cordis", "pg_temp")),
             f"{name} fixed search_path",
         )
-        check(not runtime_execute, f"{name} runtime EXECUTE is denied")
+        check(
+            bool(runtime_execute) == (name == "run_stream_project_entry"),
+            f"{name} runtime EXECUTE matches the controlled projection grant",
+        )
         check(not loader_execute, f"{name} loader EXECUTE is denied")
         check(int(public_rows) == 0, f"{name} PUBLIC EXECUTE is absent")
         if name == "seal_run_stream":
             check("pg_advisory" not in str(source).lower(), "seal_run_stream does not take an advisory lock")
+        if name == "run_stream_project_entry":
+            check("pg_advisory" not in str(source).lower(), "run_stream_project_entry does not take an advisory lock")
 
 
 def _assert_marker_validator(cursor) -> None:

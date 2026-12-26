@@ -158,9 +158,9 @@ def check_static() -> None:
     check(manifest["step_bytes"] == len(registry.steps[18].buffer.encode("utf-8")), "harness manifest byte count")
     check(manifest["owner"] == "v29_cordis_executor", "harness manifest owner")
     check(manifest["search_path"] == "pg_catalog,v29_cordis,pg_temp", "harness manifest search_path")
-    check(len(manifest["functions"]) == 1, "harness manifest declares one replacement function")
+    check(len(manifest["functions"]) == 3, "harness manifest declares the validator and two narrow functions")
     check(len(manifest["replacements"]) == 1, "harness manifest declares one replacement")
-    check(len(manifest["acl"]) == 1, "harness manifest declares one ACL entry")
+    check(len(manifest["acl"]) == 3, "harness manifest declares three ACL entries")
     check(tuple(manifest["preserved_event_kinds"]) == PRESERVED_KINDS, "harness manifest preserved kinds")
     check(tuple(manifest["added_event_kinds"]) == ADDED_KINDS, "harness manifest added kinds")
     predecessor = manifest["predecessor"]
@@ -293,6 +293,44 @@ def _check_guard_negatives(step: migrations.ExecutableStep, manifest: dict) -> N
         "harness guard rejects direct table writes in the function body",
         body_dml,
         "forbidden",
+    )
+    advisory_line = "  PERFORM pg_advisory_xact_lock(24,1);\n"
+    check(step.buffer.count(advisory_line) == 1, "harness append advisory line is unique")
+    _guard_rejects_mutation(
+        "harness guard rejects a second advisory lock",
+        step.buffer.replace(advisory_line, advisory_line + advisory_line, 1),
+        "advisory",
+    )
+    _guard_rejects_mutation(
+        "harness guard rejects a missing advisory lock",
+        step.buffer.replace(advisory_line, "", 1),
+        "advisory",
+    )
+    fold_advisory = step.buffer.replace(
+        "  IF attempt_id IS NULL THEN",
+        advisory_line + "  IF attempt_id IS NULL THEN",
+        1,
+    )
+    _guard_rejects_mutation(
+        "harness guard rejects an advisory lock inside the fold",
+        fold_advisory,
+        "advisory",
+    )
+    without_advisory = step.buffer.replace(advisory_line, "", 1)
+    append_start = without_advisory.index("CREATE FUNCTION v29_cordis.harness_event_append")
+    lock_end = without_advisory.index("FOR UPDATE;", append_start) + len("FOR UPDATE;")
+    moved_after_lock = (
+        without_advisory[:lock_end] + "\n" + advisory_line + without_advisory[lock_end:]
+    )
+    _guard_rejects_mutation(
+        "harness guard rejects advisory after a row lock",
+        moved_after_lock,
+        "after a row lock",
+    )
+    _guard_rejects_mutation(
+        "harness guard rejects a different advisory key",
+        step.buffer.replace("pg_advisory_xact_lock(24,1)", "pg_advisory_xact_lock(24,2)", 1),
+        "advisory lock key",
     )
 
 
@@ -943,9 +981,85 @@ def _assert_schema_contract(cursor) -> None:
     check(int(public_rows) == 0, "event_payload_valid PUBLIC EXECUTE is absent")
     cursor.execute(
         "SELECT to_regclass('v29_cordis.harness_attempts'), "
-        "to_regprocedure('v29_cordis.harness_event_append(bytea)')"
+        "to_regprocedure('v29_cordis.harness_event_append(bytea)'), "
+        "to_regprocedure('v29_cordis.harness_attempt_fold(uuid)')"
     )
-    check(cursor.fetchone() == (None, None), "no attempt table or append function was created")
+    existence = cursor.fetchone()
+    check(existence[0] is None, "no attempt table was created")
+    check(existence[1] is not None, "harness_event_append is present")
+    check(existence[2] is not None, "harness_attempt_fold is present")
+    cursor.execute(
+        """
+        SELECT p.proname, pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile,
+               l.lanname, pg_get_function_result(p.oid), pg_get_function_identity_arguments(p.oid),
+               p.proconfig, p.prosrc
+        FROM pg_proc AS p
+        JOIN pg_language AS l ON l.oid = p.prolang
+        WHERE p.oid = to_regprocedure('v29_cordis.harness_event_append(bytea)')
+        """
+    )
+    row = cursor.fetchone()
+    check(row is not None, "harness_event_append exists")
+    name, owner, security_definer, volatility, language, returns, identity, config, source = row
+    check(owner == "v29_cordis_executor", "harness_event_append owner")
+    check(security_definer is True, "harness_event_append is security definer")
+    check(volatility == "v", "harness_event_append is volatile")
+    check(language == "plpgsql", "harness_event_append is plpgsql")
+    check(returns == "bytea", "harness_event_append returns bytea")
+    check(identity == "request bytea", "harness_event_append identity arguments")
+    check(
+        all(part in " ".join(config or ()) for part in ("pg_catalog", "v29_cordis", "pg_temp")),
+        "harness_event_append fixed search_path",
+    )
+    check(
+        "pg_advisory_xact_lock(24,1)" in str(source),
+        "harness_event_append carries the shared advisory lock",
+    )
+    cursor.execute(
+        """
+        SELECT p.proname, pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile,
+               l.lanname, pg_get_function_result(p.oid), pg_get_function_identity_arguments(p.oid),
+               p.proconfig, p.prosrc
+        FROM pg_proc AS p
+        JOIN pg_language AS l ON l.oid = p.prolang
+        WHERE p.oid = to_regprocedure('v29_cordis.harness_attempt_fold(uuid)')
+        """
+    )
+    row = cursor.fetchone()
+    check(row is not None, "harness_attempt_fold exists")
+    name, owner, security_definer, volatility, language, returns, identity, config, source = row
+    check(owner == "v29_cordis_executor", "harness_attempt_fold owner")
+    check(security_definer is True, "harness_attempt_fold is security definer")
+    check(volatility == "s", "harness_attempt_fold is stable")
+    check(language == "plpgsql", "harness_attempt_fold is plpgsql")
+    check(returns == "jsonb", "harness_attempt_fold returns jsonb")
+    check(identity == "attempt_id uuid", "harness_attempt_fold identity arguments")
+    check(
+        all(part in " ".join(config or ()) for part in ("pg_catalog", "v29_cordis", "pg_temp")),
+        "harness_attempt_fold fixed search_path",
+    )
+    check(
+        "pg_advisory" not in str(source).lower(),
+        "harness_attempt_fold does not take an advisory lock",
+    )
+    for function in ("v29_cordis.harness_event_append(bytea)", "v29_cordis.harness_attempt_fold(uuid)"):
+        cursor.execute(
+            """
+            SELECT has_function_privilege('v29_runtime', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_loader_admin', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_readonly', p.oid, 'EXECUTE'),
+                   (SELECT count(*) FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+                     WHERE acl.grantee = 0)
+            FROM pg_proc AS p
+            WHERE p.oid = to_regprocedure(%s)
+            """,
+            (function,),
+        )
+        runtime_execute, loader_execute, readonly_execute, public_rows = cursor.fetchone()
+        check(runtime_execute is True, f"{function} runtime EXECUTE is granted")
+        check(loader_execute is False, f"{function} loader EXECUTE is denied")
+        check(readonly_execute is False, f"{function} readonly EXECUTE is denied")
+        check(int(public_rows) == 0, f"{function} PUBLIC EXECUTE is absent")
 
 
 def check_live() -> None:
