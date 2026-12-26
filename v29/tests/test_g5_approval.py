@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sys
 import uuid
@@ -240,17 +241,27 @@ def main() -> int:
     alters = set(re.findall(r"ALTER TABLE\s+(\S+)", step.buffer, flags=re.IGNORECASE))
     check(alters == ALTER_TARGETS, f"ALTER TABLE targets {alters ^ ALTER_TARGETS}")
     check(6 not in registry.steps, "version 6 is loaded")
+    step15 = registry.steps[15]
+    check("INSERT INTO v29_cordis.requests" not in step15.buffer, "executor step writes the request ledger")
+    check("query_registrations" not in step15.buffer and "step_query_logs" not in step15.buffer, "executor step creates query tables")
+    check("artifact_build_attestation_exact_approval_fk" not in step15.buffer, "executor step revives a 0006 approval foreign key")
+    check("step_receipts_exact_approval_fk" not in step15.buffer, "executor step revives a 0006 receipt foreign key")
 
+    scratch = ROOT / "v29" / ".scratch" / "g5-executor-wp2"
+    scratch.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(scratch, 0o700)
+    migrations.SCRATCH_ROOT = scratch
     cluster = migrations.ScratchCluster.create(str(uuid.uuid4()), "g5-approval")
     loader = None
     executor = None
     try:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
         bootstrap = cluster.connect()
         try:
             version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14], f"applied chain {applied}")
+            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15], f"applied chain {applied}")
             with bootstrap.cursor() as cursor:
                 cursor.execute("SELECT count(*) FROM v29_cordis.requests")
                 requests_before = int(cursor.fetchone()[0])
@@ -275,17 +286,27 @@ def main() -> int:
                     "WHERE table_schema = 'v29_cordis' AND table_name = 'wasm_artifact_approvals'"
                 )
                 new_columns = {row[0] for row in cursor.fetchall()}
-            check(cordis_tables == FROZEN_CORDIS_TABLES | {"wasm_artifact_approvals"}, f"cordis tables {sorted(cordis_tables)}")
+            check(
+                cordis_tables == FROZEN_CORDIS_TABLES | {"wasm_artifact_approvals", "wasm_build_bindings"},
+                f"cordis tables {sorted(cordis_tables)}",
+            )
             check(operator_columns == OPERATOR_APPROVAL_COLUMNS, f"operator_approvals columns {operator_columns}")
             approval_set = set(approval_columns)
-            check(("pgagent_wasm", "wasm_artifact_approvals", "approval_id") not in approval_set, "pgagent_wasm gained approval_id")
-            check(not any(row[0] == "pgagent_wasm" for row in approval_set), f"pgagent_wasm approval columns {approval_set}")
-            check(("v29_cordis", "wasm_artifact_approvals", "approval_id") in approval_set, "approval_id missing")
-            check(("v29_cordis", "wasm_artifact_approvals", "approved_by") in approval_set, "approved_by missing")
+            approval_id_tables = {(row[0], row[1]) for row in approval_set if row[2] == "approval_id"}
+            approved_by_tables = {(row[0], row[1]) for row in approval_set if row[2] == "approved_by"}
             check(
-                {row[1] for row in approval_set if row[2] == "approved_by"} == {"wasm_artifact_approvals"},
-                f"approved_by tables {approval_set}",
+                approval_id_tables == {
+                    ("v29_cordis", "installs"),
+                    ("v29_cordis", "wasm_artifact_approvals"),
+                    ("v29_cordis", "wasm_build_bindings"),
+                    ("pgagent_wasm", "artifact_build_attestation"),
+                    ("pgagent_wasm", "step_receipts"),
+                },
+                f"approval_id tables {sorted(approval_id_tables)}",
             )
+            check(approved_by_tables == {("v29_cordis", "wasm_artifact_approvals")}, f"approved_by tables {approved_by_tables}")
+            check(("pgagent_wasm", "artifact_admissions", "approval_id") not in approval_set, "admission gained approval_id")
+            check(("pgagent_wasm", "artifact_admission_rejections", "approval_id") not in approval_set, "rejection gained approval_id")
             check(FORBIDDEN_NEW_COLUMNS.isdisjoint(new_columns), f"second-authority columns {FORBIDDEN_NEW_COLUMNS & new_columns}")
             check("policy_digest" not in new_columns and "expiry" not in new_columns, "policy columns appeared")
 

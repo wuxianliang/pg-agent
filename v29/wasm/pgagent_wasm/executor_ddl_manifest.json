@@ -1,0 +1,94 @@
+{
+  "schema": "v29-g5-executor-ddl-manifest-v1",
+  "version": 15,
+  "step_name": "0015_wasm_executor",
+  "depends_on": [14],
+  "step_sha256": "2fb427209b7259e73482f6ba4122c6ce59a857bc4d6d0d52e57b8c58dd2f8dc9",
+  "control_sha256": "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5",
+  "install_sql_sha256": "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b",
+  "extension": {
+    "name": "pgagent_wasm",
+    "version": "1.0.0",
+    "schema": "pgagent_wasm"
+  },
+  "members": [
+    {
+      "name": "_execute_step_native",
+      "arguments": ["bytea"],
+      "returns": "bytea",
+      "prosrc": "_execute_step_native_wrapper"
+    },
+    {
+      "name": "pgagent_wasm_smoke",
+      "arguments": [],
+      "returns": "text",
+      "prosrc": "pgagent_wasm_smoke_wrapper"
+    }
+  ],
+  "functions": [
+    {
+      "name": "pgagent_wasm.execute_step",
+      "arguments": ["bytea"],
+      "returns": "bytea",
+      "search_path": "pgagent_wasm, v29_cordis, pg_catalog",
+      "owner": "v29_wasm_extension_owner"
+    },
+    {
+      "name": "pgagent_wasm.receipt_budget_closed",
+      "arguments": ["jsonb"],
+      "returns": "boolean",
+      "search_path": "pgagent_wasm, pg_catalog",
+      "owner": "v29_wasm_extension_owner"
+    },
+    {
+      "name": "pgagent_wasm.step_receipt_append",
+      "arguments": ["bytea"],
+      "returns": "bytea",
+      "search_path": "pgagent_wasm, pg_catalog",
+      "owner": "v29_wasm_extension_owner"
+    },
+    {
+      "name": "v29_cordis.wasm_artifact_approve_for_execution",
+      "arguments": ["bytea"],
+      "returns": "bytea",
+      "search_path": "v29_cordis, pgagent_wasm, pg_catalog",
+      "owner": "v29_cordis_executor"
+    },
+    {
+      "name": "v29_cordis.wasm_build_binding_guard",
+      "arguments": [],
+      "returns": "trigger",
+      "search_path": "v29_cordis, pg_catalog",
+      "owner": "v29_cordis_executor"
+    }
+  ],
+  "tables": [
+    "pgagent_wasm.artifact",
+    "pgagent_wasm.artifact_build",
+    "pgagent_wasm.artifact_build_attestation",
+    "pgagent_wasm.step_receipts",
+    "v29_cordis.wasm_build_bindings"
+  ],
+  "owners": [
+    {"object": "pgagent_wasm._execute_step_native(bytea)", "owner": "v29_wasm_extension_owner"},
+    {"object": "pgagent_wasm.artifact", "owner": "v29_wasm_extension_owner"},
+    {"object": "pgagent_wasm.artifact_build", "owner": "v29_wasm_extension_owner"},
+    {"object": "pgagent_wasm.artifact_build_attestation", "owner": "v29_wasm_extension_owner"},
+    {"object": "pgagent_wasm.execute_step(bytea)", "owner": "v29_wasm_extension_owner"},
+    {"object": "pgagent_wasm.pgagent_wasm_smoke()", "owner": "v29_wasm_extension_owner"},
+    {"object": "pgagent_wasm.receipt_budget_closed(jsonb)", "owner": "v29_wasm_extension_owner"},
+    {"object": "pgagent_wasm.step_receipt_append(bytea)", "owner": "v29_wasm_extension_owner"},
+    {"object": "pgagent_wasm.step_receipts", "owner": "v29_wasm_extension_owner"},
+    {"object": "v29_cordis.wasm_artifact_approve_for_execution(bytea)", "owner": "v29_cordis_executor"},
+    {"object": "v29_cordis.wasm_build_binding_guard()", "owner": "v29_cordis_executor"},
+    {"object": "v29_cordis.wasm_build_bindings", "owner": "v29_cordis_executor"}
+  ],
+  "execute_grants": [
+    {"function": "pgagent_wasm._execute_step_native(bytea)", "grantee": "v29_wasm_extension_owner"},
+    {"function": "pgagent_wasm.artifact_admission_verify(bytea)", "grantee": "v29_wasm_extension_owner"},
+    {"function": "pgagent_wasm.execute_step(bytea)", "grantee": "v29_wasm_executor"},
+    {"function": "pgagent_wasm.pgagent_wasm_smoke()", "grantee": "v29_migration_admin"},
+    {"function": "v29_cordis.wasm_artifact_approval_require(bytea)", "grantee": "v29_wasm_extension_owner"},
+    {"function": "v29_cordis.wasm_artifact_approve_for_execution(bytea)", "grantee": "v29_loader_admin"}
+  ]
+}

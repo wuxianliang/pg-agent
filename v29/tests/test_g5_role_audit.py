@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sys
 import uuid
@@ -92,6 +93,11 @@ EXECUTE = {
     "declaration_has_duplicate_key": frozenset({"v29_cordis_executor"}),
     "admission_exists": frozenset({"v29_cordis_executor"}),
     "artifact_admission_verify": frozenset({"v29_loader_admin", "v29_wasm_executor"}),
+    "execute_step": frozenset({"v29_wasm_executor"}),
+    "pgagent_wasm_smoke": frozenset({"v29_migration_admin"}),
+    "_execute_step_native": frozenset(),
+    "step_receipt_append": frozenset(),
+    "receipt_budget_closed": frozenset(),
 }
 SIGNATURES = {
     "artifact_admit": "pgagent_wasm.artifact_admit(bytea)",
@@ -104,6 +110,11 @@ SIGNATURES = {
     "declaration_has_duplicate_key": "pgagent_wasm.declaration_has_duplicate_key(text)",
     "admission_exists": "pgagent_wasm.admission_exists(uuid)",
     "artifact_admission_verify": "pgagent_wasm.artifact_admission_verify(bytea)",
+    "execute_step": "pgagent_wasm.execute_step(bytea)",
+    "pgagent_wasm_smoke": "pgagent_wasm.pgagent_wasm_smoke()",
+    "_execute_step_native": "pgagent_wasm._execute_step_native(bytea)",
+    "step_receipt_append": "pgagent_wasm.step_receipt_append(bytea)",
+    "receipt_budget_closed": "pgagent_wasm.receipt_budget_closed(jsonb)",
 }
 SELECT_GRANTS = {
     "artifact_admissions": frozenset({"v29_readonly"}),
@@ -119,6 +130,10 @@ TABLES = (
     "artifact_admissions",
     "artifact_admission_rejections",
     "expected_wit_contracts",
+    "artifact",
+    "artifact_build",
+    "artifact_build_attestation",
+    "step_receipts",
 )
 DML = (
     ("artifact_admissions", "INSERT INTO pgagent_wasm.artifact_admissions DEFAULT VALUES"),
@@ -130,6 +145,22 @@ DML = (
     ("expected_wit_contracts", "INSERT INTO pgagent_wasm.expected_wit_contracts DEFAULT VALUES"),
     ("expected_wit_contracts", "UPDATE pgagent_wasm.expected_wit_contracts SET registered_by = registered_by"),
     ("expected_wit_contracts", "DELETE FROM pgagent_wasm.expected_wit_contracts"),
+    ("artifact", "INSERT INTO pgagent_wasm.artifact DEFAULT VALUES"),
+    ("artifact", "UPDATE pgagent_wasm.artifact SET logical_artifact_id = logical_artifact_id"),
+    ("artifact", "DELETE FROM pgagent_wasm.artifact"),
+    ("artifact", "TRUNCATE pgagent_wasm.artifact"),
+    ("artifact_build", "INSERT INTO pgagent_wasm.artifact_build DEFAULT VALUES"),
+    ("artifact_build", "UPDATE pgagent_wasm.artifact_build SET build_id = build_id"),
+    ("artifact_build", "DELETE FROM pgagent_wasm.artifact_build"),
+    ("artifact_build", "TRUNCATE pgagent_wasm.artifact_build"),
+    ("artifact_build_attestation", "INSERT INTO pgagent_wasm.artifact_build_attestation DEFAULT VALUES"),
+    ("artifact_build_attestation", "UPDATE pgagent_wasm.artifact_build_attestation SET attestation_id = attestation_id"),
+    ("artifact_build_attestation", "DELETE FROM pgagent_wasm.artifact_build_attestation"),
+    ("artifact_build_attestation", "TRUNCATE pgagent_wasm.artifact_build_attestation"),
+    ("step_receipts", "INSERT INTO pgagent_wasm.step_receipts DEFAULT VALUES"),
+    ("step_receipts", "UPDATE pgagent_wasm.step_receipts SET step_execution_id = step_execution_id"),
+    ("step_receipts", "DELETE FROM pgagent_wasm.step_receipts"),
+    ("step_receipts", "TRUNCATE pgagent_wasm.step_receipts"),
 )
 LOGIN_RE = re.compile(r"^v29a_[0-9a-f]{12}$")
 CASES = 0
@@ -278,7 +309,7 @@ def main() -> int:
     wasm_observed = [item for item in observed if item[0].startswith("pgagent_wasm.")]
     check(len(wasm_observed) == 22, f"wasm function inventory count {len(wasm_observed)}")
     check("BEGIN;" not in step.buffer and "COMMIT;" not in step.buffer, "step owns a transaction delimiter")
-    check(6 not in registry.steps and 14 in registry.steps, "g5 loads version 14 and not version 6")
+    check(6 not in registry.steps and 14 in registry.steps and 15 in registry.steps, "g5 loads versions 14 and 15 and not version 6")
 
     good_pin = pin_envelope(document_digest, surface, wit)
     conflict_pin = pin_envelope(document_digest, surface[:-1] + ("0" if surface[-1] != "0" else "1"), wit)
@@ -289,15 +320,20 @@ def main() -> int:
     absent_get = dumps({"admission_id": "00000000-0000-0000-0000-000000000000", "v": 1})
     good_admit = build_envelope(good, surface_digest=surface, resolver_digest=resolver_digest)
 
+    scratch = ROOT / "v29" / ".scratch" / "g5-executor-wp2"
+    scratch.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(scratch, 0o700)
+    migrations.SCRATCH_ROOT = scratch
     cluster = migrations.ScratchCluster.create(str(uuid.uuid4()), "g5-role-audit")
     handles: dict[str, object] = {}
     try:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
         bootstrap = cluster.connect()
         try:
             version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14], f"applied chain {applied}")
+            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15], f"applied chain {applied}")
 
             with bootstrap.cursor() as cursor:
                 cursor.execute(
@@ -360,11 +396,21 @@ def main() -> int:
                     "WHERE n.nspname = 'pgagent_wasm' AND p.proname = 'artifact_admit'"
                 )
                 admit_source = cursor.fetchone()[0]
-            check(len(functions) == 22, f"pgagent_wasm function count {len(functions)}")
+            check(len(functions) == 27, f"pgagent_wasm function count {len(functions)}")
             for name, definers, config, owner in functions:
-                check(definers is True, f"{name} is SECURITY DEFINER")
-                check(list(config or ()) == ["search_path=pgagent_wasm, pg_catalog"], f"{name} search_path {config}")
                 check(owner == "v29_wasm_extension_owner", f"{name} owner {owner}")
+                if name in {"pgagent_wasm_smoke", "_execute_step_native"}:
+                    check(definers is False, f"{name} is SECURITY DEFINER")
+                    check(config is None, f"{name} search_path {config}")
+                elif name == "execute_step":
+                    check(definers is True, f"{name} is not SECURITY DEFINER")
+                    check(
+                        list(config or ()) == ["search_path=pgagent_wasm, v29_cordis, pg_catalog"],
+                        f"{name} search_path {config}",
+                    )
+                else:
+                    check(definers is True, f"{name} is not SECURITY DEFINER")
+                    check(list(config or ()) == ["search_path=pgagent_wasm, pg_catalog"], f"{name} search_path {config}")
             check(public_execute == 0, f"PUBLIC holds function EXECUTE {public_execute}")
             expected_execute = sorted(
                 (name, role) for name, roles in EXECUTE.items() for role in roles
@@ -399,11 +445,20 @@ def main() -> int:
                         cursor.execute(
                             "SELECT has_table_privilege(%s, %s, 'INSERT'), "
                             "has_table_privilege(%s, %s, 'UPDATE'), "
-                            "has_table_privilege(%s, %s, 'DELETE')",
-                            (role, f"pgagent_wasm.{table}", role, f"pgagent_wasm.{table}", role, f"pgagent_wasm.{table}"),
+                            "has_table_privilege(%s, %s, 'DELETE'), "
+                            "has_table_privilege(%s, %s, 'TRUNCATE')",
+                            (
+                                role, f"pgagent_wasm.{table}",
+                                role, f"pgagent_wasm.{table}",
+                                role, f"pgagent_wasm.{table}",
+                                role, f"pgagent_wasm.{table}",
+                            ),
                         )
-                        insert_ok, update_ok, delete_ok = cursor.fetchone()
-                    check(insert_ok is False and update_ok is False and delete_ok is False, f"{role} holds DML on {table}")
+                        insert_ok, update_ok, delete_ok, truncate_ok = cursor.fetchone()
+                    check(
+                        insert_ok is False and update_ok is False and delete_ok is False and truncate_ok is False,
+                        f"{role} holds DML on {table}",
+                    )
 
             logins: dict[str, str] = {}
             for group in GROUPS:

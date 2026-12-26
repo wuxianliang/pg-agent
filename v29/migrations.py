@@ -5418,20 +5418,98 @@ G5_EXECUTOR_PACKAGE_DIR = SCRATCH_ROOT / "g5-executor-wp1" / "package"
 # Pinned to the committed `cargo pgrx schema` output. WP1 rejects drift here
 # instead of recording the digest in the step 14 ddl manifest.
 G5_EXECUTOR_INSTALL_SQL_SHA256 = "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b"
+G5_EXECUTOR_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "executor_ddl_manifest.json"
+G5_EXECUTOR_CONTROL_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "pgagent_wasm.control"
+G5_EXECUTOR_MANIFEST_SCHEMA = "v29-g5-executor-ddl-manifest-v1"
 _G5_EXECUTOR_EXTENSION_SQL = re.compile(
     r"CREATE\s+EXTENSION\s+pgagent_wasm\s+WITH\s+SCHEMA\s+pgagent_wasm\s+VERSION\s+'1\.0\.0'\s*;",
     re.IGNORECASE,
 )
+_G5_EXECUTOR_FUNCTION_RE = re.compile(
+    r"CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+((?:pgagent_wasm|v29_cordis)\.\w+)\s*\(([^)]*)\)\s*"
+    r"RETURNS\s+(\w+)\s*(.*?)\s+AS\s+\$",
+    re.IGNORECASE | re.DOTALL,
+)
+_G5_EXECUTOR_TABLE_RE = re.compile(
+    r"CREATE\s+TABLE\s+((?:pgagent_wasm|v29_cordis)\.[a-z_][a-z0-9_]*)",
+    re.IGNORECASE,
+)
+_G5_EXECUTOR_MEMBER_RE = re.compile(
+    r'CREATE\s+FUNCTION\s+"([^"]+)"\s*\((.*?)\)\s*RETURNS\s+(\w+)\b.*?AS\s+\'MODULE_PATHNAME\'\s*,\s+\'([^\']+)\'',
+    re.IGNORECASE | re.DOTALL,
+)
+_G5_EXECUTOR_GRANT_RE = re.compile(
+    r"GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+(\S+)\s+TO\s+([a-z0-9_]+)\s*;",
+    re.IGNORECASE,
+)
+_G5_EXECUTOR_OWNER_RE = re.compile(
+    r"ALTER\s+(?:FUNCTION|TABLE)\s+(\S+)\s+OWNER\s+TO\s+([a-z0-9_]+)\s*;",
+    re.IGNORECASE,
+)
+_G5_EXECUTOR_FORBIDDEN = (
+    (r"\bquery_registrations\b", "step 15 names query_registrations"),
+    (r"\bstep_query_logs\b", "step 15 names step_query_logs"),
+    (r"\bartifact_approval\b", "step 15 names a second approval table"),
+    (r"\bINSERT\s+INTO\s+v29_cordis\.requests\b", "step 15 writes v29_cordis.requests"),
+    (r"\bINSERT\s+INTO\s+v29_cordis\.effects\b", "step 15 writes v29_cordis.effects"),
+    (r"\bUPDATE\s+v29_cordis\.runs\b", "step 15 updates v29_cordis.runs"),
+    (r"\bartifact_build_attestation_exact_approval_fk\b", "step 15 revives a 0006 approval foreign key"),
+    (r"\bstep_receipts_exact_approval_fk\b", "step 15 revives a 0006 approval foreign key"),
+    (r"\bLANGUAGE\s+c\b", "step 15 declares an unregistered native SQL function"),
+    (r"\bGRANT\s+(?:INSERT|UPDATE|DELETE|TRUNCATE|ALL)\b", "step 15 grants table DML"),
+)
+
+
+def _g5_executor_arg_types(arguments: str) -> list[str]:
+    cleaned = re.sub(r"/\*.*?\*/", " ", arguments, flags=re.DOTALL)
+    types: list[str] = []
+    for part in cleaned.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        pieces = part.split()
+        if not pieces:
+            raise MigrationConfigurationError("executor manifest function argument is malformed")
+        types.append(pieces[-1].lower())
+    return types
+
+
+def _load_g5_executor_manifest() -> dict[str, Any]:
+    """Load the step-15 catalog manifest. This is not the frozen step-14 manifest."""
+    if not G5_EXECUTOR_MANIFEST_PATH.is_file() or G5_EXECUTOR_MANIFEST_PATH.is_symlink():
+        raise MigrationConfigurationError("G5 executor DDL manifest is absent")
+    try:
+        manifest = json.loads(G5_EXECUTOR_MANIFEST_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise MigrationConfigurationError("G5 executor DDL manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != G5_EXECUTOR_MANIFEST_SCHEMA:
+        raise MigrationConfigurationError("G5 executor DDL manifest schema is unsupported")
+    if manifest.get("version") != G5_EXECUTOR_STEP_VERSION or manifest.get("step_name") != G5_EXECUTOR_STEP_NAME:
+        raise MigrationConfigurationError("G5 executor DDL manifest version or step is unsupported")
+    if tuple(manifest.get("depends_on") or ()) != (14,):
+        raise MigrationConfigurationError("G5 executor DDL manifest depends_on is unsupported")
+    for key in ("step_sha256", "control_sha256", "install_sql_sha256"):
+        value = manifest.get(key)
+        if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+            raise MigrationConfigurationError(f"G5 executor DDL manifest {key} is malformed")
+    extension = manifest.get("extension")
+    if not isinstance(extension, dict) or extension.get("name") != "pgagent_wasm" or extension.get("version") != "1.0.0" or extension.get("schema") != "pgagent_wasm":
+        raise MigrationConfigurationError("G5 executor DDL manifest extension identity is unsupported")
+    for key in ("members", "functions", "tables", "owners", "execute_grants"):
+        if not isinstance(manifest.get(key), list) or not manifest[key]:
+            raise MigrationConfigurationError(f"G5 executor DDL manifest {key} inventory is malformed")
+    return manifest
 
 
 def _validate_g5_executor_step(step: ExecutableStep) -> None:
-    """Admit step 15 only as the extension install plus owner/ACL fixups.
+    """Admit step 15 only when its catalog, binding, and ACL match the executor manifest.
 
-    WP1 checks the marker, the absence of BEGIN/COMMIT and a self-inserted
-    version row, the exact CREATE EXTENSION statement, the install-script
-    digest, and the absence of CREATE SCHEMA / CREATE TABLE. Later work
-    packages add the rest of the executor manifest checks.
+    The extension install stays pgagent_wasm 1.0.0. Tables are the four catalog
+    relations plus the same-schema build binding. New SQL functions must match
+    the manifest argument and return types. Extension members stay the two
+    pgrx functions declared by the pinned install script.
     """
+    manifest = _load_g5_executor_manifest()
     if step.version != G5_EXECUTOR_STEP_VERSION or step.name != G5_EXECUTOR_STEP_NAME:
         raise MigrationApplyError("guard_artifact_invalid", "guarded executor step identity does not match version 15")
     if "BEGIN;" in step.buffer or "COMMIT;" in step.buffer:
@@ -5439,19 +5517,118 @@ def _validate_g5_executor_step(step: ExecutableStep) -> None:
     normalized = _normalize_sql(step.buffer)
     if re.search(r"(?i)\bINSERT\s+INTO\s+v29_migrations\.schema_migrations\b", normalized):
         raise MigrationApplyError("guard_artifact_invalid", "step 15 writes its own version marker")
-    if re.search(r"(?i)\bCREATE\s+SCHEMA\b", normalized) or re.search(r"(?i)\bCREATE\s+TABLE\b", normalized):
-        raise MigrationApplyError("guard_artifact_invalid", "step 15 creates a schema or table")
+    if re.search(r"(?i)\bCREATE\s+SCHEMA\b", normalized):
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 creates a schema")
     if re.search(r"(?i)\bIF\s+NOT\s+EXISTS\b", normalized):
         raise MigrationApplyError("guard_artifact_invalid", "step 15 uses IF NOT EXISTS")
     if len(_G5_EXECUTOR_EXTENSION_SQL.findall(normalized)) != 1:
         raise MigrationApplyError("guard_artifact_invalid", "step 15 extension install is not pgagent_wasm 1.0.0")
+    if "pgagent_wasm." not in step.buffer or "v29_cordis." not in step.buffer:
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 leaves a required namespace unused")
+    for pattern, detail in _G5_EXECUTOR_FORBIDDEN:
+        if re.search(pattern, normalized, re.IGNORECASE):
+            raise MigrationApplyError("guard_artifact_invalid", detail)
+    table_count = len(re.findall(r"(?i)\bCREATE\s+TABLE\b", normalized))
+    observed_tables = [match.group(1).lower() for match in _G5_EXECUTOR_TABLE_RE.finditer(step.buffer)]
+    expected_tables = [str(name).lower() for name in manifest["tables"]]
+    if table_count != len(expected_tables) or sorted(observed_tables) != sorted(expected_tables) or len(observed_tables) != len(set(observed_tables)):
+        raise MigrationApplyError("guard_artifact_invalid", f"step 15 tables were {observed_tables}")
+    function_count = len(re.findall(r"(?i)\bCREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\b", normalized))
+    observed_functions: list[tuple[str, tuple[str, ...], str, str]] = []
+    for match in _G5_EXECUTOR_FUNCTION_RE.finditer(step.buffer):
+        name = match.group(1).lower()
+        header = match.group(4)
+        path_match = re.search(r"(?i)SET\s+search_path\s*=\s*([^;\n]+)", header)
+        search_path = re.sub(r"\s+", " ", path_match.group(1)).strip() if path_match else ""
+        observed_functions.append((name, tuple(_g5_executor_arg_types(match.group(2))), match.group(3).lower(), search_path))
+    expected_functions = []
+    for entry in manifest["functions"]:
+        if not isinstance(entry, dict):
+            raise MigrationConfigurationError("G5 executor DDL manifest function entry is malformed")
+        name = str(entry.get("name", "")).lower()
+        arguments = entry.get("arguments")
+        returns = str(entry.get("returns", "")).lower()
+        search_path = str(entry.get("search_path", ""))
+        if not name or not isinstance(arguments, list) or not returns or not search_path:
+            raise MigrationConfigurationError("G5 executor DDL manifest function entry is malformed")
+        expected_functions.append((name, tuple(str(item).lower() for item in arguments), returns, search_path))
+    if function_count != len(expected_functions) or sorted(observed_functions) != sorted(expected_functions):
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"step 15 functions were {observed_functions}",
+        )
+    observed_owners = sorted(
+        (match.group(1).lower(), match.group(2).lower())
+        for match in _G5_EXECUTOR_OWNER_RE.finditer(normalized)
+    )
+    expected_owners = []
+    for entry in manifest["owners"]:
+        if not isinstance(entry, dict) or not isinstance(entry.get("object"), str) or not isinstance(entry.get("owner"), str):
+            raise MigrationConfigurationError("G5 executor DDL manifest owner entry is malformed")
+        expected_owners.append((entry["object"].lower(), entry["owner"].lower()))
+    if observed_owners != sorted(expected_owners):
+        raise MigrationApplyError("guard_artifact_invalid", f"step 15 owners were {observed_owners}")
+    observed_grants = sorted(
+        (match.group(1).lower(), match.group(2).lower())
+        for match in _G5_EXECUTOR_GRANT_RE.finditer(normalized)
+    )
+    expected_grants = []
+    for entry in manifest["execute_grants"]:
+        if not isinstance(entry, dict) or not isinstance(entry.get("function"), str) or not isinstance(entry.get("grantee"), str):
+            raise MigrationConfigurationError("G5 executor DDL manifest grant entry is malformed")
+        expected_grants.append((entry["function"].lower(), entry["grantee"].lower()))
+    if observed_grants != sorted(expected_grants):
+        raise MigrationApplyError("guard_artifact_invalid", f"step 15 execute grants were {observed_grants}")
+    if len(re.findall(r"(?i)\bREVOKE\s+ALL\s+ON\s+FUNCTION\b", normalized)) != len(manifest["functions"]) + len(manifest["members"]):
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 function revoke set drifted")
+    if len(re.findall(r"(?i)\bREVOKE\s+ALL\s+ON\s+TABLE\b", normalized)) != len(manifest["tables"]):
+        raise MigrationApplyError("guard_artifact_invalid", "step 15 table revoke set drifted")
+    if _sha256_text(step.buffer) != manifest["step_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded executor step bytes differ from the manifest digest")
     if not G5_EXECUTOR_INSTALL_SQL_PATH.is_file() or G5_EXECUTOR_INSTALL_SQL_PATH.is_symlink():
         raise MigrationApplyError("guard_artifact_invalid", "extension install script is absent")
-    if _sha256_file(G5_EXECUTOR_INSTALL_SQL_PATH) != G5_EXECUTOR_INSTALL_SQL_SHA256:
+    if _sha256_file(G5_EXECUTOR_INSTALL_SQL_PATH) != G5_EXECUTOR_INSTALL_SQL_SHA256 or manifest["install_sql_sha256"] != G5_EXECUTOR_INSTALL_SQL_SHA256:
         raise MigrationApplyError("guard_artifact_invalid", "extension install script digest drifted")
-    install_normalized = _normalize_sql(G5_EXECUTOR_INSTALL_SQL_PATH.read_text(encoding="utf-8"))
+    if not G5_EXECUTOR_CONTROL_PATH.is_file() or G5_EXECUTOR_CONTROL_PATH.is_symlink():
+        raise MigrationApplyError("guard_artifact_invalid", "extension control file is absent")
+    if _sha256_file(G5_EXECUTOR_CONTROL_PATH) != manifest["control_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid", "extension control digest drifted")
+    install_text = G5_EXECUTOR_INSTALL_SQL_PATH.read_text(encoding="utf-8")
+    install_normalized = _normalize_sql(install_text)
     if re.search(r"(?i)\bCREATE\s+SCHEMA\b", install_normalized) or re.search(r"(?i)\bCREATE\s+TABLE\b", install_normalized):
         raise MigrationApplyError("guard_artifact_invalid", "extension install script creates a schema or table")
+    observed_members = []
+    for match in _G5_EXECUTOR_MEMBER_RE.finditer(install_text):
+        observed_members.append((
+            match.group(1).lower(),
+            tuple(_g5_executor_arg_types(match.group(2))),
+            match.group(3).lower(),
+            match.group(4),
+        ))
+    expected_members = []
+    for entry in manifest["members"]:
+        if not isinstance(entry, dict):
+            raise MigrationConfigurationError("G5 executor DDL manifest member entry is malformed")
+        arguments = entry.get("arguments")
+        if not isinstance(entry.get("name"), str) or not isinstance(arguments, list) or not isinstance(entry.get("returns"), str) or not isinstance(entry.get("prosrc"), str):
+            raise MigrationConfigurationError("G5 executor DDL manifest member entry is malformed")
+        expected_members.append((
+            entry["name"].lower(),
+            tuple(str(item).lower() for item in arguments),
+            entry["returns"].lower(),
+            entry["prosrc"],
+        ))
+    if sorted(observed_members) != sorted(expected_members) or len(observed_members) != len(expected_members):
+        raise MigrationApplyError("guard_artifact_invalid", f"extension members were {observed_members}")
+    if not G5_EXECUTOR_PACKAGE_DIR.is_dir():
+        raise MigrationApplyError("extension_package_absent", f"package directory is absent: {G5_EXECUTOR_PACKAGE_DIR}")
+    libraries = [path for path in G5_EXECUTOR_PACKAGE_DIR.rglob("*") if path.name in {"pgagent_wasm.dylib", "pgagent_wasm.so"} and path.is_file()]
+    controls = [path for path in G5_EXECUTOR_PACKAGE_DIR.rglob("pgagent_wasm.control") if path.is_file()]
+    scripts = [path for path in G5_EXECUTOR_PACKAGE_DIR.rglob("pgagent_wasm--1.0.0.sql") if path.is_file()]
+    if len(libraries) != 1 or len(controls) != 1 or len(scripts) != 1:
+        raise MigrationApplyError("extension_package_absent", "package layout is incomplete")
+    if _sha256_file(controls[0]) != manifest["control_sha256"] or _sha256_file(scripts[0]) != G5_EXECUTOR_INSTALL_SQL_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "packaged extension control or SQL digest drifted")
 
 
 def _stage_g5_executor_extension(install_dir: Path) -> None:

@@ -286,7 +286,15 @@ def _assert_snapshot(snapshot: dict[str, object], label: str) -> None:
     )
     check(snapshot["executor_execute"] is False, f"{label} executor can execute native")
     check(
-        snapshot["tables"] == ["artifact_admission_rejections", "artifact_admissions", "expected_wit_contracts"],
+        snapshot["tables"] == [
+            "artifact",
+            "artifact_admission_rejections",
+            "artifact_admissions",
+            "artifact_build",
+            "artifact_build_attestation",
+            "expected_wit_contracts",
+            "step_receipts",
+        ],
         f"{label} tables {snapshot['tables']}",
     )
     check(snapshot["query_tables"] == [None, None], f"{label} query tables {snapshot['query_tables']}")
