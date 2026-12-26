@@ -158,20 +158,20 @@ def static_boundary_contract() -> None:
     port, writer, _reader = m2.static_port(legacy=True)
     prepared = port.prepare({"run_id": m2.RUN})
     dict_handle = {"run_id": m2.RUN, "effect_id": m2.EFFECT,
-                   "token": dict(prepared["handle"].token)}
+                   "token": {"attempt": 1, "fence": 1, "owner": m2.LOGIN}}
     expect("invalid_handle", lambda: port.finish({"handle": dict_handle, "result": good_result()}),
            "dict fake handle/token is not a capability")
     expect("invalid_request", lambda: port.finish({"handle": prepared["handle"],
-           "result": {"v": 1, "class": "success", "claim": dict(prepared["handle"].token),
+           "result": {"v": 1, "class": "success", "claim": {"attempt": 1, "fence": 1, "owner": m2.LOGIN},
                       "body": {"kind": "model_call", "result": {}}}}),
            "arbitrary settlement envelope is not an ExecutionResult")
     check(writer.commit_count == 1, "fake handle/envelope performs no settle commit")
 
     source = (ROOT / "v29/runtime/cordis_sql_driver.py").read_text()
     finish = source[source.index("    def finish(self"):]
-    advance_at = finish.index("self._advance(handle.effect_id")
-    validate_at = finish.index("self._validate_finish_state(handle, outcome, response)")
-    commit_at = finish.index("self._commit(self.connection, handle.run_id, FINISH_OPERATION")
+    advance_at = finish.index("action, response, outcome = self._settlement_transaction(record, actual)")
+    validate_at = finish.index("self._validate_finish_state(record, outcome, response)")
+    commit_at = finish.index("self._commit(self.connection, record.run_id, FINISH_OPERATION")
     check(advance_at < validate_at < commit_at, "finish reread/compare precedes commit")
     check("if \"error\" not in response and response[\"disposition\"]" not in finish,
           "error replies cannot bypass transaction-local reread")
@@ -208,7 +208,7 @@ def live_finish_fault_and_reverse() -> None:
         port = m2.new_port(world, legacy=True)
         prepared = port.prepare({"run_id": run_id})
         result = fake_result(world, run_id, prepared)
-        parent = prepared["handle"].effect_id
+        parent = prepared["dispatch"].effect_id
         before_run = run_snapshot(world, run_id)
         world.runtime.cursor_factory = InventedSuccessorCursor
         try:
@@ -239,7 +239,7 @@ def live_finish_fault_and_reverse() -> None:
         prepared = port.prepare({"run_id": run_id})
         result = fake_result(world, run_id, prepared)
         settled = port.finish({"handle": prepared["handle"], "result": result})
-        parent = prepared["handle"].effect_id
+        parent = prepared["dispatch"].effect_id
         actual = child_ids(world, parent)
         live_check(settled["disposition"] == "settled", "genuine reply reverse control settles")
         live_check(bool(actual) and settled["receipt"]["emitted"] == actual,
@@ -268,7 +268,7 @@ def live_restart_handle_isolation() -> None:
         }), "restart cannot consume an old sendable handle", live=True)
         live_check(restarted.prepare({"run_id": run_id}) == {"disposition": "no_work"},
                    "restart does not reclaim or redispatch the claimed effect")
-        live_check(effect_state(world, prepared["handle"].effect_id)[0] == "claimed",
+        live_check(effect_state(world, prepared["dispatch"].effect_id)[0] == "claimed",
                    "restart isolation leaves the original claim intact")
     finally:
         if restarted_runtime is not None:
@@ -312,7 +312,7 @@ def live_commit_unknown_one(mode: str) -> None:
         port = m2.new_port(world, transport, legacy=True)
         prepared = port.prepare({"run_id": run_id})
         result = fake_result(world, run_id, prepared)
-        parent = prepared["handle"].effect_id
+        parent = prepared["dispatch"].effect_id
         transport.armed = True
         error = expect("commit_unknown", lambda: port.finish({"handle": prepared["handle"], "result": result}),
                        f"real {mode} commit ACK loss", live=True)
@@ -352,7 +352,7 @@ def live_expired_claim_not_reclaimed() -> None:
         port = m2.SqlCordisDriverPort(world.runtime, world.reader, lease_ms=1)
         prepared = port.prepare({"run_id": run_id})
         live_check(prepared["disposition"] == "prepared", "one-millisecond claim is prepared")
-        effect_id = prepared["handle"].effect_id
+        effect_id = prepared["dispatch"].effect_id
         m2.row(world, "SELECT pg_sleep(0.02)", ())
         expired = m2.row(world, "SELECT lease_until <= clock_timestamp() FROM v29_cordis.effects "
                                 "WHERE effect_id=%s::uuid", (effect_id,))[0]
@@ -360,8 +360,7 @@ def live_expired_claim_not_reclaimed() -> None:
         live_check(m2.new_port(world).prepare({"run_id": run_id}) == {"disposition": "no_work"},
                    "expired claimed effect is not reclaimed or redispatched")
         state = effect_state(world, effect_id)
-        live_check(state[0] == "claimed" and state[1] == prepared["handle"].token["attempt"]
-                   and state[2] == prepared["handle"].token["fence"],
+        live_check(state[0] == "claimed" and state[1] == 1 and state[2] == 1,
                    "expiry leaves claim token and state untouched")
     finally:
         close_world(world)

@@ -1,6 +1,6 @@
 # V29 M2 — Cordis Ports: Real Authority Slice conformance matrix
 
-日期：2026-12-24。代码基线：`5eaf93f`（M2-A…D）；D-G2-17 前置修复：`e8410b3`。
+日期：2026-12-24。最终代码基线：`f198b9c`（M2-A…D 及评审修正）；D-G2-17 前置修复：`e8410b3`。M2-E 文档本身是代码证据收尾，不改变运行时行为。
 
 ## 1. 判定
 
@@ -21,25 +21,27 @@ M2 不等于 G2/G2-Core 关闭，也不把原 G2 `G2-PORT-PROTOCOLS` 规范行�
 | `CordisCommandPort.execute` | `v29/cordis/sql_command_port.py::SqlCommandPort` | 唯一 `v29_cordis.advance(uuid,bytea)` | pass | 三 command kinds、五 reconcile actions、canonical/base64、ID 本地推导+SQL 重验、replay/conflict/deferred、rollback/commit unknown；不恢复 28-method API。 |
 | `CordisQueryPort.query` | `v29/cordis/sql_query_port.py::SqlQueryPort` | 独立 `v29_readonly` observer 上的固定参数化 SELECT | pass | 仅 `command_receipt` / `current_run`；subject 从已认证 writer 绑定；missing 与不可见同字节；不声称 RLS 或通用资源 ACL。 |
 | `CordisSessionCommandPort.send` | `v29/runtime/sql_session_port.py::SqlSessionPort` | G4 `session_start/poll/wait/cancel/steer/respond` 六函数 | pass | 六动词 literal SQL whitelist；原 bytes/回包；SessionBinding/receipt 仍在 SQL；不新增第七动词或第二 authority。 |
-| `CordisDriverPort.prepare` | `v29/runtime/cordis_sql_driver.py::SqlCordisDriverPort.prepare` | `g4v2` `advance_v2` claim + 同锁可见性重读 | partial | 真实 model/tool claim、竞争、no-work/refused、projection-only 恢复交接；descriptor-bearing claim 不支持，live deferred 不可达，不发送 provider IO。 |
+| `CordisDriverPort.prepare` | `v29/runtime/cordis_sql_driver.py::SqlCordisDriverPort.prepare` | `g4v2` `advance_v2` claim + READ COMMITTED 同锁可见性重读 | partial | 真实 model/tool claim、竞争、no-work/refused、projection-only 恢复交接；descriptor-bearing claim 不支持，live deferred 不可达，不发送 provider IO。 |
 | `CordisDriverPort.finish` | 同类 `finish` | `advance_v2` / frozen `advance` 的 typed legacy settlement | partial | 仅显式 legacy/no-V25 lane；responded_ok/error/send_uncertain；known_not_sent 零 settle 且拒绝；production V25 finish 与 projection-only finish 不覆盖。 |
 
 `refresh` 不是这四个 Protocol 的方法，保持 **uncovered by these Protocols**；旧 `CordisSqlDriver` 与 RuntimeWorker 调用路径不变。
 
 ## 3. Gate 证据
 
+以下命令均在最终代码基线 `f198b9c` 上用 `uv run --frozen python` 实跑，退出码均为 0：
+
 | Gate | Static | Live | 结果 |
 |---|---:|---:|---|
 | `test_m2_port_boundary.py` | 210 | 0 | pass |
 | `test_m2_command_port.py` | 195 | 186（live 总 385） | pass |
-| `test_m2_query_port.py` | 603 | 61（live 总 664） | pass |
-| `test_m2_session_port.py` | 225 | 57（live 总 287） | pass |
-| `test_m2_driver_port.py` | 123 | 74（live 总 128） | pass |
+| `test_m2_query_port.py` | 603 | 61 | pass |
+| `test_m2_session_port.py` | 357 | 87 | pass |
+| `test_m2_driver_port.py` | 258 | 187 | pass |
 | `test_settlement_projection.py` | 130 | 含真实本地 process fixture | pass |
 | `test_session.py` | 44 | gateless | pass |
 | `test_g2_cross_coverage.py` | 344 | pure validator | pass |
 
-M2 live gates 均使用 disposable PostgreSQL 18.4 和 FakeProviderGateway；没有真实 provider/network IO。
+Live evidence 均使用 disposable PostgreSQL 18.4 和 FakeProviderGateway；没有真实 provider/network IO。Query live 分别为 g2 24 / g4 35 并给出 ordered row-state zero-mutation proof。Session live 覆盖 nonempty event/cursor、stale/foreign steer/respond、read rollback finalization 与 migration ledger readback。Driver live 覆盖 lease expiry、post-observation competition、commit-before-ACK-loss 与 uncertain-before-commit、projection-only recovery、obligation/terminal negatives、advisory-lock retirement 与 cross-database rejection。
 
 ## 4. 保护性基线
 
@@ -54,22 +56,58 @@ D-G2-17 后 active G3 contract 为 v3，full regression 基线为 **26 gates / 1
 - Query 不提供任意 scope/fiber/episode/contribution/pin/run 历史查询，不把表级 SELECT 当租户隔离。
 - Driver `prepare` 不证明 provider send、V25 permit/owner 接线、descriptor-bearing claim 或其余 effect kinds。
 - Driver `finish` 不证明 production V25 durable result finish、projection-only finish、arbitrary envelope 或 known-not-sent 投影。
+- Legacy lane 的 run-level owner isolation 仍由 trusted composition root 断言；bridge 只能使 lane 不可变、绑定 handle 并做 SQL no-obligation recheck，不能自证部署永不混用 projection/legacy owner。
 - 不改变 frozen G2 schema/manifest、M1 scope/evidence、G3 registry/aggregate 或 G4 既有测试。
 - 不声称 exactly-once、multi-host、universal clock、独立 lease provenance 或 general PostgreSQL `LedgerPort`。
 
 ## 6. 最终验证记录
 
-在 M2-A…D 代码基线上串行实跑：
+### Focused verification（最终代码基线，全部 exit 0）
 
-```bash
-.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full
+```text
+test_m2_port_boundary.py: cases=210
+test_m2_command_port.py: static=195; --live cases=385 live_cases=186
+test_m2_query_port.py: static=603; --live live_cases=61 cleanup_proof=true,true
+test_m2_session_port.py: static=357; --live live_cases=87 cleanup proof complete
+test_m2_driver_port.py: static=258; --live live_cases=187 cleanup proof complete
+test_settlement_projection.py: cases=130
+test_session.py: cases=44
+test_g2_cross_coverage.py: cases=344
 ```
 
-结果：exit 0，`g3_regression=pass through=G3-S8 gates=26 cases=1318`；
-`g3_frozen=pass g1=pass_green g2=pass execution_sha256_unchanged=true`；
-`g3_aggregate=pass commands=19`。G4 四条 static/live aggregate 均 pass。
+2026-12-26 合并回 `main` 时额外保留了 main 独立加入的 `914ef1b` 提交前事务状态重读校验，并适配了不透明 handle 与 M4 gate 的兼容；上述 Driver 计数不变，`test_g2_driver_core_v2.py` static 297 cases 通过。该整合不改变本节历史分支基线 `f198b9c` 的证据边界。
 
-同次验证还确认：G2 `accept --profile g2` 保持 `g2_accept=pass` /
-`g2_evidence=pass gates=8 cases=2585`，G1 execution SHA 仍为
-`f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`。
-M2 四个新 gate 套件独立通过，未计入 26/1318。
+### Full protective regression
+
+在最终代码基线 `f198b9c` 上实跑：
+
+```bash
+uv run --frozen python tools/check_g3_regression.py --through G3-S8 --full
+```
+
+结果：exit 0。关键输出：
+
+```text
+g3_frozen=pass g1=pass_green g2=pass execution_sha256_unchanged=true
+g3_aggregate=pass commands=19 validate_g0=pass doctor=pass contracts=pass seam=pass session_g1=pass session_g1r=pass v25_port=pass evidence_store=pass artifact_paths=pass g1_vector_runner=pass accept_default=pass accept_g2=pass g2_registry=pass g2_advance=pass g2_install=pass g4_agent_loop=pass g4_agent_loop_live=pass g4_terminal_barrier=pass g4_terminal_barrier_live=pass
+g3_regression=pass through=G3-S8 gates=26 cases=1318
+```
+
+Regression runner 明确包含 `test_agent_loop.py` / `test_terminal_barrier.py` 的 static 与 `--live` 四条 G4 aggregate，均 pass；因此不另行列举重复 live 运行。G1 execution SHA 仍为 `f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`，G2 accept/evidence 保持 pass（既有分母 8 gates / 2585 cases）。M2 新 gate 未计入 26/1318。
+
+### 相关本地提交链
+
+```text
+f1c27f3  M2-A command port and transaction boundary
+1ac39c3  M2-B query port
+884baf2  M2-B repeatable-read correction
+40fad69  M2-C session port initial implementation
+6fc23de  M2-B live mutation-evidence correction（实际落在 M2-C 之后，见 deviation ledger）
+972bf95  M2-C transaction/evidence corrective remediation
+6d52d99  M2-C read-finalization fault coverage
+5eaf93f  M2-D driver bridge initial implementation
+7a04c45  M2-D first Oracle corrective remediation
+0c0e2ce  M2-D transaction cleanup second pass
+f198b9c  M2-D cleanup/snapshot-isolation final pass（Oracle scoped acceptance）
+1ea26a6  initial M2-E documentation（早于修正完成，内容由本收尾修正）
+```
