@@ -1,0 +1,430 @@
+# V29 G5 WP1 native toolchain lock — 2026-12-26
+#
+# Discipline: this file records only facts observed on this host. It is not an
+# installer. The fixed coordinate is:
+#   Rust 1.99.1 / cargo-pgrx 0.20.1 / pgrx =0.20.1 / pgrx-pg-sys =0.20.1 /
+#   Wasmtime =44.0.0 / PostgreSQL 18.4.
+#
+# Final status: wp1_toolchain_closure_complete. The authorized cargo fetch
+# filled the 93 missing .crate archives from the rsproxy-sparse registry, the
+# Cargo.lock version graph did not change, and metadata/tree/build/package plus
+# an isolated PostgreSQL 18.4 install/load all succeeded offline. Two clean
+# release builds produced the same cdylib SHA-256.
+
+schema_version = 1
+locked_on = "2026-12-26"
+authority = "docs/designs/v29-g5-executor-architecture-migration-decision-2026-12-26.md"
+baseline_head = "8d7e9eb926646b19dd2c366013bc370d7db38790"
+host = "aarch64-apple-darwin (macOS 26.6.2, build 25G83)"
+status = "wp1_toolchain_closure_complete"
+wp1_toolchain_closure = true
+offline_closure_complete = true
+network_used = true
+network_scope = "cargo fetch --locked (registry rsproxy-sparse) only, authorized by the delegating lead; no provider/business network and no pgrx 0.19.1 fallback"
+signoff_or_activation_created = false
+commit_or_push_performed = false
+
+[pins]
+rust = "1.99.1"
+cargo_pgrx = "0.20.1"
+pgrx = "=0.20.1"
+pgrx_pg_sys = "=0.20.1"
+wasmtime = "=44.0.0"
+wasmparser = "=0.263.0"
+wit_parser = "=0.263.0"
+wasm_tools = "1.263.0"
+postgresql = "18.4"
+server_version_num = 180004
+
+[rust]
+status = "available"
+toolchain = "1.99.1-aarch64-apple-darwin"
+rustc_version = "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+cargo_version = "cargo 1.99.1 (5f94df478 2026-08-27)"
+rustc_commit = "58cf8f9c35b355199727627d07ae34a4e2846d67"
+cargo_commit = "5f94df4789f005f9a352888e8355ffc645b7ed0e"
+rustc_path = "/Users/wxl/.rustup/toolchains/1.99.1-aarch64-apple-darwin/bin/rustc"
+cargo_path = "/Users/wxl/.rustup/toolchains/1.99.1-aarch64-apple-darwin/bin/cargo"
+rustc_sha256 = "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1"
+cargo_sha256 = "6d576d8058f8ca643e8fce55b64ee3c614ba64c9da2e536bae843e6a2e1f3951"
+installed_targets = ["aarch64-apple-darwin"]
+installed_components = [
+  "cargo-aarch64-apple-darwin",
+  "clippy-aarch64-apple-darwin",
+  "rust-std-aarch64-apple-darwin",
+  "rustc-aarch64-apple-darwin",
+  "rustfmt-aarch64-apple-darwin",
+]
+default_toolchain = "nightly-aarch64-apple-darwin"
+default_toolchain_used = false
+pin_file = "rust-toolchain.toml (channel = \"1.99.1\")"
+note = "The machine default is nightly; the crate pins 1.99.1 and every command in this lock used +1.99.1 / RUSTUP_TOOLCHAIN=1.99.1."
+
+[cargo_pgrx]
+status = "available"
+version = "0.20.1"
+version_output_cargo_pgrx = "cargo 0.20.1"
+version_output_cargo_subcommand = "cargo-pgrx 0.20.1"
+path = "/Users/wxl/.cargo/bin/cargo-pgrx"
+sha256 = "eb2b84ff4ce43ccac23e59b6b6b6d209b297d642fae94ed8ecc81d036bc38252"
+pgrx_config_path = "/Users/wxl/.pgrx/config.toml"
+pgrx_config_pg18 = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config"
+configured_pg18_version = "18.4"
+cli_crate_match = true
+cli_crate_match_note = "cargo-pgrx 0.20.1 paired with pgrx 0.20.1 / pgrx-pg-sys 0.20.1; no 0.19.1 fallback and no mixed CLI/crate pair."
+init_required = false
+init_note = "~/.pgrx/config.toml already registers pg18; no cargo pgrx init was run."
+
+[pgrx]
+status = "available"
+crate = "pgrx"
+version = "0.20.1"
+edition = "2024"
+rust_version = "1.99.1"
+source_path = "/Users/wxl/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/pgrx-0.20.1"
+source_cargo_ok = true
+crate_archive_path = "/Users/wxl/.cargo/registry/cache/rsproxy.cn-e3de039b2554c837/pgrx-0.20.1.crate"
+crate_archive_present = true
+crate_archive_sha256 = "7a5eeb31982060535c8db4728ae2ee22cad62c07431a5cb5659be36b465ee488"
+manifest_sha256 = "c20c96f032b14f0ed7bb80d1671078769cd1e46b1949740970d53d7640a762b4"
+lock_checksum = "7a5eeb31982060535c8db4728ae2ee22cad62c07431a5cb5659be36b465ee488"
+
+[pgrx.pgrx_pg_sys]
+status = "available"
+version = "0.20.1"
+source_path = "/Users/wxl/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/pgrx-pg-sys-0.20.1"
+source_cargo_ok = true
+crate_archive_path = "/Users/wxl/.cargo/registry/cache/rsproxy.cn-e3de039b2554c837/pgrx-pg-sys-0.20.1.crate"
+crate_archive_present = true
+crate_archive_sha256 = "13c20b908caf1794a32306756e7a5a38a5a9c586efdec6d0a6bcbe6eb0782ad9"
+manifest_sha256 = "1d73bdeb4e39420f83fe79141e770add744018c42b86793fdfcad131d5febb73"
+lock_checksum = "13c20b908caf1794a32306756e7a5a38a5a9c586efdec6d0a6bcbe6eb0782ad9"
+dependency_pin = "pgrx 0.20.1 depends on pgrx-pg-sys with version = \"=0.20.1\"; Cargo.lock locks 0.20.1."
+
+[pgrx.pgrx_macros]
+status = "available"
+version = "0.20.1"
+manifest_sha256 = "ccc289fd8693c63b990a5cebd5a8b8f662f6b64124963a28b8c5deb28509e444"
+lock_checksum = "ed96a72dae6d00413757dec35ad97d91732e851d45f9bb88186aac95c48292d5"
+crate_archive_sha256 = "ed96a72dae6d00413757dec35ad97d91732e851d45f9bb88186aac95c48292d5"
+source_present = true
+crate_archive_present = true
+
+[pgrx.pgrx_bindgen]
+status = "available"
+version = "0.20.1"
+manifest_sha256 = "864b9fa103fc6f2a4d8f2382b763b412821c5ce3cb96c8ca441db6ba6206cbbb"
+lock_checksum = "f478cd6ba4eb717b861db04d8eb135f41ed6b4772c987c0c8784df0aadaf6961"
+crate_archive_sha256 = "f478cd6ba4eb717b861db04d8eb135f41ed6b4772c987c0c8784df0aadaf6961"
+source_present = true
+crate_archive_present = true
+note = "Build-dependency of pgrx-pg-sys; requires bindgen 0.73.2, which was the first missing archive before the authorized fetch."
+
+[pgrx.pgrx_c_macros]
+status = "available"
+version = "0.20.1"
+manifest_sha256 = "df7aeca31399fb00c273a9ace789f84e08bd8b6b4c6e6a2e08578dbd08d263de"
+lock_checksum = "c38ac789f798b2f770dffbcbb530057adc4f28e1edd639dcaf22e1e72da1a27a"
+source_present = true
+crate_archive_present = true
+
+[pgrx.pgrx_pg_config]
+status = "available"
+version = "0.20.1"
+manifest_sha256 = "f1bcf7231ad7c869fb4d7b0c8e9fb44df2f541281b1b49863237c95c833f46b0"
+lock_checksum = "7b203569e020020019631f260e6087a226fca84e11eed852a55e0842e12bdc59"
+source_present = true
+crate_archive_present = true
+
+[pgrx.pgrx_sql_entity_graph]
+status = "available"
+version = "0.20.1"
+manifest_sha256 = "e52ae7cee909bc7c4b248d75132ba35716b0251e32caec1189332683d28f2c06"
+lock_checksum = "72c5a236d90b23b2c37cbdfd4a11eef10d43e740470e350e8d324207f9f6c93e"
+source_present = true
+crate_archive_present = true
+
+[wasmtime]
+status = "available"
+crate = "wasmtime"
+version = "44.0.0"
+edition = "2024"
+rust_version = "1.92.0"
+source_path = "/Users/wxl/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/wasmtime-44.0.0"
+source_cargo_ok = true
+crate_archive_path = "/Users/wxl/.cargo/registry/cache/rsproxy.cn-e3de039b2554c837/wasmtime-44.0.0.crate"
+crate_archive_present = true
+crate_archive_sha256 = "fca3f777dfb4db45915f95eeb25cac7f2eeb268797a27e5eb78b072618135c7f"
+manifest_sha256 = "0a42674ec31669e9549407689e12ec4229d5799b0d9b452cc0c1c69d3831ea7a"
+lock_checksum = "fca3f777dfb4db45915f95eeb25cac7f2eeb268797a27e5eb78b072618135c7f"
+requested_default_features = false
+requested_features = ["runtime", "cranelift", "component-model"]
+parser_pins_note = "wasmtime 44.0.0 uses its own transitive wasmparser/wit-parser 0.246.x; the admission resolver's direct wasmparser/wit-parser =0.263.0 pins remain separate."
+wasm_tools_cli = { version = "1.263.0", path = "/opt/homebrew/bin/wasm-tools", sha256 = "74848fd45a5be18118995544470c1de5e7f3b68432cc23c609181f76e03b8ce6" }
+
+[wasmtime.parser_crates]
+wasmparser_0_263 = { version = "0.263.0", source_present = true, crate_archive_present = true, crate_archive_sha256 = "4f5fa0a054ae153606df820eb0a84213e28cda41bbe04ba2628e71b6ba100fcb", manifest_sha256 = "b9dc461965d02383702a3c68f18764fc7d3fb3b85520b6416d95fad82f2d05e6", lock_checksum = "4f5fa0a054ae153606df820eb0a84213e28cda41bbe04ba2628e71b6ba100fcb" }
+wit_parser_0_263 = { version = "0.263.0", source_present = true, crate_archive_present = true, crate_archive_sha256 = "874d6ce9db4261cb66980ab14f3da066b24292497b6f46f988c0d1b9b27913f3", manifest_sha256 = "0ca4d73ff70d9be46a69aedfc2ae17eb3c98a89a9d6ed351461e9ed9d6c8d408", lock_checksum = "874d6ce9db4261cb66980ab14f3da066b24292497b6f46f988c0d1b9b27913f3" }
+wasmparser_0_246 = { version = "0.246.2", source_present = true, crate_archive_present = true, crate_archive_sha256 = "71cde4757396defafd25417cfb36aa3161027d06d865b0c24baaae229aac005d", manifest_sha256 = "6d61f41316cb954e2630cb16724253c9da86bda5605c7546174c162a69c5f3f8", lock_checksum = "71cde4757396defafd25417cfb36aa3161027d06d865b0c24baaae229aac005d" }
+wit_parser_0_246 = { version = "0.246.2", source_present = true, crate_archive_present = true, crate_archive_sha256 = "fd979042b5ff288607ccf3b314145435453f20fc67173195f91062d2289b204d", manifest_sha256 = "af185c2f75d725779581174da9aabc7daee0009868d19e89ff92508575a50bef", lock_checksum = "fd979042b5ff288607ccf3b314145435453f20fc67173195f91062d2289b204d" }
+
+[postgresql]
+status = "available"
+version = "18.4"
+server_version_num = 180004
+pg_config = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config"
+pg_config_version_output = "PostgreSQL 18.4"
+pg_config_sha256 = "d0b3a642d171afd0f162fd3a52cf19b4e0508d8812ef42f14d9456f198d731fd"
+bindir = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin"
+includedir = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/include"
+includedir_server = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server"
+libdir = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/lib"
+pkglibdir = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/lib/postgresql"
+sharedir = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/share/postgresql"
+extension_dir = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/share/postgresql/extension"
+configure = "'--prefix=/Users/wxl/Projects/pgembed/pgbuild/../src/pgembed/pginstall' '--without-readline' '--without-icu' '--with-libxml' '--with-ssl=openssl' 'LDFLAGS=-L/opt/homebrew/opt/openssl@3/lib' 'CPPFLAGS=-I/opt/homebrew/opt/openssl@3/include' 'PKG_CONFIG_PATH=/opt/homebrew/opt/openssl@3/lib/pkgconfig'"
+server_binary = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/postgres"
+server_binary_version_output = "postgres (PostgreSQL) 18.4"
+server_binary_sha256 = "e1bc0d7014c5a39d45e0432fd22658d1582eb993335bcaf10447cd484a859808"
+initdb_sha256 = "1303ef182e1f93662ec5c65a575e33358709b26b868e7758476e8baa96bf169d"
+pg_ctl_sha256 = "3ac55be6de778807d4ff5a2ce2580e6acca8f6d729af014b3d72c258014cc924"
+psql_sha256 = "5d635b8d19a6174ce0aab6dfe3c0a3ffc87283c708d822be02b5317d73d1ff42"
+pg_config_h_sha256 = "b67b162a6cf2e2b2903a478308185bdc492e6364700762cd92286f1044e19a56"
+postgres_h_sha256 = "87ec4a2d295bdc7756bd954d413adad323b04c28ee27857ed4cb12016111c38b"
+fmgr_h_sha256 = "9ae7c92915f702ee93be2b6aed3574edfeb7fb2effae8beb256665f307db961b"
+pg_config_h_version_num = "180004"
+scratch_cluster_verified = true
+scratch_cluster_query = "180004|18.4|PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit"
+scratch_cluster_location = "v29/.scratch/g5-toolchain-closure/pg-scratch (disposable, stopped; not the shared installation)"
+extension_install_verified = true
+extension_load_verified = true
+extension_version_verified = "1.0.0"
+extension_schema_verified = ["public", "pgagent_wasm"]
+extension_isolated_prefix = "v29/.scratch/g5-toolchain-closure/pg-isolated/pginstall"
+extension_isolated_pgdata = "v29/.scratch/g5-toolchain-closure/pg-isolated/pgdata"
+extension_smoke_output = "pgagent_wasm 1.0.0"
+extension_probin = "$libdir/pgagent_wasm"
+extension_prosrc = "pgagent_wasm_smoke_wrapper"
+original_shared_prefix_untouched = true
+note = "Headers, pg_config and server are from the same pgembed installation; no PG headers are missing. The extension was installed only into the isolated copy and loaded from its own $libdir."
+
+[cargo_registry]
+active_cache_dir = "/Users/wxl/.cargo/registry/cache/rsproxy.cn-e3de039b2554c837"
+active_index_dir = "/Users/wxl/.cargo/registry/index/rsproxy.cn-e3de039b2554c837"
+active_src_dir = "/Users/wxl/.cargo/registry/src/rsproxy.cn-e3de039b2554c837"
+extracted_src_dirs = 845
+crate_archives = 339
+index_entries = 610
+locked_packages = 181
+locked_registry_packages = 180
+missing_crate_archives = 0
+missing_extracted_sources = 0
+pre_fetch_missing_crate_archives = 93
+pre_fetch_missing_extracted_sources = 14
+first_blocking_error = "none after fetch; pre-fetch first blocker was `bindgen v0.73.2` (failed to download; offline mode refused HTTP)"
+pre_fetch_backup_cache_note = "Pre-fetch, 15 of the 93 missing archives existed in the unrelated backup cargo-home at /Users/wxl/Projects/pg-agent-v25-backup-20261122/B1-DIAGNOSTIC-20261123T071012Z/rust-diagnostic/cargo-home; they were not used because the authorized cargo fetch supplied all 93 from the configured registry."
+note = "All 180 locked registry packages now have both a .crate archive and an extracted source. The 93 fetched archives are checksum-verified by Cargo and match Cargo.lock."
+
+[fetch]
+command = "cargo +1.99.1 fetch --locked -v"
+env = { CARGO_NET_OFFLINE = "false", RUSTUP_TOOLCHAIN = "1.99.1" }
+exit_code = 0
+source = "rsproxy-sparse (registry; ~/.cargo/config.toml source replacement)"
+archives_before = 246
+archives_after = 339
+archives_added = 93
+downloaded_packages = 93
+cargo_lock_sha256_before = "5b2239b933f80e95d9cf77bf315b338d082d6288f9802777554b50b1c35710b5"
+cargo_lock_sha256_after = "5b2239b933f80e95d9cf77bf315b338d082d6288f9802777554b50b1c35710b5"
+cargo_lock_changed = false
+offline_fetch_check = { command = "cargo +1.99.1 fetch --locked --offline", exit_code = 0 }
+scope = "Dependency acquisition only (authorized by the delegating lead); no provider/business network."
+note = "The fetch downloaded exactly the 93 missing archives. No Cargo.lock version was changed, no pgrx 0.19.1 fallback was introduced, and no Cargo.toml edit was made."
+
+[workspace]
+crate_root = "v29/wasm/pgagent_wasm"
+crate_name = "pgagent_wasm"
+crate_version = "1.0.0"
+extension_name = "pgagent_wasm"
+extension_version = "1.0.0"
+crate_type = ["cdylib"]
+default_features = ["pg18"]
+pg18_feature = "pgrx/pg18"
+relocatable = false
+trusted = false
+control_file = "pgagent_wasm.control"
+rust_toolchain_file = "rust-toolchain.toml"
+cargo_lock_file = "Cargo.lock"
+cargo_lock_version = 4
+cargo_lock_packages = 181
+cargo_lock_registry_packages = 180
+cargo_lock_sha256 = "5b2239b933f80e95d9cf77bf315b338d082d6288f9802777554b50b1c35710b5"
+cargo_toml_sha256 = "6e046cef6bf228345861d881aa349aee394077f7f42975138414cc3b9a8c6ff5"
+rust_toolchain_toml_sha256 = "5a7b7b624394e3ece3fb4c9e0391aa400eeebf7a7a1efd18e74c5b68b71cd65e"
+control_sha256 = "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5"
+src_lib_rs_sha256 = "11a566b392ed79cca58719f1e92ef4272b5456f2743c4a4b7d182e35004f2015"
+pgrx_0_19_1_present_in_lock = false
+wasmtime_51_present_in_lock = false
+verified_pins = "pgrx 0.20.1, pgrx-pg-sys 0.20.1, pgrx-macros 0.20.1, pgrx-bindgen 0.20.1, wasmtime 44.0.0, wasmparser 0.263.0, wit-parser 0.263.0"
+note = "Cargo.lock was generated only by offline resolution; the authorized fetch did not change its versions or checksum."
+
+[[commands]]
+name = "cargo +1.99.1 fetch --locked -v (CARGO_NET_OFFLINE=false)"
+exit_code = 0
+result = "Downloaded 93 crates from registry `rsproxy-sparse`; crate archives 246 -> 339; Cargo.lock sha256 unchanged"
+
+[[commands]]
+name = "cargo +1.99.1 fetch --locked --offline"
+exit_code = 0
+result = "No missing dependency; offline closure check passes"
+
+[[commands]]
+name = "cargo +1.99.1 metadata --locked --offline --format-version 1"
+exit_code = 0
+result = "Resolved manifest and dependency graph for pgagent_wasm 1.0.0 (cdylib, features default=[pg18], pg18=[pgrx/pg18])"
+
+[[commands]]
+name = "cargo +1.99.1 tree --locked --offline"
+exit_code = 0
+result = "Dependency tree emitted (390 lines); pgrx 0.20.1, pgrx-pg-sys 0.20.1, wasmtime 44.0.0, wasmparser/wit-parser 0.263.0 and 0.246.2 present"
+
+[[commands]]
+name = "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 (first attempt, without CLANG_NO_DEFAULT_CONFIG)"
+exit_code = 101
+result = "pgrx-pg-sys build script refused Homebrew clang 23.1.6 default config file; resolved by setting CLANG_NO_DEFAULT_CONFIG=1"
+
+[[commands]]
+name = "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 (RUSTFLAGS=-Clink-arg=-Wl,-undefined,dynamic_lookup; CLANG_NO_DEFAULT_CONFIG=1; PGRX_PG_CONFIG_PATH=<PG18.4 pg_config>)"
+exit_code = 0
+result = "Finished release in 1m39s; libpgagent_wasm.dylib sha256 c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
+
+[[commands]]
+name = "cargo +1.99.1 clean"
+exit_code = 0
+result = "Removed the private staging target before the second clean build"
+
+[[commands]]
+name = "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 (second clean build)"
+exit_code = 0
+result = "Finished release in 2m37s; libpgagent_wasm.dylib sha256 c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0 (identical to first clean build)"
+
+[[commands]]
+name = "cargo +1.99.1 pgrx package --pg-config <PG18.4 pg_config> --cargo \"--offline --locked\" --no-default-features --features pg18 --out-dir v29/.scratch/g5-toolchain-closure/package"
+exit_code = 0
+result = "Packaged control, SQL and pgagent_wasm.dylib for PG 18.4; dylib sha256 c2a377d4...; SQL sha256 4e8c29af...; control sha256 32acf216..."
+
+[[commands]]
+name = "isolated PG 18.4 initdb / pg_ctl start"
+exit_code = 0
+result = "Isolated prefix pg-isolated/pginstall and PGDATA pg-isolated/pgdata started on unix socket; dynamic_library_path=$libdir"
+
+[[commands]]
+name = "CREATE EXTENSION pgagent_wasm VERSION '1.0.0'; SELECT extname, extversion, extnamespace::regnamespace FROM pg_extension WHERE extname='pgagent_wasm'; SELECT pgagent_wasm_smoke();"
+exit_code = 0
+result = "pgagent_wasm|1.0.0|public; smoke=pgagent_wasm 1.0.0; probin=$libdir/pgagent_wasm; prosrc=pgagent_wasm_smoke_wrapper"
+
+[[commands]]
+name = "DROP EXTENSION pgagent_wasm; CREATE SCHEMA pgagent_wasm; CREATE EXTENSION pgagent_wasm WITH SCHEMA pgagent_wasm VERSION '1.0.0'; SELECT pgagent_wasm.pgagent_wasm_smoke();"
+exit_code = 0
+result = "pgagent_wasm|1.0.0|pgagent_wasm; smoke=pgagent_wasm 1.0.0"
+
+[[commands]]
+name = "pg_ctl stop (isolated cluster)"
+exit_code = 0
+result = "Isolated cluster stopped; no server running; original shared PG prefix contains no pgagent_wasm files"
+
+[build]
+status = "release_build_verified"
+release_build_attempted = true
+first_attempt_exit_code = 101
+first_attempt_error = "pgrx-pg-sys build script refused Homebrew clang 23.1.6 default configuration file; fixed with CLANG_NO_DEFAULT_CONFIG=1"
+release_build_exit_code = 0
+compilation_started = true
+clean_build_rounds = 2
+clean_build_1_sha256 = "c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
+clean_build_2_sha256 = "c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
+two_clean_build_digest_equal = true
+binary_digest = "c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
+binary_path = "v29/.scratch/g5-toolchain-closure/target/release/libpgagent_wasm.dylib"
+artifact_1_path = "v29/.scratch/g5-toolchain-closure/artifacts/build1/libpgagent_wasm.dylib"
+artifact_2_path = "v29/.scratch/g5-toolchain-closure/artifacts/build2/libpgagent_wasm.dylib"
+package_attempted = true
+package_exit_code = 0
+package_dir = "v29/.scratch/g5-toolchain-closure/package"
+package_dylib_sha256 = "c2a377d4b6b9290988985d7ab579c87b6dd41ca63c6330e6587cd99b80400db0"
+package_control_sha256 = "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5"
+package_sql_sha256 = "4e8c29aff2837b33b8af61f451831849e4e67155a26da0eafdcb65c4c1dd76ba"
+extension_install_attempted = true
+extension_installed = true
+extension_loaded = true
+extension_version = "1.0.0"
+extension_schema_default = "public"
+extension_schema_explicit = "pgagent_wasm"
+smoke_output = "pgagent_wasm 1.0.0"
+probin = "$libdir/pgagent_wasm"
+prosrc = "pgagent_wasm_smoke_wrapper"
+original_shared_prefix_untouched = true
+note = "Two clean builds used cargo clean between them and produced identical cdylib sha256. The packaged and isolated-installed dylib has the same sha256. The original shared PG 18.4 prefix was never written."
+
+[extension_verification]
+isolated_prefix = "v29/.scratch/g5-toolchain-closure/pg-isolated/pginstall"
+isolated_pgdata = "v29/.scratch/g5-toolchain-closure/pg-isolated/pgdata"
+socket_dir = "v29/.scratch/g5-toolchain-closure/pg-isolated/sock"
+port = 55433
+initdb_exit_code = 0
+pg_ctl_start_exit_code = 0
+create_extension_default = { command = "CREATE EXTENSION pgagent_wasm VERSION '1.0.0';", exit_code = 0, result = "pgagent_wasm|1.0.0|public" }
+smoke_default = { command = "SELECT pgagent_wasm_smoke();", exit_code = 0, result = "pgagent_wasm 1.0.0" }
+create_extension_schema = { command = "DROP EXTENSION pgagent_wasm; CREATE SCHEMA pgagent_wasm; CREATE EXTENSION pgagent_wasm WITH SCHEMA pgagent_wasm VERSION '1.0.0';", exit_code = 0, result = "pgagent_wasm|1.0.0|pgagent_wasm" }
+smoke_schema = { command = "SELECT pgagent_wasm.pgagent_wasm_smoke();", exit_code = 0, result = "pgagent_wasm 1.0.0" }
+pg_ctl_stop_exit_code = 0
+dynamic_library_path = "$libdir"
+original_shared_prefix_check = "no pgagent_wasm files in /Users/wxl/Projects/pgembed/src/pgembed/pginstall"
+note = "The copied pg_config reports the isolated prefix paths; the extension loaded from the isolated $libdir. The isolated cluster is stopped."
+
+[required_build_environment]
+CARGO_NET_OFFLINE = "true for offline verification; false only for the authorized cargo fetch --locked"
+RUSTUP_TOOLCHAIN = "1.99.1"
+PGRX_PG_CONFIG_PATH = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config (also registered as ~/.pgrx/config.toml pg18)"
+CARGO_TARGET_DIR = "v29/.scratch/g5-toolchain-closure/target (private staging; a crate-local target/ is outside the allowed write set)"
+RUSTFLAGS = "-Clink-arg=-Wl,-undefined,dynamic_lookup (macOS cdylib; pgrx 0.20.1's template normally writes .cargo/config.toml, which is outside this task's write set and was not created)"
+CLANG_NO_DEFAULT_CONFIG = "1 (required for Homebrew clang 23.1.6; pgrx-bindgen refuses a clang driver that loads a default configuration file)"
+note = "All three environment overrides were exercised in the successful build and package commands. No .cargo/config.toml was written."
+
+[executor_prerequisites_remaining]
+remaining_toolchain_blockers = []
+items = [
+  "Toolchain closure WP1 is complete (Rust 1.99.1 / cargo-pgrx 0.20.1 / pgrx 0.20.1 / pgrx-pg-sys 0.20.1 / Wasmtime 44.0.0 / PG 18.4; offline metadata/tree/build/package and isolated install/load verified; two clean builds agree).",
+  "Pin the resolver binary digest and produce independent expected/actual semantic resolution evidence.",
+  "Freeze the deterministic CBOR profile.",
+  "Complete admission two-round reproduction and the new path scope registration.",
+  "Enter the G5 executor deep plan.",
+  "Implement migration version 15, the native executor, trust chain, budget, firewall and receipt (with the required gates).",
+]
+
+[pre_fetch_history]
+status_before_fetch = "toolchain_incomplete"
+missing_crate_archives = 93
+missing_extracted_sources = 14
+first_blocking_error = "failed to download `bindgen v0.73.2`; attempting to make an HTTP request, but --offline was specified"
+failed_commands = [
+  "cargo +1.99.1 metadata --locked --offline --format-version 1 -> 101",
+  "cargo +1.99.1 tree --locked --offline -> 101",
+  "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18 -> 101",
+  "cargo +1.99.1 pgrx package --pg-config <PG18.4 pg_config> --cargo \"--offline --locked\" --no-default-features --features pg18 --out-dir v29/.scratch/g5-toolchain-closure/package -> 1",
+]
+note = "The full pre-fetch missing list is retained in docs/reviews/v29-g5-toolchain-closure-2026-12-26.md Appendix A/B and v29/.scratch/g5-toolchain-closure/logs/missing-crates.txt. The authorized cargo fetch supplied all 93 archives; no lock version changed."
+
+[evidence]
+fetch_log = "v29/.scratch/g5-toolchain-closure/logs/fetch.err"
+fetch_offline_check_log = "v29/.scratch/g5-toolchain-closure/logs/fetch-offline-check.err"
+metadata_after_fetch_log = "v29/.scratch/g5-toolchain-closure/logs/metadata-locked-after-fetch.err"
+tree_after_fetch_log = "v29/.scratch/g5-toolchain-closure/logs/tree-locked-after-fetch.txt"
+build_after_fetch_log = "v29/.scratch/g5-toolchain-closure/logs/build-release-after-fetch-2.err"
+build_clean_2_log = "v29/.scratch/g5-toolchain-closure/logs/build-release-clean-2.err"
+package_log = "v29/.scratch/g5-toolchain-closure/logs/pgrx-package-after-fetch.out"
+package_dir = "v29/.scratch/g5-toolchain-closure/package"
+isolated_prefix = "v29/.scratch/g5-toolchain-closure/pg-isolated/pginstall"
+isolated_pgdata = "v29/.scratch/g5-toolchain-closure/pg-isolated/pgdata"
+build1_artifact = "v29/.scratch/g5-toolchain-closure/artifacts/build1/libpgagent_wasm.dylib"
+build2_artifact = "v29/.scratch/g5-toolchain-closure/artifacts/build2/libpgagent_wasm.dylib"

@@ -1,0 +1,34 @@
+[package]
+name = "pgagent_wasm"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+license = "MIT"
+description = "pgagent_wasm: V29 G5 in-database WebAssembly executor extension (toolchain closure skeleton)"
+publish = false
+
+[lib]
+name = "pgagent_wasm"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[features]
+default = ["pg18"]
+pg18 = ["pgrx/pg18"]
+
+[dependencies]
+pgrx = "=0.20.1"
+wasmtime = { version = "=44.0.0", default-features = false, features = ["runtime", "cranelift", "component-model"] }
+wasmparser = "=0.263.0"
+wit-parser = "=0.263.0"
+
+[profile.dev]
+panic = "unwind"
+lto = false
+opt-level = 1
+codegen-units = 256
+
+[profile.release]
+panic = "unwind"
+lto = false
+opt-level = 3
