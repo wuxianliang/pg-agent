@@ -6,6 +6,8 @@ The historical admission closeout remains in `docs/reviews/v29-g5-admission-conf
 
 Production activation and owner signoff stay unauthorized. G6 and G7 are not complete.
 
+A post-closeout addendum at the end records the independent G5 x G3/G4 live gate and additive version 16 association-read grants. The WP6 rows below remain the historical two-round closeout at versions through 15 and probe 16.
+
 ## Reproduction
 
 Both rounds were fresh scratch trees under `v29/.scratch/g5-executor-wp6/`, serial, offline, on this Darwin host (`arm64`, macOS 26.6.2 build 25G83). PostgreSQL `pg_config` reported 18.4. Live gates require `server_version_num` 180004. Cargo used `+1.99.1` with `--locked --offline` in `v29/wasm/pgagent_wasm`, a private `CARGO_TARGET_DIR` per round, and `CLANG_NO_DEFAULT_CONFIG=1`. The shared prefix `/Users/wxl/Projects/pgembed/src/pgembed/pginstall` was not an install destination. Both rounds recorded an empty `pgagent_wasm*` file list there before and after.
@@ -99,3 +101,22 @@ Both rounds exited 0 with the same counts.
 | Step 15 does not write `v29_cordis.requests`, does not create query tables, and does not revive the 0006 approval foreign keys | hard | approval gate |
 | Resolver bytes on another host or OS | observed | the pin match is this Darwin host; no other host was measured |
 | Release cdylib byte identity across rounds | observed | the two hashes above differ by the private target path and `LC_UUID` |
+
+## Post-closeout addendum — G5 x G3/G4 association gate (2026-12-26)
+
+The WP6 closeout above remains the historical two-round evidence (versions through 15, probe 16). After that closeout, the independent live gate `v29/tests/test_g5_g3_g4_integration.py` was added.
+
+The first run exposed a missing read privilege: the SECURITY DEFINER extension owner could not SELECT `v29_cordis.effects`, `v29_cordis.runs`, or `v29_exec.execution_records` from the trust-chain association checks. Additive migration version 16 `0016_g5_g3_g4_association_reads` adds SELECT-only grants to `v29_wasm_extension_owner` (no row writes, no second authority). Version 6 remains deferred; the unknown probe is now 17. Step 14 and step 15 bytes/digests are unchanged.
+
+| item | value |
+|---|---|
+| gate | `uv run --frozen python v29/tests/test_g5_g3_g4_integration.py` |
+| class | hard (live) |
+| result | two live runs, each `[passed] v29 g5 g3 g4 integration; cases=238; live=true` |
+| step 16 | `0016_g5_g3_g4_association_reads`, `depends_on=(15,)`, digest `c5f4af7d4958fc268bda9588a5e01fe7d4bc56b8e83d05a92e97d402cfa8c16b` |
+| success associations | `effect_id`, `run_id`, `external_execution_id`, and combined, through `pgagent_wasm.execute_step` |
+| refusal paths | wrong actor and missing row return `association_unverified` (native) / `executor_unwired` (public wrapper), entered 0, no receipt |
+| authority boundary | `attempt`, `fence`, `generation`, `request_key`, `principal`, `permit`, `idle_guard`, `session_id` are rejected as `malformed_envelope`; `step_receipts` has none of the forbidden identity columns; the extension owner has SELECT-only (no INSERT/UPDATE/DELETE/TRUNCATE) on the three association relations; G3/G4 authority row counts and `v29_cordis.requests` are unchanged |
+| production activation | still not enabled |
+
+The gate seeds only synthetic G3/G4 association rows in disposable scratch. It does not exercise G3 permit issuance or G4 lifecycle writers and does not create a second G5 authority.

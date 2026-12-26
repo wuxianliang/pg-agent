@@ -181,6 +181,7 @@ MIGRATION_CATALOG_ENTRIES = (
     # Version 14 is wasm admission. 13 was already taken by the G4R runtime successor.
     MigrationCatalogEntry(14, "0014_wasm_admission", "wasm", "registrar_file", ("sql/schema.sql",), (1, 7), True, False, False),
     MigrationCatalogEntry(15, "0015_wasm_executor", "wasm", "registrar_file", ("sql/schema_v2_executor.sql",), (14,), True, False, False),
+    MigrationCatalogEntry(16, "0016_g5_g3_g4_association_reads", "wasm", "registrar_file", ("sql/schema_v3_association_reads.sql",), (15,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -208,7 +209,8 @@ G4R_REQUIRED_VERSIONS = tuple(sorted(set(G4V2_REQUIRED_VERSIONS) | {13}))
 # Admission stays the G4R chain plus wasm admission version 14. The executor
 # profile adds version 15 on top of that baseline. g1..g4r keep their sets.
 G5_ADMISSION_REQUIRED_VERSIONS = tuple(sorted(set(G4R_REQUIRED_VERSIONS) | {14}))
-G5_REQUIRED_VERSIONS = tuple(sorted(set(G5_ADMISSION_REQUIRED_VERSIONS) | {15}))
+G5_EXECUTOR_REQUIRED_VERSIONS = tuple(sorted(set(G5_ADMISSION_REQUIRED_VERSIONS) | {15}))
+G5_REQUIRED_VERSIONS = tuple(sorted(set(G5_EXECUTOR_REQUIRED_VERSIONS) | {16}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -6802,8 +6804,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-15 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (16, '0016_unknown', %s)",
+                # Versions 10-16 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (17, '0017_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",

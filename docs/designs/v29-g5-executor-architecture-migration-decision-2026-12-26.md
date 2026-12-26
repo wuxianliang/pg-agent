@@ -5,6 +5,11 @@
 **目标平台：** PostgreSQL 18.4
 **状态：** A–D 四项架构/迁移决策已定；executor deep plan **HOLD**，需先关闭 §7 的工程前置；production executor 尚未实现/启用。
 
+> **Post-closeout addendum (2026-12-26):** version 16
+> `0016_g5_g3_g4_association_reads` is an additive grant-only step for the optional
+> G3/G4 association reads (D-G5-18). The A–D decisions remain unchanged; the `g5`
+> profile now applies through 16 and the unknown probe is 17.
+
 ## 1. 四项唯一裁决
 
 | 编号 | 事项 | 裁决 |

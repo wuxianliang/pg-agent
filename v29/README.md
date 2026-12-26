@@ -767,8 +767,11 @@ writer was added, and frozen G0/G1/G2/G3/G4 SQL was not edited.
 
 The admission section above is the historical closeout. It applies versions
 through 14, probes unknown version 15, and does not execute a guest. The
-executor profile applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15` on a scratch
-cluster. Version 6 stays deferred. The unknown probe is 16.
+executor profile applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16` on a scratch
+cluster. Version 6 stays deferred. The unknown probe is 17. Version 16 adds
+SELECT-only association reads for the optional G3/G4 references
+(`v29_cordis.effects`, `v29_cordis.runs`, `v29_exec.execution_records`); it
+does not create a second authority.
 `pgagent_wasm.execute_step(bytea)` runs one guest `step` for an admitted,
 approved, and build-bound zero-import component. Each call uses a fresh Store
 and a fresh Instance. `_execute_step_native` keeps that name.
@@ -800,6 +803,7 @@ uv run --frozen python v29/tests/test_g5_executor_trust_chain.py
 uv run --frozen python v29/tests/test_g5_executor_budget.py
 uv run --frozen python v29/tests/test_g5_executor_firewall.py
 uv run --frozen python v29/tests/test_wasm_executor.py --live
+uv run --frozen python v29/tests/test_g5_g3_g4_integration.py
 uv run --frozen python v29/tests/test_g3_registry_catalog.py
 python3 docs/designs/v29-g0/validate_g0_artifacts.py
 python3 docs/designs/v29-g0/validate_pgagent_component_freeze.py

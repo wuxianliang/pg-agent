@@ -282,7 +282,7 @@ def _build_gate(gate: Gate) -> Gate:
     _version, version_num = migrations._check_server_version(gate.bootstrap)
     gate.check(version_num == 180004, f"server version {version_num}")
     applied = migrations._apply_registered_steps(gate.bootstrap, registry)
-    gate.check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15], f"applied chain {applied}")
+    gate.check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], f"applied chain {applied}")
     with gate.bootstrap.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM v29_cordis.requests")
         gate.requests_before = int(cursor.fetchone()[0])

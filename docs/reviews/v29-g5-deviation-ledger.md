@@ -76,3 +76,29 @@ Registry rose from 61 to 71. Ten assertions were added, and four were reworded i
 `test_g5_executor_registry.py` used to expect the WP1 stub `{"disposition":"refused","reason_code":"executor_unwired"}` from `_execute_step_native('\\x00')`. The trust chain now decodes that byte as CBOR and returns `{"disposition":"refused","entered":0,"reason_code":"malformed_envelope"}` before any guest entry. The registry snapshot expects those exact bytes. `execute_step` still masks that denial as `executor_unwired`.
 
 The two release dylib SHA-256 values differ (`32245a24c41116e99d42297ff1685cbc6b1d069759364fdb789920fd8ae104d0` and `7505f44df5c7b458f0c99ef3e432fd4024a271b65f0d58e43d588041e5ebefbc`). Both files are 13,347,632 bytes. The differing bytes are the round digit inside the private cargo target path and the Mach-O UUID. Pin versions were not changed. The install SQL digest remains `9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b`. The historical skeleton SQL digest `4e8c29aff2837b33b8af61f451831849e4e67155a26da0eafdcb65c4c1dd76ba` stays in the earlier build record.
+
+## D-G5-18 (recorded): G5 x G3/G4 association reads require version 16
+
+The independent live gate `v29/tests/test_g5_g3_g4_integration.py` first ran the public
+`pgagent_wasm.execute_step(bytea)` path with synthetic `effect_id` associations and failed
+with `permission denied for table effects`. The trust chain runs as the SECURITY DEFINER
+extension owner, and step 15 granted SELECT only on `v29_cordis.wasm_artifact_approvals`
+and `v29_cordis.wasm_build_bindings`; it did not grant the optional read-only association
+relations.
+
+Additive migration version 16 `0016_g5_g3_g4_association_reads` grants `USAGE` on
+`v29_cordis`/`v29_exec` and SELECT on `v29_cordis.effects`, `v29_cordis.runs`, and
+`v29_exec.execution_records` to `v29_wasm_extension_owner`. It creates no table, row, ledger,
+session, permit, or second approval authority. Step 14 and step 15 bytes/digests are
+unchanged; version 6 stays deferred; the unknown probe is now 17. Step 16 digest is
+`c5f4af7d4958fc268bda9588a5e01fe7d4bc56b8e83d05a92e97d402cfa8c16b`.
+
+The gate passes **238** cases on the production path in two live runs. It covers success for each optional
+association and the combined case, wrong actor and missing rows (`association_unverified`
+natively, `executor_unwired` through the public wrapper, entered 0, no receipt), and the
+authority boundary: `attempt`/`fence`/`generation`/`request_key`/`principal`/`permit`/
+`idle_guard`/`session_id` are rejected as `malformed_envelope`; `step_receipts` has no
+forbidden identity columns; the extension owner has SELECT-only (no INSERT/UPDATE/DELETE/
+TRUNCATE) on the three association relations; `v29_cordis.effects`, `v29_cordis.runs`,
+`v29_exec.execution_records`, and `v29_cordis.requests` row counts are unchanged by G5
+execution. The gate seeds only synthetic G3/G4 association rows in disposable scratch.

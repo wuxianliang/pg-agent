@@ -69,26 +69,31 @@ def check_catalog_and_profiles() -> None:
     check(15 in migrations.MIGRATION_CATALOG, "version 15 is registered")
     check(migrations.MIGRATION_CATALOG[15].step_name == "0015_wasm_executor", "version 15 step name")
     check(migrations.MIGRATION_CATALOG[15].depends_on == (14,), "version 15 depends on 14")
-    check(16 not in migrations.MIGRATION_CATALOG, "probe 16 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 16, "unknown probe is max(catalog)+1")
+    check(16 in migrations.MIGRATION_CATALOG, "version 16 is registered")
+    check(migrations.MIGRATION_CATALOG[16].step_name == "0016_g5_g3_g4_association_reads", "version 16 step name")
+    check(migrations.MIGRATION_CATALOG[16].depends_on == (15,), "version 16 depends on 15")
+    check(17 not in migrations.MIGRATION_CATALOG, "probe 17 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 17, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
-    expected = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15)
-    check(migrations.G5_ADMISSION_REQUIRED_VERSIONS == expected[:-1], "admission required versions stay through 14")
-    check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions are admission plus 15")
+    expected = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
+    check(migrations.G5_ADMISSION_REQUIRED_VERSIONS == expected[:-2], "admission required versions stay through 14")
+    check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions are admission plus 15 and 16")
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5"] == expected, "g5 required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"] == frozenset(expected), "g5 allowed profile exact")
-    check(migrations.G4R_REQUIRED_VERSIONS == expected[:-2], "g4r required versions stay through 13")
+    check(migrations.G4R_REQUIRED_VERSIONS == expected[:-3], "g4r required versions stay through 13")
     check(14 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 14")
     check(15 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 15")
+    check(16 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 16")
     check(15 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g1"], "g1 does not allow version 15")
+    check(16 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g1"], "g1 does not allow version 16")
     check(14 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g1"], "g1 does not allow version 14")
     check(13 not in migrations.G1_REQUIRED_VERSIONS, "g1 required versions do not include 13")
 
     g1 = migrations._load_step_registry(profile="g1")
     check(tuple(sorted(g1.steps)) == (1, 2, 3, 4, 5), "g1 profile is still exactly 1..5")
-    check(14 not in g1.steps and 15 not in g1.steps and 13 not in g1.steps, "g1 profile loads neither 13, 14, nor 15")
+    check(14 not in g1.steps and 15 not in g1.steps and 16 not in g1.steps and 13 not in g1.steps, "g1 profile loads neither 13, 14, 15, nor 16")
     check(not g1.wasm_registrar_present, "g1 profile reports no wasm registrar")
 
     g4r = migrations._load_step_registry(profile="g4r")
@@ -122,11 +127,14 @@ def check_catalog_and_profiles() -> None:
     else:
         check(14 in g5.steps, "g5 profile loads wasm admission version 14")
         check(15 in g5.steps, "g5 profile loads executor version 15")
+        check(16 in g5.steps, "g5 profile loads association-reads version 16")
         check(g5.declarations[14].domain == "wasm", "loaded version 14 stays in the wasm domain")
         check(g5.steps[14].name == "0014_wasm_admission", "loaded version 14 step name")
         check(g5.declarations[14].depends_on == (1, 7), "loaded version 14 depends_on")
         check(g5.steps[15].name == "0015_wasm_executor", "loaded version 15 step name")
         check(g5.declarations[15].depends_on == (14,), "loaded version 15 depends_on")
+        check(g5.steps[16].name == "0016_g5_g3_g4_association_reads", "loaded version 16 step name")
+        check(g5.declarations[16].depends_on == (15,), "loaded version 16 depends_on")
         check(
             migrations._sha256_text(g5.steps[14].buffer) == migrations._load_g5_guarded_manifest()["step_sha256"],
             "loaded version 14 bytes match the guarded manifest digest",
@@ -224,7 +232,7 @@ def check_two_clean_accepts() -> None:
         check(code == 0, f"accept g5 run {index} exited {code}: {text}")
         prefix, _started = text.split(" started=", 1)
         check(
-            prefix == "g5_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15 cleanup=pass",
+            prefix == "g5_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16 cleanup=pass",
             f"accept g5 run {index} line {text}",
         )
         reproduced.append(prefix)

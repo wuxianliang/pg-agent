@@ -260,7 +260,7 @@ def main() -> int:
             version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15], f"applied chain {applied}")
+            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], f"applied chain {applied}")
             migration_login = "v29a_" + uuid.uuid4().hex[:12]
             loader_login = "v29a_" + uuid.uuid4().hex[:12]
             executor_login = "v29a_" + uuid.uuid4().hex[:12]
