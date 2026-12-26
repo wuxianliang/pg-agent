@@ -212,12 +212,14 @@ CREATE TABLE v29_cordis.harness_executions (
 **写域：** `v29/cordis/schema_v4_harness.sql`、`v29/cordis/migrations.py`、`v29/migrations.py`、`v29/tests/test_g5h_registry.py`、`v29/cordis/sql_harness_port.py`。  
 **内容：**
 
-1. 注册 migration **17**（`0017_cordis_harness`），catalog + registrar 一致；
+1. 注册 migration **18**（`0018_cordis_harness`），catalog + registrar 一致；
 2. 新增 `harness_executions` 表与窄写函数；只含 table/function，不需要 G2/G5 guard；
-3. 新 profile `g5h = g5 ∪ {17}`；unknown probe 移到 **18**（硬编码与动态 max+1 同步）；
-4. 负例：缺 17 拒绝、17 已注册但 probe 仍为 17 拒绝、stale fence 零写。
+3. 新 profile `g5h = g5 ∪ {18}`；unknown probe 移到 **19**（硬编码与动态 max+1 同步）；
+4. 负例：缺 18 拒绝、18 已注册但 probe 仍为 18 拒绝、stale fence 零写。
 
-**退出：** fresh apply 到 17、replay、unknown probe 18、关联 round-trip；G5 全套回归不变。
+> 版本分配：`docs/plans/v29-g8-durable-run-streams-deep-plan-2026-12-26.md` 已声明 G8-S 使用 17。本计划让号，G5H 用 18；若 G8-S 最终不先落地，H0 可改为 G5H=17、G8-S=18，但必须在两边 WP0/H0 同步，不得实现时争抢。
+
+**退出：** fresh apply 到 18、replay、unknown probe 19、关联 round-trip；G5 全套回归不变。
 
 ### H2 — HarnessGateway over G5（3–5 天）
 
@@ -262,7 +264,35 @@ CREATE TABLE v29_cordis.harness_executions (
 
 **退出：** GO/NO-GO/INCONCLUSIVE；失败不阻塞 H1–H3。
 
-## 6. 与 G6/G7 的关系
+## 6. 与相邻 gate 的关系
+
+### 6.1 与 G8-S Durable Run Streams 的接口
+
+**结论：机制上独立 gate，语义上必须联合设计。**
+
+| 维度 | 归属 | 说明 |
+|---|---|---|
+| 插件执行 | **G5H** | HarnessGateway、envelope、association、episode 状态 |
+| 持久流 | **G8-S**（`docs/plans/v29-g8-durable-run-streams-deep-plan-2026-12-26.md`） | `run_stream_entries`、cursor、tail poller、backpressure、terminal high-watermark |
+| token delta | **G4/BFF** | 尽力而为展示流，不进 G5H，也不进权威 stream |
+| guest 内 streaming | **G7+ / 独立** | WASI 0.3 `stream<T>`；G5 是 zero-import，首版不做 |
+
+三个硬耦合点，必须在 H0 与 G8-S WP0 同时冻结：
+
+1. **单一排序权威**：harness 事件与 stream entry 都使用 `v29_cordis.events.global_seq`；不得出现第二 offset。
+2. **terminal/unknown 一致**：harness `unknown` 必须同时是 stream 可见状态，并与 debt 一致；stream 不得把 `unknown` 显示成完成。
+3. **长任务可观测性**：S3 process harness 的进度/心跳只有经 durable stream 才能被 UI 订阅；S1 wasm 只能给 step 边界事件。
+
+G5H 需要向 G8-S 提供的 event kind（可扩展 registry，不提前封死）：
+
+```text
+harness.prepared / harness.dispatched / harness.settled /
+harness.unknown / harness.inverse / harness.teardown
+```
+
+G5H 不实现 stream 表、cursor、poller；G8-S 不实现 harness 执行。两者只在 events 的 kind registry 与 terminal high-watermark 上对齐。
+
+### 6.2 与 G6/G7 的关系
 
 | 项 | 结论 |
 |---|---|
@@ -276,7 +306,7 @@ CREATE TABLE v29_cordis.harness_executions (
 
 | # | 决策 | 推荐 |
 |---|---|---|
-| D1 | 是否为 G5H 注册 migration 17（新增 `harness_executions`） | **是**；否则关联无法持久化 |
+| D1 | 是否为 G5H 注册 migration 18（新增 `harness_executions`），把 17 留给 G8-S | **是**；G8-S 计划已声明 17 |
 | D2 | association 日志放 Cordis schema 还是独立 schema | Cordis（`v29_cordis`），与 effect 同域、同事务 |
 | D3 | inverse 首版只支持 closed-op 还是等完整 descriptor | **closed-op**，显式收窄并写入 ledger |
 | D4 | JS/TS 首版走 process body 还是 deferred | process body（H4）或 deferred；**不放宽 G5 限额** |
