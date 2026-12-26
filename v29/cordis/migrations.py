@@ -52,6 +52,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 8),
     ),
+    # G8-S WP1: additive durable run stream schema contract.  Version 17 depends
+    # on the frozen Cordis kernel (7), the G4 runtime run/session authority (9),
+    # and the G4R readiness/debt serialization step (13).  It does not depend on
+    # migration 18, and it does not edit any frozen SQL artifact.
+    MigrationStep(
+        version=17,
+        step_name="0017_cordis_durable_run_streams",
+        schema_filename="schema_v3_streams.sql",
+        domain="cordis",
+        depends_on=(7, 9, 13),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

@@ -1504,16 +1504,16 @@ def check_sparse_migration_registry_policy() -> None:
                 profile=profile,
             )
 
-        # Versions 13 through 16 are real steps; the probe uses a version no catalog names.
+        # Versions 13 through 17 are real steps; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 17 rejected in current profile",
-            "unknown version 17",
-            lambda: load_with((step7._replace(version=17),) + base_cordis[1:]),
+            "unknown registrar version 18 rejected in current profile",
+            "unknown version 18",
+            lambda: load_with((step7._replace(version=18),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 17 rejected in frozen G1 profile",
-            "unknown version 17",
-            lambda: load_with((step7._replace(version=17),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 18 rejected in frozen G1 profile",
+            "unknown version 18",
+            lambda: load_with((step7._replace(version=18),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1563,13 +1563,13 @@ def check_sparse_migration_registry_policy() -> None:
         )
 
         unknown_version = max(migrations.MIGRATION_CATALOG) + 1
-        check(unknown_version == 17, "unknown version is max(catalog)+1 == 17")
+        check(unknown_version == 18, "unknown version is max(catalog)+1 == 18")
 
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(17, "0017_unknown", "0" * 64)]
+        unknown_probe.rows = [(18, "0018_unknown", "0" * 64)]
         expect_apply_rejection(
-            "ledger version 17 remains unknown and rejected",
+            "ledger version 18 remains unknown and rejected",
             "unknown_higher_version",
             lambda: migrations._validate_ledger(unknown_probe.cursor(), registry),
         )
@@ -1639,7 +1639,21 @@ def check_g4r_successor_ready_policy() -> None:
     g4 = migrations._load_step_registry(profile="g4")
     check(13 not in g4.steps and 12 not in g4.steps, "legal version 13 is filtered out of the g4 profile")
     current = migrations._load_step_registry()
-    if 14 in current.steps:
+    if 17 in current.steps:
+        check(
+            13 in current.steps
+            and 14 in current.steps
+            and 15 in current.steps
+            and 16 in current.steps
+            and tuple(sorted(current.steps)) == migrations.G8S_REQUIRED_VERSIONS
+            and current.declarations[14].domain == "wasm"
+            and current.declarations[15].domain == "wasm"
+            and current.declarations[15].depends_on == (14,)
+            and current.declarations[17].domain == "cordis"
+            and current.declarations[17].depends_on == (7, 9, 13),
+            "current profile discovers version 13, wasm admission 14, executor 15, association 16, and streams 17",
+        )
+    elif 14 in current.steps:
         check(
             13 in current.steps
             and 15 in current.steps

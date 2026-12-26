@@ -143,6 +143,7 @@ G4V2_GUARDED_PROJECTION_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_proje
 G4R_GUARDED_READY_MANIFEST_PATH = PACKAGE_ROOT / "runtime" / "guarded_ready_manifest.json"
 G4R_GUARDED_STEP_SHA256 = "0e967bf28170900d699f3af3c6c08a452964fd54ad60ae906f3f9e720812e3e7"
 G5_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "ddl_manifest.json"
+G8S_STREAM_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "stream_ddl_manifest.json"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
 # PostgreSQL refuses a Unix socket path longer than 103 bytes.  A checkout under a
 # RepoPrompt worktree easily exceeds that, so sockets live in a short, per-run
@@ -182,6 +183,10 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(14, "0014_wasm_admission", "wasm", "registrar_file", ("sql/schema.sql",), (1, 7), True, False, False),
     MigrationCatalogEntry(15, "0015_wasm_executor", "wasm", "registrar_file", ("sql/schema_v2_executor.sql",), (14,), True, False, False),
     MigrationCatalogEntry(16, "0016_g5_g3_g4_association_reads", "wasm", "registrar_file", ("sql/schema_v3_association_reads.sql",), (15,), True, False, False),
+    # G8-S WP1 durable run streams.  Version 17 depends on the Cordis kernel (7),
+    # the G4 runtime authority (9), and the G4R readiness/debt step (13); it is
+    # independent of the future migration 18.
+    MigrationCatalogEntry(17, "0017_cordis_durable_run_streams", "cordis", "registrar_file", ("schema_v3_streams.sql",), (7, 9, 13), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -211,6 +216,9 @@ G4R_REQUIRED_VERSIONS = tuple(sorted(set(G4V2_REQUIRED_VERSIONS) | {13}))
 G5_ADMISSION_REQUIRED_VERSIONS = tuple(sorted(set(G4R_REQUIRED_VERSIONS) | {14}))
 G5_EXECUTOR_REQUIRED_VERSIONS = tuple(sorted(set(G5_ADMISSION_REQUIRED_VERSIONS) | {15}))
 G5_REQUIRED_VERSIONS = tuple(sorted(set(G5_EXECUTOR_REQUIRED_VERSIONS) | {16}))
+# G8-S adds the additive durable run stream contract on top of the complete G5
+# chain.  Legacy profiles (g1..g5) keep their exact version sets.
+G8S_REQUIRED_VERSIONS = tuple(sorted(set(G5_REQUIRED_VERSIONS) | {17}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -221,6 +229,7 @@ REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g4v2": G4V2_REQUIRED_VERSIONS,
     "g4r": G4R_REQUIRED_VERSIONS,
     "g5": G5_REQUIRED_VERSIONS,
+    "g8s": G8S_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
@@ -231,6 +240,7 @@ REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g4v2": frozenset(G4V2_REQUIRED_VERSIONS),
     "g4r": frozenset(G4R_REQUIRED_VERSIONS),
     "g5": frozenset(G5_REQUIRED_VERSIONS),
+    "g8s": frozenset(G8S_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -868,13 +878,22 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         if missing:
             raise MigrationConfigurationError(f"G5 profile requires versions {sorted(required)}; missing {missing}")
         return
+    if profile == "g8s":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        required = {7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17}
+        missing = sorted(required - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G8S profile requires versions {sorted(required)}; missing {missing}")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5"}:
+    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -2041,6 +2060,11 @@ def _validate_cross_schema_dependency(cursor, version: int) -> None:
             cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
             if not cursor.fetchone()[0]:
                 raise MigrationApplyError("missing_dependency", f"step {version} requires role {role_name}")
+    if version == 17:
+        for role_name in ("v29_cordis_executor", "v29_runtime", "v29_readonly"):
+            cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
+            if not cursor.fetchone()[0]:
+                raise MigrationApplyError("missing_dependency", f"step {version} requires role {role_name}")
 
 
 def _validate_ledger_readonly(connection, registry: StepRegistry) -> list[tuple[int, str, str]]:
@@ -2118,6 +2142,10 @@ def _apply_one_step(
                     # Step 15 is guarded on its own manifest. Do not send CREATE
                     # EXTENSION through the G2 function guard.
                     _validate_g5_executor_step(step)
+                elif step.version == 17:
+                    # Step 17 is guarded unconditionally. Even a variant with every
+                    # function removed must not fall into the non-function exemption.
+                    _validate_stream_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -5704,6 +5732,527 @@ def _assert_g5_executor_extension_loaded(connection) -> None:
     connection.rollback()
 
 
+G8S_STREAM_GUARDED_SCHEMA_ID = "v29-g8s-stream-ddl-manifest-v1"
+G8S_STREAM_GUARDED_STEP_VERSION = 17
+G8S_STREAM_GUARDED_STEP_NAME = "0017_cordis_durable_run_streams"
+G8S_STREAM_GUARDED_OWNER = "v29_cordis_executor"
+G8S_STREAM_GUARDED_DEPENDS_ON = (7, 9, 13)
+G8S_STREAM_GUARDED_SEARCH_PATH = "pg_catalog,v29_cordis,pg_temp"
+G8S_STREAM_GUARDED_STEP_SHA256 = "bffb4a09a9444516c74de539fd28cb4446e4690bf3f7ab3de43e9e39da6a1da2"
+_G8S_STREAM_MANIFEST_KEYS = frozenset({
+    "schema", "version", "step_name", "depends_on", "step_sha256", "step_bytes",
+    "owner", "search_path", "functions", "tables", "acl", "table_grants",
+    "stream_event_kinds", "marker",
+})
+_G8S_STREAM_FUNCTION_KEYS = frozenset({
+    "name", "signature", "create", "returns", "language", "volatility",
+    "security_definer", "search_path",
+})
+_G8S_STREAM_ACL_KEYS = frozenset({"name", "signature", "revoke_public", "execute_grantees"})
+_G8S_STREAM_TABLE_GRANT_KEYS = frozenset({"table", "select_grantees"})
+_G8S_STREAM_KIND_KEYS = frozenset({"kind", "schema_id", "validator_version", "enabled"})
+_G8S_STREAM_MARKER_KEYS = frozenset({"event_kind", "validator"})
+_G8S_STREAM_EXPECTED_FUNCTIONS = (
+    {
+        "name": "v29_cordis.run_stream_closed_payload_valid",
+        "signature": "run_stream_closed_payload_valid(jsonb)",
+        "create": "create",
+        "returns": "boolean",
+        "language": "sql",
+        "volatility": "immutable",
+        "security_definer": False,
+        "search_path": G8S_STREAM_GUARDED_SEARCH_PATH,
+    },
+    {
+        "name": "v29_cordis.run_stream_is_sealed",
+        "signature": "run_stream_is_sealed(uuid)",
+        "create": "create",
+        "returns": "boolean",
+        "language": "sql",
+        "volatility": "stable",
+        "security_definer": False,
+        "search_path": G8S_STREAM_GUARDED_SEARCH_PATH,
+    },
+    {
+        "name": "v29_cordis.seal_run_stream",
+        "signature": "seal_run_stream(uuid)",
+        "create": "create",
+        "returns": "bigint",
+        "language": "plpgsql",
+        "volatility": "volatile",
+        "security_definer": True,
+        "search_path": G8S_STREAM_GUARDED_SEARCH_PATH,
+    },
+)
+_G8S_STREAM_EXPECTED_TABLES = (
+    "v29_cordis.run_stream_event_kinds",
+    "v29_cordis.run_stream_entries",
+    "v29_cordis.run_stream_producers",
+    "v29_cordis.run_stream_state",
+    "v29_cordis.run_stream_payloads",
+    "v29_cordis.run_stream_retention",
+)
+_G8S_STREAM_EXPECTED_ACL = (
+    {
+        "name": "v29_cordis.run_stream_closed_payload_valid",
+        "signature": "run_stream_closed_payload_valid(jsonb)",
+        "revoke_public": True,
+        "execute_grantees": [],
+    },
+    {
+        "name": "v29_cordis.run_stream_is_sealed",
+        "signature": "run_stream_is_sealed(uuid)",
+        "revoke_public": True,
+        "execute_grantees": [],
+    },
+    {
+        "name": "v29_cordis.seal_run_stream",
+        "signature": "seal_run_stream(uuid)",
+        "revoke_public": True,
+        "execute_grantees": [],
+    },
+)
+_G8S_STREAM_EXPECTED_TABLE_GRANTS = tuple(
+    {"table": table, "select_grantees": ["v29_runtime", "v29_readonly"]}
+    for table in _G8S_STREAM_EXPECTED_TABLES
+)
+_G8S_STREAM_EXPECTED_KINDS = (
+    {"kind": "harness.prepared", "schema_id": "v29-harness-prepared-v1", "validator_version": 1, "enabled": True},
+    {"kind": "harness.dispatched", "schema_id": "v29-harness-dispatched-v1", "validator_version": 1, "enabled": True},
+    {"kind": "harness.settled", "schema_id": "v29-harness-settled-v1", "validator_version": 1, "enabled": True},
+    {"kind": "harness.unknown", "schema_id": "v29-harness-unknown-v1", "validator_version": 1, "enabled": True},
+    {"kind": "harness.inverse", "schema_id": "v29-harness-inverse-v1", "validator_version": 1, "enabled": True},
+    {"kind": "harness.teardown", "schema_id": "v29-harness-teardown-v1", "validator_version": 1, "enabled": True},
+)
+_G8S_STREAM_EXPECTED_MARKER = {
+    "event_kind": "run_stream_closed",
+    "validator": "v29_cordis.run_stream_closed_payload_valid",
+}
+_G8S_STREAM_FUNCTION_HEADER_RE = re.compile(
+    r"^CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+(v29_cordis\.\w+)\s*\(([^)]*)\)\s*"
+    r"RETURNS\s+(\w+)\s+LANGUAGE\s+(\w+)\s+(VOLATILE|STABLE|IMMUTABLE)(\s+SECURITY\s+DEFINER)?\s+"
+    r"SET\s+search_path\s*=\s*(.*?)\s+AS\s+(\$[A-Za-z_0-9]*\$)",
+    re.IGNORECASE,
+)
+_G8S_STREAM_VOLATILITY_MAP = {
+    "volatile": "volatile",
+    "stable": "stable",
+    "immutable": "immutable",
+}
+
+
+def _g8s_stream_strict_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if not isinstance(key, str) or key in result:
+            raise MigrationConfigurationError("G8-S stream manifest repeats a JSON key")
+        result[key] = value
+    return result
+
+
+def _g8s_stream_reject_json_constant(token: str) -> Any:
+    raise MigrationConfigurationError("G8-S stream manifest contains a non-JSON constant")
+
+
+def _g8s_stream_signature_types(signature: str) -> tuple[str, ...]:
+    if not isinstance(signature, str) or "(" not in signature or not signature.endswith(")"):
+        raise MigrationConfigurationError("G8-S stream manifest function signature is malformed")
+    args = signature[signature.find("(") + 1:-1]
+    return tuple(part.strip().lower() for part in args.split(",") if part.strip())
+
+
+def _g8s_stream_function_key(name: str, argument_types: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
+    return (name.lower(), tuple(item.lower() for item in argument_types))
+
+
+def _g8s_stream_expected_function_map() -> dict[tuple[str, tuple[str, ...]], dict[str, Any]]:
+    return {
+        _g8s_stream_function_key(entry["name"], _g8s_stream_signature_types(entry["signature"])): dict(entry)
+        for entry in _G8S_STREAM_EXPECTED_FUNCTIONS
+    }
+
+
+def _g8s_stream_expected_acl_map() -> dict[tuple[str, tuple[str, ...]], dict[str, Any]]:
+    return {
+        _g8s_stream_function_key(entry["name"], _g8s_stream_signature_types(entry["signature"])): dict(entry)
+        for entry in _G8S_STREAM_EXPECTED_ACL
+    }
+
+
+def _load_stream_guarded_manifest() -> dict[str, Any]:
+    """Load the closed G8-S WP1 stream DDL manifest."""
+    path = G8S_STREAM_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("G8-S stream DDL manifest is absent")
+    try:
+        manifest = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=_g8s_stream_strict_json_object,
+            parse_constant=_g8s_stream_reject_json_constant,
+        )
+    except (OSError, json.JSONDecodeError) as exc:
+        raise MigrationConfigurationError("G8-S stream DDL manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or set(manifest) != _G8S_STREAM_MANIFEST_KEYS:
+        raise MigrationConfigurationError("G8-S stream DDL manifest field set is unsupported")
+    if manifest["schema"] != G8S_STREAM_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("G8-S stream DDL manifest schema is unsupported")
+    if type(manifest["version"]) is not int or manifest["version"] != G8S_STREAM_GUARDED_STEP_VERSION:
+        raise MigrationConfigurationError("G8-S stream DDL manifest version is not 17")
+    if manifest["step_name"] != G8S_STREAM_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("G8-S stream DDL manifest step name is unsupported")
+    depends_on = manifest["depends_on"]
+    if (
+        not isinstance(depends_on, list)
+        or any(type(item) is not int for item in depends_on)
+        or tuple(depends_on) != G8S_STREAM_GUARDED_DEPENDS_ON
+    ):
+        raise MigrationConfigurationError("G8-S stream DDL manifest depends_on is unsupported")
+    if type(manifest["step_sha256"]) is not str or re.fullmatch(r"[0-9a-f]{64}", manifest["step_sha256"]) is None:
+        raise MigrationConfigurationError("G8-S stream DDL manifest step digest is malformed")
+    if manifest["step_sha256"] != G8S_STREAM_GUARDED_STEP_SHA256:
+        raise MigrationConfigurationError("G8-S stream DDL manifest step digest differs from the fixed pin")
+    if type(manifest["step_bytes"]) is not int or manifest["step_bytes"] <= 0:
+        raise MigrationConfigurationError("G8-S stream DDL manifest byte count is malformed")
+    if manifest["owner"] != G8S_STREAM_GUARDED_OWNER:
+        raise MigrationConfigurationError("G8-S stream DDL manifest owner is not the cordis executor")
+    if manifest["search_path"] != G8S_STREAM_GUARDED_SEARCH_PATH:
+        raise MigrationConfigurationError("G8-S stream DDL manifest search_path is unsupported")
+
+    functions = manifest["functions"]
+    if not isinstance(functions, list) or len(functions) != len(_G8S_STREAM_EXPECTED_FUNCTIONS):
+        raise MigrationConfigurationError("G8-S stream DDL manifest function count is unsupported")
+    function_map: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    for entry in functions:
+        if not isinstance(entry, dict) or set(entry) != _G8S_STREAM_FUNCTION_KEYS:
+            raise MigrationConfigurationError("G8-S stream DDL manifest function entry shape is unsupported")
+        for key in ("name", "signature", "create", "returns", "language", "volatility", "search_path"):
+            if type(entry[key]) is not str or not entry[key]:
+                raise MigrationConfigurationError("G8-S stream DDL manifest function attribute is malformed")
+        if type(entry["security_definer"]) is not bool:
+            raise MigrationConfigurationError("G8-S stream DDL manifest function security flag is malformed")
+        function_key = _g8s_stream_function_key(entry["name"], _g8s_stream_signature_types(entry["signature"]))
+        if function_key in function_map:
+            raise MigrationConfigurationError("G8-S stream DDL manifest repeats a function")
+        function_map[function_key] = dict(entry)
+    if function_map != _g8s_stream_expected_function_map():
+        raise MigrationConfigurationError("G8-S stream DDL manifest functions differ from the pinned contract")
+
+    tables = manifest["tables"]
+    if not isinstance(tables, list) or any(type(table) is not str for table in tables):
+        raise MigrationConfigurationError("G8-S stream DDL manifest table inventory is malformed")
+    if tuple(tables) != _G8S_STREAM_EXPECTED_TABLES:
+        raise MigrationConfigurationError("G8-S stream DDL manifest tables differ from the pinned contract")
+
+    acl = manifest["acl"]
+    if not isinstance(acl, list) or len(acl) != len(_G8S_STREAM_EXPECTED_ACL):
+        raise MigrationConfigurationError("G8-S stream DDL manifest acl count is unsupported")
+    acl_map: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    for entry in acl:
+        if not isinstance(entry, dict) or set(entry) != _G8S_STREAM_ACL_KEYS:
+            raise MigrationConfigurationError("G8-S stream DDL manifest acl entry shape is unsupported")
+        if type(entry["name"]) is not str or type(entry["signature"]) is not str:
+            raise MigrationConfigurationError("G8-S stream DDL manifest acl entry is malformed")
+        if type(entry["revoke_public"]) is not bool:
+            raise MigrationConfigurationError("G8-S stream DDL manifest acl revoke flag is malformed")
+        grantees = entry["execute_grantees"]
+        if (
+            not isinstance(grantees, list)
+            or any(type(grantee) is not str or re.fullmatch(r"v29_[a-z_][a-z0-9_]*", grantee) is None for grantee in grantees)
+            or len(set(grantees)) != len(grantees)
+        ):
+            raise MigrationConfigurationError("G8-S stream DDL manifest acl grantees are malformed")
+        acl_key = _g8s_stream_function_key(entry["name"], _g8s_stream_signature_types(entry["signature"]))
+        if acl_key in acl_map:
+            raise MigrationConfigurationError("G8-S stream DDL manifest repeats an acl entry")
+        acl_map[acl_key] = dict(entry)
+    if acl_map != _g8s_stream_expected_acl_map():
+        raise MigrationConfigurationError("G8-S stream DDL manifest acl differs from the pinned contract")
+
+    table_grants = manifest["table_grants"]
+    if not isinstance(table_grants, list) or len(table_grants) != len(_G8S_STREAM_EXPECTED_TABLE_GRANTS):
+        raise MigrationConfigurationError("G8-S stream DDL manifest table grant count is unsupported")
+    table_grant_map: dict[str, dict[str, Any]] = {}
+    for entry in table_grants:
+        if not isinstance(entry, dict) or set(entry) != _G8S_STREAM_TABLE_GRANT_KEYS:
+            raise MigrationConfigurationError("G8-S stream DDL manifest table grant shape is unsupported")
+        if type(entry["table"]) is not str:
+            raise MigrationConfigurationError("G8-S stream DDL manifest table grant target is malformed")
+        grantees = entry["select_grantees"]
+        if (
+            not isinstance(grantees, list)
+            or any(type(grantee) is not str or re.fullmatch(r"v29_[a-z_][a-z0-9_]*", grantee) is None for grantee in grantees)
+            or len(set(grantees)) != len(grantees)
+        ):
+            raise MigrationConfigurationError("G8-S stream DDL manifest table grant grantees are malformed")
+        if entry["table"] in table_grant_map:
+            raise MigrationConfigurationError("G8-S stream DDL manifest repeats a table grant")
+        table_grant_map[entry["table"]] = dict(entry)
+    expected_table_grants = {entry["table"]: dict(entry) for entry in _G8S_STREAM_EXPECTED_TABLE_GRANTS}
+    if table_grant_map != expected_table_grants:
+        raise MigrationConfigurationError("G8-S stream DDL manifest table grants differ from the pinned contract")
+
+    kinds = manifest["stream_event_kinds"]
+    if not isinstance(kinds, list) or len(kinds) != len(_G8S_STREAM_EXPECTED_KINDS):
+        raise MigrationConfigurationError("G8-S stream DDL manifest stream kind count is unsupported")
+    for entry in kinds:
+        if not isinstance(entry, dict) or set(entry) != _G8S_STREAM_KIND_KEYS:
+            raise MigrationConfigurationError("G8-S stream DDL manifest stream kind entry shape is unsupported")
+        if (
+            type(entry["kind"]) is not str
+            or type(entry["schema_id"]) is not str
+            or type(entry["validator_version"]) is not int
+            or type(entry["enabled"]) is not bool
+        ):
+            raise MigrationConfigurationError("G8-S stream DDL manifest stream kind entry is malformed")
+    if tuple(kinds) != tuple(_G8S_STREAM_EXPECTED_KINDS):
+        raise MigrationConfigurationError("G8-S stream DDL manifest stream kinds differ from the pinned contract")
+
+    marker = manifest["marker"]
+    if not isinstance(marker, dict) or set(marker) != _G8S_STREAM_MARKER_KEYS:
+        raise MigrationConfigurationError("G8-S stream DDL manifest marker shape is unsupported")
+    if marker != _G8S_STREAM_EXPECTED_MARKER:
+        raise MigrationConfigurationError("G8-S stream DDL manifest marker differs from the pinned contract")
+    return manifest
+
+
+def _g8s_stream_parse_function_statement(normalized: str) -> dict[str, Any]:
+    match = _G8S_STREAM_FUNCTION_HEADER_RE.match(normalized)
+    if match is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream function header is unsupported")
+    or_replace, name, raw_args, returns, language, volatility, security, search_path, tag = match.groups()
+    body = normalized[match.end():]
+    if not body.endswith(tag):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream function body terminator is malformed")
+    body = body[:-len(tag)]
+    names: list[str] = []
+    types: list[str] = []
+    for part in raw_args.split(","):
+        piece = part.strip()
+        if not piece:
+            continue
+        tokens = piece.split()
+        if len(tokens) < 2:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function argument is malformed")
+        names.append(tokens[0])
+        types.append(" ".join(tokens[1:]).lower())
+    short = name.rsplit(".", 1)[-1].lower()
+    return {
+        "qualified_name": name.lower(),
+        "short_name": short,
+        "create": "create_or_replace" if or_replace else "create",
+        "argument_types": types,
+        "signature": f"{short}({', '.join(types)})",
+        "returns": returns.lower(),
+        "language": language.lower(),
+        "volatility": _G8S_STREAM_VOLATILITY_MAP[volatility.lower()],
+        "security_definer": bool(security),
+        "search_path": ",".join(part.strip() for part in search_path.split(",")),
+        "prosrc": body,
+        "normalized": normalized,
+    }
+
+
+def _validate_stream_guarded_step(step: ExecutableStep) -> None:
+    """Admit step 17 only through the closed G8-S WP1 stream manifest."""
+    manifest = _load_stream_guarded_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step identity does not match the manifest")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step buffer or digest is malformed")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step digest does not cover its exact buffer")
+    if actual != manifest["step_sha256"] or actual != G8S_STREAM_GUARDED_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step bytes differ from the fixed pin")
+    if len(step.buffer.encode("utf-8")) != manifest["step_bytes"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step byte count differs from the manifest")
+    normalized_buffer = _normalize_sql(step.buffer)
+    if re.search(r"\bpg_advisory\b", normalized_buffer, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step must not take an advisory lock after a run lock")
+    if re.search(r"\bCREATE\s+(?:OR\s+REPLACE\s+)?TRIGGER\b", normalized_buffer, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step must not attach a terminal trigger")
+    if re.search(r"\bINSERT\s+INTO\s+v29_migrations\.schema_migrations\b", normalized_buffer, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step writes its own version marker")
+    for pattern in (
+        r"\bUPDATE\s+v29_cordis\.events\b",
+        r"\bDELETE\s+FROM\s+v29_cordis\.events\b",
+        r"\bALTER\s+TABLE\s+v29_cordis\.events\b",
+    ):
+        if re.search(pattern, normalized_buffer, re.IGNORECASE):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream step mutates the frozen events authority")
+
+    expected_functions = _g8s_stream_expected_function_map()
+    expected_acl = _g8s_stream_expected_acl_map()
+    expected_table_grants = {entry["table"]: entry for entry in _G8S_STREAM_EXPECTED_TABLE_GRANTS}
+    observed_functions: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    observed_tables: list[str] = []
+    function_owners: dict[tuple[str, tuple[str, ...]], str] = {}
+    table_owners: dict[str, str] = {}
+    function_revokes: set[tuple[str, tuple[str, ...]]] = set()
+    function_grants: dict[tuple[str, tuple[str, ...]], set[str]] = {}
+    table_grants: dict[str, set[str]] = {}
+    stream_kind_inserts: list[str] = []
+
+    for statement in _split_sql_statements(step.buffer):
+        normalized = _normalize_sql(statement)
+        if not normalized:
+            continue
+        upper = normalized.upper()
+        if upper.startswith(("CREATE FUNCTION ", "CREATE OR REPLACE FUNCTION ")):
+            parsed = _g8s_stream_parse_function_statement(normalized)
+            function_key = _g8s_stream_function_key(parsed["qualified_name"], tuple(parsed["argument_types"]))
+            if function_key in observed_functions:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step repeats a function")
+            observed_functions[function_key] = parsed
+        elif upper.startswith("CREATE TABLE "):
+            match = re.match(r"(?i)CREATE\s+TABLE\s+([^\s(]+)", normalized)
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step has a malformed CREATE TABLE")
+            table = match.group(1).lower()
+            if table in observed_tables:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step repeats a table")
+            observed_tables.append(table)
+        elif upper.startswith("ALTER FUNCTION "):
+            match = re.match(
+                r"(?i)ALTER\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+OWNER\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step has an unsupported ALTER FUNCTION")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g8s_stream_function_key(match.group(1), types)
+            if function_key in function_owners:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step repeats a function owner")
+            function_owners[function_key] = match.group(3)
+        elif upper.startswith("ALTER TABLE "):
+            match = re.match(r"(?i)ALTER\s+TABLE\s+([^\s]+)\s+OWNER\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$", normalized)
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step has an unsupported ALTER TABLE")
+            table = match.group(1).lower()
+            if table in table_owners:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step repeats a table owner")
+            table_owners[table] = match.group(2)
+        elif upper.startswith("REVOKE ALL ON FUNCTION "):
+            match = re.match(
+                r"(?i)REVOKE\s+ALL\s+ON\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+FROM\s+PUBLIC$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step has an unsupported function revoke")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g8s_stream_function_key(match.group(1), types)
+            if function_key in function_revokes:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step repeats a function revoke")
+            function_revokes.add(function_key)
+        elif upper.startswith("GRANT EXECUTE ON FUNCTION "):
+            match = re.match(
+                r"(?i)GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step has an unsupported function grant")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g8s_stream_function_key(match.group(1), types)
+            function_grants.setdefault(function_key, set()).add(match.group(3))
+        elif upper.startswith("GRANT SELECT ON "):
+            match = re.match(r"(?i)GRANT\s+SELECT\s+ON\s+([^\s]+)\s+TO\s+(.+)$", normalized)
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step has an unsupported table grant")
+            table = match.group(1).lower()
+            grantees = {part.strip() for part in match.group(2).split(",") if part.strip()}
+            if not grantees:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step has an empty table grant")
+            table_grants.setdefault(table, set()).update(grantees)
+        elif upper.startswith(("GRANT ", "REVOKE ")):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream step has an unexpected grant or revoke")
+        elif upper.startswith("ALTER DEFAULT PRIVILEGES "):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream step changes default privileges")
+        elif upper.startswith((
+            "CREATE TRIGGER ", "CREATE OR REPLACE TRIGGER ", "DROP ", "TRUNCATE ",
+            "CREATE SCHEMA ", "CREATE ROLE ", "ALTER ROLE ",
+        )):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream step contains a forbidden object statement")
+        elif upper.startswith(("CREATE INDEX ", "CREATE UNIQUE INDEX ")):
+            match = re.match(r"(?i)CREATE\s+(?:UNIQUE\s+)?INDEX\s+([^\s]+)\s+ON\s+([^\s(]+)", normalized)
+            if match is None or match.group(2).lower() not in _G8S_STREAM_EXPECTED_TABLES:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream index targets an undeclared table")
+        elif upper.startswith("INSERT INTO "):
+            if re.match(r"(?i)INSERT\s+INTO\s+v29_cordis\.run_stream_event_kinds\b", normalized) is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded stream step inserts outside the stream kind registry")
+            stream_kind_inserts.append(normalized)
+        elif upper.startswith("COMMENT ON "):
+            continue
+        else:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream step contains an unexpected statement")
+
+    if set(observed_functions) != set(expected_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream function set differs from the manifest")
+    for function_key, parsed in observed_functions.items():
+        expected = expected_functions[function_key]
+        if parsed["create"] != expected["create"]:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function create form differs from the manifest")
+        if parsed["returns"] != expected["returns"].lower():
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function return type differs from the manifest")
+        if parsed["language"] != expected["language"].lower():
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function language differs from the manifest")
+        if parsed["volatility"] != expected["volatility"].lower():
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function volatility differs from the manifest")
+        if parsed["security_definer"] != expected["security_definer"]:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function security mode differs from the manifest")
+        if parsed["search_path"] != expected["search_path"]:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function search_path differs from the manifest")
+        if parsed["signature"] != expected["signature"].lower():
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function signature differs from the manifest")
+    if tuple(observed_tables) != _G8S_STREAM_EXPECTED_TABLES:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream table set differs from the manifest")
+    if set(function_owners) != set(expected_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream function owner set differs from the manifest")
+    if any(owner != manifest["owner"] for owner in function_owners.values()):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream function owner differs from the manifest")
+    if set(table_owners) != set(_G8S_STREAM_EXPECTED_TABLES):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream table owner set differs from the manifest")
+    if any(owner != manifest["owner"] for owner in table_owners.values()):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream table owner differs from the manifest")
+    if function_revokes != set(expected_acl):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream function PUBLIC revoke set differs from the manifest")
+    if set(function_grants) - set(expected_acl):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step grants an undeclared function")
+    for function_key, entry in expected_acl.items():
+        if not entry["revoke_public"]:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream manifest does not revoke PUBLIC")
+        if function_grants.get(function_key, set()) != set(entry["execute_grantees"]):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream function execute grants differ from the manifest")
+    if set(table_grants) != set(expected_table_grants):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream table grant set differs from the manifest")
+    for table, entry in expected_table_grants.items():
+        if table_grants.get(table, set()) != set(entry["select_grantees"]):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream table grants differ from the manifest")
+
+    if len(stream_kind_inserts) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream step must seed the kind registry exactly once")
+    insert_sql = stream_kind_inserts[0]
+    expected_kinds = [entry["kind"] for entry in _G8S_STREAM_EXPECTED_KINDS]
+    expected_schemas = [entry["schema_id"] for entry in _G8S_STREAM_EXPECTED_KINDS]
+    for entry in _G8S_STREAM_EXPECTED_KINDS:
+        pattern = re.compile(
+            r"'" + re.escape(entry["kind"]) + r"'\s*,\s*'" + re.escape(entry["schema_id"])
+            + r"'\s*,\s*1\s*,\s*true",
+            re.IGNORECASE,
+        )
+        if pattern.search(insert_sql) is None:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded stream kind seed row differs from the manifest")
+    if sorted(re.findall(r"'(harness\.[a-z_]+)'", insert_sql)) != sorted(expected_kinds):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream kind registry contains unexpected kinds")
+    if sorted(re.findall(r"'(v29-harness-[a-z]+-v1)'", insert_sql)) != sorted(expected_schemas):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream kind registry contains unexpected schema ids")
+
+    marker = manifest["marker"]
+    if marker["event_kind"] in expected_kinds:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream marker must not be a stream entry kind")
+    if marker["validator"] not in {entry["name"] for entry in _G8S_STREAM_EXPECTED_FUNCTIONS}:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream marker validator is not declared")
+
+
 G4R_GUARDED_READY_SCHEMA_ID = "v29-g4r-guarded-ready-manifest-v1"
 G4R_GUARDED_READY_STEP_VERSION = 13
 G4R_GUARDED_READY_STEP_NAME = "0013_runtime_successor_ready"
@@ -6804,8 +7353,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-16 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (17, '0017_unknown', %s)",
+                # Versions 10-17 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (18, '0018_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -7909,14 +8458,103 @@ def _accept_g5_registry() -> int:
     return 0
 
 
+def _assert_stream_contract_loaded(connection) -> None:
+    expected_kinds = tuple(
+        sorted(
+            (
+                (entry["kind"], entry["schema_id"], entry["validator_version"], entry["enabled"])
+                for entry in _G8S_STREAM_EXPECTED_KINDS
+            ),
+            key=lambda row: row[0],
+        )
+    )
+    with connection.cursor() as cursor:
+        for table in _G8S_STREAM_EXPECTED_TABLES:
+            cursor.execute("SELECT to_regclass(%s)", (table,))
+            if cursor.fetchone()[0] is None:
+                raise MigrationApplyError("stream_contract_invalid", f"stream table {table} is absent")
+        cursor.execute(
+            "SELECT kind, schema_id, validator_version, enabled FROM v29_cordis.run_stream_event_kinds ORDER BY kind"
+        )
+        rows = tuple(cursor.fetchall())
+        if rows != expected_kinds:
+            raise MigrationApplyError("stream_contract_invalid", f"stream kind registry rows were {rows}")
+        for function in (
+            "v29_cordis.run_stream_closed_payload_valid(jsonb)",
+            "v29_cordis.run_stream_is_sealed(uuid)",
+            "v29_cordis.seal_run_stream(uuid)",
+        ):
+            cursor.execute("SELECT to_regprocedure(%s)", (function,))
+            if cursor.fetchone()[0] is None:
+                raise MigrationApplyError("stream_contract_invalid", f"stream function {function} is absent")
+    connection.rollback()
+
+
+def _accept_g8s_registry() -> int:
+    """Apply the g8s chain on a scratch cluster, check probe 18, and prove cleanup."""
+    started_at = _utc_now()
+    run_id = str(uuid.uuid4())
+    try:
+        registry = _load_step_registry(profile="g8s")
+    except MigrationConfigurationError as exc:
+        print(f"g8s_accept=fail reason=registry:{exc}")
+        return 1
+    expected = list(G8S_REQUIRED_VERSIONS)
+    try:
+        with ScratchCluster.create(run_id, "g8s-registry") as cluster:
+            _stage_g5_executor_extension(cluster.install_dir)
+            connection = cluster.connect()
+            try:
+                _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != expected:
+                    raise MigrationApplyError("apply_incomplete", f"g8s applied versions were {applied}")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g8s replay applied versions")
+                _assert_g5_executor_extension_loaded(connection)
+                _assert_stream_contract_loaded(connection)
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (18, '0018_unknown', %s)",
+                        ("0" * 64,),
+                    )
+                connection.commit()
+                try:
+                    _apply_registered_steps(connection, registry)
+                except MigrationApplyError as exc:
+                    if exc.reason != "unknown_higher_version":
+                        raise
+                else:
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 18 was accepted")
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g8s scratch cluster cleanup proof failed")
+    except PostgreSQLUnavailable as exc:
+        print(f"g8s_accept=not_run reason={exc}")
+        return 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        print(f"g8s_accept=fail {_failure_evidence(exc)}")
+        return 1
+    print(
+        "g8s_accept=pass applied={applied} probe=18 cleanup=pass started={started}".format(
+            applied=",".join(str(version) for version in expected),
+            started=started_at,
+        )
+    )
+    return 0
+
+
 def accept(profile: str = "g1") -> int:
     """Run the migration conformance acceptance path.  This is never invoked on import."""
+    if profile == "g8s":
+        return _accept_g8s_registry()
     if profile == "g5":
         return _accept_g5_registry()
     if profile == "g2":
         return _accept_g2_registry()
     if profile not in {"g1", "g1-r"}:
-        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5]", file=sys.stderr)
+        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s]", file=sys.stderr)
         return 2
     started_at = _utc_now()
     try:
@@ -8110,7 +8748,9 @@ def main(argv: list[str] | None = None) -> int:
         return accept("g2")
     if args == ["accept", "--profile", "g5"] or args == ["accept", "--profile=g5"]:
         return accept("g5")
-    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5]", file=sys.stderr)
+    if args == ["accept", "--profile", "g8s"] or args == ["accept", "--profile=g8s"]:
+        return accept("g8s")
+    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s]", file=sys.stderr)
     return 2
 
 

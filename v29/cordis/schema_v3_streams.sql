@@ -1,0 +1,228 @@
+-- v29-migration-step: 0017_cordis_durable_run_streams
+--
+-- G8-S WP1: additive durable run stream schema contract.  This step installs the
+-- stream projection tables, the six Harness stream-kind registry rows, the
+-- run_stream_closed marker validator, and the minimal seal_run_stream helper.
+-- WP2 producer CAS/append, cursor/read projection, the terminal trigger, and
+-- durable text byte storage are deliberately not implemented by this step.
+
+CREATE TABLE v29_cordis.run_stream_event_kinds (
+  kind text NOT NULL,
+  schema_id text NOT NULL,
+  validator_version integer NOT NULL DEFAULT 1,
+  enabled boolean NOT NULL DEFAULT true,
+  CONSTRAINT run_stream_event_kinds_pkey PRIMARY KEY (kind),
+  CONSTRAINT run_stream_event_kinds_kind_nonempty CHECK (kind ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_event_kinds_schema_id_nonempty CHECK (schema_id ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_event_kinds_validator_version_positive CHECK (validator_version >= 1)
+);
+ALTER TABLE v29_cordis.run_stream_event_kinds OWNER TO v29_cordis_executor;
+COMMENT ON TABLE v29_cordis.run_stream_event_kinds IS 'G8-S stream kind registry. The six Harness stream schemas are registered here; registry membership is not a publish authorization.';
+COMMENT ON COLUMN v29_cordis.run_stream_event_kinds.schema_id IS 'Schema identifier frozen by the G5H/G8-S interface addendum six-kind mapping.';
+
+INSERT INTO v29_cordis.run_stream_event_kinds (kind, schema_id, validator_version, enabled) VALUES
+  ('harness.prepared', 'v29-harness-prepared-v1', 1, true),
+  ('harness.dispatched', 'v29-harness-dispatched-v1', 1, true),
+  ('harness.settled', 'v29-harness-settled-v1', 1, true),
+  ('harness.unknown', 'v29-harness-unknown-v1', 1, true),
+  ('harness.inverse', 'v29-harness-inverse-v1', 1, true),
+  ('harness.teardown', 'v29-harness-teardown-v1', 1, true);
+
+CREATE TABLE v29_cordis.run_stream_entries (
+  global_seq bigint NOT NULL,
+  run_id uuid NOT NULL,
+  stream_id text NOT NULL,
+  producer_id text NOT NULL,
+  producer_seq bigint NOT NULL,
+  kind text NOT NULL,
+  payload_ref text,
+  payload_digest text NOT NULL,
+  byte_length integer NOT NULL,
+  retention_class text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT run_stream_entries_pkey PRIMARY KEY (global_seq),
+  CONSTRAINT run_stream_entries_event_fk FOREIGN KEY (global_seq)
+    REFERENCES v29_cordis.events (global_seq)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CONSTRAINT run_stream_entries_kind_fk FOREIGN KEY (kind)
+    REFERENCES v29_cordis.run_stream_event_kinds (kind)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CONSTRAINT run_stream_entries_dedupe_unique UNIQUE (run_id, stream_id, producer_id, producer_seq),
+  CONSTRAINT run_stream_entries_stream_id_nonempty CHECK (stream_id ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_entries_producer_id_nonempty CHECK (producer_id ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_entries_producer_seq_positive CHECK (producer_seq >= 1),
+  CONSTRAINT run_stream_entries_payload_digest_sha256_hex CHECK (payload_digest ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT run_stream_entries_byte_length_nonnegative CHECK (byte_length >= 0),
+  CONSTRAINT run_stream_entries_retention_class_nonempty CHECK (retention_class ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_entries_payload_ref_nonempty CHECK (payload_ref IS NULL OR payload_ref ~ '[^[:space:]]')
+);
+ALTER TABLE v29_cordis.run_stream_entries OWNER TO v29_cordis_executor;
+COMMENT ON TABLE v29_cordis.run_stream_entries IS 'G8-S stream projection index. global_seq is the same allocator sequence as v29_cordis.events; entries are a derived projection, not a second event authority.';
+COMMENT ON COLUMN v29_cordis.run_stream_entries.payload_ref IS 'Optional durable payload reference. Control payload content authority remains the referenced event payload.';
+CREATE INDEX run_stream_entries_run_global_idx ON v29_cordis.run_stream_entries (run_id, global_seq);
+CREATE INDEX run_stream_entries_stream_global_idx ON v29_cordis.run_stream_entries (run_id, stream_id, global_seq);
+
+CREATE TABLE v29_cordis.run_stream_producers (
+  run_id uuid NOT NULL,
+  stream_id text NOT NULL,
+  producer_id text NOT NULL,
+  identity_kind text NOT NULL,
+  identity_id text NOT NULL,
+  next_seq bigint NOT NULL,
+  last_payload_digest text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT run_stream_producers_pkey PRIMARY KEY (run_id, stream_id, producer_id),
+  CONSTRAINT run_stream_producers_stream_id_nonempty CHECK (stream_id ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_producers_producer_id_nonempty CHECK (producer_id ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_producers_identity_kind_nonempty CHECK (identity_kind ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_producers_identity_id_nonempty CHECK (identity_id ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_producers_next_seq_positive CHECK (next_seq >= 1),
+  CONSTRAINT run_stream_producers_last_digest_sha256_hex CHECK (last_payload_digest IS NULL OR last_payload_digest ~ '^[0-9a-f]{64}$')
+);
+ALTER TABLE v29_cordis.run_stream_producers OWNER TO v29_cordis_executor;
+COMMENT ON TABLE v29_cordis.run_stream_producers IS 'G8-S producer dedupe watermark. The table stores producer identity and the next accepted producer_seq; it is not a second event log.';
+
+CREATE TABLE v29_cordis.run_stream_state (
+  run_id uuid NOT NULL,
+  principal_id text NOT NULL,
+  session_id uuid NOT NULL,
+  binding_generation bigint NOT NULL,
+  closed boolean NOT NULL DEFAULT false,
+  terminal_global_seq bigint,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  closed_at timestamptz,
+  CONSTRAINT run_stream_state_pkey PRIMARY KEY (run_id),
+  CONSTRAINT run_stream_state_principal_nonempty CHECK (principal_id ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_state_binding_generation_positive CHECK (binding_generation >= 1),
+  CONSTRAINT run_stream_state_terminal_global_seq_positive CHECK (terminal_global_seq IS NULL OR terminal_global_seq >= 1),
+  CONSTRAINT run_stream_state_closed_terminal_pair CHECK ((closed = false AND terminal_global_seq IS NULL) OR (closed = true AND terminal_global_seq IS NOT NULL)),
+  CONSTRAINT run_stream_state_closed_time_pair CHECK ((closed = false AND closed_at IS NULL) OR (closed = true AND closed_at IS NOT NULL))
+);
+ALTER TABLE v29_cordis.run_stream_state OWNER TO v29_cordis_executor;
+COMMENT ON TABLE v29_cordis.run_stream_state IS 'G8-S stream incarnation state and terminal fence. Historical run authorization uses the recorded principal, session, and binding generation.';
+COMMENT ON COLUMN v29_cordis.run_stream_state.terminal_global_seq IS 'Final stream high watermark allocated for the run_stream_closed marker event.';
+
+CREATE TABLE v29_cordis.run_stream_payloads (
+  payload_ref text NOT NULL,
+  cas_digest text NOT NULL,
+  cas_offset bigint NOT NULL,
+  byte_length integer NOT NULL,
+  visibility text NOT NULL,
+  retention_class text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT run_stream_payloads_pkey PRIMARY KEY (payload_ref),
+  CONSTRAINT run_stream_payloads_ref_nonempty CHECK (payload_ref ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_payloads_cas_digest_sha256_hex CHECK (cas_digest ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT run_stream_payloads_cas_offset_nonnegative CHECK (cas_offset >= 0),
+  CONSTRAINT run_stream_payloads_byte_length_nonnegative CHECK (byte_length >= 0),
+  CONSTRAINT run_stream_payloads_visibility_nonempty CHECK (visibility ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_payloads_retention_class_nonempty CHECK (retention_class ~ '[^[:space:]]')
+);
+ALTER TABLE v29_cordis.run_stream_payloads OWNER TO v29_cordis_executor;
+COMMENT ON TABLE v29_cordis.run_stream_payloads IS 'G8-S durable payload index. Immutable bytes live in the content-addressed store; this table is an index, not a second CAS root.';
+CREATE INDEX run_stream_payloads_digest_idx ON v29_cordis.run_stream_payloads (cas_digest);
+
+CREATE TABLE v29_cordis.run_stream_retention (
+  run_id uuid NOT NULL,
+  stream_id text NOT NULL,
+  retention_class text NOT NULL,
+  earliest_global_seq bigint,
+  latest_global_seq bigint,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT run_stream_retention_pkey PRIMARY KEY (run_id, stream_id, retention_class),
+  CONSTRAINT run_stream_retention_stream_id_nonempty CHECK (stream_id ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_retention_class_nonempty CHECK (retention_class ~ '[^[:space:]]'),
+  CONSTRAINT run_stream_retention_earliest_positive CHECK (earliest_global_seq IS NULL OR earliest_global_seq >= 1),
+  CONSTRAINT run_stream_retention_latest_positive CHECK (latest_global_seq IS NULL OR latest_global_seq >= 1),
+  CONSTRAINT run_stream_retention_window_order CHECK (earliest_global_seq IS NULL OR latest_global_seq IS NULL OR earliest_global_seq <= latest_global_seq)
+);
+ALTER TABLE v29_cordis.run_stream_retention OWNER TO v29_cordis_executor;
+COMMENT ON TABLE v29_cordis.run_stream_retention IS 'G8-S retained-stream watermark. A missing row means no retained data; nullable bounds allow a recorded class with no admitted window. Deletion stays disabled until the retention contract is frozen.';
+
+CREATE FUNCTION v29_cordis.run_stream_closed_payload_valid(p_payload jsonb) RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
+ SELECT coalesce(
+  jsonb_typeof(p_payload)='object'
+  AND coalesce(v29_cordis.exact_keys(p_payload,ARRAY['v','run_id','terminal_global_seq']),false)
+  AND p_payload->'v'='1'::jsonb
+  AND v29_cordis.json_uuid(p_payload->'run_id')
+  AND v29_cordis.json_int(p_payload->'terminal_global_seq',1,9223372036854775807),
+  false)
+$$;
+ALTER FUNCTION v29_cordis.run_stream_closed_payload_valid(jsonb) OWNER TO v29_cordis_executor;
+COMMENT ON FUNCTION v29_cordis.run_stream_closed_payload_valid(jsonb) IS 'Validator for the run_stream_closed marker payload. The marker is event-only and is not a stream entry kind.';
+REVOKE ALL ON FUNCTION v29_cordis.run_stream_closed_payload_valid(jsonb) FROM PUBLIC;
+
+CREATE FUNCTION v29_cordis.run_stream_is_sealed(p_run_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
+ SELECT coalesce((SELECT s.closed FROM v29_cordis.run_stream_state s WHERE s.run_id=p_run_id), false)
+$$;
+ALTER FUNCTION v29_cordis.run_stream_is_sealed(uuid) OWNER TO v29_cordis_executor;
+COMMENT ON FUNCTION v29_cordis.run_stream_is_sealed(uuid) IS 'Returns whether the run stream incarnation exists and is sealed. A run without a stream state is not sealed.';
+REVOKE ALL ON FUNCTION v29_cordis.run_stream_is_sealed(uuid) FROM PUBLIC;
+
+CREATE FUNCTION v29_cordis.seal_run_stream(p_run_id uuid) RETURNS bigint
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
+DECLARE
+  v_run v29_cordis.runs%ROWTYPE;
+  v_state v29_cordis.run_stream_state%ROWTYPE;
+  v_global_seq bigint;
+  v_entity_seq bigint;
+  v_rows integer;
+  v_payload jsonb;
+  v_digest text;
+BEGIN
+  IF p_run_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+  SELECT * INTO v_run FROM v29_cordis.runs r WHERE r.run_id=p_run_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+  SELECT * INTO v_state FROM v29_cordis.run_stream_state s WHERE s.run_id=p_run_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+  IF v_state.closed THEN
+    RETURN v_state.terminal_global_seq;
+  END IF;
+  IF v_run.status NOT IN ('terminal_success','terminal_failure','terminal_cancelled','terminal_blocked') THEN
+    RETURN NULL;
+  END IF;
+  UPDATE v29_cordis.event_allocator SET next_global_seq=next_global_seq+1
+   WHERE singleton=true RETURNING next_global_seq-1 INTO v_global_seq;
+  GET DIAGNOSTICS v_rows=ROW_COUNT;
+  IF v_rows<>1 OR v_global_seq IS NULL THEN
+    RAISE EXCEPTION 'event allocator state' USING ERRCODE='23514';
+  END IF;
+  SELECT coalesce(max(e.entity_seq),0)+1 INTO v_entity_seq FROM v29_cordis.events e
+   WHERE e.entity_type='run' AND e.entity_id=p_run_id;
+  v_payload:=jsonb_build_object('v',1,'run_id',to_jsonb(p_run_id),
+   'terminal_global_seq',v_global_seq);
+  IF NOT v29_cordis.run_stream_closed_payload_valid(v_payload) THEN
+    RAISE EXCEPTION 'run_stream_closed payload invalid' USING ERRCODE='23514';
+  END IF;
+  v_digest:=encode(sha256(convert_to(v29_cordis.canonical_json(v_payload),'UTF8')),'hex');
+  INSERT INTO v29_cordis.events(event_id,global_seq,effect_id,entity_type,entity_id,
+   entity_seq,event_kind,payload,payload_digest)
+  VALUES(gen_random_uuid(),v_global_seq,NULL,'run',p_run_id,v_entity_seq,
+   'run_stream_closed',v_payload,v_digest);
+  UPDATE v29_cordis.run_stream_state SET terminal_global_seq=v_global_seq,closed=true,
+   closed_at=clock_timestamp() WHERE run_id=p_run_id AND closed=false;
+  GET DIAGNOSTICS v_rows=ROW_COUNT;
+  IF v_rows<>1 THEN
+    RAISE EXCEPTION 'run_stream_state seal conflict' USING ERRCODE='23514';
+  END IF;
+  RETURN v_global_seq;
+END $$;
+ALTER FUNCTION v29_cordis.seal_run_stream(uuid) OWNER TO v29_cordis_executor;
+COMMENT ON FUNCTION v29_cordis.seal_run_stream(uuid) IS 'Minimal terminal seal helper. It seals only an existing stream state for a run in the four frozen terminal statuses, allocates one run_stream_closed marker global_seq, and is idempotent. It does not create a stream state or attach a terminal trigger.';
+REVOKE ALL ON FUNCTION v29_cordis.seal_run_stream(uuid) FROM PUBLIC;
+
+GRANT SELECT ON v29_cordis.run_stream_event_kinds TO v29_runtime, v29_readonly;
+GRANT SELECT ON v29_cordis.run_stream_entries TO v29_runtime, v29_readonly;
+GRANT SELECT ON v29_cordis.run_stream_producers TO v29_runtime, v29_readonly;
+GRANT SELECT ON v29_cordis.run_stream_state TO v29_runtime, v29_readonly;
+GRANT SELECT ON v29_cordis.run_stream_payloads TO v29_runtime, v29_readonly;
+GRANT SELECT ON v29_cordis.run_stream_retention TO v29_runtime, v29_readonly;
+-- v29-migration-step-end: 0017_cordis_durable_run_streams

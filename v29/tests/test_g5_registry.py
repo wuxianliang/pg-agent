@@ -2,8 +2,9 @@
 """V29 G5 registry closeout: versions 14 and 15, the g5 profile, and two clean accepts.
 
 Version 13 stays the G4R runtime successor. Version 6 stays the deferred hole.
-The unknown-version probe is 16. Historical admission closeout evidence stopped
-at version 14 and is left in place. These accepts land under the executor scratch.
+The current unknown-version probe is 18 after G8-S registers version 17.
+Historical admission closeout evidence stopped at version 14 and is left in
+place. These accepts land under the executor scratch.
 """
 from __future__ import annotations
 
@@ -72,8 +73,11 @@ def check_catalog_and_profiles() -> None:
     check(16 in migrations.MIGRATION_CATALOG, "version 16 is registered")
     check(migrations.MIGRATION_CATALOG[16].step_name == "0016_g5_g3_g4_association_reads", "version 16 step name")
     check(migrations.MIGRATION_CATALOG[16].depends_on == (15,), "version 16 depends on 15")
-    check(17 not in migrations.MIGRATION_CATALOG, "probe 17 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 17, "unknown probe is max(catalog)+1")
+    check(17 in migrations.MIGRATION_CATALOG, "version 17 is registered")
+    check(migrations.MIGRATION_CATALOG[17].step_name == "0017_cordis_durable_run_streams", "version 17 step name")
+    check(migrations.MIGRATION_CATALOG[17].depends_on == (7, 9, 13), "version 17 depends on 7, 9 and 13")
+    check(18 not in migrations.MIGRATION_CATALOG, "probe 18 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 18, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
@@ -82,6 +86,11 @@ def check_catalog_and_profiles() -> None:
     check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions are admission plus 15 and 16")
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5"] == expected, "g5 required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"] == frozenset(expected), "g5 allowed profile exact")
+    expected_g8s = expected + (17,)
+    check(migrations.G8S_REQUIRED_VERSIONS == expected_g8s, "g8s required versions are g5 plus 17")
+    check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g8s"] == expected_g8s, "g8s required profile exact")
+    check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"] == frozenset(expected_g8s), "g8s allowed profile exact")
+    check(17 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 17")
     check(migrations.G4R_REQUIRED_VERSIONS == expected[:-3], "g4r required versions stay through 13")
     check(14 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 14")
     check(15 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 15")

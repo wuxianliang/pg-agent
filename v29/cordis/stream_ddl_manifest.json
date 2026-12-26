@@ -1,0 +1,160 @@
+{
+  "schema": "v29-g8s-stream-ddl-manifest-v1",
+  "version": 17,
+  "step_name": "0017_cordis_durable_run_streams",
+  "depends_on": [
+    7,
+    9,
+    13
+  ],
+  "step_sha256": "bffb4a09a9444516c74de539fd28cb4446e4690bf3f7ab3de43e9e39da6a1da2",
+  "step_bytes": 13668,
+  "owner": "v29_cordis_executor",
+  "search_path": "pg_catalog,v29_cordis,pg_temp",
+  "functions": [
+    {
+      "name": "v29_cordis.run_stream_closed_payload_valid",
+      "signature": "run_stream_closed_payload_valid(jsonb)",
+      "create": "create",
+      "returns": "boolean",
+      "language": "sql",
+      "volatility": "immutable",
+      "security_definer": false,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.run_stream_is_sealed",
+      "signature": "run_stream_is_sealed(uuid)",
+      "create": "create",
+      "returns": "boolean",
+      "language": "sql",
+      "volatility": "stable",
+      "security_definer": false,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.seal_run_stream",
+      "signature": "seal_run_stream(uuid)",
+      "create": "create",
+      "returns": "bigint",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    }
+  ],
+  "tables": [
+    "v29_cordis.run_stream_event_kinds",
+    "v29_cordis.run_stream_entries",
+    "v29_cordis.run_stream_producers",
+    "v29_cordis.run_stream_state",
+    "v29_cordis.run_stream_payloads",
+    "v29_cordis.run_stream_retention"
+  ],
+  "acl": [
+    {
+      "name": "v29_cordis.run_stream_closed_payload_valid",
+      "signature": "run_stream_closed_payload_valid(jsonb)",
+      "revoke_public": true,
+      "execute_grantees": []
+    },
+    {
+      "name": "v29_cordis.run_stream_is_sealed",
+      "signature": "run_stream_is_sealed(uuid)",
+      "revoke_public": true,
+      "execute_grantees": []
+    },
+    {
+      "name": "v29_cordis.seal_run_stream",
+      "signature": "seal_run_stream(uuid)",
+      "revoke_public": true,
+      "execute_grantees": []
+    }
+  ],
+  "table_grants": [
+    {
+      "table": "v29_cordis.run_stream_event_kinds",
+      "select_grantees": [
+        "v29_runtime",
+        "v29_readonly"
+      ]
+    },
+    {
+      "table": "v29_cordis.run_stream_entries",
+      "select_grantees": [
+        "v29_runtime",
+        "v29_readonly"
+      ]
+    },
+    {
+      "table": "v29_cordis.run_stream_producers",
+      "select_grantees": [
+        "v29_runtime",
+        "v29_readonly"
+      ]
+    },
+    {
+      "table": "v29_cordis.run_stream_state",
+      "select_grantees": [
+        "v29_runtime",
+        "v29_readonly"
+      ]
+    },
+    {
+      "table": "v29_cordis.run_stream_payloads",
+      "select_grantees": [
+        "v29_runtime",
+        "v29_readonly"
+      ]
+    },
+    {
+      "table": "v29_cordis.run_stream_retention",
+      "select_grantees": [
+        "v29_runtime",
+        "v29_readonly"
+      ]
+    }
+  ],
+  "stream_event_kinds": [
+    {
+      "kind": "harness.prepared",
+      "schema_id": "v29-harness-prepared-v1",
+      "validator_version": 1,
+      "enabled": true
+    },
+    {
+      "kind": "harness.dispatched",
+      "schema_id": "v29-harness-dispatched-v1",
+      "validator_version": 1,
+      "enabled": true
+    },
+    {
+      "kind": "harness.settled",
+      "schema_id": "v29-harness-settled-v1",
+      "validator_version": 1,
+      "enabled": true
+    },
+    {
+      "kind": "harness.unknown",
+      "schema_id": "v29-harness-unknown-v1",
+      "validator_version": 1,
+      "enabled": true
+    },
+    {
+      "kind": "harness.inverse",
+      "schema_id": "v29-harness-inverse-v1",
+      "validator_version": 1,
+      "enabled": true
+    },
+    {
+      "kind": "harness.teardown",
+      "schema_id": "v29-harness-teardown-v1",
+      "validator_version": 1,
+      "enabled": true
+    }
+  ],
+  "marker": {
+    "event_kind": "run_stream_closed",
+    "validator": "v29_cordis.run_stream_closed_payload_valid"
+  }
+}

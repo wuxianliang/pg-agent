@@ -768,7 +768,8 @@ writer was added, and frozen G0/G1/G2/G3/G4 SQL was not edited.
 The admission section above is the historical closeout. It applies versions
 through 14, probes unknown version 15, and does not execute a guest. The
 executor profile applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16` on a scratch
-cluster. Version 6 stays deferred. The unknown probe is 17. Version 16 adds
+cluster. Version 6 stays deferred. At G5 closeout the unknown probe was 17;
+after G8-S WP1 registers version 17, the current probe is 18. Version 16 adds
 SELECT-only association reads for the optional G3/G4 references
 (`v29_cordis.effects`, `v29_cordis.runs`, `v29_exec.execution_records`); it
 does not create a second authority.
@@ -814,3 +815,39 @@ Cargo runs in `v29/wasm/pgagent_wasm`. The WP6 matrix and ledger are
 `docs/reviews/v29-g5-conformance-matrix.md` and
 `docs/reviews/v29-g5-deviation-ledger.md`. These gates stay outside the G3
 protective-regression denominator.
+
+## G8-S durable run streams (WP1 registration)
+
+G8-S WP1 registers version 17 (`0017_cordis_durable_run_streams`) and the
+`g8s` registry profile `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17`. Version 6
+stays deferred. The unknown-version probe is 18. The existing `g5` profile
+remains exactly through version 16; `g8s` does not add versions to `g1`–`g5`.
+
+Migration 17 installs the stream projection tables
+(`run_stream_entries`, `run_stream_producers`, `run_stream_state`,
+`run_stream_payloads`, `run_stream_retention`), the six-kind
+`run_stream_event_kinds` registry, the `run_stream_closed` marker validator,
+the sealed-state predicate, and the minimal `seal_run_stream` helper. The
+guard manifest is `v29/cordis/stream_ddl_manifest.json`, and step 17 is
+dispatched unconditionally to its own guard. The tables are owned by
+`v29_cordis_executor`; `v29_runtime` and `v29_readonly` receive SELECT only,
+and PUBLIC has no table or function privilege.
+
+This is an installable schema/ACL contract only. It does not implement WP2
+producer CAS/append, cursor/read projection, the terminal trigger, durable text
+byte storage, or any production write path. It does not modify frozen
+`v29/cordis/schema_v1.sql`, `schema_v2.sql`, `schema_v3_projection.sql`, or the
+frozen G2–G5 manifests.
+
+```bash
+uv run --frozen python -m v29.migrations accept --profile g8s
+uv run --frozen python v29/tests/test_stream_registry.py
+uv run --frozen python v29/tests/test_contracts.py
+uv run --frozen python v29/tests/test_g5_registry.py
+uv run --frozen python v29/tests/test_g5_executor_registry.py
+uv run --frozen python v29/tests/test_g3_registry_catalog.py
+```
+
+`accept --profile g8s` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17` on a
+scratch PostgreSQL 18.4 cluster, proves replay, verifies the stream contract
+and registry rows, proves unknown probe 18 rejection, and records cleanup.

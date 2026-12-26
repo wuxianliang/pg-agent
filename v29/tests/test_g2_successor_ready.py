@@ -346,10 +346,11 @@ def _static_contract() -> None:
     static_check(tuple(sorted(g4v2.steps)) == migrations.G4V2_REQUIRED_VERSIONS, "g4v2_chain")
     current = migrations._load_step_registry()
     static_check(13 in current.steps, "current_missing_13")
-    # G5 registered versions 14, 15 and 16. The unknown probe is the next free number.
+    # G5 registered 14, 15 and 16; G8-S registered 17. The unknown probe is the next free number.
     static_check(15 in migrations.MIGRATION_CATALOG, "executor_version_15")
     static_check(16 in migrations.MIGRATION_CATALOG, "association_reads_version_16")
-    static_check(17 not in migrations.MIGRATION_CATALOG, "unknown_probe_17")
+    static_check(17 in migrations.MIGRATION_CATALOG, "streams_version_17")
+    static_check(18 not in migrations.MIGRATION_CATALOG, "unknown_probe_18")
 
     # manifest shape, fixed pin, guarded step validator
     step13 = g4r.steps[13]
