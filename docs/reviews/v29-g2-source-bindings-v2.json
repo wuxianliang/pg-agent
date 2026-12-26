@@ -1,8 +1,8 @@
 {
   "schema_id": "v29-g2-source-bindings-v2",
   "v": 2,
-  "reviewed_at_head": "8b391c973c1a8bba6baa696428f9ce6932c9760c",
-  "head_tree_digest": "80785e537aebe67e59dbb4893b32d3674e54f5eda73980c49dba30448639b710",
+  "reviewed_at_head": "539414618063699a770128097d19a016c0e84757",
+  "head_tree_digest": "723ad165b5e22d9109bea58aca935fbd2e76a237914943add466401f7f2126fa",
   "selector": {
     "exact": [
       "docs/reviews/v29-g2-core-scope-v1.json",
@@ -36,7 +36,7 @@
       "v29/.scratch/"
     ]
   },
-  "binding_set_digest": "e7b78391ca73121c1cdb055b2474a56bc4d9a7668b37ba8f7c46a4faa977c489",
+  "binding_set_digest": "705067a73db2d533c78f6a649717f0e7c5b00f72f69dce01c498e8814b3ebf27",
   "candidate_source_digest": "80464a230f01c86dca641242f797013ead8442872c9438785f4dc859892018b2",
   "dependencies": [
     {
@@ -1940,8 +1940,8 @@
       "path": "v29/tests/test_g5_approval.py",
       "type": "file",
       "mode": "0o644",
-      "size": 27014,
-      "sha256": "f040f16deed96a4d4d4ee1560c5165ac7ee1ffbbe2dea2edfce690304f52917d"
+      "size": 28448,
+      "sha256": "640249084c5cb3da8067f66422fa3b0c57a8c8fc696e3169d3ee875163537e2c"
     },
     {
       "path": "v29/tests/test_g5_cbor_profile.py",
@@ -1968,15 +1968,15 @@
       "path": "v29/tests/test_g5_resolver_pin.py",
       "type": "file",
       "mode": "0o644",
-      "size": 36449,
-      "sha256": "030a3af9f175f6821bdd4c4cec2949616cfce2626d61fde7f3d0e569d1dbb1a7"
+      "size": 37037,
+      "sha256": "4a9975bb3116554966d367c57cf49059dcd84d908ce40732f01834a663acc1aa"
     },
     {
       "path": "v29/tests/test_g5_role_audit.py",
       "type": "file",
       "mode": "0o644",
-      "size": 26746,
-      "sha256": "9e65de15738b674c113cad6d755c88441e79dc66e272d0d5b9975c569fc1c3dc"
+      "size": 28013,
+      "sha256": "ad6485bde332ccba8ec4d399fb46fd9d8b81843a4c8869980569c95acf1cf27f"
     },
     {
       "path": "v29/tests/test_g5_trust_chain_matrix.py",
@@ -3193,8 +3193,8 @@
       "path": "v29/wasm/pgagent_wasm/resolver_manifest.json",
       "type": "file",
       "mode": "0o644",
-      "size": 6864,
-      "sha256": "402285f03709836e9300f747f685cf98dafaec9fcf546061ef23a83e9c115544"
+      "size": 7149,
+      "sha256": "d52594aa63828f339033c73710e9cb6ac0bdf202992b3cb47520f16285664ff9"
     },
     {
       "path": "v29/wasm/pgagent_wasm/rust-toolchain.toml",
@@ -3238,7 +3238,7 @@
       "type": "file",
       "mode": "0o644",
       "size": 45174,
-      "sha256": "c13c8632a6dc81d8a82e5d033a93a8fb6b329946e0f47628c688a0b29c323bb9"
+      "sha256": "678d0bdf4dada793f9f9dce398af8d1467a9b43017de791df93aae79ba92381f"
     },
     {
       "path": "v29/tests/test_g2_cross_coverage_v2.py",
@@ -3250,5 +3250,5 @@
   ],
   "m8": "explicitly excluded: untracked red gate; never read or executed",
   "supply_chain_attestation": false,
-  "manifest_digest": "8db56e397cd4eac48fa1150a648f7aa05699f48247b47e10f60fc39427dfc887"
+  "manifest_digest": "4ba461d135f0dbee02d004177fd3a844be840dbd4d09e53019b90665e74a25d7"
 }
