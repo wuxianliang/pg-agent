@@ -1,0 +1,31 @@
+# V29 H5c patch 0002 — canonical ABI post-return export
+# Source: generated code from mizchi/moon_component 0.5.7 (no post-return emitted)
+# Target: guest/impl/impl.mbt (apply with: patch -p1 -d v29/wasm/languages/moonbit/guest < patches/0002-cabi-post-step.patch)
+#
+# H5b root cause:
+#   The generated guest exported cabi_realloc but no canonical ABI post-return
+#   function, so every call leaked the canonical ABI return buffers and the
+#   linear memory grew monotonically until repeated calls trapped.
+#
+# Fix:
+#   Export cabi_post_step with the canonical ABI post-return signature
+#   [i32] -> [] (retptr is ignored) and release every ABI buffer via
+#   @cabi.cabi_reset(). wasm-tools component new wires this as
+#   `(post-return $cabi_post_step)` on the lifted `step` function.
+#
+# Do not hand-edit guest/impl/impl.mbt. Keep this patch and the patched
+# template together; build.sh verifies the cabi_post_step marker before
+# building and checks both the core export and the component post-return wiring.
+--- a/impl/impl.mbt
++++ b/impl/impl.mbt
+@@ -13,3 +13,10 @@
+   output.push(b'6')
+   Ok(output)
+ }
++
++///| Canonical ABI post-return: release every ABI buffer allocated for this call.
++#export_name("cabi_post_step")
++pub fn cabi_post_step(retptr : Int) -> Unit {
++  ignore(retptr)
++  @cabi.cabi_reset()
++}

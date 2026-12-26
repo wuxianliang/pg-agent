@@ -1,0 +1,22 @@
+# V29 H5c MoonBit S1 toolchain lock (2026-12-27)
+# Update this file on every toolchain upgrade and rerun M4b/M5/M7 (see README.md).
+schema = "v29-moonbit-toolchain-lock-v1"
+
+moon_version = "0.1.20261218"
+moon_commit = "6ec65ea"
+moon_version_full = "moon 0.1.20261218 (6ec65ea 2026-12-18)"
+moon_sha256 = "b9c71abae789c31d9695b2ae7ccf6bf8e0e1a2469ac5edbe889b18268d4f654f"
+
+moonc_version = "v1.0.0-rc3+59b6157b9"
+moonc_version_full = "moonc v1.0.0-rc3+59b6157b9 (2026-12-22)"
+moonc_sha256 = "153a10bf6f8c45f17b539d3ae830e2dcd487c429d787854280e3c31fbcf08bf3"
+
+wasm_tools_version = "1.263.0"
+wasm_tools_sha256 = "74848fd45a5be18118995544470c1de5e7f3b68432cc23c609181f76e03b8ce6"
+
+# H5b repeat/vector host pinned wasmtime = "=44.0.0" in Cargo.toml.
+# build.sh does not invoke wasmtime; the local wasmtime CLI is 51.0.0 and is
+# not part of this build gate. Re-run M4b/M5/M7 with the pinned 44.0.0 host.
+wasmtime_version = "44.0.0"
+
+moon_component = "mizchi/moon_component 0.5.7"

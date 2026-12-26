@@ -1,0 +1,19 @@
+import {
+  "pgagent/h5_route_a/gen/cabi" @cabi,
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: {
+    "wasm": {
+      "export-memory-name": "memory",
+      "heap-start-address": 16,
+      "memory-limits-min": 1,
+      "memory-limits-max": 256,
+    },
+    "wasm-gc": {
+      "export-memory-name": "memory",
+    },
+  },
+)
