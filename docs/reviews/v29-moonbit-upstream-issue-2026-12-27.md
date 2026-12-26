@@ -1,13 +1,17 @@
 # 上游缺陷报告 — `mizchi/moon_component` 0.5.7（H5c C3）
 
-**状态：** 拟发布文本 / **未发布**。  
+**状态：** 已发布（issue #7）；修复已推送到 fork。  
 **目标：** `mizchi/moon_component` 0.5.7（`repository = "https://github.com/mizchi/moon-component"`）。  
 **用途：** 满足 `docs/plans/v29-h5c-moonbit-landing-plan-2026-12-27.md` 的 **C3**（向 `mizchi/moon_component` 报告缺陷）。  
-**本文件不创建 issue、不调用 GitHub API、不代表任何账号。**
+**本文件记录 issue 正文与修复链接；发布与推送由用户确认后的账号操作完成。**
 
 粘贴方法：把下方 `BEGIN GITHUB ISSUE` / `END GITHUB ISSUE` 之间的内容作为 issue 正文，标题用紧随其后的 `Issue title` 一行单独填入 GitHub 的标题框。
 
-**发布前需用户确认**（涉及外部账号与公开写操作）。
+**已发布：** https://github.com/mizchi/moon-component/issues/7（2026-12-27，用户确认后以 `wuxianliang` 账号提交）。
+
+**修复已保存到 fork：** https://github.com/wuxianliang/moon-component/tree/fix/cabi-allocator-post-return（commit `f161702`）。
+
+**生成器级验证：** 用打补丁后的 `moon-component` 重新生成同一 WIT，`gen/cabi/cabi.mbt` 与本项目 `v29/wasm/languages/moonbit/guest/gen/cabi/cabi.mbt` **逐字节一致**；`impl/bindings.mbt` 新增 `#export_name("cabi_post_step")` 并调用 `@cabi.cabi_reset()`。
 
 ---
 
