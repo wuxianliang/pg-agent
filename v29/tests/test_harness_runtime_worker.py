@@ -145,6 +145,15 @@ def main() -> int:
     check(driver.settled == [], "stop_rejected no settle")
     check(report["trail"][0]["driver_decision"] == "stop_rejected", "trail stop_rejected")
 
+    # eligible + stop_rejected must still not settle in opt-in mode
+    driver = FakeDriver([step()])
+    worker = RuntimeWorker(driver, RoutingGateway(FakeGateway(ExecutionResult("responded_ok")),
+                                                  FakeGateway(ExecutionResult("responded_error", settlement="eligible", driver_decision="stop_rejected")),
+                                                  enabled=True), harness_opt_in=True)
+    report = worker.drive("r1")
+    check(driver.settled == [], "eligible stop_rejected is not settled")
+    check(report["trail"][0]["driver_decision"] == "stop_rejected", "eligible rejected trail")
+
     # default worker still settles eligible results
     driver = FakeDriver([step()])
     worker = RuntimeWorker(driver, FakeGateway(ExecutionResult("responded_ok", value={"x": 1})))
