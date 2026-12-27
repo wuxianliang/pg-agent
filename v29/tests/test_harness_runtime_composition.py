@@ -40,6 +40,9 @@ class Conn:
     def rollback(self):
         return None
 
+    def get_transaction_status(self):
+        return 0
+
 
 class _Cursor:
     def __enter__(self):

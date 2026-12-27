@@ -186,6 +186,8 @@ class PerAttemptHarnessGateway:
         except RuntimeIdentityError as exc:
             return self._reject(f"identity_{exc.reason}")
         except RuntimeCompositionError as exc:
+            if exc.reason in ("connection_not_idle", "connection_discarded"):
+                return self._recover(exc.reason)
             return self._reject(exc.reason)
         except Exception as exc:  # noqa: BLE001 - composition boundary fails closed
             return self._recover(f"composition_{type(exc).__name__}")

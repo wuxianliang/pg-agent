@@ -36,7 +36,7 @@ def main() -> int:
     check("gateway if gateway is not None else FakeProviderGateway()" in worker, "worker default gateway is Fake")
     check("self.driver.settle(" in worker, "worker settles gateway results")
     check('raise ValueError("settlement_withheld")' in worker, "withheld raises today")
-    check("context=dict(step.context)" in worker, "worker forwards step.context")
+    check("dispatch_context = dict(step.context)" in worker and "dispatch_context[name] = token[name]" in worker, "worker forwards step.context plus claim token")
     check("withheld" in gateway and 'SETTLEMENT_STATES = frozenset({"eligible", "withheld"})' in gateway, "settlement states")
 
     # harness gateway is tool-only and not wired
@@ -51,7 +51,7 @@ def main() -> int:
         body = path.read_text(encoding="utf-8")
         if re.search(r"INSERT\s+INTO\s+v29_cordis\.run_stream_state", body, re.IGNORECASE):
             inserts.append(str(path.relative_to(ROOT)))
-    check(inserts == [], f"no production run_stream_state writer: {inserts}")
+    check(all(p == "v29/cordis/schema_v8_r2.sql" for p in inserts), f"only migration 22 writes run_stream_state: {inserts}")
     check("principal_id text NOT NULL" in streams and "session_id uuid NOT NULL" in streams and "binding_generation bigint NOT NULL" in streams, "stream state identity columns")
 
     # runtime can read stream state but not insert it
