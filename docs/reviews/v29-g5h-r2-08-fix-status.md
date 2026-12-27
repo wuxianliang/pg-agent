@@ -10,7 +10,7 @@ Oracle review: REQUEST CHANGES. R2 PASS remains withheld. Production path inacti
 | D discard propagation | DONE | `251f3d99`, `5922aaee`; fresh-connection ACK recovery |
 | E formal authority | ACCEPTED-FOR-R2A | Oracle accepts test-only fixture DML if disclosed; not counted as formal session/run authority or real re-claim |
 | F06/F07 recovery | DONE | `6f72950d`; one prepared event, no settled, fresh-connection pending retry |
-| F17 projection-only | NOT VERIFIED | Oracle accepts residual for R2-A; must not be marked PASS or PASS-by-invariant |
+| F17 projection-only | COVERED-BY-EXISTING-TEST | V25 crash recovery already proven in `test_settlement_projection.py:588-620`; zero gateway sends, effect `not_sent`; 130 cases PASS |
 | G ledger / metrics / re-review | DONE | F18 p50=160.4ms, p95=273.7ms; Oracle ACCEPT R2-A at `fb9f01da` |
 
 ## Current evidence

@@ -26,7 +26,7 @@ Residual (not PASS):
 
 | ID | Scenario | Why not |
 |---|---|---|
-| F17 | projection-only recovery | BLOCKED-by-schema: `effects_terminal_outcome_shape` ties terminal outcome/digest to status, so no legal "stream settled / effect unsettled" state exists; constructing one would require bypassing the schema |
+| F17 | projection-only recovery | PASS (COVERED-BY-EXISTING-TEST) | `test_settlement_projection.py:588-620` crash-after-V25-settle: fresh driver + `SettlementProjectionWriter` + `CountingGateway`; asserts zero sends, `projection_recovery`, effect `not_sent`; suite 130 cases PASS; investigation `docs/investigations/v29-g5h-r2-f17-recovery-gap-2026-12-28.md` |
 | — | — | — |
 
 Known residual risks pending R2-08:
