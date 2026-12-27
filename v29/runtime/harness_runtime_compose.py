@@ -37,6 +37,8 @@ class HarnessRuntimeComposition:
     state_revision: int = 0
 
     def __post_init__(self) -> None:
+        if getattr(self.connection, "closed", 0) not in (0, False):
+            raise RuntimeCompositionError("connection_discarded")
         if getattr(self.connection, "autocommit", None) is not False:
             raise RuntimeCompositionError("autocommit_required")
         driver_conn = getattr(self.driver, "connection", None)
@@ -51,6 +53,8 @@ class HarnessRuntimeComposition:
             raise RuntimeCompositionError("stream_state_missing", str(response.get("reason") if isinstance(response, Mapping) else ""))
 
     def _assert_idle(self) -> None:
+        if getattr(self.connection, "closed", 0) not in (0, False):
+            raise RuntimeCompositionError("connection_discarded")
         if transaction_status(self.connection) != 0:
             raise RuntimeCompositionError("connection_not_idle")
 

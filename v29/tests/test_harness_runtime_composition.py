@@ -194,6 +194,16 @@ def main() -> int:
     else:
         check(False, "connection mismatch")
 
+    closed_conn = Conn(); closed_conn.closed = 1
+    try:
+        HarnessRuntimeComposition(connection=closed_conn, driver=Driver(closed_conn), ensure_stream=lambda r: {},
+                                  identity_get=lambda p: identity(), compose_dispatch=lambda **k: None,
+                                  output_decoder=lambda k, o: {}, budget=BUDGET)
+    except RuntimeCompositionError as exc:
+        check(exc.reason == "connection_discarded", "closed connection rejected")
+    else:
+        check(False, "closed connection rejected")
+
     check(gw.capabilities().tool is True, "capabilities tool")
     owner = gw.start("r1", {}, {})
     gw.close(owner)
