@@ -116,3 +116,29 @@
 | **D-G5H-20** | H4-02 的 process transport 是本地 `subprocess` invoker，不是 V25 native owner；frame 协议端到端已证明，但未经过 V25 的 obligation/boundary/evidence/settle 链。 | `v29/runtime/harness_process_runner.py`；`v29/tests/test_harness_process_live.py`；H4-02 报告 | H4-03 必须接 V25 native 或明确把本地 transport 标为非生产；不得把 subprocess 结果当作 V25 settled evidence。 | H4-03/05 | 调查结论：`v29/exec/native.py` 已暴露 `v29_owner_execute` 与 `process_invocation`，但没有 Python harness transport、也没有 run/effect/pin fixture；接线需要 dedicated change。H4 记为 scoped PASS、V25 单列 blocked。 | resolved（H4-06：harness frame 经 NativeOwnerExecute 真实执行，根因是解释器须用 G3 的 fd-capable python） |
 | **D-G5H-21** | H2b 的 listener writer 接缝经用户批准后落地为：**复用既有 `advance_v2` 的 listener_call claim/settle**，不新增 migration/表。证据：`v29/cordis/schema_v2.sql:542-551`（listener contract 校验）、`:2649-2697`（listener_call settle 与 result schema）、`advance_v2` 委托 v1。缺口只是 Python 侧没有 listener driver/settlement 路径。 | H2b-00 调查；`v29/cordis/schema_v3_projection.sql:14-29` | H2b-01 实现 listener claim/settle driver（走 `advance_v2`），H2b-02 接 Harness 五模式，H2b-03 测试与 closeout；不新增 migration 21。 | H2b | H2b-03 通过且 listener result schema 与 dispatch debt 可复核。 | resolved（H2b-01/02 落地；writer 仍为 advance_v2） |
 | **D-G5H-22（已解决）** | H2b 的 listener claim/settle 与五模式协调器只有单元证据；live claim/settle 需要先构造带 listeners 的 dispatch 行与 listener_call 子行，现有 fixture 没有现成 dispatch 构造器，未做 live 验证。 | `v29/runtime/harness_listener.py`；`harness_listener_coordinator.py`；H2b-03 收口 | 后续补一个 dispatch+listener fixture 或在 G2/G5 现有 dispatch 测试上扩展；在此之前 H2b 记为 **scoped**，不声称 live 五模式。 | H2b 后续 | 已关闭：`test_harness_listener_live.py` 28 live cases（五模式 + error/unknown）。 | resolved（WP1） |
+
+---
+
+## R1 偏差与状态（2026-12-27，G5H 后续里程碑）
+
+> 本节只登记 `v29-g5h-r1`（durable S1 tool dispatch idempotency）的偏差与状态。**不修改、不关闭**上文 `D-G5H-06`（§13.4 路径授权，仍 `open（正式裁决）`）与 `D-G5H-14`（claim-first、claim 失效后不 exact replay，仍 `documented`）。R1 的 replay 规则是 `D-G5H-14` 的实现约束，不是关闭它。依据：R1 PLAN §8.3；review `docs/reviews/v29-g5h-r1-review.md`；closeout `docs/reviews/v29-g5h-r1-closeout.md`。
+
+| ID | 偏差/状态 | 证据 | 处置 | 状态 |
+|---|---|---|---|---|
+| **R1-00** | 默认 `HarnessGateway.send` 在同一 `(effect_id,attempt,fence)` 上重复执行真实 G5（缺陷基线）；T1/T2 所需的 9 个原语均可用。 | `docs/reviews/v29-g5h-r1-00-transaction-audit.md`；`v29/tests/test_harness_dispatch_repro.py`（`--expect=defect`） | 审计 GO；R1-01..R1-03 据此实现；不改 SQL/不新增 migration。 | resolved（R1-00 PASS） |
+| **R1-01** | attempt admission（T1）缺失：此前无持久化唯一准入，slot hooks 只在进程内。 | `v29/runtime/harness_attempts.py`；`test_harness_attempts.py`（306）、`test_harness_attempts_live.py`（127 live，`receipts=0`） | 复用 migration 18 `harness_event_append(prepared)` + `harness_attempt_fold`；决策闭集；caller 不能覆盖派生 attempt id。 | resolved（实现 + live 证据） |
+| **R1-02** | 默认 gateway 在无 admission 时仍执行 G5；`send_uncertain` 会被 worker 结算成 unknown。 | `v29/runtime/harness_gateway.py`；`v29/runtime/harness_dispatch.py`；`v29/runtime/gateway.py`（`settlement/replayed`）；`v29/runtime/worker.py`（withheld guard） | 默认 fail closed；仅 `fresh` 进入单事务 T2；非 fresh 全部 `withheld`；worker 只加 guard，不接线。 | resolved（实现 + 单测/live 证据） |
+| **R1-03** | 缺少真实 PG/G5 的重复、并发、ACK loss、crash、replay 证据。 | `test_harness_dispatch_live.py`（exit 0，**18/18 PASS**）；`v29/.scratch/r1-fix-02/run-20261227T111638Z-18674/evidence.json` | 18 行 PASS（含 R1-18 committed lane）；单事务/单次 execute/零重复执行证据完整。 | resolved（18/18，R1-FIX-02/04） |
+| **R1-04** | 独立 review 与文档回写。 | `docs/reviews/v29-g5h-r1-review.md` §8–§9；`docs/reviews/v29-g5h-r1-closeout.md` §9；HM R1 最终段；final acceptance §7；`v29/README.md` | review verdict **`ACCEPT`**；核心 16 + stage 13 全 exit 0；按路径逐项提交并推送。 | resolved（R1-FIX-04） |
+| **R1-A5-P** | `v29_runtime` 无 `execute_step` EXECUTE；`v29_wasm_executor` 不能并入 Cordis family，单连接 T2 依赖 additive 函数级 ACL。 | `docs/reviews/v29-g5h-r1-00-transaction-audit.md` §3 A5-P / §8；`v29/runtime/harness_dispatch.py:717-726`（部署前提说明） | 部署前提：`GRANT EXECUTE ON FUNCTION pgagent_wasm.execute_step(bytea) TO v29_runtime`；代码不执行该 GRANT；缺失时 T2 fail closed（42501 → `execute_denied`/withheld），不得改用第二连接。 | documented（部署前提，open deployment item） |
+| **R1-F4** | `run_stream_state` 无生产 writer；run-scoped T2 的 terminal 投影依赖该行存在。 | R1-00 F4；`harness_dispatch.py:304-308,373-384`（`stream_state_missing` 前置失败） | live 测试用 fixture 插入；生产由 G8-S/run 生命周期提供。未修改生产代码。 | open（G8-S/run 生命周期） |
+| **R1-F3** | `effects.outcome` 不含原始 output bytes，`output_digest` 绑定只在 canonical JSON 业务输出下成立。 | R1-00 A9；`harness_attempts.py:1267-1289`；R1-09/R1-11 | terminal `receipt_digest = effects.outcome_digest` 提供密码学绑定；非 canonical → `replay_unavailable`，不合成。 | documented（实现约束） |
+| **R1-BASE-01** | `test_harness_lifecycle.py` 断言 `applied[-1] == 19`，而 `G5H_REQUIRED_VERSIONS` 已到 21；20/21 注册后该 gate 即为红（R1 未修改该测试与 migrations）。 | `test_harness_lifecycle.py:1006`；`v29/migrations.py:244`；commit `569544b6` vs `dcdb4409`/`bbc671f2` | **R1-FIX-01**：修正为 21/22 口径；实跑 exit 0、`cases=138 live`。 | resolved（R1-FIX-01） |
+| **R1-BASE-02** | `test_harness_process_v25_live.py` 在离线 cargo 下无法下载 `cfg-if v1.0.4`。 | 失败日志（`v29/exec/native.py:157`）；R1-00 §1 同类限制 | **R1-FIX-03**：补齐 `~/.cargo` 中 3 个 locked crate（checksum 与 `Cargo.lock` 一致），未改仓库文件；`process_v25_live` exit 0（2 cases）。 | resolved（R1-FIX-03） |
+| **R1-FIX-02** | R1-18 lane 资产此前只存在于 ignored `v29/.scratch/h2a-harness-guests`，且缺 C17 denied/timeout/unknown；normal lane 只能提交为 failed。 | `v29/tests/fixtures/harness_dispatch/**`（committed 文本：README/manifest/build.py/6 C/3 Rust/1 MoonBit）；`test_harness_dispatch_fixtures.py`（246）；live R1-18（8 lane，`digest_match=True`） | committed source + locked manifest + controlled build entry；normal 三语言真实 `succeeded` 且 digest 相同；fault lane 真实 authority 分支；无 fake/无 scratch lane component、未放宽 decoder。 | resolved（R1-FIX-02） |
+
+**备注：**
+
+- 上述 R1 行**不新增** `D-G5H-*` 编号，避免与既有台账编号冲突；`D-G5H-06`/`D-G5H-14` 原文保持不动。
+- R1 未新增 migration、未修改冻结 SQL、未接 production worker/driver、未做 observe/inverse/H4/G8-S。
+- H1–H4 退出表仍 `PENDING`；R1 不构成任何 H 阶段关闭或 production activation。

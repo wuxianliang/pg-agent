@@ -619,7 +619,7 @@
 
 | Stage | Exit ID | Exit target | Contract/Basis | Matrix rows | Target command | Machine Status |
 |---|---|---|---|---|---|---|
-| H1 | H1-EXIT-01 | `g5h` 精确安装 `1–5,7–18` | PLAN:3254-3255；HC:824 | MIG-03、MIG-06、MIG-08 | H1:accept --profile g5h | PENDING |
+| H1 | H1-EXIT-01 | `g5h` 精确安装 `1–5,7–21` | PLAN:3254-3255；HC:824 | MIG-03、MIG-06、MIG-08 | H1:accept --profile g5h | PENDING |
 | H1 | H1-EXIT-02 | G5/G8-S profile 保持历史边界 | PLAN:3256；HC:826 | MIG-02、MIG-06 | H1:test_g5_registry.py | PENDING |
 | H1 | H1-EXIT-03 | version 6 未加载 | PLAN:3257；HC:806 | MIG-01、MIG-05 | H1:test_contracts.py | PENDING |
 | H1 | H1-EXIT-04 | unknown 19 正确拒绝 | PLAN:3258；HC:806 | MIG-05、MIG-09 | H1:test_g5h_registry.py | PENDING |
@@ -875,9 +875,9 @@
 |---|---|
 | `test_harness_listener.py` | 22 cases（claim/settle envelope） |
 | `test_harness_listener_coordinator.py` | 26 cases（五模式） |
-| live claim/settle | **未做**（D-G5H-22） |
+| live claim/settle | 本段成文时**未做**（D-G5H-22）；后由 WP1 `test_harness_listener_live.py` 的 28 live cases（五模式 + error/unknown）关闭，见下文 WP1/WP2 段 |
 
-**边界：** writer 为 `advance_v2`，不新增 migration；live 五模式仍缺 fixture。
+**边界：** writer 为 `advance_v2`，不新增 migration；live 五模式由 WP1 补足，见下文。
 
 ---
 
@@ -892,3 +892,78 @@
 | `g5h` accept | 两轮到 21 / probe 22 |
 
 **关闭：** `D-G5H-22`、`D-G5H-19`。
+
+---
+
+## R1 实施证据（首轮 2026-12-27，历史快照：17 PASS + R1-18 BLOCKED）
+
+> 本段保留首轮（FIX 前）记录：`dispatch_live` exit 2、17 PASS + R1-18 BLOCKED。**最终验收见文末“R1 最终验收（R1-FIX-04，18/18 PASS）”**；本段状态不再代表终态。
+
+> 本段只记录 `v29-g5h-r1` 里程碑（durable S1 tool dispatch idempotency）的机器状态。**它不改变 §24 的 H1–H4 退出表**：该表所有行仍为 `PENDING`，R1 不关闭任何 H 阶段，也不构成 production activation。依据：R1 PLAN §1.4/§6/§8.2；review `docs/reviews/v29-g5h-r1-review.md`；closeout `docs/reviews/v29-g5h-r1-closeout.md`。
+
+**命令（真实 scratch PostgreSQL 18.4 + 真实 `pgagent_wasm.execute_step`）：**
+
+```
+uv run --frozen python v29/tests/test_harness_dispatch_live.py     # exit 2: pass=17 fail=0 blocked=1
+```
+
+证据：`v29/.scratch/r1-03/run-20261227T094557Z-7780/evidence.json`（ignored；`case_count=18`，`exit_code=2`）。
+
+| ID | 场景 | Lane | exec（T2/invoker） | Machine Status | 证据（同一次 run 的 metrics） |
+|---|---|---|---|---|---|
+| R1-01 | 首次 prepared | Live PG+G5 | 1 / 1 | **PASS** | seq `[1,2,3]`；receipt 4→5；stream 3；`step_execution_id` 命中 receipt |
+| R1-02 | 顺序重复 | Live PG+G5 | 1 / 1（第二次 0） | **PASS** | 第二次 `replay`+`withheld`；receipt 不变 |
+| R1-03 | 2/8 进程并发 | Live PG+G5 | 合计 1 / 1 | **PASS** | fresh=1；barrier 0.014/0.254 ms；单 step id；receipt +1 |
+| R1-04 | 伪造 attempt id / 改 request_digest | Live PG | 0 / 0 | **PASS** | `refused(attempt_conflict)`；`conflict(event_conflict)`；伪造 id events=0 |
+| R1-05 | re-claim 后旧 token | Live PG | 0 / 0 | **PASS** | `stale(stale_claim)`；无新事件、无 receipt |
+| R1-06 | 缺 target / 非 dispatch / 非 s1 | Unit | 0 / 0 | **PASS** | `missing_target_field` / `operation_not_allowed` / `profile_not_admitted` |
+| R1-07 | fold 损坏 / 跨 identity | Unit+Live PG | 0 / 0 | **PASS** | 4 类 fold → `integrity_error`；live 跨身份 `refused:state_conflict` + rollback |
+| R1-08 | prepared-only / dispatched-only | Live PG | 0 / 0 | **PASS** | `pending`（fold prepared）/ `unknown`（fold dispatched） |
+| R1-09 | terminal succeeded 重复 | Live G5 | 1 / 1 | **PASS** | `effects.outcome` 原样；`output_digest` 重算一致；`receipt_digest=outcome_digest` |
+| R1-10 | terminal failed / not_sent 重复 | Live G5 | 1/1、0/0 | **PASS** | `responded_error(invalid_response)` / `known_not_sent` |
+| R1-11 | reader 无 effects SELECT | Live PG | 0 / 0 | **PASS** | `replay_unavailable`；无合成 |
+| R1-12 | 同 kind 同 payload 重复 append | Live PG | — | **PASS** | `replay`；events 1→1；stream 1→1 |
+| R1-13 | 同 slot 不同 payload | Live PG | — | **PASS** | `conflict(event_conflict)`；events 1→1 |
+| R1-14 | T2 成功全链 | Live G5 | 1 / 1 | **PASS** | `commits=1`；+1 receipt；seq `[1,2,3]`；stream 3、next_seq=4 |
+| R1-15 | T2 各阶段故障注入 | Live G5 | 1 / 1 | **PASS** | 5 阶段：`commits=0`、无 receipt/terminal/stream 残留、prepared 保留 |
+| R1-16 | ACK loss 重试 | Live G5 | 1/1、0/0 | **PASS** | commit 后抛错 → 重试 `replay`，值来自 `effects.outcome`，receipt 不变 |
+| R1-17 | commit 前 crash | Live G5 | 1（reclaim）/ 0（重试） | **PASS** | 子进程 exit 17；receipts 不变、events=1；重试 `pending`；re-claim 新 attempt 执行 1 次 |
+| R1-18 | C17 全故障 + Rust/MoonBit | Live G5 | 每 lane 1 / 1 | **BLOCKED** | 5 lane READY 且各执行 1 次 + 重复 replay；**缺 C17 denied/timeout/unknown fixture 与 committed lane 资产**（`v29/tests/fixtures/**` 无 component；lane 来自 ignored `.scratch`） |
+
+**R1 核心 gate（本轮实跑，全部 exit 0，除 dispatch_live 预期 exit 2）：**
+
+| 命令 | 退出码 | 计数 |
+|---|---|---|
+| `python -m v29.migrations accept --profile g5h` | 0 | `applied=1,2,3,4,5,7..21`；`probe=22`；`cleanup=pass` |
+| `python v29/tests/test_harness_protocol.py` | 0 | 759 |
+| `python v29/tests/test_harness_gateway.py` | 0 | 1089（基线 1028） |
+| `python v29/tests/test_harness_composition.py` | 0 | 620 |
+| `python v29/tests/test_harness_idempotency.py` | 0 | 433（基线 406） |
+| `python v29/tests/test_harness_negative.py` | 0 | 185（`not_implemented=0`） |
+| `python v29/tests/test_harness_attempts.py` | 0 | 306 |
+| `python v29/tests/test_harness_attempts_live.py` | 0 | 127 live，`receipts=0` |
+| `python v29/tests/test_harness_dispatch.py` | 0 | 209 |
+| `python v29/tests/test_harness_dispatch_repro.py --expect=fixed` | 0 | 43（A1–A9 PASS） |
+| `python v29/tests/test_harness_dispatch_live.py` | **2** | 17 PASS / 1 BLOCKED（R1-18） |
+
+**Stage 回归（计划 §5.5）：** binding 17 / registry 250 / crash 115 / attempt 3242 / debt 139 / listener 22、28、26 / process 51、17、25、11 / binding_unit 16 / inverse 827 / teardown 1624 全部 exit 0；`test_harness_lifecycle.py`（预存过期迁移断言 19→21）与 `test_harness_process_v25_live.py`（离线 cargo）为红，二者均非 R1 改动所致，已登记为后续 todo（R1-FIX-01/03）。
+
+**边界：**
+
+- H1–H4 退出表仍 `PENDING`；R1 不关闭任何 H 阶段。
+- `D-G5H-06` 仍 open、`D-G5H-14` 仍 documented（见 HL）。
+- R1-18 为 BLOCKED，不是 PASS；因此 R1 的“18 行全 PASS”完成判据未达成。
+- 本里程碑**未提交**：提交因 stage 回归红灯与 R1-18 BLOCKED 而 withdrawn（见 R1 review §7 / closeout §7）。
+
+---
+
+## R1 最终验收（R1-FIX-04，2026-12-27，18/18 PASS）
+
+**状态：R1-18 PASS；R1-01..R1-18 全 PASS。** 上段首轮 BLOCKED 记录保留为历史。
+
+- **命令：** `uv run --frozen python v29/tests/test_harness_dispatch_live.py` → **exit 0**，`pass=18 fail=0 blocked=0`，`case_count=18`。
+- **证据：** `v29/.scratch/r1-fix-02/run-20261227T111638Z-18674/evidence.json`（ignored；`summary={"PASS":18,"FAIL":0,"BLOCKED":0}`）；gate 日志 `v29/.scratch/r1-fix-04/run-20261227T111611Z/logs/`。
+- **R1-18 口径：** 8 条 lane（`c17-normal`、`c17-invalid_response`、`c17-trap`、`c17-denied`、`c17-timeout`、`c17-unknown`、`rust-normal`、`moonbit-normal`）全部由 **committed** `v29/tests/fixtures/harness_dispatch/build.py` + `manifest.json` 构建（`digest_match=True`），无任何 lane component 来自 `.scratch`；每 lane 真实执行 1 次、重复请求零二次执行。normal 三语言真实 `succeeded` 且 `output_digest` 相同；denied/timeout(57014)/unknown 为真实 authority 分支；未放宽 Host decoder、未把失败改名成功。
+- **fixtures gate：** `test_harness_dispatch_fixtures.py` exit 0，`PASS: 246 cases`（manifest/digest/business output/build refusals/树卫生/无 scratch lane 引用）。
+- **R1 全部门禁：** 核心 16 条 + stage 13 条全部 exit 0；`lifecycle` 138 live、`process_v25_live` exit 0、`negative` `not_implemented=0`。明细见 `docs/reviews/v29-g5h-r1-review.md` §8.4 与 `docs/reviews/v29-g5h-r1-closeout.md` §9。
+- **边界（不变）：** H1–H4 退出表仍 `PENDING`；`D-G5H-06` 仍 open、`D-G5H-14` 仍 documented；R1 不是 production activation。剩余风险（host library provisioning、`run_stream_state` 无生产 writer、A5-P grant、全局锁吞吐、worker 未接线）见 closeout §9.5。

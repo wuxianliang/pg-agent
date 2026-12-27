@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from v29.runtime import harness_attempts as ha  # noqa: E402
+from v29.runtime import harness_composition as hc  # noqa: E402
 from v29.runtime import harness_gateway as hg  # noqa: E402
 from v29.runtime import harness_protocol as hp  # noqa: E402
 from v29.runtime.gateway import (  # noqa: E402
@@ -61,6 +63,25 @@ def check(condition: bool, label: str) -> None:
         raise AssertionError(label)
 
 
+def same_replay(replayed: Any, first: Any) -> bool:
+    """Compare a deprecated slot replay with the original result.
+
+    Slot replays are test-legacy and are deliberately stamped ``withheld`` /
+    ``replayed`` (they never authorize execution and must not be settled), so
+    full dataclass equality no longer holds.
+    """
+    return (
+        replayed.disposition == first.disposition
+        and replayed.value == first.value
+        and replayed.error == first.error
+        and replayed.cleanup == first.cleanup
+        and replayed.wall_ms == first.wall_ms
+        and replayed.residual_debt == first.residual_debt
+        and replayed.settlement == "withheld"
+        and replayed.replayed is True
+    )
+
+
 def expect_raises(exc_type: type[BaseException], fn: Any, label: str) -> None:
     global CASES
     CASES += 1
@@ -90,6 +111,7 @@ def context(**overrides: Any) -> dict[str, Any]:
         "fiber_id": FIBER_ID,
         "effect_id": EFFECT_ID,
         "binding_digest": DIGEST,
+        "episode_epoch": 1,
     }
     for key, item in overrides.items():
         if item is _ABSENT:
@@ -235,6 +257,78 @@ class ReplayRecorder:
         return ExecutionResult("responded_ok", value={"replayed": True}, cleanup="complete")
 
 
+MATERIAL_PREPARED = {
+    "contract_digest": DIGEST,
+    "descriptor_digest": OTHER_DIGEST,
+    "budget_digest": DIGEST,
+    "state_revision": 0,
+}
+MATERIAL_DEFAULTS = {
+    "profile": hg.S1_PROFILE,
+    "build_id": BUILD_ID,
+    "logical_artifact_id": ARTIFACT_ID,
+    "abi_version": hp.S1_ABI_VERSION,
+    "execution_lane": "g5",
+}
+
+
+class MaterialRecorder:
+    """Test recorder with prepared identity material plus delegation."""
+
+    def __init__(self, inner: Any = None) -> None:
+        self.inner = inner
+        self._prepared = dict(MATERIAL_PREPARED)
+        self._defaults = dict(MATERIAL_DEFAULTS)
+        self._builder = hc.HarnessAttemptRecorder(
+            contract_digest=self._prepared["contract_digest"],
+            descriptor_digest=self._prepared["descriptor_digest"],
+            budget_digest=self._prepared["budget_digest"],
+            state_revision=self._prepared["state_revision"],
+            **self._defaults,
+        )
+        if callable(inner):
+            self.__wrapped__ = inner
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        if self.inner is None:
+            return None
+        return self.inner(*args, **kwargs)
+
+    def prepared_request(self, record: Mapping[str, Any], *,
+                         expected_entity_seq: int = 0) -> bytes:
+        return self._builder.prepared_request(record, expected_entity_seq=expected_entity_seq)
+
+    def request_for_event(self, event_kind: str, record: Mapping[str, Any], *,
+                          expected_entity_seq: int) -> bytes:
+        return self._builder.request_for_event(
+            event_kind, record, expected_entity_seq=expected_entity_seq,
+        )
+
+
+class FakeAdmission:
+    """Admission double whose decision can be scripted per call."""
+
+    def __init__(self, decisions: Any = ("fresh",)) -> None:
+        self.decisions = list(decisions) if not isinstance(decisions, str) else [decisions]
+        self.calls: list[dict[str, Any]] = []
+
+    def admit(self, record: Mapping[str, Any], prepared_request: Any, *,
+              claim_owner: str | None = None) -> Any:
+        self.calls.append({
+            "record": record,
+            "prepared_request": prepared_request,
+            "claim_owner": claim_owner,
+        })
+        index = min(len(self.calls) - 1, len(self.decisions) - 1)
+        decision = self.decisions[index]
+        return ha.AdmissionResult(
+            decision=ha.AttemptDecision(decision),
+            reason=None if decision == "fresh" else "attempt_pending",
+            attempt_id=record.get("harness_attempt_id"),
+            disposition="committed" if decision == "fresh" else "replay",
+        )
+
+
 def make_config(
     *,
     invoker: Any = None,
@@ -248,6 +342,8 @@ def make_config(
     admission_id: str = ADMISSION_ID,
     build_id: str = BUILD_ID,
     logical_artifact_id: str = ARTIFACT_ID,
+    admission: Any = None,
+    execution: Any = None,
 ) -> hg.HarnessGatewayConfig:
     if invoker is None:
         invoker = FakeInvoker(response=encode_ok())
@@ -265,11 +361,18 @@ def make_config(
         slot_lookup=slot_lookup,
         slot_store=slot_store,
         replay_result=replay_result,
+        admission=admission,
+        execution=execution,
     )
 
 
 def make_gateway(**kwargs: Any) -> tuple[hg.HarnessGateway, Any, Any, hg.HarnessGatewayConfig]:
+    kwargs["recorder"] = MaterialRecorder(kwargs.get("recorder"))
+    if kwargs.get("admission") is None:
+        kwargs["admission"] = FakeAdmission()
     config = make_config(**kwargs)
+    if config.execution is None:
+        config = replace(config, execution=hg.SingleShotExecution(config.invoker))
     return hg.HarnessGateway(config), config.invoker, config.output_decoder, config
 
 
@@ -369,41 +472,117 @@ def test_config_and_surface() -> None:
     check("event_conflict" in source, "gateway source contains event_conflict")
 
 
-def test_legacy_default_behavior() -> None:
+def test_admission_gated_default_behavior() -> None:
+    # 1. A gateway without admission/execution fails closed, even when the
+    #    deprecated slot hooks are fully configured: slot hooks never authorize
+    #    an execution by themselves.
+    table = SlotTable()
     invoker = FakeInvoker(response=encode_ok())
     recorder = RecordingRecorder(result={"disposition": "committed"})
-    gateway, _, _, config = make_gateway(invoker=invoker, recorder=recorder)
-    check(config.slot_lookup is None and config.slot_store is None,
-          "no slot hooks configured")
-    check(config.replay_result is None, "no replay hook configured")
+    config = make_config(
+        invoker=invoker,
+        recorder=recorder,
+        slot_lookup=table.lookup,
+        slot_store=table.store,
+    )
+    check(config.admission is None and config.execution is None,
+          "plain config has no executable ports")
+    gateway = hg.HarnessGateway(config)
     owner = start_owner(gateway)
     item = dispatch()
     first = gateway.send(owner, item)
     second = gateway.send(owner, item)
-    check(first.disposition == "responded_ok", "legacy first dispatch succeeds")
-    check(second.disposition == "responded_ok", "legacy second dispatch succeeds")
-    check(len(invoker.calls) == 2,
-          "legacy gateway still re-invokes without slot hooks")
-    check(len(recorder.calls) == 2, "legacy gateway records two attempts")
-    check(gateway.status(owner, EFFECT_ID) == "found", "legacy status found")
-    request = hp.decode_request(invoker.calls[0])
+    for label, result in (("first", first), ("second", second)):
+        check(result.disposition == "send_uncertain", f"no admission {label} uncertain")
+        check(result.error is None and result.value is None,
+              f"no admission {label} has no value/error")
+        check(result.residual_debt == {"reason": hg.ADMISSION_UNAVAILABLE},
+              f"no admission {label} reason")
+        check(result.settlement == "withheld", f"no admission {label} withheld")
+    check(len(invoker.calls) == 0, "no admission never invokes the invoker")
+    check(len(recorder.calls) == 0, "no admission never records an attempt")
+    check(table.lookup_calls == [] and table.store_calls == [],
+          "slot hooks cannot authorize execution without admission")
+    check(gateway.status(owner, EFFECT_ID) == "unknown", "no admission records no status")
+
+    # 2. Admission without an execution port is withheld with dispatch_unavailable.
+    invoker2 = FakeInvoker(response=encode_ok())
+    config2 = make_config(
+        invoker=invoker2,
+        recorder=MaterialRecorder(RecordingRecorder()),
+        admission=FakeAdmission(),
+    )
+    gateway2 = hg.HarnessGateway(config2)
+    result2 = gateway2.send(start_owner(gateway2), dispatch())
+    check(result2.residual_debt == {"reason": hg.DISPATCH_UNAVAILABLE},
+          "missing execution is dispatch_unavailable")
+    check(result2.settlement == "withheld", "missing execution is withheld")
+    check(len(invoker2.calls) == 0, "missing execution never invokes")
+
+    # 3. A recorder that cannot build prepared bytes fails closed.
+    invoker3 = FakeInvoker(response=encode_ok())
+    config3 = make_config(
+        invoker=invoker3,
+        recorder=RecordingRecorder(),
+        admission=FakeAdmission(),
+        execution=hg.SingleShotExecution(invoker3),
+    )
+    gateway3 = hg.HarnessGateway(config3)
+    result3 = gateway3.send(start_owner(gateway3), dispatch())
+    check(result3.residual_debt == {"reason": hg.RECORDER_UNAVAILABLE},
+          "recorder without prepared_request is recorder_unavailable")
+    check(result3.settlement == "withheld", "missing recorder withholds")
+    check(len(invoker3.calls) == 0, "missing recorder never invokes")
+
+    # 4. Fresh admission executes once; a later non-fresh decision ends before G5.
+    invoker4 = FakeInvoker(response=encode_ok())
+    admission4 = FakeAdmission(decisions=("fresh", "pending"))
+    gateway4, _, _, config4 = make_gateway(invoker=invoker4, admission=admission4)
+    owner4 = start_owner(gateway4)
+    item4 = dispatch()
+    first4 = gateway4.send(owner4, item4)
+    check(first4.disposition == "responded_ok", "fresh admission executes")
+    check(first4.settlement == "eligible", "legacy single-shot result is eligible")
+    check(first4.replayed is False, "fresh result is not a replay")
+    check(len(invoker4.calls) == 1, "fresh admission invokes once")
+    check(len(admission4.calls) == 1, "admission consulted for the first send")
+    call = admission4.calls[0]
+    check(call["claim_owner"] == "worker-1", "claim token owner passed to admission")
+    prepared = json.loads(call["prepared_request"].decode("utf-8"))
+    check(prepared["event_kind"] == "harness.prepared",
+          "admission receives the prepared event request")
+    check(prepared["expected_entity_seq"] == 0, "prepared request starts at seq 0")
+    check(prepared["payload"]["harness_attempt_id"]
+          == call["record"]["harness_attempt_id"],
+          "prepared payload matches the admission record identity")
+    request = hp.decode_request(invoker4.calls[0])
     check(set(request) == hp.REQUEST_REQUIRED_KEYS, "request top-level keys unchanged")
     check("expected_entity_seq" not in request, "expected_entity_seq not in request")
     check("expected_entity_seq" not in request["assoc"],
           "expected_entity_seq not in request assoc")
 
-    invoker2 = FakeInvoker(response=encode_ok())
-    gateway2, _, _, _ = make_gateway(invoker=invoker2)
-    result = gateway2.send(
-        start_owner(gateway2),
+    second4 = gateway4.send(owner4, item4)
+    check(second4.disposition == "send_uncertain", "non-fresh decision is uncertain")
+    check(second4.residual_debt == {"reason": hg.ATTEMPT_PENDING},
+          "pending decision reason")
+    check(second4.settlement == "withheld", "non-fresh decision is withheld")
+    check(len(invoker4.calls) == 1, "non-fresh decision never executes")
+    check(len(admission4.calls) == 2, "admission consulted for the second send")
+    check(gateway4.status(owner4, EFFECT_ID) == "found", "fresh status found")
+
+    # 5. expected_entity_seq is accepted without slot hooks.
+    invoker5 = FakeInvoker(response=encode_ok())
+    gateway5, _, _, _ = make_gateway(invoker=invoker5)
+    result5 = gateway5.send(
+        start_owner(gateway5),
         dispatch(context_value=context(expected_entity_seq=7)),
     )
-    check(result.disposition == "responded_ok",
+    check(result5.disposition == "responded_ok",
           "expected_entity_seq accepted without slot hooks")
-    request2 = hp.decode_request(invoker2.calls[0])
-    check("expected_entity_seq" not in request2,
+    request5 = hp.decode_request(invoker5.calls[0])
+    check("expected_entity_seq" not in request5,
           "expected_entity_seq still absent from request")
-    check("expected_entity_seq" not in request2["assoc"],
+    check("expected_entity_seq" not in request5["assoc"],
           "expected_entity_seq still absent from request assoc")
 
 
@@ -452,7 +631,7 @@ def test_first_call_store_and_replay() -> None:
     check(gateway.status(owner, EFFECT_ID) == "found", "status found after first dispatch")
 
     second = gateway.send(owner, item)
-    check(second == first, "default replay returns the same result")
+    check(same_replay(second, first), "default replay returns the same result")
     check(second.disposition == "responded_ok", "replay disposition")
     check(second.value == first.value, "replay value")
     check(second.error is None and second.cleanup == "complete"
@@ -485,7 +664,7 @@ def test_slot_key_dimensions() -> None:
     check(table.store_calls[0][:2] == (derived_id, 1),
           "derived attempt id and default seq form the key")
     second = gateway.send(owner, dispatch())
-    check(second == first, "derived attempt id replay")
+    check(same_replay(second, first), "derived attempt id replay")
     check(len(invoker.calls) == 1, "derived attempt id replay does not invoke")
 
     third = gateway.send(owner, dispatch(context_value=context(expected_entity_seq=5)))
@@ -493,7 +672,7 @@ def test_slot_key_dimensions() -> None:
     check(len(invoker.calls) == 2, "new expected seq invokes")
     check(table.store_calls[1][:2] == (derived_id, 5), "explicit expected seq stored")
     fourth = gateway.send(owner, dispatch(context_value=context(expected_entity_seq=5)))
-    check(fourth == third, "explicit expected seq replay")
+    check(same_replay(fourth, third), "explicit expected seq replay")
     check(len(invoker.calls) == 2, "explicit expected seq replay does not invoke")
 
     fifth = gateway.send(owner, dispatch(context_value=idem_context()))
@@ -1363,7 +1542,7 @@ def test_partial_hooks_and_call_order() -> None:
     )
     owner3b = start_owner(gateway3b)
     replay3 = gateway3b.send(owner3b, dispatch(context_value=idem_context()))
-    check(replay3 == first3, "lookup-only gateway replays stored record")
+    check(same_replay(replay3, first3), "lookup-only gateway replays stored record")
     check(len(table3.lookup_calls) == 1 and len(table3.store_calls) == 1,
           "lookup-only replay does not store again")
 
@@ -1426,7 +1605,7 @@ def test_partial_hooks_and_call_order() -> None:
 
 def main() -> int:
     test_config_and_surface()
-    test_legacy_default_behavior()
+    test_admission_gated_default_behavior()
     test_first_call_store_and_replay()
     test_slot_key_dimensions()
     test_conflict_same_slot_different_request()

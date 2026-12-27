@@ -1001,14 +1001,22 @@ def check_live() -> None:
             applied = migrations._apply_registered_steps(bootstrap, registry)
             check(
                 applied == list(migrations.G5H_REQUIRED_VERSIONS),
-                f"fresh g5h apply reached 19: {applied}",
+                f"fresh g5h apply reached 21: {applied}",
             )
-            check(applied[-1] == 19, "fresh apply's last step is 19")
+            check(applied[-1] == 21, "fresh apply's last step is 21")
             check(
                 registry.steps[19].name == "0019_cordis_episode_snapshots",
                 "registry step 19 is the episode snapshot step",
             )
-            check(20 not in migrations.MIGRATION_CATALOG, "unknown probe 20 is not registered")
+            check(
+                registry.steps[20].name == "0020_cordis_cleanup_debt",
+                "registry step 20 is the cleanup debt step",
+            )
+            check(
+                registry.steps[21].name == "0021_cordis_harness_event_bindings",
+                "registry step 21 is the harness event binding step",
+            )
+            check(22 not in migrations.MIGRATION_CATALOG, "unknown probe 22 is not registered")
             check(
                 migrations._apply_registered_steps(bootstrap, registry) == [],
                 "g5h replay applies nothing",

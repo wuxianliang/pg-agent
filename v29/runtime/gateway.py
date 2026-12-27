@@ -16,6 +16,10 @@ from v29.exec.seam import V25_OUTCOME_MAPPING
 EXECUTION_DISPOSITIONS = frozenset(V25_OUTCOME_MAPPING)
 CLEANUP_STATES = frozenset({"complete", "pending", "unknown"})
 STATUS_VALUES = frozenset({"found", "known_not_sent", "pending", "unknown"})
+# ``eligible`` results may be settled by their owner; ``withheld`` results must
+# not be settled by the caller (the attempt is still running, was already
+# settled by the executing transaction, or the durable facts disagree).
+SETTLEMENT_STATES = frozenset({"eligible", "withheld"})
 PROVIDER_LIFECYCLE = frozenset({
     "start", "send", "interrupt", "cleanup", "subscribe", "status", "reconcile", "close",
 })
@@ -65,6 +69,8 @@ class ExecutionResult:
     cleanup: str = "complete"
     residual_debt: Mapping[str, Any] | None = None
     wall_ms: int = 0
+    settlement: str = "eligible"
+    replayed: bool = False
 
     def __post_init__(self) -> None:
         if self.disposition not in EXECUTION_DISPOSITIONS:
@@ -73,6 +79,10 @@ class ExecutionResult:
             raise ValueError("cleanup state")
         if type(self.wall_ms) is not int or self.wall_ms < 0:
             raise ValueError("wall_ms")
+        if self.settlement not in SETTLEMENT_STATES:
+            raise ValueError("settlement state")
+        if type(self.replayed) is not bool:
+            raise ValueError("replayed")
 
 
 class ProviderGateway(Protocol):
@@ -188,7 +198,7 @@ class FakeProviderGateway:
 
 
 __all__ = [
-    "EXECUTION_DISPOSITIONS", "CLEANUP_STATES", "STATUS_VALUES",
+    "EXECUTION_DISPOSITIONS", "CLEANUP_STATES", "STATUS_VALUES", "SETTLEMENT_STATES",
     "PROVIDER_LIFECYCLE", "ProviderCapabilities", "ProviderOwner",
     "GatewayDispatch", "ExecutionResult", "ProviderGateway",
     "FakeProviderGateway", "V25_OUTCOME_MAPPING",

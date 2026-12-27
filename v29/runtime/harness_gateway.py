@@ -30,30 +30,39 @@ path:
   should append through ``v29_cordis.harness_event_append``).  Recording failure
   never changes a definite success into failure; it adds
   ``residual_debt={"reason": "harness_event_append_failed"}``.
-* Gateway-level duplicate dispatch idempotency is optional and injected.  After
-  the existing kind/claim/protocol validation and request digest computation,
-  ``slot_lookup(harness_attempt_id, expected_entity_seq)`` is consulted before
-  the invoker.  A stored record with the same ``request_digest`` returns a
-  replay without invoking, decoding, or calling the attempt recorder; a
-  different digest returns ``responded_error``/``event_conflict`` without
-  invoking.  After a recorded attempt outcome (success, definite failure,
-  refusal, or unknown), ``slot_store`` receives ``request_digest``, terminal
-  ``event_kind``, ``disposition`` and the decoded result/value/error.
-  Pre-boundary ``known_not_sent`` paths record no attempt event and therefore do
-  not call ``slot_store``.  A slot store failure preserves the original result
-  and adds ``residual_debt={"reason": "slot_store_failed"}``; a slot lookup
-  failure fails closed as ``send_uncertain`` with ``slot_lookup_failed``.
-  The default ``replay_result`` returns ``responded_ok`` with the stored
-  ``value`` (and stored ``wall_ms`` when present); callers that replay stored
-  errors or unknowns must inject a custom ``replay_result`` to preserve their
-  disposition.  ``expected_entity_seq`` may be supplied in
-  ``dispatch.context`` (default 1, the expected predecessor for
-  ``harness.dispatched``) and is validated as Uint53.  Cross-process replay and
-  durable slot authority remain the event layer's responsibility: this adapter
-  only calls the injected hooks and never writes SQL.
+* Gateway-level duplicate dispatch protection is durable and mandatory on the
+  executable path.  ``HarnessGatewayConfig`` carries two ports:
+
+  - ``admission``: the T1 attempt-admission authority (for example
+    :class:`v29.runtime.harness_attempts.SqlAttemptAdmission`).  ``send`` calls
+    ``admission.admit(record, prepared_request, claim_owner=<claim token owner>)``
+    after the kind/claim/pre-boundary checks and after the canonical request and
+    digests are built.  Only a ``fresh`` decision may execute.
+  - ``execution``: the execution port.  The production composition is
+    :class:`v29.runtime.harness_dispatch.G5DispatchTransaction` (one writer
+    connection, one transaction, one commit, and it owns the attempt events).
+    ``SingleShotExecution`` is the minimal stateless port used by unit gates.
+
+  If ``admission`` is ``None`` the gateway fails closed with
+  ``send_uncertain``/``admission_unavailable`` and ``settlement="withheld"``;
+  if ``execution`` is ``None`` it fails closed with ``dispatch_unavailable``.
+  If the configured recorder cannot supply the prepared identity material the
+  gateway fails closed with ``recorder_unavailable``.  In every one of those
+  paths, and for every non-``fresh`` admission decision, the invoker is never
+  called and the result is withheld so a caller cannot settle the attempt.
+  ``withheld`` results are exactly the ones the worker guard rejects.
+
+  ``slot_lookup``/``slot_store``/``replay_result`` are retained only as
+  deprecated test hooks.  They are consulted *after* a ``fresh`` admission and
+  can never authorize execution; a gateway without ``admission`` never consults
+  them and never executes.  The ``G5DispatchTransaction`` port owns its own
+  attempt events, so the gateway skips both the post-hoc recorder call and the
+  slot hooks for it; recording through the slot hooks must not be mistaken for
+  durable authority.
 
 No listener, process, streaming, SQL writer, transaction composition, or
-second authority is implemented here.  Live G5 integration belongs to H2a-03.
+second authority is implemented here.  Live G5 integration belongs to the
+minimal composition in :mod:`v29.runtime.harness_dispatch`.
 """
 from __future__ import annotations
 
@@ -62,7 +71,7 @@ import binascii
 import inspect
 import json
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping
 
 from v29.runtime import harness_protocol as hp
@@ -71,6 +80,12 @@ from v29.runtime.gateway import (
     GatewayDispatch,
     ProviderCapabilities,
     ProviderOwner,
+)
+from v29.runtime.harness_attempts import (
+    AttemptIdentity,
+    AttemptIdentityError,
+    FrozenTarget,
+    build_attempt_record,
 )
 
 S1_PROFILE = "s1_wasm"
@@ -83,6 +98,18 @@ EVENT_CONFLICT = "event_conflict"
 SLOT_LOOKUP_FAILED = "slot_lookup_failed"
 SLOT_STORE_FAILED = "slot_store_failed"
 SLOT_REPLAY_FAILED = "slot_replay_failed"
+ADMISSION_UNAVAILABLE = "admission_unavailable"
+DISPATCH_UNAVAILABLE = "dispatch_unavailable"
+RECORDER_UNAVAILABLE = "recorder_unavailable"
+ADMISSION_ERROR = "admission_error"
+REPLAY_UNAVAILABLE = "replay_unavailable"
+ATTEMPT_CONFLICT = "attempt_conflict"
+ATTEMPT_PENDING = "attempt_pending"
+ATTEMPT_UNKNOWN = "attempt_unknown"
+INTEGRITY_ERROR = "integrity_error"
+STALE_CLAIM = "stale_claim"
+PRE_BOUNDARY_NOT_SENT = "pre_boundary_not_sent"
+DISPATCH_FAILED = "dispatch_failed"
 DEFAULT_EXPECTED_ENTITY_SEQ = 1
 
 CLAIM_CONTEXT_FIELDS = (
@@ -261,6 +288,11 @@ class HarnessGatewayConfig:
     ``budget`` is the six-key S1 budget from HC section 5.5.  It is used both
     for the Harness request and for the G5 native envelope; callers cannot
     widen it through ``dispatch.input``.
+
+    ``admission`` and ``execution`` are the executable-path ports.  Both must be
+    present for any execution to happen; either one missing makes the gateway
+    fail closed.  The legacy slot hooks stay at the end of the positional field
+    order so the pre-admission positional construction keeps working.
     """
 
     budget: Mapping[str, int]
@@ -274,6 +306,8 @@ class HarnessGatewayConfig:
     slot_lookup: Callable[[str, int], Mapping[str, Any] | None] | None = None
     slot_store: Callable[[str, int, Mapping[str, Any]], None] | None = None
     replay_result: Callable[[Mapping[str, Any]], ExecutionResult] | None = None
+    admission: Any = None
+    execution: Any = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.budget, Mapping):
@@ -295,6 +329,10 @@ class HarnessGatewayConfig:
             value = getattr(self, field_name)
             if value is not None and not callable(value):
                 raise ValueError(f"{field_name} must be callable")
+        if self.admission is not None and not callable(getattr(self.admission, "admit", None)):
+            raise ValueError("admission must expose a callable admit")
+        if self.execution is not None and not callable(getattr(self.execution, "execute", None)):
+            raise ValueError("execution must expose a callable execute")
 
 
 # ---------------------------------------------------------------------------
@@ -385,6 +423,10 @@ class G5Invoker:
         self.logical_artifact_id = logical_artifact_id
         self.budget = budget_copy
         self.commit = commit
+        # Every ``execute_step`` call goes through :meth:`_execute`; the counter
+        # is incremented before ``cursor.execute`` so a denied/failed call is
+        # still counted (R1 execute-count evidence depends on it).
+        self.execute_calls = 0
 
     def build_envelope(self, request_bytes: bytes) -> bytes:
         if not _is_bytes(request_bytes):
@@ -480,8 +522,16 @@ class G5Invoker:
             detail=repr(disposition),
         )
 
-    def invoke(self, request_bytes: bytes) -> bytes:
+    def _execute(self, request_bytes: bytes) -> tuple[dict[str, Any], bytes]:
+        """Call ``execute_step`` exactly once and return the parsed document.
+
+        The public result document is returned in addition to the guest output
+        bytes so a caller that needs ``step_execution_id`` (R1-02 T2) does not
+        have to re-parse or re-execute.  ``execute_calls`` counts the attempt
+        before the SQL call, including denied/failed calls.
+        """
         envelope = self.build_envelope(request_bytes)
+        self.execute_calls += 1
         with self.connection.cursor() as cursor:
             cursor.execute(G5_EXECUTE_SQL, (envelope,))
             row = cursor.fetchone()
@@ -501,9 +551,317 @@ class G5Invoker:
                     "internal_error", reason_code="invalid_public_row", detail=type(exc).__name__,
                 ) from exc
         document = self._parse_public_result(raw)
-        return self._extract_output(document)
+        return document, self._extract_output(document)
+
+    def invoke_document(self, request_bytes: bytes) -> tuple[dict[str, Any], bytes]:
+        """Return ``(public result document, guest output bytes)``.
+
+        Kept separate from :meth:`invoke` so the historical ``invoke`` contract
+        (guest bytes only) stays byte-for-byte compatible for existing callers.
+        """
+
+        return self._execute(request_bytes)
+
+    def invoke(self, request_bytes: bytes) -> bytes:
+        document, output = self._execute(request_bytes)
+        del document
+        return output
 
     __call__ = invoke
+
+
+# ---------------------------------------------------------------------------
+# Execution ports and the shared response mapping
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AttemptExecution:
+    """One execution attempt's result plus the metadata of the record path."""
+
+    result: ExecutionResult
+    response: Mapping[str, Any] | None = None
+    response_bytes: bytes | None = None
+    event_kinds: tuple[str, ...] = ()
+    outcome: str | None = None
+    executed: bool = False
+    g5_reason_code: str | None = None
+    g5_outcome: str | None = None
+    step_execution_id: str | None = None
+
+
+@dataclass(frozen=True)
+class DispatchExecutionRequest:
+    """Everything an execution port needs for one admitted attempt."""
+
+    request_bytes: bytes
+    request: Mapping[str, Any]
+    claim: Mapping[str, Any]
+    dispatch: GatewayDispatch
+    output_decoder: Callable[[str, bytes], Mapping[str, Any]]
+    output_budget: int
+    record: Mapping[str, Any] = field(default_factory=dict)
+
+
+def error_result(code: str) -> ExecutionResult:
+    return ExecutionResult("responded_error", error={"code": code}, cleanup="complete")
+
+
+def _response_wall_ms(response: Mapping[str, Any]) -> int:
+    usage = response.get("usage")
+    if isinstance(usage, Mapping):
+        wall_ms = usage.get("wall_ms")
+        if type(wall_ms) is int:
+            return wall_ms
+    return 0
+
+
+def uncertain_result(reason: str, **debt: Any) -> ExecutionResult:
+    payload: dict[str, Any] = {"reason": reason}
+    payload.update(debt)
+    return ExecutionResult("send_uncertain", cleanup="unknown", residual_debt=payload)
+
+
+def map_response_bytes(
+    raw_response: Any,
+    *,
+    call_key: str | None,
+    output_decoder: Callable[[str, bytes], Mapping[str, Any]],
+    output_budget: int,
+) -> AttemptExecution:
+    """Map one successful invoker response to an ``AttemptExecution``.
+
+    This is the single response -> ``ExecutionResult`` mapping shared by
+    ``SingleShotExecution`` and :class:`G5DispatchTransaction`; there is no
+    second decoder that could disagree about a disposition or digest.
+    """
+
+    try:
+        response = hp.decode_response(
+            raw_response, kind="dispatch", output_budget=output_budget,
+        )
+    except hp.HarnessProtocolError:
+        return AttemptExecution(
+            result=error_result("invalid_response"),
+            event_kinds=("harness.dispatched", "harness.settled"),
+            outcome="failed",
+            executed=True,
+        )
+    except Exception:  # noqa: BLE001 - malformed external bytes stay definite failure
+        return AttemptExecution(
+            result=error_result("invalid_response"),
+            event_kinds=("harness.dispatched", "harness.settled"),
+            outcome="failed",
+            executed=True,
+        )
+    response_bytes = _as_bytes(raw_response)
+    disposition = response["disposition"]
+    wall_ms = _response_wall_ms(response)
+    if disposition == "ok":
+        try:
+            decoded = output_decoder(call_key, response["output"])
+            if not isinstance(decoded, Mapping):
+                raise ValueError("output_decoder did not return a mapping")
+            value = dict(decoded)
+        except Exception:  # noqa: BLE001 - decoder failure is a protocol failure
+            result = error_result("output_schema_mismatch")
+            return AttemptExecution(
+                result=result,
+                response=response,
+                response_bytes=response_bytes,
+                event_kinds=("harness.dispatched", "harness.settled"),
+                outcome="failed",
+                executed=True,
+            )
+        result = ExecutionResult(
+            "responded_ok", value=value, cleanup="complete", wall_ms=wall_ms,
+        )
+        return AttemptExecution(
+            result=result,
+            response=response,
+            response_bytes=response_bytes,
+            event_kinds=("harness.dispatched", "harness.settled"),
+            outcome="succeeded",
+            executed=True,
+        )
+    if disposition in {"error", "refused"}:
+        code = response["error"]["code"]
+        result = ExecutionResult(
+            "responded_error", error={"code": code}, cleanup="complete", wall_ms=wall_ms,
+        )
+        return AttemptExecution(
+            result=result,
+            response=response,
+            response_bytes=response_bytes,
+            event_kinds=("harness.dispatched", "harness.settled"),
+            outcome="failed",
+            executed=True,
+        )
+    if disposition == "unknown":
+        result = ExecutionResult(
+            "send_uncertain",
+            cleanup="unknown",
+            residual_debt={"reason": "harness_unknown"},
+            wall_ms=wall_ms,
+        )
+        return AttemptExecution(
+            result=result,
+            response=response,
+            response_bytes=response_bytes,
+            event_kinds=("harness.dispatched", "harness.unknown"),
+            outcome="unknown",
+            executed=True,
+        )
+    # ``decode_response`` closes the disposition set; keep a definite failure
+    # for anything unexpected rather than inventing success.
+    return AttemptExecution(
+        result=error_result("invalid_response"),
+        response=response,
+        response_bytes=response_bytes,
+        event_kinds=("harness.dispatched", "harness.settled"),
+        outcome="failed",
+        executed=True,
+    )
+
+
+def classify_invocation_error(exc: BaseException) -> AttemptExecution:
+    """Map an invoker exception to the same dispositions the gateway defines."""
+
+    if isinstance(exc, G5NativeRefusal):
+        result = error_result("executor_unwired")
+        return AttemptExecution(
+            result=result,
+            event_kinds=("harness.settled",),
+            outcome="failed",
+            executed=False,
+            g5_reason_code=exc.reason_code,
+            g5_outcome=exc.outcome,
+            step_execution_id=exc.step_execution_id,
+        )
+    if isinstance(exc, G5ExecutionFailure):
+        executed = bool(exc.entered) if exc.entered is not None else True
+        event_kinds = (
+            ("harness.dispatched", "harness.settled")
+            if executed
+            else ("harness.settled",)
+        )
+        return AttemptExecution(
+            result=error_result(exc.code),
+            event_kinds=event_kinds,
+            outcome="failed",
+            executed=executed,
+            g5_reason_code=exc.reason_code,
+            g5_outcome=exc.outcome,
+            step_execution_id=exc.step_execution_id,
+        )
+    if isinstance(exc, G5InvocationError):
+        if exc.deterministic and exc.code == "known_not_sent":
+            return AttemptExecution(
+                result=ExecutionResult("known_not_sent", cleanup="complete"),
+                outcome=None,
+                executed=False,
+                g5_reason_code=exc.reason_code,
+                step_execution_id=exc.step_execution_id,
+            )
+        if exc.deterministic and exc.code in DETERMINISTIC_EXECUTION_CODES:
+            if exc.code == "executor_unwired":
+                event_kinds: tuple[str, ...] = ("harness.settled",)
+                executed = False
+            else:
+                event_kinds = ("harness.dispatched", "harness.settled")
+                executed = True
+            return AttemptExecution(
+                result=error_result(exc.code),
+                event_kinds=event_kinds,
+                outcome="failed",
+                executed=executed,
+                g5_reason_code=exc.reason_code,
+                g5_outcome=exc.outcome,
+                step_execution_id=exc.step_execution_id,
+            )
+        return AttemptExecution(
+            result=uncertain_result("send_exception", error_type=type(exc).__name__),
+            event_kinds=("harness.unknown",),
+            outcome="unknown",
+            executed=False,
+            g5_reason_code=exc.reason_code,
+            g5_outcome=exc.outcome,
+            step_execution_id=exc.step_execution_id,
+        )
+    return AttemptExecution(
+        result=uncertain_result("send_exception", error_type=type(exc).__name__),
+        event_kinds=("harness.unknown",),
+        outcome="unknown",
+        executed=False,
+    )
+
+
+class SingleShotExecution:
+    """Minimal stateless execution port: one invoker call, shared mapping.
+
+    This port does not write attempt events or settle anything; the gateway
+    keeps the legacy post-hoc recorder behavior for it.  Durable single
+    transaction execution is
+    :class:`v29.runtime.harness_dispatch.G5DispatchTransaction`.
+    """
+
+    owns_attempt_events = False
+
+    def __init__(self, invoker: Callable[[bytes], bytes]) -> None:
+        if not callable(invoker):
+            raise ValueError("invoker must be callable")
+        self.invoker = invoker
+        self.execute_calls = 0
+
+    def execute(self, execution: DispatchExecutionRequest) -> AttemptExecution:
+        if not isinstance(execution, DispatchExecutionRequest):
+            raise TypeError("execution must be a DispatchExecutionRequest")
+        self.execute_calls += 1
+        try:
+            raw_response = self.invoker(execution.request_bytes)
+        except Exception as exc:  # noqa: BLE001 - external boundary stays conservative
+            return classify_invocation_error(exc)
+        call = execution.request.get("call")
+        call_key = call.get("key") if isinstance(call, Mapping) else None
+        return map_response_bytes(
+            raw_response,
+            call_key=call_key if isinstance(call_key, str) else None,
+            output_decoder=execution.output_decoder,
+            output_budget=execution.output_budget,
+        )
+
+
+# ---------------------------------------------------------------------------
+# Prepared identity material (recorder as builder)
+# ---------------------------------------------------------------------------
+
+
+class _RecordUnavailable(Exception):
+    """The configured recorder cannot supply the prepared identity material."""
+
+    def __init__(self, reason: str, detail: str = "") -> None:
+        self.reason = reason
+        self.detail = detail
+        super().__init__(reason if not detail else f"{reason}: {detail}")
+
+
+@dataclass(frozen=True)
+class AttemptTargetMaterial:
+    """The frozen S1 target identity a recorder carries for prepared events."""
+
+    contract_digest: str
+    descriptor_digest: str
+    budget_digest: str
+    state_revision: int
+    profile: str = S1_PROFILE
+    build_id: str | None = None
+    logical_artifact_id: str | None = None
+    abi_version: str = hp.S1_ABI_VERSION
+    state_digest: str | None = None
+    supersedes_attempt_id: str | None = None
+    pin_id: str | None = None
+    execution_lane: str = "g5"
+    boundary_digest: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -792,12 +1150,122 @@ class HarnessGateway:
 
     @staticmethod
     def _wall_ms(response: Mapping[str, Any]) -> int:
-        usage = response.get("usage")
-        if isinstance(usage, Mapping):
-            wall_ms = usage.get("wall_ms")
-            if type(wall_ms) is int:
-                return wall_ms
-        return 0
+        return _response_wall_ms(response)
+
+    # -- admission record --------------------------------------------------
+
+    def _attempt_material(self) -> AttemptTargetMaterial:
+        """Read the prepared identity material from the configured recorder.
+
+        The recorder is the builder; the gateway never invents digests or a
+        state revision.  A recorder that does not expose the material cannot
+        support the durable executable path and fails closed.
+        """
+
+        recorder = self.config.attempt_recorder
+        prepared = getattr(recorder, "_prepared", None)
+        defaults = getattr(recorder, "_defaults", None)
+        if not isinstance(prepared, Mapping) or not isinstance(defaults, Mapping):
+            raise _RecordUnavailable(
+                RECORDER_UNAVAILABLE, "recorder does not expose prepared material",
+            )
+        profile = defaults.get("profile") or S1_PROFILE
+        if profile != S1_PROFILE:
+            raise _RecordUnavailable(RECORDER_UNAVAILABLE, "profile is not s1_wasm")
+        build_id = defaults.get("build_id") or self.config.build_id
+        logical_artifact_id = (
+            defaults.get("logical_artifact_id") or self.config.logical_artifact_id
+        )
+        abi_version = defaults.get("abi_version") or hp.S1_ABI_VERSION
+        if build_id != self.config.build_id:
+            raise _RecordUnavailable(RECORDER_UNAVAILABLE, "build_id disagrees with config")
+        if logical_artifact_id != self.config.logical_artifact_id:
+            raise _RecordUnavailable(
+                RECORDER_UNAVAILABLE, "logical_artifact_id disagrees with config",
+            )
+        if abi_version != hp.S1_ABI_VERSION:
+            raise _RecordUnavailable(RECORDER_UNAVAILABLE, "abi_version is not the S1 ABI")
+        material: dict[str, Any] = {
+            "contract_digest": prepared.get("contract_digest"),
+            "descriptor_digest": prepared.get("descriptor_digest"),
+            "budget_digest": prepared.get("budget_digest"),
+            "state_revision": prepared.get("state_revision"),
+            "profile": profile,
+            "build_id": build_id,
+            "logical_artifact_id": logical_artifact_id,
+            "abi_version": abi_version,
+            "state_digest": prepared.get("state_digest"),
+            "supersedes_attempt_id": prepared.get("supersedes_attempt_id"),
+            "pin_id": defaults.get("pin_id"),
+            "execution_lane": defaults.get("execution_lane") or "g5",
+            "boundary_digest": defaults.get("boundary_digest"),
+        }
+        for name in ("contract_digest", "descriptor_digest", "budget_digest"):
+            value = material[name]
+            if not isinstance(value, str):
+                raise _RecordUnavailable(RECORDER_UNAVAILABLE, f"missing {name}")
+        state_revision = material["state_revision"]
+        if type(state_revision) is not int or state_revision < 0:
+            raise _RecordUnavailable(RECORDER_UNAVAILABLE, "invalid state_revision")
+        return AttemptTargetMaterial(**material)
+
+    def _attempt_record(
+        self,
+        claim: Mapping[str, Any],
+        request: Mapping[str, Any],
+        request_bytes: bytes,
+    ) -> dict[str, Any]:
+        """Build the one pre-execution record used by T1 and T2."""
+
+        episode_epoch = claim.get("episode_epoch")
+        if episode_epoch is None:
+            raise _RecordUnavailable(
+                "missing_episode_epoch",
+                "prepared identity requires episode_epoch >= 1",
+            )
+        material = self._attempt_material()
+        call = request.get("call")
+        call_input = call.get("input") if isinstance(call, Mapping) else None
+        if not _is_bytes(call_input):
+            raise _RecordUnavailable(RECORDER_UNAVAILABLE, "request input is not bytes")
+        try:
+            identity = AttemptIdentity(
+                harness_attempt_id=claim["harness_attempt_id"],
+                effect_id=claim["effect_id"],
+                attempt=claim["attempt"],
+                fence=claim["fence"],
+                request_kind="dispatch",
+                request_digest=hp.request_digest(request_bytes),
+                input_digest=hp.input_digest(bytes(call_input)),
+                binding_digest=claim["binding_digest"],
+                fiber_id=claim["fiber_id"],
+                episode_id=claim["episode_id"],
+                episode_epoch=episode_epoch,
+                run_id=claim.get("run_id"),
+                generation=claim.get("generation"),
+                target=FrozenTarget(
+                    profile=material.profile,
+                    build_id=material.build_id or self.config.build_id,
+                    logical_artifact_id=(
+                        material.logical_artifact_id or self.config.logical_artifact_id
+                    ),
+                    abi_version=material.abi_version,
+                    contract_digest=material.contract_digest,
+                    descriptor_digest=material.descriptor_digest,
+                    budget_digest=material.budget_digest,
+                    pin_id=material.pin_id,
+                    execution_lane=material.execution_lane,
+                    boundary_digest=material.boundary_digest,
+                ),
+            )
+        except AttemptIdentityError as exc:
+            raise _RecordUnavailable(exc.reason, exc.detail) from exc
+        return build_attempt_record(
+            identity,
+            state_revision=material.state_revision,
+            state_digest=material.state_digest,
+            supersedes_attempt_id=material.supersedes_attempt_id,
+        )
 
     @staticmethod
     def _recorder_failed(outcome: Any) -> bool:
@@ -847,6 +1315,8 @@ class HarnessGateway:
             cleanup=result.cleanup,
             residual_debt={"reason": HARNESS_EVENT_APPEND_FAILED},
             wall_ms=result.wall_ms,
+            settlement=result.settlement,
+            replayed=result.replayed,
         )
 
     def _record_attempt(
@@ -965,6 +1435,7 @@ class HarnessGateway:
             "send_uncertain",
             cleanup="unknown",
             residual_debt={"reason": reason},
+            settlement="withheld",
         )
 
     @staticmethod
@@ -1050,7 +1521,188 @@ class HarnessGateway:
                 cleanup=result.cleanup,
                 residual_debt={"reason": SLOT_STORE_FAILED},
                 wall_ms=result.wall_ms,
+                settlement=result.settlement,
+                replayed=result.replayed,
             )
+        return result
+
+    @staticmethod
+    def _decision_value(decision: Any) -> str:
+        value = getattr(decision, "value", decision)
+        return value if isinstance(value, str) else ""
+
+    @staticmethod
+    def _withheld_uncertain(reason: str, **detail: Any) -> ExecutionResult:
+        debt: dict[str, Any] = {"reason": reason}
+        for key, value in detail.items():
+            if value is not None:
+                debt[key] = value
+        return ExecutionResult(
+            "send_uncertain",
+            cleanup="unknown",
+            residual_debt=debt,
+            settlement="withheld",
+        )
+
+    @staticmethod
+    def _withheld_error(code: str) -> ExecutionResult:
+        return ExecutionResult(
+            "responded_error",
+            error={"code": code},
+            cleanup="complete",
+            settlement="withheld",
+        )
+
+    def _replay_committed(
+        self,
+        owner: ProviderOwner,
+        claim: Mapping[str, Any],
+    ) -> ExecutionResult:
+        """Replay the already committed effect outcome; never synthesize one."""
+
+        admission = self.config.admission
+        load_terminal = getattr(admission, "read_terminal_payload", None)
+        read_outcome = getattr(admission, "read_committed_outcome", None)
+        if not callable(load_terminal) or not callable(read_outcome):
+            return self._withheld_uncertain(
+                REPLAY_UNAVAILABLE, detail="committed_reader_unavailable",
+            )
+        try:
+            terminal = load_terminal(claim["harness_attempt_id"])
+            outcome = read_outcome(
+                claim["effect_id"], claim["attempt"], claim["fence"], terminal,
+            )
+        except Exception as exc:  # noqa: BLE001 - replay must fail closed
+            return self._withheld_uncertain(
+                REPLAY_UNAVAILABLE, error_type=type(exc).__name__,
+            )
+        if outcome is None:
+            detail = getattr(admission, "rejection_detail", None)
+            return self._withheld_uncertain(
+                REPLAY_UNAVAILABLE, detail=detail or "committed_outcome_unavailable",
+            )
+        status = getattr(outcome, "effect_status", None)
+        if status == "succeeded":
+            value = getattr(outcome, "value", None)
+            result = ExecutionResult(
+                "responded_ok",
+                value=dict(value) if isinstance(value, Mapping) else value,
+                cleanup="complete",
+                settlement="withheld",
+                replayed=True,
+            )
+        elif status == "failed":
+            code = getattr(outcome, "error_code", None)
+            if not isinstance(code, str) or not code:
+                code = "handler_failed"
+            result = ExecutionResult(
+                "responded_error",
+                error={"code": code},
+                cleanup="complete",
+                settlement="withheld",
+                replayed=True,
+            )
+        elif status == "not_sent":
+            result = ExecutionResult(
+                "known_not_sent", cleanup="complete", settlement="withheld", replayed=True,
+            )
+        else:
+            code = getattr(outcome, "reason_code", None)
+            if not isinstance(code, str) or code not in hp.ALL_ERROR_CODES:
+                code = "execution_interrupted"
+            result = ExecutionResult(
+                "responded_error",
+                error={"code": code},
+                cleanup="complete",
+                settlement="withheld",
+                replayed=True,
+            )
+        self._record_status(owner, claim["effect_id"], "found")
+        return result
+
+    def _execute_fresh(
+        self,
+        owner: ProviderOwner,
+        claim: Mapping[str, Any],
+        request: Mapping[str, Any],
+        request_bytes: bytes,
+        record: Mapping[str, Any],
+        dispatch: GatewayDispatch,
+    ) -> ExecutionResult:
+        execution = self.config.execution
+        owns_attempt_events = bool(getattr(execution, "owns_attempt_events", False))
+        request_digest = hp.request_digest(request_bytes)
+        lookup = self.config.slot_lookup
+        # Deprecated test hooks only: reachable only after a fresh admission and
+        # never for the durable transaction port, which owns its own events.
+        if not owns_attempt_events and lookup is not None:
+            try:
+                stored = lookup(claim["harness_attempt_id"], claim["expected_entity_seq"])
+            except Exception:  # noqa: BLE001 - lookup failure must fail closed
+                return self._slot_failure(SLOT_LOOKUP_FAILED)
+            if stored is not None:
+                if not isinstance(stored, Mapping):
+                    return self._slot_failure(SLOT_LOOKUP_FAILED)
+                stored_digest = stored.get("request_digest")
+                if not isinstance(stored_digest, str) or not stored_digest:
+                    return self._slot_failure(SLOT_LOOKUP_FAILED)
+                if stored_digest == request_digest:
+                    replayed = self._replay_slot(stored, owner, claim["effect_id"])
+                    if replayed.disposition in {
+                        "responded_ok", "responded_error", "known_not_sent",
+                    }:
+                        return replace(replayed, settlement="withheld", replayed=True)
+                    return replace(replayed, settlement="withheld")
+                return self._error(EVENT_CONFLICT)
+
+        execution_request = DispatchExecutionRequest(
+            request_bytes=request_bytes,
+            request=request,
+            claim=claim,
+            dispatch=dispatch,
+            output_decoder=self.config.output_decoder,
+            output_budget=self.config.budget["output_bytes"],
+            record=record,
+        )
+        try:
+            attempt = execution.execute(execution_request)
+        except Exception as exc:  # noqa: BLE001 - execution boundary fails closed
+            return self._withheld_uncertain(
+                DISPATCH_FAILED, error_type=type(exc).__name__,
+            )
+        if isinstance(attempt, ExecutionResult):
+            attempt = AttemptExecution(result=attempt)
+        if not isinstance(attempt, AttemptExecution):
+            return self._withheld_uncertain(
+                DISPATCH_FAILED, error_type="invalid_execution_attempt",
+            )
+        result = attempt.result
+        if not isinstance(result, ExecutionResult):
+            return self._withheld_uncertain(
+                DISPATCH_FAILED, error_type="invalid_execution_result",
+            )
+        if not owns_attempt_events:
+            result = self._record_attempt(
+                result,
+                claim=claim,
+                request=request,
+                request_bytes=request_bytes,
+                response=attempt.response,
+                response_bytes=attempt.response_bytes,
+                event_kinds=attempt.event_kinds,
+                outcome=attempt.outcome,
+                executed=attempt.executed,
+                g5_reason_code=attempt.g5_reason_code,
+                g5_outcome=attempt.g5_outcome,
+                step_execution_id=attempt.step_execution_id,
+            )
+            if self.config.slot_store is not None and attempt.event_kinds:
+                event_kind = attempt.event_kinds[-1]
+                result = self._store_slot(claim, request_digest, event_kind, result)
+        if result.disposition in {"responded_ok", "responded_error"}:
+            self._record_status(owner, claim["effect_id"], "found")
+        elif result.disposition == "known_not_sent":
+            self._record_status(owner, claim["effect_id"], "known_not_sent")
         return result
 
     def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
@@ -1060,9 +1712,17 @@ class HarnessGateway:
         if kind not in SUPPORTED_DISPATCH_KINDS:
             return self._error(OPERATION_NOT_ALLOWED)
 
+        # Default fail closed: no admission or no execution port means no
+        # invoker call and a withheld result.
+        admission = self.config.admission
+        if admission is None:
+            return self._withheld_uncertain(ADMISSION_UNAVAILABLE)
+        if self.config.execution is None:
+            return self._withheld_uncertain(DISPATCH_UNAVAILABLE)
+
         claim = self._extract_claim(dispatch, owner)
         if claim is None:
-            return self._error("stale_claim")
+            return self._error(STALE_CLAIM)
 
         if claim["pre_boundary_not_sent"]:
             result = ExecutionResult("known_not_sent", cleanup="complete")
@@ -1077,183 +1737,57 @@ class HarnessGateway:
         except hp.HarnessProtocolError as exc:
             return self._error(exc.code)
 
-        request_digest = hp.request_digest(request_bytes)
-        lookup = self.config.slot_lookup
-        if lookup is not None:
-            try:
-                stored = lookup(claim["harness_attempt_id"], claim["expected_entity_seq"])
-            except Exception:  # noqa: BLE001 - lookup failure must fail closed
-                return self._slot_failure(SLOT_LOOKUP_FAILED)
-            if stored is not None:
-                if not isinstance(stored, Mapping):
-                    return self._slot_failure(SLOT_LOOKUP_FAILED)
-                stored_digest = stored.get("request_digest")
-                if not isinstance(stored_digest, str) or not stored_digest:
-                    return self._slot_failure(SLOT_LOOKUP_FAILED)
-                if stored_digest == request_digest:
-                    return self._replay_slot(stored, owner, dispatch.effect_id)
-                return self._error(EVENT_CONFLICT)
-
-        response_bytes: bytes | None = None
-        response: Mapping[str, Any] | None = None
-        event_kinds: tuple[str, ...] = ()
-        outcome: str | None = None
-        executed = False
-        g5_reason_code: str | None = None
-        g5_outcome: str | None = None
-        step_execution_id: str | None = None
+        recorder = self.config.attempt_recorder
+        if recorder is None or not callable(getattr(recorder, "prepared_request", None)):
+            return self._withheld_uncertain(RECORDER_UNAVAILABLE)
+        try:
+            record = self._attempt_record(claim, request, request_bytes)
+            prepared_request = recorder.prepared_request(record, expected_entity_seq=0)
+        except _RecordUnavailable as exc:
+            return self._withheld_uncertain(exc.reason, detail=exc.detail or None)
+        except Exception as exc:  # noqa: BLE001 - builder failure fails closed
+            return self._withheld_uncertain(
+                RECORDER_UNAVAILABLE, error_type=type(exc).__name__,
+            )
 
         try:
-            raw_response = self.config.invoker(request_bytes)
-        except G5KnownNotSent:
+            admission_result = admission.admit(
+                record, prepared_request, claim_owner=claim["owner"],
+            )
+        except Exception as exc:  # noqa: BLE001 - admission boundary fails closed
+            return self._withheld_uncertain(ADMISSION_ERROR, error_type=type(exc).__name__)
+
+        decision = self._decision_value(getattr(admission_result, "decision", None))
+        reason = getattr(admission_result, "reason", None)
+        if (
+            getattr(admission_result, "pre_boundary_not_sent", False) is True
+            or reason == PRE_BOUNDARY_NOT_SENT
+        ):
             result = ExecutionResult("known_not_sent", cleanup="complete")
             self._record_status(owner, dispatch.effect_id, "known_not_sent")
             return result
-        except G5NativeRefusal as exc:
-            g5_reason_code = exc.reason_code
-            g5_outcome = exc.outcome
-            step_execution_id = exc.step_execution_id
-            result = self._error("executor_unwired")
-            event_kinds = ("harness.settled",)
-            outcome = "failed"
-        except G5ExecutionFailure as exc:
-            g5_reason_code = exc.reason_code
-            g5_outcome = exc.outcome
-            step_execution_id = exc.step_execution_id
-            executed = bool(exc.entered) if exc.entered is not None else True
-            result = self._error(exc.code)
-            event_kinds = (
-                ("harness.dispatched", "harness.settled")
-                if executed
-                else ("harness.settled",)
+        if decision == "fresh":
+            return self._execute_fresh(
+                owner, claim, request, request_bytes, record, dispatch,
             )
-            outcome = "failed"
-        except G5InvocationError as exc:
-            g5_reason_code = exc.reason_code
-            g5_outcome = exc.outcome
-            step_execution_id = exc.step_execution_id
-            if exc.deterministic and exc.code == "known_not_sent":
-                result = ExecutionResult("known_not_sent", cleanup="complete")
-                self._record_status(owner, dispatch.effect_id, "known_not_sent")
-                return result
-            if exc.deterministic and exc.code in DETERMINISTIC_EXECUTION_CODES:
-                result = self._error(exc.code)
-                if exc.code == "executor_unwired":
-                    event_kinds = ("harness.settled",)
-                    outcome = "failed"
-                else:
-                    executed = True
-                    event_kinds = ("harness.dispatched", "harness.settled")
-                    outcome = "failed"
-            else:
-                result = ExecutionResult(
-                    "send_uncertain",
-                    cleanup="unknown",
-                    residual_debt={
-                        "reason": "send_exception",
-                        "error_type": type(exc).__name__,
-                    },
-                )
-                event_kinds = ("harness.unknown",)
-                outcome = "unknown"
-        except Exception as exc:  # noqa: BLE001 - external boundary stays conservative
-            result = ExecutionResult(
-                "send_uncertain",
-                cleanup="unknown",
-                residual_debt={
-                    "reason": "send_exception",
-                    "error_type": type(exc).__name__,
-                },
-            )
-            event_kinds = ("harness.unknown",)
-            outcome = "unknown"
-        else:
-            try:
-                response = hp.decode_response(
-                    raw_response,
-                    kind="dispatch",
-                    output_budget=self.config.budget["output_bytes"],
-                )
-            except hp.HarnessProtocolError:
-                result = self._error("invalid_response")
-                event_kinds = ("harness.dispatched", "harness.settled")
-                outcome = "failed"
-                executed = True
-            except Exception:  # noqa: BLE001 - malformed external bytes stay definite failure
-                result = self._error("invalid_response")
-                event_kinds = ("harness.dispatched", "harness.settled")
-                outcome = "failed"
-                executed = True
-            else:
-                response_bytes = _as_bytes(raw_response)
-                executed = True
-                disposition = response["disposition"]
-                wall_ms = self._wall_ms(response)
-                if disposition == "ok":
-                    try:
-                        decoded = self.config.output_decoder(
-                            request["call"]["key"], response["output"],
-                        )
-                        if not isinstance(decoded, Mapping):
-                            raise ValueError("output_decoder did not return a mapping")
-                        value = dict(decoded)
-                    except Exception:  # noqa: BLE001 - decoder failure is a protocol failure
-                        result = self._error("output_schema_mismatch")
-                        event_kinds = ("harness.dispatched", "harness.settled")
-                        outcome = "failed"
-                    else:
-                        result = ExecutionResult(
-                            "responded_ok",
-                            value=value,
-                            cleanup="complete",
-                            wall_ms=wall_ms,
-                        )
-                        event_kinds = ("harness.dispatched", "harness.settled")
-                        outcome = "succeeded"
-                elif disposition in {"error", "refused"}:
-                    code = response["error"]["code"]
-                    result = ExecutionResult(
-                        "responded_error",
-                        error={"code": code},
-                        cleanup="complete",
-                        wall_ms=wall_ms,
-                    )
-                    event_kinds = ("harness.dispatched", "harness.settled")
-                    outcome = "failed"
-                elif disposition == "unknown":
-                    result = ExecutionResult(
-                        "send_uncertain",
-                        cleanup="unknown",
-                        residual_debt={"reason": "harness_unknown"},
-                        wall_ms=wall_ms,
-                    )
-                    event_kinds = ("harness.dispatched", "harness.unknown")
-                    outcome = "unknown"
-                else:  # pragma: no cover - decode_response closes the set
-                    result = self._error("invalid_response")
-                    event_kinds = ("harness.dispatched", "harness.settled")
-                    outcome = "failed"
-
-        result = self._record_attempt(
-            result,
-            claim=claim,
-            request=request,
-            request_bytes=request_bytes,
-            response=response,
-            response_bytes=response_bytes,
-            event_kinds=event_kinds,
-            outcome=outcome,
-            executed=executed,
-            g5_reason_code=g5_reason_code,
-            g5_outcome=g5_outcome,
-            step_execution_id=step_execution_id,
-        )
-        if self.config.slot_store is not None:
-            event_kind = event_kinds[-1] if event_kinds else None
-            result = self._store_slot(claim, request_digest, event_kind, result)
-        if result.disposition in {"responded_ok", "responded_error"}:
-            self._record_status(owner, dispatch.effect_id, "found")
-        return result
+        if decision == "replay":
+            return self._replay_committed(owner, claim)
+        if decision == "pending":
+            return self._withheld_uncertain(ATTEMPT_PENDING)
+        if decision == "unknown":
+            return self._withheld_uncertain(ATTEMPT_UNKNOWN)
+        if decision == "conflict":
+            return self._withheld_uncertain(ATTEMPT_CONFLICT)
+        if decision == "stale":
+            return self._withheld_uncertain(STALE_CLAIM)
+        if decision == "integrity_error":
+            return self._withheld_uncertain(INTEGRITY_ERROR)
+        if decision == "refused":
+            refusal = reason if isinstance(reason, str) and reason else "invalid_request"
+            if refusal in {"invalid_request", "invalid_input", "operation_not_allowed"}:
+                return self._withheld_error(refusal)
+            return self._withheld_uncertain(refusal)
+        return self._withheld_uncertain(ADMISSION_ERROR, decision=decision or None)
 
 
 __all__ = [
@@ -1267,6 +1801,18 @@ __all__ = [
     "SLOT_LOOKUP_FAILED",
     "SLOT_STORE_FAILED",
     "SLOT_REPLAY_FAILED",
+    "ADMISSION_UNAVAILABLE",
+    "DISPATCH_UNAVAILABLE",
+    "RECORDER_UNAVAILABLE",
+    "ADMISSION_ERROR",
+    "REPLAY_UNAVAILABLE",
+    "ATTEMPT_CONFLICT",
+    "ATTEMPT_PENDING",
+    "ATTEMPT_UNKNOWN",
+    "INTEGRITY_ERROR",
+    "STALE_CLAIM",
+    "PRE_BOUNDARY_NOT_SENT",
+    "DISPATCH_FAILED",
     "DEFAULT_EXPECTED_ENTITY_SEQ",
     "CLAIM_CONTEXT_FIELDS",
     "HARNESS_EVENT_KINDS",
@@ -1279,4 +1825,12 @@ __all__ = [
     "G5ExecutionFailure",
     "G5InvalidOutput",
     "G5KnownNotSent",
+    "AttemptExecution",
+    "AttemptTargetMaterial",
+    "DispatchExecutionRequest",
+    "SingleShotExecution",
+    "map_response_bytes",
+    "classify_invocation_error",
+    "error_result",
+    "uncertain_result",
 ]

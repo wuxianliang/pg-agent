@@ -1,0 +1,21 @@
+[package]
+name = "v29-r1-fix-02-dispatch-guest"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "V29 G5H-R1-FIX-02 cross-language dispatch fixture guest (test-only)"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+# No dependencies on purpose: the fixture must build offline with no vendor tree
+# and no registry access. See src/lib.rs for the rationale.
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = false
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

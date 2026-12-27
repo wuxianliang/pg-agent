@@ -13,7 +13,7 @@ import json
 import sys
 import uuid
 from collections import OrderedDict
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from v29.runtime import harness_attempts as ha  # noqa: E402
+from v29.runtime import harness_composition as hc  # noqa: E402
 from v29.runtime import harness_gateway as hg  # noqa: E402
 from v29.runtime import harness_protocol as hp  # noqa: E402
 from v29.runtime.gateway import (  # noqa: E402
@@ -96,6 +98,7 @@ def context(**overrides: Any) -> dict[str, Any]:
         "fiber_id": FIBER_ID,
         "effect_id": EFFECT_ID,
         "binding_digest": DIGEST,
+        "episode_epoch": 1,
     }
     for key, item in overrides.items():
         if item is _ABSENT:
@@ -203,6 +206,127 @@ class RecordingRecorder:
         return self.result
 
 
+MATERIAL_PREPARED = {
+    "contract_digest": DIGEST,
+    "descriptor_digest": OTHER_DIGEST,
+    "budget_digest": DIGEST,
+    "state_revision": 0,
+}
+MATERIAL_DEFAULTS = {
+    "profile": hg.S1_PROFILE,
+    "build_id": BUILD_ID,
+    "logical_artifact_id": ARTIFACT_ID,
+    "abi_version": hp.S1_ABI_VERSION,
+    "execution_lane": "g5",
+}
+
+
+class MaterialRecorder:
+    """Test recorder that supplies prepared identity material and delegates.
+
+    The gateway treats the recorder as the builder for the prepared identity,
+    so an executable test gateway needs the material a real
+    ``HarnessAttemptRecorder`` carries.  Delegating through ``__wrapped__`` keeps
+    the historical recorder arity (one or two positional arguments) visible to
+    the gateway.
+    """
+
+    def __init__(self, inner: Any = None) -> None:
+        self.inner = inner
+        self._prepared = dict(MATERIAL_PREPARED)
+        self._defaults = dict(MATERIAL_DEFAULTS)
+        self._builder = hc.HarnessAttemptRecorder(
+            contract_digest=self._prepared["contract_digest"],
+            descriptor_digest=self._prepared["descriptor_digest"],
+            budget_digest=self._prepared["budget_digest"],
+            state_revision=self._prepared["state_revision"],
+            **self._defaults,
+        )
+        if callable(inner):
+            self.__wrapped__ = inner
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        if self.inner is None:
+            return None
+        return self.inner(*args, **kwargs)
+
+    def prepared_request(self, record: Mapping[str, Any], *,
+                         expected_entity_seq: int = 0) -> bytes:
+        return self._builder.prepared_request(
+            record, expected_entity_seq=expected_entity_seq,
+        )
+
+    def request_for_event(self, event_kind: str, record: Mapping[str, Any], *,
+                          expected_entity_seq: int) -> bytes:
+        return self._builder.request_for_event(
+            event_kind, record, expected_entity_seq=expected_entity_seq,
+        )
+
+    def events(self, record: Mapping[str, Any], **kwargs: Any) -> Any:
+        return self._builder.events(record, **kwargs)
+
+    def requests(self, record: Mapping[str, Any], **kwargs: Any) -> Any:
+        return self._builder.requests(record, **kwargs)
+
+    def payload_for(self, event_kind: str, record: Mapping[str, Any]) -> Any:
+        return self._builder.payload_for(event_kind, record)
+
+
+def material_recorder(inner: Any) -> MaterialRecorder:
+    return MaterialRecorder(inner)
+
+
+class FakeAdmission:
+    """Closed-decision admission double with optional committed replay facts."""
+
+    def __init__(
+        self,
+        decision: str = "fresh",
+        reason: str | None = None,
+        *,
+        fold: Mapping[str, Any] | None = None,
+        terminal: Mapping[str, Any] | None = None,
+        outcome: Any = None,
+        rejection_detail: str | None = None,
+        error: BaseException | None = None,
+    ) -> None:
+        self.decision = decision
+        self.reason = reason
+        self.fold = fold
+        self.terminal = terminal
+        self.outcome = outcome
+        self.rejection_detail = rejection_detail
+        self.error = error
+        self.calls: list[dict[str, Any]] = []
+        self.replay_calls: list[tuple[Any, ...]] = []
+
+    def admit(self, record: Mapping[str, Any], prepared_request: Any, *,
+              claim_owner: str | None = None) -> Any:
+        self.calls.append({
+            "record": record,
+            "prepared_request": prepared_request,
+            "claim_owner": claim_owner,
+        })
+        if self.error is not None:
+            raise self.error
+        return ha.AdmissionResult(
+            decision=ha.AttemptDecision(self.decision),
+            reason=self.reason,
+            attempt_id=record.get("harness_attempt_id"),
+            disposition="committed" if self.decision == "fresh" else "replay",
+            fold=self.fold,
+        )
+
+    def read_terminal_payload(self, attempt_id: str) -> Any:
+        self.replay_calls.append(("terminal", attempt_id))
+        return self.terminal
+
+    def read_committed_outcome(self, effect_id: str, attempt: int, fence: int,
+                               terminal_payload: Any) -> Any:
+        self.replay_calls.append(("outcome", effect_id, attempt, fence, terminal_payload))
+        return self.outcome
+
+
 class FakeCursor:
     def __init__(self, connection: "FakeConnection") -> None:
         self.connection = connection
@@ -259,6 +383,8 @@ def make_config(
     admission_id: str = ADMISSION_ID,
     build_id: str = BUILD_ID,
     logical_artifact_id: str = ARTIFACT_ID,
+    admission: Any = None,
+    execution: Any = None,
 ) -> hg.HarnessGatewayConfig:
     if invoker is None:
         invoker = FakeInvoker(response=encode_ok())
@@ -273,14 +399,21 @@ def make_config(
         invoker=invoker,
         output_decoder=decoder,
         attempt_recorder=recorder,
+        admission=admission,
+        execution=execution,
     )
 
 
 def make_gateway(**kwargs: Any) -> tuple[hg.HarnessGateway, FakeInvoker, RecordingDecoder, hg.HarnessGatewayConfig]:
+    kwargs["recorder"] = material_recorder(kwargs.get("recorder"))
+    if kwargs.get("admission") is None:
+        kwargs["admission"] = FakeAdmission()
     config = make_config(**kwargs)
+    if config.execution is None:
+        config = replace(config, execution=hg.SingleShotExecution(config.invoker))
     invoker = config.invoker
     decoder = config.output_decoder
-    assert isinstance(invoker, FakeInvoker)
+    assert callable(invoker)
     assert isinstance(decoder, RecordingDecoder)
     return hg.HarnessGateway(config), invoker, decoder, config
 
@@ -1662,7 +1795,7 @@ def test_g5_invoker_execution() -> None:
         conn, admission_id=ADMISSION_ID, build_id=BUILD_ID,
         logical_artifact_id=ARTIFACT_ID, budget=budget(),
     )
-    gateway = hg.HarnessGateway(make_config(invoker=invoker))
+    gateway, _, _, _ = make_gateway(invoker=invoker)
     result = gateway.send(start_owner(gateway), dispatch())
     check(result.disposition == "responded_ok", "gateway + G5Invoker ok")
     check(result.value == {"status": "ok", "output": {"v": 1}},
@@ -1678,7 +1811,7 @@ def test_g5_invoker_execution() -> None:
         conn, admission_id=ADMISSION_ID, build_id=BUILD_ID,
         logical_artifact_id=ARTIFACT_ID, budget=budget(),
     )
-    gateway = hg.HarnessGateway(make_config(invoker=invoker))
+    gateway, _, _, _ = make_gateway(invoker=invoker)
     result = gateway.send(start_owner(gateway), dispatch())
     check(result.disposition == "responded_error" and result.error == {"code": "guest_trap"},
           "gateway + G5Invoker trap")
@@ -1688,7 +1821,7 @@ def test_g5_invoker_execution() -> None:
         conn, admission_id=ADMISSION_ID, build_id=BUILD_ID,
         logical_artifact_id=ARTIFACT_ID, budget=budget(),
     )
-    gateway = hg.HarnessGateway(make_config(invoker=invoker))
+    gateway, _, _, _ = make_gateway(invoker=invoker)
     result = gateway.send(start_owner(gateway), dispatch())
     check(result.disposition == "responded_error"
           and result.error == {"code": "executor_unwired"},
@@ -1699,7 +1832,7 @@ def test_g5_invoker_execution() -> None:
         conn, admission_id=ADMISSION_ID, build_id=BUILD_ID,
         logical_artifact_id=ARTIFACT_ID, budget=budget(),
     )
-    gateway = hg.HarnessGateway(make_config(invoker=invoker))
+    gateway, _, _, _ = make_gateway(invoker=invoker)
     result = gateway.send(start_owner(gateway), dispatch())
     check(result.disposition == "send_uncertain", "gateway + G5Invoker malformed -> uncertain")
 
@@ -1879,6 +2012,99 @@ def test_worker_wiring() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Admission and execution ports (R1-02)
+# ---------------------------------------------------------------------------
+
+
+def test_admission_execution_ports() -> None:
+    config = make_config()
+    check(config.admission is None and config.execution is None,
+          "plain config has no admission/execution")
+    gateway = hg.HarnessGateway(config)
+    result = gateway.send(start_owner(gateway), dispatch())
+    check(result.disposition == "send_uncertain", "no admission is uncertain")
+    check(result.residual_debt == {"reason": hg.ADMISSION_UNAVAILABLE},
+          "no admission reason")
+    check(result.settlement == "withheld", "no admission is withheld")
+    check(result.replayed is False, "no admission is not a replay")
+    expect_raises(ValueError, lambda: make_config(admission=object()),
+                  "config rejects an admission without admit()")
+    expect_raises(ValueError, lambda: make_config(execution=object()),
+                  "config rejects an execution without execute()")
+
+    gateway2, invoker2, _, config2 = make_gateway()
+    check(config2.admission is not None and config2.execution is not None,
+          "make_gateway wires admission and execution")
+    check(getattr(config2.execution, "owns_attempt_events", False) is False,
+          "single-shot execution does not own attempt events")
+    result2 = gateway2.send(start_owner(gateway2), dispatch())
+    check(result2.settlement == "eligible", "single-shot success stays eligible")
+    check(result2.replayed is False, "single-shot success is not a replay")
+    check(len(invoker2.calls) == 1, "fresh admission invokes once")
+    check(len(config2.admission.calls) == 1, "fresh admission consulted once")
+    call = config2.admission.calls[0]
+    check(call["claim_owner"] == "worker-1", "admission receives the claim token owner")
+    prepared = json.loads(call["prepared_request"].decode("utf-8"))
+    check(prepared["event_kind"] == "harness.prepared", "admission receives prepared bytes")
+    check(prepared["expected_entity_seq"] == 0, "prepared request expects seq 0")
+    check(prepared["payload"]["episode_epoch"] == 1, "prepared payload episode epoch")
+
+    gateway3, invoker3, _, _ = make_gateway()
+    result3 = gateway3.send(
+        start_owner(gateway3),
+        dispatch(context_value=context(episode_epoch=_ABSENT)),
+    )
+    check(result3.residual_debt["reason"] == "missing_episode_epoch",
+          "missing episode_epoch fails before admission")
+    check(result3.settlement == "withheld", "missing episode_epoch is withheld")
+    check(len(invoker3.calls) == 0, "missing episode_epoch never invokes")
+
+    gateway4, invoker4, _, config4 = make_gateway()
+    result4 = gateway4.send(
+        start_owner(gateway4),
+        dispatch(context_value=context(pre_boundary_not_sent=True)),
+    )
+    check(result4.disposition == "known_not_sent", "pre-boundary maps to known_not_sent")
+    check(len(invoker4.calls) == 0 and len(config4.admission.calls) == 0,
+          "pre-boundary never admits or invokes")
+
+    for decision, expected in (
+        ("pending", hg.ATTEMPT_PENDING),
+        ("unknown", hg.ATTEMPT_UNKNOWN),
+        ("conflict", hg.ATTEMPT_CONFLICT),
+        ("stale", hg.STALE_CLAIM),
+        ("integrity_error", hg.INTEGRITY_ERROR),
+    ):
+        gateway5, invoker5, _, _ = make_gateway(
+            admission=FakeAdmission(decision),
+        )
+        result5 = gateway5.send(start_owner(gateway5), dispatch())
+        check(result5.disposition == "send_uncertain", f"{decision} is uncertain")
+        check(result5.residual_debt == {"reason": expected}, f"{decision} reason")
+        check(result5.settlement == "withheld", f"{decision} is withheld")
+        check(len(invoker5.calls) == 0, f"{decision} never invokes")
+
+    gateway6, invoker6, _, _ = make_gateway(
+        admission=FakeAdmission("refused", "invalid_request"),
+    )
+    result6 = gateway6.send(start_owner(gateway6), dispatch())
+    check(result6.disposition == "responded_error", "refused invalid_request is an error")
+    check(result6.error == {"code": "invalid_request"}, "refused invalid_request code")
+    check(result6.settlement == "withheld", "refused invalid_request is withheld")
+    check(len(invoker6.calls) == 0, "refused invalid_request never invokes")
+
+    gateway7, invoker7, _, _ = make_gateway(admission=FakeAdmission("replay"))
+    result7 = gateway7.send(start_owner(gateway7), dispatch())
+    check(result7.disposition == "send_uncertain", "unprovable replay is uncertain")
+    check(result7.residual_debt["reason"] == hg.REPLAY_UNAVAILABLE,
+          "unprovable replay reason")
+    check(result7.settlement == "withheld", "unprovable replay is withheld")
+    check(result7.value is None and result7.error is None,
+          "unprovable replay synthesizes nothing")
+    check(len(invoker7.calls) == 0, "replay never invokes")
+
+
+# ---------------------------------------------------------------------------
 # Result shape invariants
 # ---------------------------------------------------------------------------
 
@@ -1903,6 +2129,8 @@ def test_result_invariants() -> None:
         check(isinstance(result, ExecutionResult), f"{label} returns ExecutionResult")
         check(result.cleanup in {"complete", "pending", "unknown"}, f"{label} cleanup valid")
         check(type(result.wall_ms) is int and result.wall_ms >= 0, f"{label} wall_ms valid")
+        check(result.settlement in {"eligible", "withheld"}, f"{label} settlement valid")
+        check(type(result.replayed) is bool, f"{label} replayed valid")
         if result.disposition == "responded_ok":
             check(result.error is None, f"{label} ok has no error")
         if result.disposition == "send_uncertain":
@@ -1934,6 +2162,7 @@ def main() -> int:
     test_g5_invoker_construction_and_envelope()
     test_g5_invoker_execution()
     test_worker_wiring()
+    test_admission_execution_ports()
     test_result_invariants()
     if CASES < 120:
         raise AssertionError(f"expected at least 120 cases, got {CASES}")

@@ -74,7 +74,15 @@ def settlement_envelope(step: DriverStep, result: ExecutionResult) -> dict[str, 
 
     ``unknown`` is the only conservative outcome for uncertain delivery; it
     never becomes a fabricated tool/model success.
+
+    A ``withheld`` result is never settled here.  The attempt is either still
+    owned by another writer, already settled inside its own transaction, or the
+    durable facts cannot be reconciled; converting it to ``unknown`` would
+    settle an attempt twice.  This guard is the only R1 change to the worker
+    surface; production wiring stays out of scope.
     """
+    if result.settlement == "withheld":
+        raise ValueError("settlement_withheld")
     if result.disposition == "send_uncertain":
         return {"v": 1, "class": "unknown", "claim": dict(step.token),
                 "body": {"kind": step.kind}}

@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from dataclasses import replace
 from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +29,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from v29.contracts.envelope import canonical_json_bytes  # noqa: E402
+from v29.runtime import harness_attempts as ha  # noqa: E402
 from v29.runtime import harness_composition as hc  # noqa: E402
 from v29.runtime import harness_gateway as hg  # noqa: E402
 from v29.runtime import harness_protocol as hp  # noqa: E402
@@ -324,12 +326,93 @@ def encode_error(
     return hp.encode_response(document, kind="dispatch")
 
 
+MATERIAL_PREPARED = {
+    "contract_digest": OTHER_DIGEST,
+    "descriptor_digest": THIRD_DIGEST,
+    "budget_digest": DIGEST,
+    "state_revision": 0,
+}
+MATERIAL_DEFAULTS = {
+    "profile": hg.S1_PROFILE,
+    "build_id": BUILD_ID,
+    "logical_artifact_id": ARTIFACT_ID,
+    "abi_version": hp.S1_ABI_VERSION,
+    "execution_lane": "g5",
+}
+
+
+class MaterialRecorder:
+    """Test recorder with prepared identity material plus delegation."""
+
+    def __init__(self, inner: Any = None, *, prepared: Mapping[str, Any] | None = None,
+                 defaults: Mapping[str, Any] | None = None) -> None:
+        self.inner = inner
+        self._prepared = dict(prepared or MATERIAL_PREPARED)
+        self._defaults = dict(defaults or MATERIAL_DEFAULTS)
+        self._builder = hc.HarnessAttemptRecorder(
+            contract_digest=self._prepared["contract_digest"],
+            descriptor_digest=self._prepared["descriptor_digest"],
+            budget_digest=self._prepared["budget_digest"],
+            state_revision=self._prepared["state_revision"],
+            **self._defaults,
+        )
+        if callable(inner):
+            self.__wrapped__ = inner
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        if self.inner is None:
+            return None
+        return self.inner(*args, **kwargs)
+
+    def prepared_request(self, record: Mapping[str, Any], *,
+                         expected_entity_seq: int = 0) -> bytes:
+        return self._builder.prepared_request(record, expected_entity_seq=expected_entity_seq)
+
+    def request_for_event(self, event_kind: str, record: Mapping[str, Any], *,
+                          expected_entity_seq: int) -> bytes:
+        return self._builder.request_for_event(
+            event_kind, record, expected_entity_seq=expected_entity_seq,
+        )
+
+
+def material_recorder(inner: Any) -> MaterialRecorder:
+    source = inner
+    if source is not None and not hasattr(source, "_prepared"):
+        source = getattr(source, "inner", source)
+    prepared = dict(getattr(source, "_prepared", MATERIAL_PREPARED))
+    defaults = dict(getattr(source, "_defaults", MATERIAL_DEFAULTS))
+    return MaterialRecorder(inner, prepared=prepared, defaults=defaults)
+
+
+class FakeAdmission:
+    """Fresh admission double for the composition/unit gates."""
+
+    def __init__(self) -> None:
+        self.calls: list[dict[str, Any]] = []
+
+    def admit(self, record: Mapping[str, Any], prepared_request: Any, *,
+              claim_owner: str | None = None) -> Any:
+        self.calls.append({
+            "record": record,
+            "prepared_request": prepared_request,
+            "claim_owner": claim_owner,
+        })
+        return ha.AdmissionResult(
+            decision=ha.AttemptDecision.fresh,
+            reason=None,
+            attempt_id=record.get("harness_attempt_id"),
+            disposition="committed",
+        )
+
+
 def make_config(
     *,
     invoker: Any = None,
     decoder: Any = None,
     recorder: Any = None,
     budget_value: Mapping[str, Any] | None = None,
+    admission: Any = None,
+    execution: Any = None,
 ) -> hg.HarnessGatewayConfig:
     if invoker is None:
         invoker = FakeInvoker(response=encode_ok())
@@ -344,11 +427,18 @@ def make_config(
         invoker=invoker,
         output_decoder=decoder,
         attempt_recorder=recorder,
+        admission=admission,
+        execution=execution,
     )
 
 
 def make_gateway(**kwargs: Any) -> tuple[hg.HarnessGateway, FakeInvoker, RecordingDecoder]:
+    kwargs["recorder"] = material_recorder(kwargs.get("recorder"))
+    if kwargs.get("admission") is None:
+        kwargs["admission"] = FakeAdmission()
     config = make_config(**kwargs)
+    if config.execution is None:
+        config = replace(config, execution=hg.SingleShotExecution(config.invoker))
     invoker = config.invoker
     decoder = config.output_decoder
     assert isinstance(invoker, FakeInvoker)

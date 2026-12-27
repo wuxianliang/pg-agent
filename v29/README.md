@@ -771,7 +771,8 @@ executor profile applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16` on a scratch
 cluster. Version 6 stays deferred. At G5 closeout the unknown probe was 17;
 after G8-S WP1 registers version 17 the probe moved to 18, after G5H H1
 registers version 18 it moved to 19, after G5H H3-01 registers version 19 it
-moved to 20, and after G5H H4-00 registers version 20 the current probe is 21.
+moved to 20, after G5H H4-00 registers version 20 it moved to 21, and after
+G5H WP2 registers version 21 the current probe is 22.
 Version 16 adds
 SELECT-only association reads for the optional G3/G4 references
 (`v29_cordis.effects`, `v29_cordis.runs`, `v29_exec.execution_records`); it
@@ -856,16 +857,16 @@ uv run --frozen python v29/tests/test_g3_registry_catalog.py
 
 `accept --profile g8s` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17` on a
 scratch PostgreSQL 18.4 cluster, proves replay, verifies the stream contract
-and registry rows, proves unknown probe 21 rejection, and records cleanup.
+and registry rows, proves unknown probe 22 rejection, and records cleanup.
 
 ## G5H Harness event schema (H1-01 registration)
 
 G5H H1-01 registers version 18 (`0018_cordis_harness_attempts`). Version 6
 stays deferred. The existing `g5` profile remains exactly through version 16,
 `g8s` remains exactly through version 17, and the `g5h` profile contains the
-complete `g8s` chain plus versions 18, 19 and 20 (19 registered by H3-01 and
-20 registered by H4-00; see the next sections). The current unknown-version
-probe is 21.
+complete `g8s` chain plus versions 18, 19, 20 and 21 (19 registered by H3-01,
+20 by H4-00 and 21 by WP2; see the next sections). The current unknown-version
+probe is 22.
 
 Migration 18 (`v29/cordis/schema_v4_harness.sql`) performs only an additive
 `CREATE OR REPLACE` of `v29_cordis.event_payload_valid(text,jsonb)`. The
@@ -899,18 +900,18 @@ uv run --frozen python v29/tests/test_g5_executor_registry.py
 uv run --frozen python v29/tests/test_g2_successor_ready.py
 ```
 
-`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`
 on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
-stream, Harness, episode and cleanup debt contracts, proves unknown probe 21
+stream, Harness, episode and cleanup debt contracts, proves unknown probe 22
 rejection, and records cleanup.
 
 ## G5H episode snapshot schema (H3-01 registration)
 
 G5H H3-01 registers version 19 (`0019_cordis_episode_snapshots`) and extends
 the `g5h` registry profile to `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19`
-(H4-00 later extends it through version 20). Version 6 stays deferred, `g5`
+(H4-00 later extends it through version 20; WP2 extends it through 21). Version 6 stays deferred, `g5`
 remains exactly through version 16, `g8s` remains exactly through version 17,
-and the current unknown-version probe is 21. Version 19 depends on 7, 13 and
+and the current unknown-version probe is 22. Version 19 depends on 7, 13 and
 18.
 
 Migration 19 (`v29/cordis/schema_v5_episode.sql`) is additive. It creates
@@ -960,19 +961,20 @@ uv run --frozen python v29/tests/test_harness_registry.py
 uv run --frozen python v29/tests/test_harness_attempt.py
 ```
 
-`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`
 on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
-stream, Harness, episode and cleanup debt contracts, proves unknown probe 21
+stream, Harness, episode and cleanup debt contracts, proves unknown probe 22
 rejection, and records cleanup.
 
 
 ## G5H cleanup debt writer (H4-00 registration)
 
 G5H H4-00 registers version 20 (`0020_cordis_cleanup_debt`) and extends the
-`g5h` registry profile to `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`.
-Version 6 stays deferred, `g5` remains exactly through version 16, `g8s`
-remains exactly through version 17, and the current unknown-version probe is
-21. Version 20 depends on 7, 13 and 19.
+`g5h` registry profile to `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`
+(G5H WP2 later extends it through version 21; see the next section). Version 6
+stays deferred, `g5` remains exactly through version 16, `g8s` remains exactly
+through version 17, and the current unknown-version probe is 22. Version 20
+depends on 7, 13 and 19.
 
 Migration 20 (`v29/cordis/schema_v6_debt.sql`) is additive and creates no
 table, trigger, index, schema, role, sequence or allocator; it leaves the
@@ -1024,7 +1026,155 @@ uv run --frozen python v29/tests/test_episode_registry.py
 uv run --frozen python v29/tests/test_episode_snapshot.py
 ```
 
-`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`
 on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
-stream, Harness, episode and cleanup debt contracts, proves unknown probe 21
+stream, Harness, episode and cleanup debt contracts, proves unknown probe 22
 rejection, and records cleanup.
+
+## G5H durable event bindings and H2b live listener (WP2 registration)
+
+G5H WP2 registers version 21 (`0021_cordis_harness_event_bindings`) and extends
+the `g5h` registry profile to `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`.
+Version 6 stays deferred, `g5` remains exactly through version 16, `g8s`
+remains exactly through version 17, and the current unknown-version probe is
+22. Version 21 depends on 7, 13 and 18.
+
+Migration 21 (`v29/cordis/schema_v7_binding.sql`) is additive: it adds the
+`harness_event_bindings` table plus the narrow `harness_bind_event(bytea)` and
+`harness_read_binding(bigint)` functions. It does not add a second authority,
+change the frozen event schema, or grant production activation. The Python
+side is `HarnessBindingWriter` / `HarnessBindingReader` in
+`v29/runtime/harness_binding.py`.
+
+H2b's listener claim/settle reuses the existing `advance_v2` path and adds no
+migration or table. The live listener gate is
+`test_harness_listener_live.py` (28 live cases: five modes plus error/unknown);
+`test_harness_listener.py` (22) and `test_harness_listener_coordinator.py` (26)
+cover the unit and coordinator paths.
+
+```
+uv run --frozen python -m v29.migrations accept --profile g5h   # applied 1..5,7..21; probe 22
+uv run --frozen python v29/tests/test_harness_binding.py        # 17 live
+uv run --frozen python v29/tests/test_harness_binding_unit.py   # 16
+uv run --frozen python v29/tests/test_harness_listener_live.py  # 28 live
+```
+
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21`
+on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
+stream, Harness, episode, cleanup debt and event-binding contracts, proves
+unknown probe 22 rejection, and records cleanup.
+
+D-G5H-19 (durable event binding) and D-G5H-22 (H2b live) are closed by this
+evidence; D-G5H-06 (§13.4 path authorization) and D-G5H-14 (claim-first, no
+exact replay after claim loss) stay open/documented.
+
+## G5H-R1 durable S1 tool dispatch idempotency (R1)
+
+G5H-R1 is a separate milestone after the G5H closeout; it is **not** production
+activation and does not change the H1-H4 stage exit table (still `PENDING`).
+
+The S1 `tool_call` dispatch path now has a durable, pre-execution attempt
+admission:
+
+* `v29/runtime/harness_attempts.py` implements T1. It reuses migration 18's
+  `harness_event_append(harness.prepared)` and `harness_attempt_fold`, adds no
+  table or migration, and closes the decision set to
+  `fresh / replay / pending / unknown / conflict / stale / refused /
+  integrity_error`. Only the single committed writer of the prepared slot is
+  `fresh`; every other decision returns before G5. A caller-supplied
+  `harness_attempt_id` must equal the Host-derived
+  `uuid5("v29-harness-attempt:{effect_id}:{attempt}:{fence}")`.
+* `v29/runtime/harness_dispatch.py` implements T2 as one writer connection, one
+  transaction, one commit: `harness.dispatched` -> real
+  `pgagent_wasm.execute_step` (exactly once) -> optional episode CAS ->
+  `advance_v2` settlement -> terminal `harness.settled/unknown` -> stream
+  projection. No port, observer, second connection or automatic retry is used.
+  Any failure rolls back with no receipt, settlement, terminal event or stream
+  entry; `commit` uncertainty is reported as `commit_unknown` and never
+  replayed.
+* `HarnessGateway.send` now fails closed without `admission`/`execution`
+  (returns `send_uncertain` + `settlement="withheld"` with zero invoker calls).
+  The legacy slot hooks are deprecated test hooks and never authorize
+  execution. `ExecutionResult` gained trailing `settlement` / `replayed`
+  fields, and `worker.settlement_envelope` refuses to settle a `withheld`
+  result. The worker/driver are not wired to the harness path.
+* Replay reads only the already committed `v29_cordis.effects.outcome`, binds
+  it with the terminal `output_digest` and `receipt_digest =
+  effects.outcome_digest`, and returns `replay_unavailable` (withheld) when the
+  binding cannot be proven. No response is synthesized.
+
+Deployment prerequisite (A5-P, not a migration): the single-connection T2 needs
+`GRANT EXECUTE ON FUNCTION pgagent_wasm.execute_step(bytea) TO v29_runtime`.
+The code does not apply that grant; without it T2 fails closed (`42501` ->
+`execute_denied`, withheld) rather than opening a second connection. Run-scoped
+attempts also require a `run_stream_state` row (F4: no production writer yet;
+the live gates use fixtures).
+
+```
+uv run --frozen python -m v29.migrations accept --profile g5h   # exit 0; applied 1..5,7..21; probe 22
+uv run --frozen python v29/tests/test_harness_protocol.py        # 759
+uv run --frozen python v29/tests/test_harness_gateway.py         # 1089
+uv run --frozen python v29/tests/test_harness_composition.py     # 620
+uv run --frozen python v29/tests/test_harness_idempotency.py     # 433
+uv run --frozen python v29/tests/test_harness_negative.py        # 185; not_implemented=0
+uv run --frozen python v29/tests/test_harness_attempts.py        # 306
+uv run --frozen python v29/tests/test_harness_attempts_live.py   # 127 live; receipts=0
+uv run --frozen python v29/tests/test_harness_dispatch.py        # 209
+uv run --frozen python v29/tests/test_harness_dispatch_repro.py --expect=fixed  # 43; A1-A9 PASS
+uv run --frozen python v29/tests/test_harness_dispatch_fixtures.py  # 246 (manifest/digest/build/hygiene)
+uv run --frozen python v29/tests/test_harness_dispatch_live.py   # exit 0: 18 PASS / 0 FAIL / 0 BLOCKED
+```
+
+The live matrix `R1-01 .. R1-18` passes on a real scratch PostgreSQL 18.4 with
+real `execute_step`; each admitted attempt performs exactly one
+`execute_step`, cross-checked against `pgagent_wasm.step_receipts`. `R1-18`
+covers eight committed lanes: the C17 normal/failure matrix
+(`invalid_response`/`trap`/`denied`/`timeout`/`unknown`) plus Rust and MoonBit
+normal lanes. The three normal lanes are a real `succeeded` S1 business
+dispatch with the same canonical output digest; `denied`/`trap`/`invalid_response`
+are distinct real authority branches; `timeout` is the real
+`statement_timeout` cancel (SQLSTATE `57014`, no receipt, no terminal, T2
+rollback, retry `pending`); `unknown` is the real S1 uncertainty channel
+(`harness.unknown`). A duplicate request never performs a second execution.
+
+**Controlled fixture build (R1-18).** Lane assets are committed text sources
+under `v29/tests/fixtures/harness_dispatch/` (README, `manifest.json`,
+`build.py`, six C sources, Rust crate, MoonBit `impl.mbt`). No `wasm`/`cwasm`/
+`dylib`/`target`/cargo cache is committed. Every live run rebuilds the lanes
+through the controlled entry, writes artifacts only to the ignored
+`v29/.scratch/r1-fix-02/<run-id>/` tree, and verifies the locked
+`source_digest`/`component_digest` from `manifest.json`
+(`digest_match=True` per lane). The fixture gate also refuses unknown lanes,
+unsafe run ids, path traversal, evidence roots inside the fixture tree, digest
+tampering and toolchain drift. Local prerequisites: clang 23.1.6,
+wasm-tools 1.263.0, a Rust nightly with `wasm32-unknown-unknown`, and
+MoonBit `0.1.20261218` (or the pinned `toolchain.lock`); missing toolchains are
+BLOCKED, never faked. The live gate also needs the pinned G5 *host extension
+library*: `budget.ensure_library()` cannot rebuild it with the current offline
+cargo cache, so the gate falls back to a local staging copy
+(`v29/.scratch/h2a-harness-guests/c17/bin/libpgagent_wasm.dylib`,
+`sha256=808fb002…`); this is environment provisioning, not a lane component,
+and a clean machine without it reports BLOCKED.
+
+**Offline Cargo.** `test_harness_process_v25_live.py` builds
+`v29/exec/native` with `--offline --locked`. The machine must have the ten
+locked registry crates in the Cargo cache (run `cargo fetch --locked` once with
+network access, or pre-seed crates whose checksums match `Cargo.lock`). No
+manifest/lockfile change and no `--offline` removal is needed; after the cache
+is seeded the gate runs fully offline and loads
+`v29/exec/native/target/release/libv29_exec_native.dylib`.
+
+Non-goals: observe execution, inverse/teardown authority, H4
+timeout/crash/unknown lanes, HC section 14 G8-S, retention, production
+activation, new migrations, edits to frozen SQL, and `RuntimeWorker`/driver
+wiring.
+
+Evidence and status: `docs/reviews/v29-g5h-r1-00-transaction-audit.md`,
+`docs/reviews/v29-g5h-r1-review.md` (§8–§9), `docs/reviews/v29-g5h-r1-closeout.md`
+(§9), and the `R1` sections of the conformance matrix and deviation ledger. The
+R1 milestone commit is `v29: enforce durable S1 dispatch idempotency`; the
+mandated stage regression is green (`test_harness_lifecycle.py` 138 live and
+`test_harness_process_v25_live.py` exit 0 after R1-FIX-01/03), and R1-18 is
+PASS after R1-FIX-02. Residuals (host-library provisioning,
+`run_stream_state` has no production writer, A5-P grant, global advisory lock
+throughput, no worker wiring) are listed in the closeout.
