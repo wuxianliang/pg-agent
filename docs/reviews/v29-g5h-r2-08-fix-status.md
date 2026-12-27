@@ -11,7 +11,7 @@ Oracle review: REQUEST CHANGES. R2 PASS remains withheld. Production path inacti
 | E formal authority | ACCEPTED-FOR-R2A | Oracle accepts test-only fixture DML if disclosed; not counted as formal session/run authority or real re-claim |
 | F06/F07 recovery | DONE | `6f72950d`; one prepared event, no settled, fresh-connection pending retry |
 | F17 projection-only | NOT VERIFIED | Oracle accepts residual for R2-A; must not be marked PASS or PASS-by-invariant |
-| G ledger / metrics / re-review | READY | F18 p50=160.4ms, p95=273.7ms; current SHA accepted as R2-A final review candidate |
+| G ledger / metrics / re-review | DONE | F18 p50=160.4ms, p95=273.7ms; Oracle ACCEPT R2-A at `fb9f01da` |
 
 ## Current evidence
 

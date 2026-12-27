@@ -1,6 +1,6 @@
 # V29 G5H-R2 conformance (2026-12-28)
 
-Verdict: **R2-A candidate for final review; R2 PASS withheld.** Oracle accepted test-only fixture DML for R2-A and F17 as NOT VERIFIED. Production path remains inactive. Formal session/run authority and V25 projection-only recovery remain open for full R2.
+Verdict: **R2-A ACCEPTED at `fb9f01da`; R2 PASS withheld.** Independent Oracle review accepted R2-A after the no-unverified-replay, discard, input binding, revision and assertion fixes. Production path remains inactive. Formal session/run authority and V25 projection-only recovery (F17) remain open for full R2.
 
 ## Delivered
 
