@@ -118,14 +118,15 @@ def main():
             check(report["terminal"] is True, "second slice reaches terminal")
         trails = [x for r in reports for x in r["trail"] if x["kind"] == "tool_call"]
         check(len(trails) == ntools, f"tool trails {len(trails)} == {ntools}")
-        want = "responded_error" if expect == "fail" else "responded_ok"
+        want = {"ok": "responded_ok", "fail": "responded_error", "unknown": "send_uncertain", "timeout": "send_uncertain"}[expect]
+        want_decision = "continue" if expect in ("ok", "fail") else "stop_recovery"
         for item in trails:
-            check(item["disposition"] == want and item["driver_decision"] == "continue" and item["settlement"] == "withheld",
+            check(item["disposition"] == want and item["driver_decision"] == want_decision and item["settlement"] == "withheld",
                   f"tool trail: {item}")
-        check(report["terminal"] is True, "run terminal")
+        check(report["terminal"] is (expect in ("ok", "fail")), "run terminal expectation")
         status = scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
-        check(status == ("failed" if expect == "fail" else "succeeded"), f"tool effect status: {status}")
-        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, f"{ntools} receipt(s)")
+        check(status == {"ok": "succeeded", "fail": "failed", "unknown": "unknown", "timeout": "claimed"}[expect], f"tool effect status: {status}")
+        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + (0 if expect == "timeout" else ntools), f"{ntools} receipt(s)")
         check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (effect_id,))) >= 2, "terminal events projected")
         if expect == "ok":
             outcome_status = scalar(b, "SELECT outcome->'body'->'result'->>'status' FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
@@ -135,7 +136,7 @@ def main():
         receipts_before = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         again = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-again"),
                               gw, max_steps=4, harness_opt_in=True).drive(run_id)
-        check(again["steps"] == 0, f"terminal re-drive is a no-op: {again['steps']}")
+        check(again["steps"] == 0, f"re-drive is a no-op: {again['steps']}")
         check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts_before, "no receipt on re-drive")
 
         # E08: opt-in disabled keeps the legacy G4 path and writes zero Harness events.
