@@ -1003,7 +1003,7 @@ def check_live() -> None:
                 applied == list(migrations.G5H_REQUIRED_VERSIONS),
                 f"fresh g5h apply reached 21: {applied}",
             )
-            check(applied[-1] == 21, "fresh apply's last step is 21")
+            check(applied[-1] == 24, "fresh apply's last step is 24")
             check(
                 registry.steps[19].name == "0019_cordis_episode_snapshots",
                 "registry step 19 is the episode snapshot step",

@@ -396,7 +396,7 @@ def check_live() -> None:
             after = _catalog_snapshot(connection)
             check(after["tables"] == before["tables"] + 2, "steps 21 and 23 added two tables")
             check(after["indexes"] == before["indexes"] + 2, "steps 21 and 23 added two indexes")
-            check(after["triggers"] == before["triggers"], "step 20 created no trigger")
+            check(after["triggers"] == before["triggers"] + 1, "step 24 added one trigger")
             check(after["functions"] == before["functions"] + 8, "steps 20-24 added eight functions")
             check(after["debt_columns"] == before["debt_columns"], "step 20 left the debts columns unchanged")
             check(after["debt_columns"] == (
