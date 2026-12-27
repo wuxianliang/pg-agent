@@ -338,7 +338,7 @@ def main():
                 identity_get=idg6, compose_dispatch=hd.compose_harness_dispatch,
                 output_decoder=lambda k, o: {"status": "ok"}, budget=budget)
             replay5 = PerAttemptHarnessGateway(comp6).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={},
-                context={"attempt": claim5.token["attempt"], "fence": claim5.token["fence"]}))
+                context={"attempt": claim5.token["attempt"], "fence": claim5.token["fence"], "owner": claim5.token["owner"]}))
             if ACKE == 3:
                 check(replay5.replayed is True and replay5.settlement == "withheld", f"ack retry replay: {replay5}")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack retry no receipt")
