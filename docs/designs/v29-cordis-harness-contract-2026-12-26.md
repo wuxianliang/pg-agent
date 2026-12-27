@@ -826,6 +826,8 @@ Cordis claim / prepared commit
 
 [设计裁决] 既有 G1、G2、G3、G4 及其版本化 profile 保持原集合，不能把 H1 的新增版本反向加入 G5。这不是要求 H1 等待 G8-S WP7；H1 的实施前置是 WP0 联合合同闭合，以及 17 的 SQL 契约和 profile 已经稳定安装。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2017-2078`。
 
+[事实] 引擎版本漂移（D-G5H-17）：H0 编制时假设 Wasmtime 44.0.0；当前 `main` 的 `v29/wasm/pgagent_wasm/runtime_manifest.json` 为 **52.0.1**，H2a 的 live C17/Rust/MoonBit 证据均在当前 52.x 上取得。HC 不再把 44 当作现行合同；任何回退必须另开偏差。
+
 ### 12.2 Migration 18 允许与禁止
 
 [设计裁决] 允许：1) Additive `CREATE OR REPLACE`：`v29_cordis.event_payload_valid(text,jsonb) → boolean`；2) 新增一个窄 SECURITY DEFINER Harness append 入口：`v29_cordis.harness_event_append(bytea) → bytea`；3) 对上述对象必要且最小的 owner、REVOKE、EXECUTE 权限声明；4) 专属 manifest 和 migration guard 分派。不允许：修改冻结 step 7 SQL 文件及其旧 manifest；修改已发布 step 17 的字节与 digest；修改 G5 executor、trust chain、receipt 或 association grant；创建独立 attempt authoritative table；创建新 event allocator 或 stream offset authority；向 Harness 开放任意 event INSERT；创建通用 debt、effect、pin 或 readiness DML API；扩展 arbitrary inverse descriptor；在 18 中夹带未裁决的 episode snapshot schema。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2080-2103`。

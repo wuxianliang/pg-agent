@@ -258,6 +258,8 @@
 
 **[裁决]** 不允许：在 producer 去重之前预留 Harness 的 `global_seq`；在 Python 中缓存将来的 offset；先提交 event，再依赖异步任务补 control entry；为 entry 再分配一个 `global_seq`；在持锁期间进行外部 IO；使用 G1 未实现的 allocator stub 假装已有可用 API。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1809-1841`。
 
+[裁决] gateway 幂等边界（H2a-04b）：同一 `(harness_attempt_id, expected_entity_seq)` 的重复 dispatch 由 gateway 的注入式 `slot_lookup/slot_store/replay_result` 处理；同 `request_digest` 不重复调用 invoker，异 digest → `event_conflict`。gateway 不写 SQL；跨进程幂等仍由 18 的 exact replay 负责，二者不得互相冒充。
+
 ### 7.3 锁图与事务边界
 
 **[待验证]** WP0 必须对 G2 `advance`、G4 barrier、G4R readiness/debt、G8-S terminal trigger 和 G5H writer 的完整锁图进行交叉审计。若既有 writer 需要在取得 allocator 锁后再等待尚未持有的 producer/run 锁，应在 WP0 停止并调整事务组合，不得将死锁风险推迟至 closeout。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1809-1841`。

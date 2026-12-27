@@ -816,3 +816,24 @@
 
 **END OF HM**
 
+
+---
+
+## H2a 实施证据（2026-12-27，非 H0 gate）
+
+本节记录 H2a 已取得的机器证据，不改变上表 H0 行的 Machine Status 口径；这些行仍为 `PENDING`，其“H2a 已完成”的判断见 `docs/reviews/v29-g5h-h2a-closeout.md`。
+
+| 证据 | 结果 |
+|---|---|
+| `test_harness_protocol.py` | 759 cases |
+| `test_harness_gateway.py` | 1028 cases |
+| `test_harness_composition.py` | 620 cases |
+| `test_harness_idempotency.py` | 406 cases |
+| `test_harness_negative.py` | 118 cases |
+| C17 harness guest | 1,112 B；live G5 输出 37 B `b3b1f52e…` |
+| Rust harness guest | 4,230 B；同一 37 B 输出 |
+| MoonBit harness guest | 11,303 B；同一 37 B 输出 |
+| live 负例 | invalid_response、guest_trap 各 35/35 checks |
+| 三语 parity | `parity.json` GO 37/37 |
+
+**边界：** `D-G5H-14`（claim-first replay）与 `D-G5H-16`（context adapter）、`D-G5H-17`（引擎 52.x）见 HL。
