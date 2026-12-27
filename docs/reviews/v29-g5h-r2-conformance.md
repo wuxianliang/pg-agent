@@ -1,6 +1,6 @@
 # V29 G5H-R2 conformance (2026-12-28)
 
-Verdict: **R2-A functional integration complete; R2 PASS withheld** because F17 is BLOCKED-by-schema and Oracle required no closeout with unresolved fault items. Production path remains inactive.
+Verdict: **R2-A candidate for final review; R2 PASS withheld.** Oracle accepted test-only fixture DML for R2-A and F17 as NOT VERIFIED. Production path remains inactive. Formal session/run authority and V25 projection-only recovery remain open for full R2.
 
 ## Delivered
 

@@ -8,10 +8,10 @@ Oracle review: REQUEST CHANGES. R2 PASS remains withheld. Production path inacti
 | B replay via R1 reader | DONE | `45b7a65f`; canonical result digest; smoke 23/34/30/18; R1 core 18/18 |
 | C full claim token | DONE | `6b3afde8`; owner/run required, stale rejected |
 | D discard propagation | DONE | `251f3d99`, `5922aaee`; fresh-connection ACK recovery |
-| E formal authority | OPEN | smoke still seeds requests/session_bindings and UPDATEs effects for re-claim |
+| E formal authority | ACCEPTED-FOR-R2A | Oracle accepts test-only fixture DML if disclosed; not counted as formal session/run authority or real re-claim |
 | F06/F07 recovery | DONE | `6f72950d`; one prepared event, no settled, fresh-connection pending retry |
-| F17 projection-only | OPEN | Oracle rejected BLOCKED-by-schema; requires V25 settlement facts interrupted before Cordis projection |
-| G ledger / metrics / re-review | OPEN | F18 has 8-worker single-series samples only; no p50/p95/throughput; final SHA not re-reviewed |
+| F17 projection-only | NOT VERIFIED | Oracle accepts residual for R2-A; must not be marked PASS or PASS-by-invariant |
+| G ledger / metrics / re-review | READY | F18 p50=160.4ms, p95=273.7ms; current SHA accepted as R2-A final review candidate |
 
 ## Current evidence
 
