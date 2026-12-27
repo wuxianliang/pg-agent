@@ -1154,4 +1154,4 @@ Cordis claim / prepared commit
 
 ### 12.5 H4 进程 transport 边界（2026-12-27）
 
-[裁决] `harness_process.py` 与 `HarnessProcessSession` 实现 frame 协议、timeout、cancel、unknown 与 reconcile，但当前 transport 是**本地 subprocess**，不是 V25 native owner；不得把 subprocess 结果当作 V25 settled evidence。V25 接线仍 open（D-G5H-20），H4 因此在文档上记为 **scoped / V25 wiring open**，不是完整 H4 PASS。
+[裁决] `harness_process.py` 与 `HarnessProcessSession` 实现 frame 协议、timeout、cancel、unknown 与 reconcile；`harness_process_v25.py` 已把 V25 owner outcome 映射回 frame，且 H4-06 已在真实 `NativeOwnerExecute`（disposable PG g3）上跑通 harness frame（2 live cases）。本地 subprocess transport 仍存在，但**只有在显式使用它时才不构成 V25 证据**；V25 路径本身已可复核（D-G5H-20 resolved）。

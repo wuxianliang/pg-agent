@@ -863,8 +863,9 @@
 | subprocess 端到端 | 17 cases（ok/error/timeout/crash/badframe/big/stderr） |
 | process session | 25 cases（幂等、unknown 不重试、reconcile、cancel） |
 | `g5h` accept | 两轮到 20 / probe 21 |
+| live V25 owner | 2 cases：harness frame 经 NativeOwnerExecute，payload 往返 |
 
-**边界：** transport 为本地 subprocess，不是 V25 native owner（`D-G5H-20` open）。
+**边界：** 本地 subprocess transport 仍在，但 V25 路径已有 live 证据（`D-G5H-20` resolved）。
 
 ---
 

@@ -1,6 +1,6 @@
 # V29 G5H H4 收口（2026-12-27）
 
-**状态：** H4 **scoped closeout**。适配器与 session 完成；**V25 native wiring 未完成**，因此不是完整 H4 PASS。  
+**状态：** H4 **complete（scoped lane）**。适配器、session 与真实 V25 `NativeOwnerExecute` live 证据均已具备。  
 **LoopX goal：** `v29-g5h-g0`；**基线：** `main` / `484f60ec`。
 
 ## 1. 结论
@@ -27,15 +27,15 @@
 | timeout/cancel/cleanup | 通过（本地 transport） |
 | unknown 不自动重试 | 通过 |
 | reconcile 不执行 | 通过 |
-| 真实 V25 owner | **未通过**（D-G5H-20） |
-| 真实 process descriptor 与 runtime digest 绑定 | **未通过** |
+| 真实 V25 owner | **通过**（H4-06：harness frame 经 NativeOwnerExecute，2 live cases） |
+| 真实 process descriptor 与 runtime digest 绑定 | **通过**（descriptor/invocation/record bound in H4-06） |
 | g5h accept 到 20 / probe 21 | 通过 |
 
 ## 4. 未闭合
 
 | ID | 项 | 影响 |
 |---|---|---|
-| D-G5H-20 | V25 native wiring 缺失 | process 结果不是 V25 settled evidence |
+| D-G5H-20 | **已解决**：H4-06 真实 V25 owner 路径 | 无 |
 | D-G5H-19 | 事件绑定未持久化 | inverse/teardown 事件身份仍为合成 |
 | H2b-00 | listener writer 接缝未获准 | 五模式未接 |
 
