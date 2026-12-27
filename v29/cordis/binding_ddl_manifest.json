@@ -1,0 +1,88 @@
+{
+  "schema": "v29-g5h-event-binding-ddl-manifest-v1",
+  "version": 21,
+  "step_name": "0021_cordis_harness_event_bindings",
+  "depends_on": [
+    7,
+    13,
+    18
+  ],
+  "step_sha256": "01db89aa11d6714bdc876d7229aee65add62772fa5cb5a26f21cb603432dae9c",
+  "step_bytes": 6155,
+  "owner": "v29_cordis_executor",
+  "search_path": "pg_catalog,v29_cordis,pg_temp",
+  "functions": [
+    {
+      "name": "v29_cordis.harness_bind_event",
+      "signature": "harness_bind_event(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.harness_read_binding",
+      "signature": "harness_read_binding(bigint)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "stable",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    }
+  ],
+  "acl": [
+    {
+      "name": "v29_cordis.harness_bind_event",
+      "signature": "harness_bind_event(bytea)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
+    },
+    {
+      "name": "v29_cordis.harness_read_binding",
+      "signature": "harness_read_binding(bigint)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
+    }
+  ],
+  "request": {
+    "keys": [
+      "v",
+      "global_seq",
+      "harness_attempt_id",
+      "effect_id",
+      "fence",
+      "binding_digest"
+    ]
+  },
+  "response": {
+    "dispositions": [
+      "committed",
+      "replay",
+      "conflict",
+      "refused"
+    ],
+    "keys": [
+      "v",
+      "disposition",
+      "binding_digest",
+      "reason"
+    ]
+  },
+  "forbidden_objects": [
+    "trigger",
+    "index",
+    "schema",
+    "role",
+    "sequence",
+    "type",
+    "drop",
+    "truncate"
+  ]
+}

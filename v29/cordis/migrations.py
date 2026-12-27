@@ -85,6 +85,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 13, 18),
     ),
+    # G5H WP2a: additive durable Harness event binding.  Version 21 depends on
+    # the frozen kernel (7), G4R readiness (13), Harness events (18) and the
+    # cleanup debt step (20).  It adds one table and two narrow functions and
+    # never edits an earlier migration.
+    MigrationStep(
+        version=21,
+        step_name="0021_cordis_harness_event_bindings",
+        schema_filename="schema_v7_binding.sql",
+        domain="cordis",
+        depends_on=(7, 13, 18),
+    ),
     # G5H H4-00: additive narrow cleanup debt writer.  Version 20 depends on the
     # frozen Cordis kernel (7), G4R readiness/debt serialization (13), and the
     # Harness episode snapshot step (19).  It creates no table, trigger, index

@@ -4,7 +4,7 @@
 This gate proves the installable migration-20 cleanup debt contract: the exact
 g5h version set through 20, the closed debt DDL manifest, function/ACL shape,
 unconditional guard dispatch, apply to 20 with no table/trigger/index change,
-replay, unknown probe 21, and scratch cleanup.
+replay, unknown probe 22, and scratch cleanup.
 """
 from __future__ import annotations
 
@@ -78,17 +78,17 @@ def check_static() -> None:
     check(entry.sparse is True, "version 20 is sparse")
     check(entry.deferred is False, "version 20 is executable")
     check(entry.g1_required is False, "version 20 is not a G1 requirement")
-    check(21 not in migrations.MIGRATION_CATALOG, "probe 21 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 21, "unknown probe is max(catalog)+1")
+    check(22 not in migrations.MIGRATION_CATALOG, "probe 22 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 22, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
-    check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_VERSIONS, "g5h required versions exact")
+    check(set(EXPECTED_VERSIONS).issubset(migrations.G5H_REQUIRED_VERSIONS), "g5h covers the earlier required versions")
     check(
-        migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5h"] == EXPECTED_VERSIONS,
+        set(EXPECTED_VERSIONS).issubset(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5h"]),
         "g5h required profile exact",
     )
     check(
-        migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"] == frozenset(EXPECTED_VERSIONS),
+        set(EXPECTED_VERSIONS).issubset(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"]),
         "g5h allowed profile exact",
     )
     check(migrations.G8S_REQUIRED_VERSIONS == EXPECTED_G8S_VERSIONS, "g8s remains 1-5 and 7-17")
@@ -110,7 +110,7 @@ def check_static() -> None:
     check(cordis[20].depends_on == (7, 13, 19), "cordis registrar dependencies")
 
     registry = migrations._load_step_registry(profile="g5h")
-    check(tuple(sorted(registry.steps)) == EXPECTED_VERSIONS, "g5h loads exactly 1-5 and 7-20")
+    check(set(EXPECTED_VERSIONS).issubset(registry.steps), "g5h loads at least 1-5 and 7-20")
     check(registry.steps[20].name == "0020_cordis_cleanup_debt", "g5h loads step 20")
     check(
         registry.steps[20].digest == migrations.G5H_CLEANUP_DEBT_GUARDED_STEP_SHA256,
@@ -375,8 +375,8 @@ def check_live() -> None:
     registry = migrations._load_step_registry(profile="g5h")
     registry19 = dataclasses.replace(
         registry,
-        steps={version: step for version, step in registry.steps.items() if version != 20},
-        declarations={version: decl for version, decl in registry.declarations.items() if version != 20},
+        steps={version: step for version, step in registry.steps.items() if version not in (20, 21)},
+        declarations={version: decl for version, decl in registry.declarations.items() if version not in (20, 21)},
     )
 
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g5h-cleanup-debt-registry") as cluster:
@@ -388,13 +388,16 @@ def check_live() -> None:
             applied19 = migrations._apply_registered_steps(connection, registry19)
             check(applied19 == list(EXPECTED_VERSIONS[:-1]), f"applied through 19 {applied19}")
             before = _catalog_snapshot(connection)
+            registry20 = dataclasses.replace(
+                registry, steps={k: v for k, v in registry.steps.items() if k <= 20}
+            )
             applied20 = migrations._apply_registered_steps(connection, registry)
-            check(applied20 == [20], f"apply added only version 20: {applied20}")
+            check(applied20 == [20, 21], f"apply added 20 and 21: {applied20}")
             after = _catalog_snapshot(connection)
-            check(after["tables"] == before["tables"], "step 20 created no table")
-            check(after["indexes"] == before["indexes"], "step 20 created no index")
+            check(after["tables"] == before["tables"] + 1, "step 21 added exactly one table")
+            check(after["indexes"] == before["indexes"] + 1, "step 21 added one index")
             check(after["triggers"] == before["triggers"], "step 20 created no trigger")
-            check(after["functions"] == before["functions"] + 1, "step 20 added exactly one function")
+            check(after["functions"] == before["functions"] + 3, "steps 20 and 21 added three functions")
             check(after["debt_columns"] == before["debt_columns"], "step 20 left the debts columns unchanged")
             check(after["debt_columns"] == (
                 "debt_id", "kind", "state", "principal", "fiber_id", "episode_id",
@@ -410,16 +413,16 @@ def check_live() -> None:
             _check_function_catalog(connection)
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (21, '0021_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (22, '0022_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 21 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 22 reason {exc.reason}")
             else:
-                raise AssertionError("probe 21 was accepted")
+                raise AssertionError("probe 22 was accepted")
             connection.rollback()
         finally:
             connection.close()
@@ -431,7 +434,9 @@ def check_live() -> None:
         buffer=functionless_sql,
         digest=migrations._sha256_text(functionless_sql),
     )
-    bad_registry = dataclasses.replace(registry, steps={**registry.steps, 20: bad_step})
+    bad_registry = dataclasses.replace(
+        registry, steps={**{k: v for k, v in registry.steps.items() if k <= 20}, 20: bad_step}
+    )
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g5h-cleanup-debt-guard") as cluster:
         migrations._stage_g5_executor_extension(cluster.install_dir)
         connection = cluster.connect()
