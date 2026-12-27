@@ -74,12 +74,9 @@ class HarnessRuntimeComposition:
                 self.connection.rollback()
                 if rev_row is not None:
                     revision = int(rev_row[0])
-            except Exception as exc:
-                import os as _os
-                if _os.environ.get("R2_DEBUG"):
-                    print("REV_ERR", type(exc).__name__, str(exc)[:160], flush=True)
+            except Exception:
                 self.connection.rollback()
-                revision = 0
+                raise RuntimeCompositionError("snapshot_revision_unavailable")
         attempt = build_attempt_identity(
             context=context, identity=identity, budget=self.budget, state_revision=revision,
         )
