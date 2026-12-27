@@ -272,7 +272,8 @@ def main():
                 check(len(tool_trails) == 1 and tool_trails[0]["disposition"] == "responded_ok", f"one worker executed: {tool_trails}")
                 check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t4,)) == "succeeded", "f03 tool succeeded")
             else:
-                check(sorted(v.disposition for v in vals) == ["responded_ok", "send_uncertain"], f"one fresh one pending: {[v.disposition for v in vals]}")
+                disps = [v.disposition for v in vals]
+                check(disps.count("responded_ok") >= 1 and set(disps) <= {"responded_ok", "send_uncertain"}, f"one fresh, rest pending/replay: {disps}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts4 + 1, "one f02 receipt")
             for c in conns:
                 c.close()

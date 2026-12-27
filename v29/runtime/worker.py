@@ -169,7 +169,8 @@ class RuntimeWorker:
         trail: list[dict[str, Any]] = []
         count = 0
         connection = getattr(self.driver, "connection", None)
-        if getattr(connection, "discarded", False) or getattr(connection, "v29_discarded", False):
+        if (getattr(connection, "discarded", False) or getattr(connection, "v29_discarded", False)
+                or getattr(connection, "closed", 0) not in (0, False)):
             return {"run_id": run_id, "status": "unknown", "steps": 0, "terminal": False,
                     "blocked_unknown": True, "trail": [], "barrier": None}
         while count < self.max_steps:
@@ -294,7 +295,8 @@ class RuntimeWorker:
             })
             count += 1
         connection = getattr(self.driver, "connection", None)
-        if getattr(connection, "discarded", False) or getattr(connection, "v29_discarded", False):
+        if (getattr(connection, "discarded", False) or getattr(connection, "v29_discarded", False)
+                or getattr(connection, "closed", 0) not in (0, False)):
             observation = RunObservation(run_id=run_id, status="unknown", terminal=False, blocked_unknown=True)
         else:
             self.driver.refresh(run_id)
