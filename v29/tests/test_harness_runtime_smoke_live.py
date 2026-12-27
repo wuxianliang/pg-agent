@@ -88,15 +88,30 @@ def main():
             value = call(rt, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run})
             rt.commit()
             return value
-        budget = {"depth": 1, "fuel": 1000000, "input_bytes": 65536, "memory_bytes": 1048576, "output_bytes": 65536, "table_elements": 1024}
+        budget = {"depth": 1, "fuel": 1000000000, "input_bytes": 1048576, "memory_bytes": 16777216, "output_bytes": 1048576, "table_elements": 1024}
         worker_driver = CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-worker")
         comp = HarnessRuntimeComposition(connection=rt, driver=worker_driver, ensure_stream=ensure_stream,
             identity_get=identity_get, compose_dispatch=hd.compose_harness_dispatch,
             output_decoder=lambda key, out: {"status": "ok", "output": {"value": out.decode("utf-8", "replace")}, "usage": None}, budget=budget)
         gw = RoutingGateway(FakeProviderGateway(model_handler={"text": "done", "tool_calls": [], "interaction": None, "final": True, "usage": None}),
                             PerAttemptHarnessGateway(comp), enabled=True)
+        receipts0 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         report = RuntimeWorker(worker_driver, gw, max_steps=4, harness_opt_in=True).drive(run_id)
-        print("REPORT", json.dumps(report)[:1000])
+        trail = report["trail"][0]
+        check(trail["kind"] == "tool_call" and trail["disposition"] == "responded_ok", f"tool responded_ok: {trail} err={getattr(getattr(gw.tool_gateway, 'last_result', None), 'error', None)}")
+        check(trail["driver_decision"] == "continue", "tool continue")
+        check(trail["settlement"] == "withheld", "tool withheld")
+        check(report["terminal"] is True, "run terminal")
+        status = scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
+        check(status == "succeeded", f"tool effect succeeded: {status}")
+        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + 1, "one receipt")
+        check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (effect_id,))) >= 2, "terminal events projected")
+        check(int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,))) >= 3, "stream projected")
+        receipts_before = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
+        again = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-again"),
+                              gw, max_steps=4, harness_opt_in=True).drive(run_id)
+        check(again["steps"] == 0, f"terminal re-drive is a no-op: {again['steps']}")
+        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts_before, "no receipt on re-drive")
         print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
