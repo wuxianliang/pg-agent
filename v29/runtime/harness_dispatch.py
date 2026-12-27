@@ -576,7 +576,10 @@ class G5DispatchTransaction:
             common["response_digest"] = hp.response_digest(attempt.response_bytes)
         if outcome == "succeeded":
             response = attempt.response if isinstance(attempt.response, Mapping) else {}
-            output = _as_bytes(response.get("output"))
+            if isinstance(result.value, Mapping):
+                output = canonical_json_bytes(dict(result.value))
+            else:
+                output = _as_bytes(response.get("output"))
             if output is None:
                 raise T2Failure(SETTLEMENT_FAILED, "success_response_without_output")
             fields = {

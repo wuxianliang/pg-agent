@@ -114,36 +114,40 @@ class PerAttemptHarnessGateway:
 
     def _committed_replay(self, dispatch: GatewayDispatch) -> ExecutionResult | None:
         self.composition._assert_idle()
+        from v29.runtime.harness_attempts import SqlAttemptAdmission
+
         connection = self.composition.connection
+        ctx = dispatch.context if isinstance(dispatch.context, Mapping) else {}
+        if type(ctx.get("attempt")) is not int or type(ctx.get("fence")) is not int:
+            return None
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT status, outcome, attempt, fence, outcome_digest FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+                "SELECT entity_id FROM v29_cordis.events WHERE effect_id=%s::uuid AND entity_type='harness_attempt' "
+                "ORDER BY entity_seq DESC LIMIT 1",
                 (dispatch.effect_id,),
             )
             row = cursor.fetchone()
         connection.rollback()
-        if row is None or row[0] not in ("succeeded", "failed", "unknown"):
+        if row is None:
             return None
-        ctx = dispatch.context if isinstance(dispatch.context, Mapping) else {}
-        if type(ctx.get("attempt")) is not int or type(ctx.get("fence")) is not int:
+        admission = SqlAttemptAdmission(connection)
+        try:
+            terminal = admission.read_terminal_payload(str(row[0]))
+            outcome = admission.read_committed_outcome(
+                dispatch.effect_id, int(ctx["attempt"]), int(ctx["fence"]), terminal,
+            )
+        except Exception:  # noqa: BLE001 - replay must fail closed
             return None
-        if int(ctx["attempt"]) != int(row[2]) or int(ctx["fence"]) != int(row[3]):
+        if outcome is None:
             return None
-        digest = row[4]
-        if not isinstance(digest, str) or len(digest) != 64:
-            return None
-        status = str(row[0])
-        outcome = row[1] if isinstance(row[1], Mapping) else {}
-        body = outcome.get("body") if isinstance(outcome, Mapping) else None
-        result = body.get("result") if isinstance(body, Mapping) else None
+        status = getattr(outcome, "effect_status", None)
         if status == "succeeded":
-            return ExecutionResult("responded_ok", value=dict(result) if isinstance(result, Mapping) else result,
+            value = getattr(outcome, "value", None)
+            return ExecutionResult("responded_ok", value=dict(value) if isinstance(value, Mapping) else value,
                                    cleanup="complete", settlement="withheld", replayed=True,
                                    driver_decision="continue")
         if status == "failed":
-            code = None
-            if isinstance(result, Mapping):
-                code = (result.get("error") or {}).get("code") if isinstance(result.get("error"), Mapping) else result.get("code")
+            code = getattr(outcome, "error_code", None)
             return ExecutionResult("responded_error", error={"code": code or "handler_failed"},
                                    cleanup="complete", settlement="withheld", replayed=True,
                                    driver_decision="continue")
