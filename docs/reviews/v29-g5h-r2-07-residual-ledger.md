@@ -26,7 +26,7 @@ Residual (not PASS):
 
 | ID | Scenario | Why not |
 |---|---|---|
-| F17 | projection-only recovery | PASS (COVERED-BY-EXISTING-TEST) | `test_settlement_projection.py:588-620` crash-after-V25-settle: fresh driver + `SettlementProjectionWriter` + `CountingGateway`; asserts zero sends, `projection_recovery`, effect `not_sent`; suite 130 cases PASS; investigation `docs/investigations/v29-g5h-r2-f17-recovery-gap-2026-12-28.md` |
+| F17 | projection-only recovery | OPEN / NOT VERIFIED | No composed `g5h` fixture yet. Legal window exists (`V25 OP_SETTLE` commit before `SettlementProjectionWriter`), real writers present (`v29/exec/native.py:614-690`, `v29/runtime/settlement_projection.py:266-310`), worker projects before gateway (`v29/runtime/worker.py:183-227`), but the only crash test uses direct-DML facts and a non-opt-in stub (`test_settlement_projection.py:586-617`). Investigation: `docs/investigations/v29-g5h-r2-f17-recovery-gap-2026-12-28.md`. |
 | — | — | — |
 
 Known residual risks pending R2-08:
