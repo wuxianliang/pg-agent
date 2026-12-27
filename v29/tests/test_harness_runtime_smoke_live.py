@@ -107,6 +107,10 @@ def main():
         model_gateway = FakeProviderGateway(model_handler=worker_model if ntools > 1 else {"text": "done", "tool_calls": [], "interaction": None, "final": True, "usage": None})
         gw = RoutingGateway(model_gateway,
                             PerAttemptHarnessGateway(comp), enabled=True)
+        if expect == "timeout":
+            with rt.cursor() as c:
+                c.execute("SET statement_timeout='300ms'")
+            rt.commit()
         receipts0 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         report = RuntimeWorker(worker_driver, gw, max_steps=(1 if split else 4), harness_opt_in=True).drive(run_id)
         reports = [report]
@@ -122,17 +126,19 @@ def main():
         want_decision = "continue" if expect in ("ok", "fail") else "stop_recovery"
         for item in trails:
             check(item["disposition"] == want and item["driver_decision"] == want_decision and item["settlement"] == "withheld",
-                  f"tool trail: {item}")
+                  f"tool trail: {item} err={getattr(getattr(gw.tool_gateway, 'last_result', None), 'error', None)} debt={getattr(getattr(gw.tool_gateway, 'last_result', None), 'residual_debt', None)}")
         check(report["terminal"] is (expect in ("ok", "fail")), "run terminal expectation")
         status = scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
         check(status == {"ok": "succeeded", "fail": "failed", "unknown": "unknown", "timeout": "claimed"}[expect], f"tool effect status: {status}")
         check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + (0 if expect == "timeout" else ntools), f"{ntools} receipt(s)")
-        check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (effect_id,))) >= 2, "terminal events projected")
+        events_n = int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (effect_id,)))
+        check(events_n == 1 if expect == "timeout" else events_n >= 2, f"events projected: {events_n}")
         if expect == "ok":
             outcome_status = scalar(b, "SELECT outcome->'body'->'result'->>'status' FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
             check(outcome_status == "ok", f"committed tool outcome is visible: {outcome_status}")
             check(int(scalar(b, "SELECT count(*) FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='model_call' AND created_at > (SELECT created_at FROM v29_cordis.effects WHERE effect_id=%s::uuid)", (run_id, effect_id))) >= 1, "history continues after committed tool")
-        check(int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,))) >= 3 * ntools, "stream projected")
+        stream_n = int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,)))
+        check(stream_n >= (1 if expect == "timeout" else 3 * ntools), f"stream projected: {stream_n}")
         receipts_before = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         again = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-again"),
                               gw, max_steps=4, harness_opt_in=True).drive(run_id)
