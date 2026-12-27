@@ -37,6 +37,7 @@ def main():
     try:
         lane = os.environ.get("R2_LANE")
         ntools = int(os.environ.get("R2_TOOLS", "1"))
+        expect = os.environ.get("R2_EXPECT", "ok")
         if lane:
             record = world.lanes.get(lane)
             check(record is not None and record.get("status") == "READY", f"lane {lane} READY")
@@ -107,13 +108,15 @@ def main():
                             PerAttemptHarnessGateway(comp), enabled=True)
         receipts0 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         report = RuntimeWorker(worker_driver, gw, max_steps=4, harness_opt_in=True).drive(run_id)
-        trail = report["trail"][0]
-        check(trail["kind"] == "tool_call" and trail["disposition"] == "responded_ok", f"tool responded_ok: {trail} err={getattr(getattr(gw.tool_gateway, 'last_result', None), 'error', None)}")
-        check(trail["driver_decision"] == "continue", "tool continue")
-        check(trail["settlement"] == "withheld", "tool withheld")
+        trails = [x for x in report["trail"] if x["kind"] == "tool_call"]
+        check(len(trails) == ntools, f"tool trails {len(trails)} == {ntools}")
+        want = "responded_error" if expect == "fail" else "responded_ok"
+        for item in trails:
+            check(item["disposition"] == want and item["driver_decision"] == "continue" and item["settlement"] == "withheld",
+                  f"tool trail: {item}")
         check(report["terminal"] is True, "run terminal")
         status = scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
-        check(status == "succeeded", f"tool effect succeeded: {status}")
+        check(status == ("failed" if expect == "fail" else "succeeded"), f"tool effect status: {status}")
         check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, f"{ntools} receipt(s)")
         check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (effect_id,))) >= 2, "terminal events projected")
         check(int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,))) >= 3 * ntools, "stream projected")
