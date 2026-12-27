@@ -276,3 +276,94 @@ __all__ = [
     "ProcessResult",
     "HarnessProcessAdapter",
 ]
+
+
+# ---------------------------------------------------------------------------
+# H4-03: session wrapper for cancel / unknown / reconcile without retry
+# ---------------------------------------------------------------------------
+
+_PENDING = "pending"
+_TERMINAL = frozenset({"ok", "error", "unknown", "known_not_sent", "cancelled", "refused"})
+
+
+@dataclass
+class ProcessSessionRecord:
+    key: str
+    state: str = _PENDING
+    result: "ExecutionResult | None" = None
+    attempts: int = 0
+
+
+class HarnessProcessSession:
+    """Track process dispatches so unknown is never retried and reconcile is honest."""
+
+    def __init__(self, adapter: "HarnessProcessAdapter") -> None:
+        self._adapter = adapter
+        self._records: dict[str, ProcessSessionRecord] = {}
+        self._closed = False
+
+    def dispatch(self, key: str, request: bytes, timeout_ms: int | None = None) -> "ExecutionResult":
+        if self._closed:
+            raise ProcessProtocolError("session_closed", "cleanup already ran")
+        record = self._records.get(key)
+        if record is not None and record.result is not None:
+            return record.result  # exact replay: no second invocation
+        if record is None:
+            record = ProcessSessionRecord(key=key)
+            self._records[key] = record
+        record.attempts += 1
+        result = self._adapter.send(key, request, timeout_ms)
+        record.result = result
+        record.state = {
+            "responded_ok": "ok",
+            "responded_error": "error",
+            "known_not_sent": "known_not_sent",
+            "send_uncertain": "unknown",
+        }[result.disposition]
+        return result
+
+    def status(self, key: str) -> str:
+        record = self._records.get(key)
+        if record is None:
+            return "unknown"
+        if record.result is not None:
+            return "found"
+        return "pending" if record.state == _PENDING else record.state
+
+    def reconcile(self, key: str, late_evidence: Mapping[str, Any]) -> "ExecutionResult":
+        """Never executes.  Trusted negative evidence may classify not_sent."""
+        record = self._records.get(key)
+        if record is None or record.result is None:
+            return ExecutionResult("send_uncertain", cleanup="unknown", residual_debt={"reason": "reconcile_unavailable"})
+        if record.state in ("ok", "error"):
+            return record.result
+        if record.state == "known_not_sent":
+            return record.result
+        if late_evidence.get("trusted_not_sent") is True:
+            result = ExecutionResult("known_not_sent", cleanup="complete")
+            record.state = "known_not_sent"
+            record.result = result
+            return result
+        return ExecutionResult(
+            "send_uncertain",
+            cleanup="unknown",
+            residual_debt={"reason": "process_unknown", "reconcile": "unresolved"},
+        )
+
+    def cancel(self, key: str) -> Mapping[str, Any]:
+        record = self._records.get(key)
+        if record is not None and record.result is not None and record.state not in ("unknown",):
+            return {"accepted": False, "reason": "already_settled"}
+        outcome = self._adapter.cancel()
+        if record is not None and record.state == _PENDING and outcome.get("accepted"):
+            record.state = "cancelled"
+            record.result = ExecutionResult("known_not_sent", cleanup="complete")
+        return outcome
+
+    def cleanup(self) -> Mapping[str, Any]:
+        outcome = self._adapter.cleanup()
+        self._closed = True
+        return outcome
+
+
+__all__ += ["ProcessSessionRecord", "HarnessProcessSession"]
