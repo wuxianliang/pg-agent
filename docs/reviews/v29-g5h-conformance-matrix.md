@@ -865,3 +865,15 @@
 | `g5h` accept | 两轮到 20 / probe 21 |
 
 **边界：** transport 为本地 subprocess，不是 V25 native owner（`D-G5H-20` open）。
+
+---
+
+## H2b 实施证据（2026-12-27，非 H0 gate）
+
+| 证据 | 结果 |
+|---|---|
+| `test_harness_listener.py` | 22 cases（claim/settle envelope） |
+| `test_harness_listener_coordinator.py` | 26 cases（五模式） |
+| live claim/settle | **未做**（D-G5H-22） |
+
+**边界：** writer 为 `advance_v2`，不新增 migration；live 五模式仍缺 fixture。

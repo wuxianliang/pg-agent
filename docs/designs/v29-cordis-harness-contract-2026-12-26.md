@@ -1148,6 +1148,10 @@ Cordis claim / prepared commit
 
 **结束状态：HC `DOCUMENTED`；无 machine PASS；无 activation；无 owner signoff。**
 
+### 12.4.1 H2b listener 路径（2026-12-27）
+
+[裁决] listener 不新增 writer/migration：claim/settle 走既有 `advance_v2` 的 `listener_call` 语义；`HarnessListenerDriver` 只构造冻结 envelope，`ListenerCoordinator` 只决定五模式的执行顺序。当前有 22 + 26 单元 cases；live claim/settle 仍未构造 fixture（D-G5H-22），H2b 记为 scoped。
+
 ### 12.5 H4 进程 transport 边界（2026-12-27）
 
 [裁决] `harness_process.py` 与 `HarnessProcessSession` 实现 frame 协议、timeout、cancel、unknown 与 reconcile，但当前 transport 是**本地 subprocess**，不是 V25 native owner；不得把 subprocess 结果当作 V25 settled evidence。V25 接线仍 open（D-G5H-20），H4 因此在文档上记为 **scoped / V25 wiring open**，不是完整 H4 PASS。
