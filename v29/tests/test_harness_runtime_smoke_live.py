@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R2-05b: real C17 tool through the opt-in Harness worker."""
 from __future__ import annotations
-import json, sys, uuid
+import json, os, sys, uuid
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "v29" / "tests"))
@@ -35,8 +35,14 @@ def main():
 
     world = r1.build_world()
     try:
-        HARNESS = bytes.fromhex("a3617601666f75747075744a6861726e6573732d6f6b6b646973706f736974696f6e626f6b")
-        art = r1.build_artifact(world, "r2-harness", r1.fixed_response_wat(HARNESS))
+        lane = os.environ.get("R2_LANE")
+        if lane:
+            record = world.lanes.get(lane)
+            check(record is not None and record.get("status") == "READY", f"lane {lane} READY")
+            art = record["artifact"]
+        else:
+            HARNESS = bytes.fromhex("a3617601666f75747075744a6861726e6573732d6f6b6b646973706f736974696f6e626f6b")
+            art = r1.build_artifact(world, "r2-harness", r1.fixed_response_wat(HARNESS))
         b = world.bootstrap
         run_id = r1.start_run(world, "r2-smoke")
         driver = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="r2-model")
@@ -91,7 +97,7 @@ def main():
                             PerAttemptHarnessGateway(comp), enabled=True)
         report = RuntimeWorker(worker_driver, gw, max_steps=4, harness_opt_in=True).drive(run_id)
         print("REPORT", json.dumps(report)[:1000])
-        print(f"[passed] v29 g5h runtime smoke; cases={CASES}; live=true")
+        print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
         world.close()
