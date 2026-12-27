@@ -213,13 +213,14 @@ class PerAttemptHarnessGateway:
         effect_input = row[7] if isinstance(row[7], Mapping) else {}
         claimed_attempt = int(row[3]); claimed_fence = int(row[4]); claimed_owner = row[5]
         ctx_attempt = merged.get("attempt"); ctx_fence = merged.get("fence"); ctx_owner = merged.get("owner")
-        if ctx_attempt is None or ctx_fence is None:
+        if ctx_attempt is None or ctx_fence is None or ctx_owner is None:
             raise RuntimeCompositionError("missing_claim_token")
-        if type(ctx_attempt) is not int or type(ctx_fence) is not int:
+        if type(ctx_attempt) is not int or type(ctx_fence) is not int or not isinstance(ctx_owner, str) or not ctx_owner:
             raise RuntimeCompositionError("invalid_claim_token")
-        if int(ctx_attempt) != claimed_attempt or int(ctx_fence) != claimed_fence:
+        if int(ctx_attempt) != claimed_attempt or int(ctx_fence) != claimed_fence or ctx_owner != str(claimed_owner):
             raise RuntimeCompositionError("stale_claim")
-        if ctx_owner is not None and str(ctx_owner) != str(claimed_owner):
+        ctx_run = merged.get("run_id")
+        if ctx_run is not None and str(ctx_run) != str(row[2]):
             raise RuntimeCompositionError("stale_claim")
         merged.update({
             "effect_id": dispatch.effect_id,
