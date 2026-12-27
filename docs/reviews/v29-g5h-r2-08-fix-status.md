@@ -22,5 +22,5 @@ Oracle review: REQUEST CHANGES. R2 PASS remains withheld. Production path inacti
 ## Remaining blockers
 
 1. FIX-E: no formal session/run authority helper exists in the test harness; must be built or Oracle must accept direct DML as test-only fixture.
-2. F17: fixture semantics per Oracle not yet implemented.
+2. F17: covered by `test_harness_runtime_f17_live.py` (composed fixture).
 3. FIX-G: F18 statistics + re-review.
