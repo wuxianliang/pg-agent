@@ -30,6 +30,27 @@ path:
   should append through ``v29_cordis.harness_event_append``).  Recording failure
   never changes a definite success into failure; it adds
   ``residual_debt={"reason": "harness_event_append_failed"}``.
+* Gateway-level duplicate dispatch idempotency is optional and injected.  After
+  the existing kind/claim/protocol validation and request digest computation,
+  ``slot_lookup(harness_attempt_id, expected_entity_seq)`` is consulted before
+  the invoker.  A stored record with the same ``request_digest`` returns a
+  replay without invoking, decoding, or calling the attempt recorder; a
+  different digest returns ``responded_error``/``event_conflict`` without
+  invoking.  After a recorded attempt outcome (success, definite failure,
+  refusal, or unknown), ``slot_store`` receives ``request_digest``, terminal
+  ``event_kind``, ``disposition`` and the decoded result/value/error.
+  Pre-boundary ``known_not_sent`` paths record no attempt event and therefore do
+  not call ``slot_store``.  A slot store failure preserves the original result
+  and adds ``residual_debt={"reason": "slot_store_failed"}``; a slot lookup
+  failure fails closed as ``send_uncertain`` with ``slot_lookup_failed``.
+  The default ``replay_result`` returns ``responded_ok`` with the stored
+  ``value`` (and stored ``wall_ms`` when present); callers that replay stored
+  errors or unknowns must inject a custom ``replay_result`` to preserve their
+  disposition.  ``expected_entity_seq`` may be supplied in
+  ``dispatch.context`` (default 1, the expected predecessor for
+  ``harness.dispatched``) and is validated as Uint53.  Cross-process replay and
+  durable slot authority remain the event layer's responsibility: this adapter
+  only calls the injected hooks and never writes SQL.
 
 No listener, process, streaming, SQL writer, transaction composition, or
 second authority is implemented here.  Live G5 integration belongs to H2a-03.
@@ -58,6 +79,11 @@ SUPPORTED_DISPATCH_KINDS = frozenset({"tool_call"})
 LISTENER_NOT_SUPPORTED_IN_H2A = "listener_not_supported_in_h2a"
 OPERATION_NOT_ALLOWED = "operation_not_allowed"
 HARNESS_EVENT_APPEND_FAILED = "harness_event_append_failed"
+EVENT_CONFLICT = "event_conflict"
+SLOT_LOOKUP_FAILED = "slot_lookup_failed"
+SLOT_STORE_FAILED = "slot_store_failed"
+SLOT_REPLAY_FAILED = "slot_replay_failed"
+DEFAULT_EXPECTED_ENTITY_SEQ = 1
 
 CLAIM_CONTEXT_FIELDS = (
     "attempt",
@@ -245,6 +271,9 @@ class HarnessGatewayConfig:
     invoker: Callable[[bytes], bytes]
     output_decoder: Callable[[str, bytes], Mapping[str, Any]]
     attempt_recorder: Callable[..., Any] | None = None
+    slot_lookup: Callable[[str, int], Mapping[str, Any] | None] | None = None
+    slot_store: Callable[[str, int, Mapping[str, Any]], None] | None = None
+    replay_result: Callable[[Mapping[str, Any]], ExecutionResult] | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.budget, Mapping):
@@ -262,6 +291,10 @@ class HarnessGatewayConfig:
             raise ValueError("output_decoder must be callable")
         if self.attempt_recorder is not None and not callable(self.attempt_recorder):
             raise ValueError("attempt_recorder must be callable")
+        for field_name in ("slot_lookup", "slot_store", "replay_result"):
+            value = getattr(self, field_name)
+            if value is not None and not callable(value):
+                raise ValueError(f"{field_name} must be callable")
 
 
 # ---------------------------------------------------------------------------
@@ -685,6 +718,14 @@ class HarnessGateway:
         pre_boundary_not_sent = context.get("pre_boundary_not_sent", False)
         if type(pre_boundary_not_sent) is not bool:
             return None
+        expected_entity_seq = context.get("expected_entity_seq")
+        if expected_entity_seq is None:
+            expected_entity_seq = DEFAULT_EXPECTED_ENTITY_SEQ
+        elif (
+            type(expected_entity_seq) is not int
+            or not 0 <= expected_entity_seq <= hp.UINT53_MAX
+        ):
+            return None
         owner_fence = getattr(owner, "fence", None) if owner is not None else None
         if isinstance(owner_fence, Mapping):
             if "attempt" in owner_fence and owner_fence["attempt"] != attempt:
@@ -706,6 +747,7 @@ class HarnessGateway:
             "generation": generation,
             "episode_epoch": episode_epoch,
             "pre_boundary_not_sent": pre_boundary_not_sent,
+            "expected_entity_seq": expected_entity_seq,
         }
 
     def _build_request(
@@ -917,6 +959,100 @@ class HarnessGateway:
             return self._with_append_debt(result)
         return result
 
+    @staticmethod
+    def _slot_failure(reason: str) -> ExecutionResult:
+        return ExecutionResult(
+            "send_uncertain",
+            cleanup="unknown",
+            residual_debt={"reason": reason},
+        )
+
+    @staticmethod
+    def _default_replay_result(record: Mapping[str, Any]) -> ExecutionResult:
+        value = record.get("value") if isinstance(record, Mapping) else None
+        if isinstance(value, Mapping):
+            value = dict(value)
+        wall_ms = record.get("wall_ms") if isinstance(record, Mapping) else 0
+        if type(wall_ms) is not int or wall_ms < 0:
+            wall_ms = 0
+        return ExecutionResult(
+            "responded_ok",
+            value=value,
+            cleanup="complete",
+            wall_ms=wall_ms,
+        )
+
+    @staticmethod
+    def _slot_record(
+        request_digest: str,
+        event_kind: str | None,
+        result: ExecutionResult,
+    ) -> dict[str, Any]:
+        error = dict(result.error) if isinstance(result.error, Mapping) else None
+        value = result.value
+        if isinstance(value, Mapping):
+            value = dict(value)
+        if value is not None:
+            decoded = dict(value) if isinstance(value, Mapping) else value
+        elif error is not None:
+            decoded = dict(error)
+        else:
+            decoded = None
+        return {
+            "request_digest": request_digest,
+            "event_kind": event_kind,
+            "disposition": result.disposition,
+            "result": decoded,
+            "value": value,
+            "error": error,
+            "cleanup": result.cleanup,
+            "wall_ms": result.wall_ms,
+        }
+
+    def _replay_slot(
+        self,
+        record: Mapping[str, Any],
+        owner: ProviderOwner,
+        effect_id: str,
+    ) -> ExecutionResult:
+        replay = self.config.replay_result
+        if replay is None:
+            result = self._default_replay_result(record)
+        else:
+            try:
+                result = replay(record)
+            except Exception:  # noqa: BLE001 - replay conversion must fail closed
+                return self._slot_failure(SLOT_REPLAY_FAILED)
+        if not isinstance(result, ExecutionResult):
+            return self._slot_failure(SLOT_REPLAY_FAILED)
+        if result.disposition in {"responded_ok", "responded_error"}:
+            self._record_status(owner, effect_id, "found")
+        return result
+
+    def _store_slot(
+        self,
+        claim: Mapping[str, Any],
+        request_digest: str,
+        event_kind: str | None,
+        result: ExecutionResult,
+    ) -> ExecutionResult:
+        store = self.config.slot_store
+        if store is None:
+            return result
+        record = self._slot_record(request_digest, event_kind, result)
+        try:
+            store(claim["harness_attempt_id"], claim["expected_entity_seq"], record)
+        except Exception:  # noqa: BLE001 - slot recording must not change the outcome
+            return ExecutionResult(
+                result.disposition,
+                value=result.value,
+                error=result.error,
+                cleanup=result.cleanup,
+                residual_debt={"reason": SLOT_STORE_FAILED},
+                wall_ms=result.wall_ms,
+            )
+        return result
+
     def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
         kind = getattr(dispatch, "kind", None)
         if kind == "listener_call":
@@ -940,6 +1076,23 @@ class HarnessGateway:
             request_bytes = hp.encode_request(request)
         except hp.HarnessProtocolError as exc:
             return self._error(exc.code)
+
+        request_digest = hp.request_digest(request_bytes)
+        lookup = self.config.slot_lookup
+        if lookup is not None:
+            try:
+                stored = lookup(claim["harness_attempt_id"], claim["expected_entity_seq"])
+            except Exception:  # noqa: BLE001 - lookup failure must fail closed
+                return self._slot_failure(SLOT_LOOKUP_FAILED)
+            if stored is not None:
+                if not isinstance(stored, Mapping):
+                    return self._slot_failure(SLOT_LOOKUP_FAILED)
+                stored_digest = stored.get("request_digest")
+                if not isinstance(stored_digest, str) or not stored_digest:
+                    return self._slot_failure(SLOT_LOOKUP_FAILED)
+                if stored_digest == request_digest:
+                    return self._replay_slot(stored, owner, dispatch.effect_id)
+                return self._error(EVENT_CONFLICT)
 
         response_bytes: bytes | None = None
         response: Mapping[str, Any] | None = None
@@ -1095,6 +1248,9 @@ class HarnessGateway:
             g5_outcome=g5_outcome,
             step_execution_id=step_execution_id,
         )
+        if self.config.slot_store is not None:
+            event_kind = event_kinds[-1] if event_kinds else None
+            result = self._store_slot(claim, request_digest, event_kind, result)
         if result.disposition in {"responded_ok", "responded_error"}:
             self._record_status(owner, dispatch.effect_id, "found")
         return result
@@ -1107,6 +1263,11 @@ __all__ = [
     "LISTENER_NOT_SUPPORTED_IN_H2A",
     "OPERATION_NOT_ALLOWED",
     "HARNESS_EVENT_APPEND_FAILED",
+    "EVENT_CONFLICT",
+    "SLOT_LOOKUP_FAILED",
+    "SLOT_STORE_FAILED",
+    "SLOT_REPLAY_FAILED",
+    "DEFAULT_EXPECTED_ENTITY_SEQ",
     "CLAIM_CONTEXT_FIELDS",
     "HARNESS_EVENT_KINDS",
     "G5_EXECUTE_SQL",
