@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R2-05b: real C17 tool through the opt-in Harness worker."""
 from __future__ import annotations
-import json, os, sys, uuid
+import json, os, sys, time, uuid
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "v29" / "tests"))
@@ -252,7 +252,11 @@ def main():
                 out[name] = g.send(g.start(run4, {}, {}), GatewayDispatch(effect_id=t4, run_id=run4, kind="tool_call", input={},
                     context={"attempt": claim4.token["attempt"], "fence": claim4.token["fence"], "owner": claim4.token["owner"]}))
             th = [threading.Thread(target=race, args=(n, g)) for n, g in (("A", gA), ("B", gB))]
+            t0 = time.monotonic()
             [x.start() for x in th]; [x.join(60) for x in th]
+            lock_ms = (time.monotonic() - t0) * 1000.0
+            check(lock_ms > 0, f"lock baseline measured: {lock_ms}")
+            print(f"LOCK_BASELINE_MS {lock_ms:.1f} workers=2", flush=True)
             vals = list(out.values())
             check(len(vals) == 2, f"two results {vals}")
             if os.environ.get("R2_F03") == "1":
