@@ -117,7 +117,8 @@ class RuntimeWorker:
 
     def __init__(self, driver: DriverPort, gateway: Any = None, *,
                  max_steps: int = 16, terminal_barrier: Any = None,
-                 barrier_port: Any = None, settlement_projection: Any = None) -> None:
+                 barrier_port: Any = None, settlement_projection: Any = None,
+                 harness_opt_in: bool = False) -> None:
         if type(max_steps) is not int or max_steps < 1:
             raise ValueError("max_steps")
         self.driver = driver
@@ -129,6 +130,7 @@ class RuntimeWorker:
         # from committed V25 settlement facts into Cordis; a missing fact chain
         # fails closed rather than falling back to a fabricated outcome.
         self.settlement_projection = settlement_projection
+        self.harness_opt_in = bool(harness_opt_in)
         self._owners: dict[str, ProviderOwner] = {}
 
     def _owner(self, run_id: str) -> ProviderOwner:
@@ -221,6 +223,21 @@ class RuntimeWorker:
                     residual_debt={"reason": "send_exception",
                                    "error_type": type(exc).__name__},
                 )
+
+            # Opt-in Harness results settle inside T2 and must never be settled
+            # a second time here.  continue means "refresh/observe again";
+            # every stop decision leaves the effect to recovery/authority.
+            if self.harness_opt_in and result.settlement == "withheld":
+                trail.append({
+                    "effect_id": step.effect_id, "kind": step.kind,
+                    "disposition": result.disposition,
+                    "driver_decision": result.driver_decision,
+                    "settlement": "withheld",
+                })
+                if result.driver_decision == "continue":
+                    count += 1
+                    continue
+                break
 
             # In production projection mode the V25 owner must have committed
             # its settle transaction before Cordis is updated.  If that fact is
