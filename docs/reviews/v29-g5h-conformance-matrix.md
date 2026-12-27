@@ -852,3 +852,16 @@
 | `g5h` accept | 两轮到 19 / probe 20 |
 
 **边界：** cleanup debt writer 与持久事件绑定仍缺（`D-G5H-18`/`D-G5H-19`）。
+
+---
+
+## H4 实施证据（2026-12-27，非 H0 gate）
+
+| 证据 | 结果 |
+|---|---|
+| `harness_process.py` 单测 | 51 cases |
+| subprocess 端到端 | 17 cases（ok/error/timeout/crash/badframe/big/stderr） |
+| process session | 25 cases（幂等、unknown 不重试、reconcile、cancel） |
+| `g5h` accept | 两轮到 20 / probe 21 |
+
+**边界：** transport 为本地 subprocess，不是 V25 native owner（`D-G5H-20` open）。
