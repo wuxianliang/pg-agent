@@ -20,6 +20,7 @@ STATUS_VALUES = frozenset({"found", "known_not_sent", "pending", "unknown"})
 # not be settled by the caller (the attempt is still running, was already
 # settled by the executing transaction, or the durable facts disagree).
 SETTLEMENT_STATES = frozenset({"eligible", "withheld"})
+DRIVER_DECISIONS = frozenset({"continue", "stop_recovery", "stop_rejected"})
 PROVIDER_LIFECYCLE = frozenset({
     "start", "send", "interrupt", "cleanup", "subscribe", "status", "reconcile", "close",
 })
@@ -71,6 +72,7 @@ class ExecutionResult:
     wall_ms: int = 0
     settlement: str = "eligible"
     replayed: bool = False
+    driver_decision: str | None = None
 
     def __post_init__(self) -> None:
         if self.disposition not in EXECUTION_DISPOSITIONS:
@@ -81,6 +83,8 @@ class ExecutionResult:
             raise ValueError("wall_ms")
         if self.settlement not in SETTLEMENT_STATES:
             raise ValueError("settlement state")
+        if self.driver_decision is not None and self.driver_decision not in DRIVER_DECISIONS:
+            raise ValueError("driver decision")
         if type(self.replayed) is not bool:
             raise ValueError("replayed")
 
@@ -198,7 +202,7 @@ class FakeProviderGateway:
 
 
 __all__ = [
-    "EXECUTION_DISPOSITIONS", "CLEANUP_STATES", "STATUS_VALUES", "SETTLEMENT_STATES",
+    "EXECUTION_DISPOSITIONS", "CLEANUP_STATES", "STATUS_VALUES", "SETTLEMENT_STATES", "DRIVER_DECISIONS",
     "PROVIDER_LIFECYCLE", "ProviderCapabilities", "ProviderOwner",
     "GatewayDispatch", "ExecutionResult", "ProviderGateway",
     "FakeProviderGateway", "V25_OUTCOME_MAPPING",

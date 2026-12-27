@@ -1008,7 +1008,10 @@ class HarnessGateway:
 
     @staticmethod
     def _error(code: str) -> ExecutionResult:
-        return ExecutionResult("responded_error", error={"code": code}, cleanup="complete")
+        return ExecutionResult(
+            "responded_error", error={"code": code}, cleanup="complete",
+            driver_decision="stop_rejected",
+        )
 
     def _extract_claim(
         self,
@@ -1436,6 +1439,7 @@ class HarnessGateway:
             cleanup="unknown",
             residual_debt={"reason": reason},
             settlement="withheld",
+            driver_decision="stop_recovery",
         )
 
     @staticmethod
@@ -1542,6 +1546,7 @@ class HarnessGateway:
             cleanup="unknown",
             residual_debt=debt,
             settlement="withheld",
+            driver_decision="stop_recovery",
         )
 
     @staticmethod
@@ -1551,6 +1556,7 @@ class HarnessGateway:
             error={"code": code},
             cleanup="complete",
             settlement="withheld",
+            driver_decision="stop_rejected",
         )
 
     def _replay_committed(
@@ -1590,6 +1596,7 @@ class HarnessGateway:
                 cleanup="complete",
                 settlement="withheld",
                 replayed=True,
+                driver_decision="continue",
             )
         elif status == "failed":
             code = getattr(outcome, "error_code", None)
@@ -1601,10 +1608,12 @@ class HarnessGateway:
                 cleanup="complete",
                 settlement="withheld",
                 replayed=True,
+                driver_decision="continue",
             )
         elif status == "not_sent":
             result = ExecutionResult(
                 "known_not_sent", cleanup="complete", settlement="withheld", replayed=True,
+                driver_decision="stop_rejected",
             )
         else:
             code = getattr(outcome, "reason_code", None)
@@ -1616,6 +1625,7 @@ class HarnessGateway:
                 cleanup="complete",
                 settlement="withheld",
                 replayed=True,
+                driver_decision="continue",
             )
         self._record_status(owner, claim["effect_id"], "found")
         return result
@@ -1651,8 +1661,8 @@ class HarnessGateway:
                     if replayed.disposition in {
                         "responded_ok", "responded_error", "known_not_sent",
                     }:
-                        return replace(replayed, settlement="withheld", replayed=True)
-                    return replace(replayed, settlement="withheld")
+                        return replace(replayed, settlement="withheld", replayed=True, driver_decision="continue")
+                    return replace(replayed, settlement="withheld", driver_decision="continue")
                 return self._error(EVENT_CONFLICT)
 
         execution_request = DispatchExecutionRequest(
@@ -1725,7 +1735,10 @@ class HarnessGateway:
             return self._error(STALE_CLAIM)
 
         if claim["pre_boundary_not_sent"]:
-            result = ExecutionResult("known_not_sent", cleanup="complete")
+            result = ExecutionResult(
+                "known_not_sent", cleanup="complete", settlement="withheld",
+                driver_decision="stop_rejected",
+            )
             self._record_status(owner, dispatch.effect_id, "known_not_sent")
             return result
 
@@ -1763,13 +1776,24 @@ class HarnessGateway:
             getattr(admission_result, "pre_boundary_not_sent", False) is True
             or reason == PRE_BOUNDARY_NOT_SENT
         ):
-            result = ExecutionResult("known_not_sent", cleanup="complete")
+            result = ExecutionResult(
+                "known_not_sent", cleanup="complete", settlement="withheld",
+                driver_decision="stop_rejected",
+            )
             self._record_status(owner, dispatch.effect_id, "known_not_sent")
             return result
         if decision == "fresh":
-            return self._execute_fresh(
+            fresh = self._execute_fresh(
                 owner, claim, request, request_bytes, record, dispatch,
             )
+            if fresh.driver_decision is None and fresh.settlement == "withheld":
+                if fresh.disposition in {"responded_ok", "responded_error"}:
+                    fresh = replace(fresh, driver_decision="continue")
+                elif fresh.disposition == "known_not_sent":
+                    fresh = replace(fresh, driver_decision="stop_rejected")
+                else:
+                    fresh = replace(fresh, driver_decision="stop_recovery")
+            return fresh
         if decision == "replay":
             return self._replay_committed(owner, claim)
         if decision == "pending":
@@ -1777,11 +1801,11 @@ class HarnessGateway:
         if decision == "unknown":
             return self._withheld_uncertain(ATTEMPT_UNKNOWN)
         if decision == "conflict":
-            return self._withheld_uncertain(ATTEMPT_CONFLICT)
+            return replace(self._withheld_uncertain(ATTEMPT_CONFLICT), driver_decision="stop_rejected")
         if decision == "stale":
-            return self._withheld_uncertain(STALE_CLAIM)
+            return replace(self._withheld_uncertain(STALE_CLAIM), driver_decision="stop_rejected")
         if decision == "integrity_error":
-            return self._withheld_uncertain(INTEGRITY_ERROR)
+            return replace(self._withheld_uncertain(INTEGRITY_ERROR), driver_decision="stop_rejected")
         if decision == "refused":
             refusal = reason if isinstance(reason, str) and reason else "invalid_request"
             if refusal in {"invalid_request", "invalid_input", "operation_not_allowed"}:
