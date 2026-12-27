@@ -251,6 +251,9 @@ class G5DispatchTransaction:
             self.commits += 1
         except Exception as exc:  # noqa: BLE001 - commit result is unknown
             self._discarded = True
+            marker = getattr(self.connection, "mark_discarded", None)
+            if callable(marker):
+                marker()
             try:
                 setattr(self.connection, "v29_discarded", True)
             except Exception:  # noqa: BLE001 - best effort marker
@@ -280,6 +283,9 @@ class G5DispatchTransaction:
             self.connection.rollback()
         except Exception:  # noqa: BLE001 - a failed rollback discards the connection
             self._discarded = True
+            marker = getattr(self.connection, "mark_discarded", None)
+            if callable(marker):
+                marker()
             try:
                 setattr(self.connection, "v29_discarded", True)
             except Exception:  # noqa: BLE001 - best effort marker

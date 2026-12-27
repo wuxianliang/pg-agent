@@ -228,6 +228,8 @@ def main():
             if os.environ.get("R2_F03") != "1":
                 claim4 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-worker").step(run4)
             def mk(conn):
+                from v29.runtime.harness_writer import HarnessWriter
+                conn = HarnessWriter(conn)
                 def ens(run):
                     v = call(conn, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); conn.commit(); return v
                 def idg(pid):
