@@ -209,9 +209,14 @@ class RuntimeWorker:
                 break
 
             owner = self._owner(run_id)
+            dispatch_context = dict(step.context)
+            token = step.token if isinstance(step.token, Mapping) else {}
+            for name in ("attempt", "fence", "owner"):
+                if name in token:
+                    dispatch_context[name] = token[name]
             dispatch = GatewayDispatch(
                 effect_id=step.effect_id, run_id=run_id, kind=step.kind,
-                input=dict(step.input), context=dict(step.context),
+                input=dict(step.input), context=dispatch_context,
             )
             try:
                 result = self.gateway.send(owner, dispatch)

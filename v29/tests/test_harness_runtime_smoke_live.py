@@ -146,7 +146,10 @@ def main():
         check(stream_n >= (0 if expect == "nostream" else 1) if expect in ("timeout", "nostream") else 3 * ntools, f"stream projected: {stream_n}")
         if expect == "ok":
             dup_owner = gw.start(run_id, {}, {})
-            dup = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={}, context={}))
+            eff_att = scalar(b, "SELECT attempt FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
+            eff_fen = scalar(b, "SELECT fence FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
+            dup = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={},
+                                                     context={"attempt": int(eff_att), "fence": int(eff_fen)}))
             check(dup.replayed is True and dup.settlement == "withheld", f"duplicate replay: {dup}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, "duplicate adds no receipt")
 
@@ -198,7 +201,7 @@ def main():
                 c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('f02',%s,'run_start',%s,%s)", (k4, b"{}", "a"*64))
                 c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'f02',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run4, k4))
             b.commit()
-            CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-worker").step(run4)
+            claim4 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-worker").step(run4)
             rtA = world.connect_runtime(); rtB = world.connect_runtime()
             def mk(conn):
                 def ens(run):
@@ -214,7 +217,8 @@ def main():
             bar = threading.Barrier(2); out = {}
             def race(name, g):
                 bar.wait()
-                out[name] = g.send(g.start(run4, {}, {}), GatewayDispatch(effect_id=t4, run_id=run4, kind="tool_call", input={}, context={}))
+                out[name] = g.send(g.start(run4, {}, {}), GatewayDispatch(effect_id=t4, run_id=run4, kind="tool_call", input={},
+                    context={"attempt": claim4.token["attempt"], "fence": claim4.token["fence"], "owner": claim4.token["owner"]}))
             th = [threading.Thread(target=race, args=(n, g)) for n, g in (("A", gA), ("B", gB))]
             [x.start() for x in th]; [x.join(60) for x in th]
             vals = list(out.values())
@@ -253,7 +257,7 @@ def main():
                 c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('ack',%s,'run_start',%s,%s)", (k5, b"{}", "a"*64))
                 c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'ack',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run5, k5))
             b.commit()
-            CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="ack-worker").step(run5)
+            claim5 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="ack-worker").step(run5)
             ACKE = int(os.environ.get("R2_ACK"))
             proxy = AckProxy(rt, ACKE)
             def ens5(run):
@@ -265,7 +269,8 @@ def main():
                 output_decoder=lambda k, o: {"status": "ok", "output": {"value": o.decode("utf-8", "replace")}, "usage": None}, budget=budget)
             g5 = PerAttemptHarnessGateway(comp5)
             receipts5 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
-            first5 = g5.send(g5.start(run5, {}, {}), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={}, context={}))
+            first5 = g5.send(g5.start(run5, {}, {}), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={},
+                context={"attempt": claim5.token["attempt"], "fence": claim5.token["fence"], "owner": claim5.token["owner"]}))
             check(first5.disposition == "send_uncertain" and first5.driver_decision == "stop_recovery", f"ack loss uncertain: {first5}")
             if ACKE == 3:
                 check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,)) == "succeeded", "T2 ack loss still committed")
@@ -286,7 +291,8 @@ def main():
             comp6 = HarnessRuntimeComposition(connection=replay_conn, driver=CordisSqlDriver(replay_conn, replay_conn), ensure_stream=ens6,
                 identity_get=idg6, compose_dispatch=hd.compose_harness_dispatch,
                 output_decoder=lambda k, o: {"status": "ok"}, budget=budget)
-            replay5 = PerAttemptHarnessGateway(comp6).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={}, context={}))
+            replay5 = PerAttemptHarnessGateway(comp6).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={},
+                context={"attempt": claim5.token["attempt"], "fence": claim5.token["fence"]}))
             if ACKE == 3:
                 check(replay5.replayed is True and replay5.settlement == "withheld", f"ack retry replay: {replay5}")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack retry no receipt")

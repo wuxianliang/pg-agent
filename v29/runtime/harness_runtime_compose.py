@@ -110,6 +110,9 @@ class PerAttemptHarnessGateway:
         connection.rollback()
         if row is None or row[0] not in ("succeeded", "failed", "unknown"):
             return None
+        ctx = dispatch.context if isinstance(dispatch.context, Mapping) else {}
+        if type(ctx.get("attempt")) is not int or type(ctx.get("fence")) is not int:
+            return None
         status = str(row[0])
         outcome = row[1] if isinstance(row[1], Mapping) else {}
         body = outcome.get("body") if isinstance(outcome, Mapping) else None
@@ -183,10 +186,20 @@ class PerAttemptHarnessGateway:
         if row is None:
             raise RuntimeCompositionError("effect_not_found")
         effect_input = row[7] if isinstance(row[7], Mapping) else {}
+        claimed_attempt = int(row[3]); claimed_fence = int(row[4]); claimed_owner = row[5]
+        ctx_attempt = merged.get("attempt"); ctx_fence = merged.get("fence"); ctx_owner = merged.get("owner")
+        if ctx_attempt is None or ctx_fence is None:
+            raise RuntimeCompositionError("missing_claim_token")
+        if type(ctx_attempt) is not int or type(ctx_fence) is not int:
+            raise RuntimeCompositionError("invalid_claim_token")
+        if int(ctx_attempt) != claimed_attempt or int(ctx_fence) != claimed_fence:
+            raise RuntimeCompositionError("stale_claim")
+        if ctx_owner is not None and str(ctx_owner) != str(claimed_owner):
+            raise RuntimeCompositionError("stale_claim")
         merged.update({
             "effect_id": dispatch.effect_id,
             "fiber_id": str(row[0]), "episode_id": str(row[1]),
-            "attempt": int(row[3]), "fence": int(row[4]), "owner": str(row[5]),
+            "attempt": claimed_attempt, "fence": claimed_fence, "owner": str(claimed_owner),
             "request_actor": str(row[6]), "episode_epoch": int(row[8]),
             "pin_id": effect_input.get("pin_id"),
             "handler_key": effect_input.get("key") or "tool",
