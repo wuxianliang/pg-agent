@@ -20,7 +20,7 @@ Scope: Worker-level Harness wiring fault matrix. Status is machine evidence only
 | F16 | unverifiable replay | PASS-by-invariant | `effects_terminal_outcome_shape` requires outcome_digest for terminal states |
 | F06 | crash after T1 prepared, before T2 | PASS | `a159dee5`; child `os._exit(17)` after prepared commit; claimed, 0 receipt, prepared retained |
 | F07 | crash after execute, before T2 commit | PASS | `a159dee5`; child exits before commit after execution; claimed, 0 receipt, no outcome |
-| F18 | global advisory lock baseline | PASS | 8 workers x 5 runs: 148.3, 149.5, 262.9, 160.4, 273.7 ms (median 160.4, max 273.7); one execution and one receipt per run |
+| F18 | global advisory lock baseline | PASS | 8 workers x 5 runs: 148.3, 149.5, 262.9, 160.4, 273.7 ms; p50=160.4 ms, p95=273.7 ms, max=273.7 ms; one execution and one receipt per run |
 
 Residual (not PASS):
 
