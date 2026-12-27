@@ -400,8 +400,23 @@ def main():
                 check(ev7.is_file() and json.loads(ev7.read_text())["stage"] == ("prepared_committed" if at == 2 else "executed_before_commit"), f"crash {at} evidence")
                 check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t7,)) == "claimed", f"crash {at} claimed")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == before7, f"crash {at} no receipt")
-                check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (t7,))) >= 1, f"crash {at} prepared retained")
+                check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid AND entity_type='harness_attempt'", (t7,))) == 1, f"crash {at} exactly one prepared event")
+                check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid AND event_kind='harness.settled'", (t7,))) == 0, f"crash {at} no settled event")
                 check(scalar(b, "SELECT outcome IS NULL FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t7,)) is True, f"crash {at} no outcome")
+                rtC = world.connect_runtime()
+                def ensC(run):
+                    v = call(rtC, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v":1,"run_id":run}); rtC.commit(); return v
+                def idgC(pid):
+                    v = call(rtC, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v":1,"pin_id":pid}); rtC.rollback(); return v
+                compC = HarnessRuntimeComposition(connection=rtC, driver=CordisSqlDriver(rtC, rtC), ensure_stream=ensC, identity_get=idgC,
+                    compose_dispatch=hd.compose_harness_dispatch,
+                    output_decoder=lambda k,o: {"status":"ok","output":{"value":o.decode("utf-8","replace")},"usage":None}, budget=budget)
+                retryC = PerAttemptHarnessGateway(compC).send(ProviderOwner(run7), GatewayDispatch(effect_id=t7, run_id=run7, kind="tool_call", input={},
+                    context={"attempt": int(step7.token["attempt"]), "fence": int(step7.token["fence"]), "owner": str(step7.token["owner"])}))
+                check(retryC.disposition == "send_uncertain" and retryC.driver_decision == "stop_recovery", f"crash {at} retry pending: {retryC}")
+                check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == before7, f"crash {at} retry no receipt")
+                check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t7,)) == "claimed", f"crash {at} retry claimed")
+                rtC.close()
         print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
