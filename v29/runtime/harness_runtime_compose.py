@@ -99,7 +99,39 @@ class PerAttemptHarnessGateway:
                                residual_debt={"reason": reason}, settlement="withheld",
                                driver_decision="stop_recovery")
 
+    def _committed_replay(self, dispatch: GatewayDispatch) -> ExecutionResult | None:
+        connection = self.composition.connection
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT status, outcome FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+                (dispatch.effect_id,),
+            )
+            row = cursor.fetchone()
+        connection.rollback()
+        if row is None or row[0] not in ("succeeded", "failed", "unknown"):
+            return None
+        status = str(row[0])
+        outcome = row[1] if isinstance(row[1], Mapping) else {}
+        body = outcome.get("body") if isinstance(outcome, Mapping) else None
+        result = body.get("result") if isinstance(body, Mapping) else None
+        if status == "succeeded":
+            return ExecutionResult("responded_ok", value=dict(result) if isinstance(result, Mapping) else result,
+                                   cleanup="complete", settlement="withheld", replayed=True,
+                                   driver_decision="continue")
+        if status == "failed":
+            code = None
+            if isinstance(result, Mapping):
+                code = (result.get("error") or {}).get("code") if isinstance(result.get("error"), Mapping) else result.get("code")
+            return ExecutionResult("responded_error", error={"code": code or "handler_failed"},
+                                   cleanup="complete", settlement="withheld", replayed=True,
+                                   driver_decision="continue")
+        return ExecutionResult("send_uncertain", cleanup="unknown", residual_debt={"reason": "committed_unknown"},
+                               settlement="withheld", replayed=True, driver_decision="stop_recovery")
+
     def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
+        replay = self._committed_replay(dispatch)
+        if replay is not None:
+            return replay
         if dispatch.kind != TOOL_KIND:
             return self._reject("operation_not_allowed")
         context = dispatch.context

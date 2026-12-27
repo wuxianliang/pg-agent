@@ -139,6 +139,10 @@ def main():
             check(int(scalar(b, "SELECT count(*) FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='model_call' AND created_at > (SELECT created_at FROM v29_cordis.effects WHERE effect_id=%s::uuid)", (run_id, effect_id))) >= 1, "history continues after committed tool")
         stream_n = int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,)))
         check(stream_n >= (1 if expect == "timeout" else 3 * ntools), f"stream projected: {stream_n}")
+        dup_owner = gw.start(run_id, {}, {})
+        dup = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={}, context={}))
+        check(dup.replayed is True and dup.settlement == "withheld", f"duplicate replay: {dup}")
+        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, "duplicate adds no receipt")
         receipts_before = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         again = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-again"),
                               gw, max_steps=4, harness_opt_in=True).drive(run_id)
