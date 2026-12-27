@@ -36,6 +36,7 @@ def main():
     world = r1.build_world()
     try:
         lane = os.environ.get("R2_LANE")
+        ntools = int(os.environ.get("R2_TOOLS", "1"))
         if lane:
             record = world.lanes.get(lane)
             check(record is not None and record.get("status") == "READY", f"lane {lane} READY")
@@ -49,7 +50,8 @@ def main():
         model = driver.step(run_id)
         check(model is not None and model.kind == "model_call", "model claim")
         fake = FakeProviderGateway(model_handler={
-            "text": "use tool", "tool_calls": [{"call_id": "r2-call", "key": r1.TOOL_KEY, "args": {"n": 1}}],
+            "text": "use tool",
+            "tool_calls": [{"call_id": "r2-call-0", "key": r1.TOOL_KEY, "args": {"n": 0}}],
             "interaction": None, "final": False, "usage": None})
         owner = fake.start(run_id, {"run_id": run_id}, {"run_id": run_id})
         result = fake.send(owner, GatewayDispatch(effect_id=model.effect_id, run_id=run_id, kind=model.kind,
@@ -93,7 +95,15 @@ def main():
         comp = HarnessRuntimeComposition(connection=rt, driver=worker_driver, ensure_stream=ensure_stream,
             identity_get=identity_get, compose_dispatch=hd.compose_harness_dispatch,
             output_decoder=lambda key, out: {"status": "ok", "output": {"value": out.decode("utf-8", "replace")}, "usage": None}, budget=budget)
-        gw = RoutingGateway(FakeProviderGateway(model_handler={"text": "done", "tool_calls": [], "interaction": None, "final": True, "usage": None}),
+        calls = {"n": 0}
+        def worker_model(dispatch=None, context=None):
+            calls["n"] += 1
+            if calls["n"] == 1 and ntools > 1:
+                return {"text": "use tool 2", "tool_calls": [{"call_id": "r2-call-2", "key": r1.TOOL_KEY, "args": {}}],
+                        "interaction": None, "final": False, "usage": None}
+            return {"text": "done", "tool_calls": [], "interaction": None, "final": True, "usage": None}
+        model_gateway = FakeProviderGateway(model_handler=worker_model if ntools > 1 else {"text": "done", "tool_calls": [], "interaction": None, "final": True, "usage": None})
+        gw = RoutingGateway(model_gateway,
                             PerAttemptHarnessGateway(comp), enabled=True)
         receipts0 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         report = RuntimeWorker(worker_driver, gw, max_steps=4, harness_opt_in=True).drive(run_id)
@@ -104,9 +114,9 @@ def main():
         check(report["terminal"] is True, "run terminal")
         status = scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
         check(status == "succeeded", f"tool effect succeeded: {status}")
-        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + 1, "one receipt")
+        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, f"{ntools} receipt(s)")
         check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (effect_id,))) >= 2, "terminal events projected")
-        check(int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,))) >= 3, "stream projected")
+        check(int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,))) >= 3 * ntools, "stream projected")
         receipts_before = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         again = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-again"),
                               gw, max_steps=4, harness_opt_in=True).drive(run_id)
