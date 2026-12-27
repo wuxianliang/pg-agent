@@ -167,6 +167,54 @@ def main():
         legacy_report = legacy_worker.drive(run2)
         check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (tool2,)) == "succeeded", "legacy tool succeeded")
         check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid AND entity_type='harness_attempt'", (tool2,))) == 0, "zero harness events with opt-in off")
+        if os.environ.get("R2_F02") == "1":
+            import threading
+            run4 = r1.start_run(world, "r2-f02")
+            d4 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-model")
+            m4 = d4.step(run4); check(m4 is not None, "f02 model claim")
+            f4 = FakeProviderGateway(model_handler={"text": "tool", "tool_calls": [{"call_id": "f02-call", "key": r1.TOOL_KEY, "args": {}}],
+                                                     "interaction": None, "final": False, "usage": None})
+            o4 = f4.start(run4, {"run_id": run4}, {"run_id": run4})
+            r4 = f4.send(o4, GatewayDispatch(effect_id=m4.effect_id, run_id=run4, kind=m4.kind, input=dict(m4.input), context=dict(m4.context)))
+            check(d4.settle(run4, m4.effect_id, m4.token, settlement_envelope(m4, r4))["disposition"] == "committed", "f02 model settled")
+            t4 = str(scalar(b, "SELECT effect_id FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='tool_call' AND status='ready' ORDER BY created_at LIMIT 1", (run4,)))
+            pin4 = scalar(b, "SELECT input->>'pin_id' FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t4,))
+            prov4 = str(scalar(b, "SELECT provider_fiber_id FROM v29_cordis.pins WHERE pin_id=%s::uuid", (pin4,)))
+            inst4 = str(scalar(b, "SELECT install_id FROM v29_cordis.fibers WHERE fiber_id=%s::uuid", (prov4,)))
+            with b.cursor() as c:
+                c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
+                at4 = str(c.fetchone()[0])
+            with b.cursor() as c:
+                c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run4,))
+                c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run4,))
+                k4 = "f02-" + uuid.uuid4().hex[:6]
+                c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('f02',%s,'run_start',%s,%s)", (k4, b"{}", "a"*64))
+                c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'f02',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run4, k4))
+            b.commit()
+            CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-worker").step(run4)
+            rtA = world.connect_runtime(); rtB = world.connect_runtime()
+            def mk(conn):
+                def ens(run):
+                    v = call(conn, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); conn.commit(); return v
+                def idg(pid):
+                    v = call(conn, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v": 1, "pin_id": pid}); conn.rollback(); return v
+                comp2 = HarnessRuntimeComposition(connection=conn, driver=CordisSqlDriver(conn, conn), ensure_stream=ens, identity_get=idg,
+                    compose_dispatch=hd.compose_harness_dispatch,
+                    output_decoder=lambda k, o: {"status": "ok", "output": {"value": o.decode("utf-8", "replace")}, "usage": None}, budget=budget)
+                return PerAttemptHarnessGateway(comp2)
+            gA, gB = mk(rtA), mk(rtB)
+            receipts4 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
+            bar = threading.Barrier(2); out = {}
+            def race(name, g):
+                bar.wait()
+                out[name] = g.send(g.start(run4, {}, {}), GatewayDispatch(effect_id=t4, run_id=run4, kind="tool_call", input={}, context={}))
+            th = [threading.Thread(target=race, args=(n, g)) for n, g in (("A", gA), ("B", gB))]
+            [x.start() for x in th]; [x.join(60) for x in th]
+            vals = list(out.values())
+            check(len(vals) == 2, f"two results {vals}")
+            check(sorted(v.disposition for v in vals) == ["responded_ok", "send_uncertain"], f"one fresh one pending: {[v.disposition for v in vals]}")
+            check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts4 + 1, "one f02 receipt")
+            rtA.close(); rtB.close()
         print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
