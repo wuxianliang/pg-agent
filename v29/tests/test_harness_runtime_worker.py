@@ -169,6 +169,13 @@ def main() -> int:
     check(report["trail"][0]["settlement"] == "withheld" and report["trail"][0]["driver_decision"] == "stop_recovery",
           "opt-in exception withheld")
 
+    # opt-in model exception with withheld settlement must not raise or settle
+    driver = FakeDriver([step(kind="model_call")])
+    report = RuntimeWorker(driver, FakeGateway(ExecutionResult("send_uncertain", settlement="withheld", driver_decision=None)),
+                           harness_opt_in=True).drive("r1")
+    check(driver.settled == [], "opt-in model withheld is not settled")
+    check(report["trail"][0]["settlement"] == "withheld", "opt-in model withheld trail")
+
     # eligible + stop_rejected must still not settle in opt-in mode
     driver = FakeDriver([step()])
     worker = RuntimeWorker(driver, RoutingGateway(FakeGateway(ExecutionResult("responded_ok")),

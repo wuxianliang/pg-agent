@@ -280,6 +280,10 @@ class G5DispatchTransaction:
             self.connection.rollback()
         except Exception:  # noqa: BLE001 - a failed rollback discards the connection
             self._discarded = True
+            try:
+                setattr(self.connection, "v29_discarded", True)
+            except Exception:  # noqa: BLE001 - best effort marker
+                pass
 
     def _failed(self, failure: T2Failure) -> AttemptExecution:
         self.last_failure = failure
