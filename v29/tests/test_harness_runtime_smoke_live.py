@@ -302,6 +302,24 @@ def main():
             else:
                 check(replay5.disposition == "send_uncertain" and replay5.driver_decision == "stop_recovery", f"T1 retry pending: {replay5}")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5, "T1 retry no receipt")
+                with b.cursor() as c:
+                    c.execute("UPDATE v29_cordis.effects SET status='claimed', attempt=attempt+1, fence=fence+1, claim_owner='f02-reclaim', lease_until=clock_timestamp()+interval '1 hour' WHERE effect_id=%s::uuid RETURNING attempt, fence", (t5,))
+                    na, nf = c.fetchone()
+                b.commit()
+                rtR = world.connect_runtime()
+                def ensR(run):
+                    v = call(rtR, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); rtR.commit(); return v
+                def idgR(pid):
+                    v = call(rtR, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v": 1, "pin_id": pid}); rtR.rollback(); return v
+                compR = HarnessRuntimeComposition(connection=rtR, driver=CordisSqlDriver(rtR, rtR), ensure_stream=ensR, identity_get=idgR,
+                    compose_dispatch=hd.compose_harness_dispatch,
+                    output_decoder=lambda k, o: {"status": "ok", "output": {"value": o.decode("utf-8", "replace")}, "usage": None}, budget=budget)
+                got = PerAttemptHarnessGateway(compR).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={},
+                    context={"attempt": int(na), "fence": int(nf), "owner": "f02-reclaim"}))
+                check(got.disposition == "responded_ok", f"re-claim executed: {got}")
+                check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,)) == "succeeded", "re-claim succeeded")
+                check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "re-claim one receipt")
+                rtR.close()
         print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
