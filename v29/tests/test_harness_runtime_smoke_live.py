@@ -71,6 +71,8 @@ def main():
             c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
             attestation = str(c.fetchone()[0])
         rt = world.connect_runtime()
+        from v29.runtime.harness_writer import HarnessWriter
+        writer = HarnessWriter(rt)
         bound = call(rt, "SELECT v29_cordis.harness_bind_install_artifact(%s::bytea)", {
             "v": 1, "install_id": install, "build_id": art["build_id"], "approval_id": art["approval_id"],
             "attestation_id": attestation, "admission_id": art["admission_id"], "artifact_digest": art["artifact_digest"]})
@@ -84,17 +86,17 @@ def main():
                       (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run_id, key))
         b.commit()
         def identity_get(pid):
-            value = call(rt, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v": 1, "pin_id": pid})
-            rt.rollback()
+            value = call(writer, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v": 1, "pin_id": pid})
+            writer.rollback()
             return value
 
         def ensure_stream(run):
-            value = call(rt, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run})
-            rt.commit()
+            value = call(writer, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run})
+            writer.commit()
             return value
         budget = {"depth": 1, "fuel": 1000000000, "input_bytes": 1048576, "memory_bytes": 16777216, "output_bytes": 1048576, "table_elements": 1024}
-        worker_driver = CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-worker")
-        comp = HarnessRuntimeComposition(connection=rt, driver=worker_driver, ensure_stream=ensure_stream,
+        worker_driver = CordisSqlDriver(writer, writer, lease_ms=300_000, claim_owner="r2-worker")
+        comp = HarnessRuntimeComposition(connection=writer, driver=worker_driver, ensure_stream=ensure_stream,
             identity_get=identity_get, compose_dispatch=hd.compose_harness_dispatch,
             output_decoder=lambda key, out: {"status": "ok", "output": {"value": out.decode("utf-8", "replace")}, "usage": None}, budget=budget)
         calls = {"n": 0}
