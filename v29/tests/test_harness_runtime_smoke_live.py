@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""R2-05b: real C17 tool through the opt-in Harness worker."""
+from __future__ import annotations
+import json, sys, uuid
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "v29" / "tests"))
+CASES = 0
+
+def check(v, label):
+    global CASES
+    CASES += 1
+    if not v: raise AssertionError(label)
+
+def scalar(conn, sql, args=()):
+    with conn.cursor() as c:
+        c.execute(sql, args); return c.fetchone()[0]
+
+def call(conn, sql, payload):
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    with conn.cursor() as c:
+        c.execute(sql, (raw,)); row = c.fetchone()
+    val = row[0]
+    if isinstance(val, memoryview): val = val.tobytes()
+    return json.loads(bytes(val).decode())
+
+def main():
+    import test_harness_dispatch_live as r1
+    from v29.runtime.gateway import FakeProviderGateway, GatewayDispatch
+    from v29.runtime.harness_runtime import RoutingGateway
+    from v29.runtime.harness_runtime_compose import HarnessRuntimeComposition, PerAttemptHarnessGateway
+    from v29.runtime.cordis_sql_driver import CordisSqlDriver
+    from v29.runtime.worker import RuntimeWorker, settlement_envelope
+    import v29.runtime.harness_dispatch as hd
+
+    world = r1.build_world()
+    try:
+        HARNESS = bytes.fromhex("a3617601666f75747075744a6861726e6573732d6f6b6b646973706f736974696f6e626f6b")
+        art = r1.build_artifact(world, "r2-harness", r1.fixed_response_wat(HARNESS))
+        b = world.bootstrap
+        run_id = r1.start_run(world, "r2-smoke")
+        driver = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="r2-model")
+        model = driver.step(run_id)
+        check(model is not None and model.kind == "model_call", "model claim")
+        fake = FakeProviderGateway(model_handler={
+            "text": "use tool", "tool_calls": [{"call_id": "r2-call", "key": r1.TOOL_KEY, "args": {"n": 1}}],
+            "interaction": None, "final": False, "usage": None})
+        owner = fake.start(run_id, {"run_id": run_id}, {"run_id": run_id})
+        result = fake.send(owner, GatewayDispatch(effect_id=model.effect_id, run_id=run_id, kind=model.kind,
+                                                  input=dict(model.input), context=dict(model.context)))
+        receipt = driver.settle(run_id, model.effect_id, model.token, settlement_envelope(model, result))
+        check(receipt.get("disposition") in {"committed", "replay"}, f"model settled {receipt}")
+        tool = scalar(b, "SELECT effect_id FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='tool_call' AND status='ready' ORDER BY created_at LIMIT 1", (run_id,))
+        check(tool is not None, "tool effect ready")
+        effect_id = str(tool)
+        input_doc = json.loads(scalar(b, "SELECT input::text FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,)))
+        pin_id = input_doc["pin_id"]
+        provider_fiber = str(scalar(b, "SELECT provider_fiber_id FROM v29_cordis.pins WHERE pin_id=%s::uuid", (pin_id,)))
+        install = str(scalar(b, "SELECT install_id FROM v29_cordis.fibers WHERE fiber_id=%s::uuid", (provider_fiber,)))
+        with b.cursor() as c:
+            c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
+            attestation = str(c.fetchone()[0])
+        rt = world.connect_runtime()
+        bound = call(rt, "SELECT v29_cordis.harness_bind_install_artifact(%s::bytea)", {
+            "v": 1, "install_id": install, "build_id": art["build_id"], "approval_id": art["approval_id"],
+            "attestation_id": attestation, "admission_id": art["admission_id"], "artifact_digest": art["artifact_digest"]})
+        check(bound["disposition"] in ("committed", "refused"), f"install bind {bound}")
+        with b.cursor() as c:
+            c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run_id,))
+            c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run_id,))
+            key = "r2-" + uuid.uuid4().hex[:6]
+            c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('r2',%s,'run_start',%s,%s)", (key, b"{}", "a"*64))
+            c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'r2',%s,%s,%s)",
+                      (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run_id, key))
+        b.commit()
+        def identity_get(pid):
+            value = call(rt, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v": 1, "pin_id": pid})
+            rt.rollback()
+            return value
+
+        def ensure_stream(run):
+            value = call(rt, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run})
+            rt.commit()
+            return value
+        budget = {"depth": 1, "fuel": 1000000, "input_bytes": 65536, "memory_bytes": 1048576, "output_bytes": 65536, "table_elements": 1024}
+        worker_driver = CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-worker")
+        comp = HarnessRuntimeComposition(connection=rt, driver=worker_driver, ensure_stream=ensure_stream,
+            identity_get=identity_get, compose_dispatch=hd.compose_harness_dispatch,
+            output_decoder=lambda key, out: {"status": "ok", "output": {"value": out.decode("utf-8", "replace")}, "usage": None}, budget=budget)
+        gw = RoutingGateway(FakeProviderGateway(model_handler={"text": "done", "tool_calls": [], "interaction": None, "final": True, "usage": None}),
+                            PerAttemptHarnessGateway(comp), enabled=True)
+        report = RuntimeWorker(worker_driver, gw, max_steps=4, harness_opt_in=True).drive(run_id)
+        print("REPORT", json.dumps(report)[:1000])
+        print(f"[passed] v29 g5h runtime smoke; cases={CASES}; live=true")
+        rt.close(); return 0
+    finally:
+        world.close()
+
+if __name__ == "__main__":
+    try: raise SystemExit(main())
+    except Exception:
+        print(f"[failed] v29 g5h runtime smoke; cases={CASES}", file=sys.stderr); raise

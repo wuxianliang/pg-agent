@@ -34,6 +34,32 @@ class Conn:
     def __init__(self, autocommit=False):
         self.autocommit = autocommit
 
+    def cursor(self):
+        return _Cursor()
+
+    def rollback(self):
+        return None
+
+
+class _Cursor:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params=()):
+        self._row = (
+            context()["fiber_id"], context()["episode_id"], context()["run_id"],
+            context()["attempt"], context()["fence"], context()["owner"],
+            context()["request_actor"],
+            {"pin_id": context()["pin_id"], "key": "tool", "args": {}},
+            context()["episode_epoch"], context()["generation"],
+        )
+
+    def fetchone(self):
+        return self._row
+
 
 class Driver:
     def __init__(self, conn):

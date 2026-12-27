@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
 from v29.runtime.gateway import ExecutionResult, GatewayDispatch, ProviderCapabilities, ProviderOwner
+from v29.contracts.envelope import canonical_json_bytes
 from v29.runtime.harness_runtime_identity import RuntimeIdentityError, build_attempt_identity
 
 TOOL_KIND = "tool_call"
@@ -56,7 +57,7 @@ class HarnessRuntimeComposition:
         attempt = build_attempt_identity(
             context=context, identity=identity, budget=self.budget, state_revision=self.state_revision,
         )
-        return self.compose_dispatch(
+        composed = self.compose_dispatch(
             connection=self.connection,
             recorder=attempt.recorder,
             output_decoder=self.output_decoder,
@@ -65,6 +66,7 @@ class HarnessRuntimeComposition:
             build_id=attempt.build_id,
             logical_artifact_id=attempt.logical_artifact_id,
         )
+        return type("Built", (), {"gateway": composed.gateway, "attempt": attempt, "raw": composed})()
 
 
 class PerAttemptHarnessGateway:
@@ -72,6 +74,8 @@ class PerAttemptHarnessGateway:
 
     def __init__(self, composition: HarnessRuntimeComposition) -> None:
         self.composition = composition
+        self.last_error: str | None = None
+        self.last_result: Any = None
         self.started: list[ProviderOwner] = []
         self.closed: list[ProviderOwner] = []
         self.last_composition: Any = None
@@ -84,13 +88,13 @@ class PerAttemptHarnessGateway:
         self.started.append(owner)
         return owner
 
-    @staticmethod
-    def _reject(reason: str) -> ExecutionResult:
+    def _reject(self, reason: str) -> ExecutionResult:
+        self.last_error = reason
         return ExecutionResult("responded_error", error={"code": reason}, cleanup="complete",
                                settlement="withheld", driver_decision="stop_rejected")
 
-    @staticmethod
-    def _recover(reason: str) -> ExecutionResult:
+    def _recover(self, reason: str) -> ExecutionResult:
+        self.last_error = reason
         return ExecutionResult("send_uncertain", cleanup="unknown",
                                residual_debt={"reason": reason}, settlement="withheld",
                                driver_decision="stop_recovery")
@@ -102,16 +106,64 @@ class PerAttemptHarnessGateway:
         if not isinstance(context, Mapping):
             return self._reject("invalid_context")
         try:
+            context = self._authoritative_context(dispatch, context)
             built = self.composition.build(dispatch, context=context)
             self.last_composition = built
             gateway = getattr(built, "gateway", built)
-            return gateway.send(owner, dispatch)
+            attempt = getattr(built, "attempt", None)
+            if attempt is not None:
+                merged = dict(context)
+                merged["binding_digest"] = attempt.binding_digest
+                merged["harness_attempt_id"] = None
+                raw_input = dispatch.input if isinstance(dispatch.input, Mapping) else {}
+                call_key = raw_input.get("key") or "tool"
+                call_args = raw_input.get("args") if isinstance(raw_input.get("args"), Mapping) else {}
+                dispatch = GatewayDispatch(effect_id=dispatch.effect_id, run_id=dispatch.run_id,
+                                           kind=dispatch.kind,
+                                           input={"key": call_key, "op": "dispatch",
+                                                  "input": canonical_json_bytes(call_args), "args": call_args},
+                                           context=merged)
+            result = gateway.send(owner, dispatch)
+            self.last_result = result
+            return result
         except RuntimeIdentityError as exc:
             return self._reject(f"identity_{exc.reason}")
         except RuntimeCompositionError as exc:
             return self._reject(exc.reason)
         except Exception as exc:  # noqa: BLE001 - composition boundary fails closed
             return self._recover(f"composition_{type(exc).__name__}")
+
+    def _authoritative_context(self, dispatch: GatewayDispatch, context: Mapping[str, Any]) -> dict[str, Any]:
+        merged = dict(context)
+        connection = self.composition.connection
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT e.fiber_id, e.episode_id, e.run_id, e.attempt, e.fence, e.claim_owner, e.request_actor, e.input, "
+                "       ep.epoch, r.driving_generation "
+                "FROM v29_cordis.effects e "
+                "JOIN v29_cordis.episodes ep ON ep.episode_id=e.episode_id AND ep.fiber_id=e.fiber_id "
+                "LEFT JOIN v29_cordis.runs r ON r.run_id=e.run_id "
+                "WHERE e.effect_id=%s::uuid",
+                (dispatch.effect_id,),
+            )
+            row = cursor.fetchone()
+        connection.rollback()
+        if row is None:
+            raise RuntimeCompositionError("effect_not_found")
+        effect_input = row[7] if isinstance(row[7], Mapping) else {}
+        merged.update({
+            "effect_id": dispatch.effect_id,
+            "fiber_id": str(row[0]), "episode_id": str(row[1]),
+            "attempt": int(row[3]), "fence": int(row[4]), "owner": str(row[5]),
+            "request_actor": str(row[6]), "episode_epoch": int(row[8]),
+            "pin_id": effect_input.get("pin_id"),
+            "handler_key": effect_input.get("key") or "tool",
+            "operation": "dispatch", "request_kind": "dispatch",
+        })
+        if row[2] is not None:
+            merged["run_id"] = str(row[2])
+            merged["generation"] = int(row[9] or 1)
+        return merged
 
     def close(self, owner: ProviderOwner) -> None:
         if owner not in self.closed:
