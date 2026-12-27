@@ -111,6 +111,13 @@ def main():
             with rt.cursor() as c:
                 c.execute("SET statement_timeout='300ms'")
             rt.commit()
+        if expect == "denied":
+            with b.cursor() as c:
+                c.execute("REVOKE EXECUTE ON FUNCTION pgagent_wasm.execute_step(bytea) FROM v29_runtime")
+                c.execute("REVOKE EXECUTE ON FUNCTION pgagent_wasm.execute_step(bytea) FROM PUBLIC")
+            b.commit()
+            can = scalar(b, "SELECT has_function_privilege(%s, 'pgagent_wasm.execute_step(bytea)', 'EXECUTE')", (world.runtime_login,))
+            check(can is False, f"execute_step privilege revoked: {can}")
         if expect == "nostream":
             with b.cursor() as c:
                 c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run_id,))
@@ -127,23 +134,23 @@ def main():
             check(report["terminal"] is True, "second slice reaches terminal")
         trails = [x for r in reports for x in r["trail"] if x["kind"] == "tool_call"]
         check(len(trails) == ntools, f"tool trails {len(trails)} == {ntools}")
-        want = {"ok": "responded_ok", "fail": "responded_error", "unknown": "send_uncertain", "timeout": "send_uncertain", "nostream": "responded_error"}[expect]
+        want = {"ok": "responded_ok", "fail": "responded_error", "unknown": "send_uncertain", "timeout": "send_uncertain", "nostream": "responded_error", "denied": "send_uncertain"}[expect]
         want_decision = "continue" if expect in ("ok", "fail") else ("stop_rejected" if expect == "nostream" else "stop_recovery")
         for item in trails:
             check(item["disposition"] == want and item["driver_decision"] == want_decision and item["settlement"] == "withheld",
                   f"tool trail: {item} err={getattr(getattr(gw.tool_gateway, 'last_result', None), 'error', None)} debt={getattr(getattr(gw.tool_gateway, 'last_result', None), 'residual_debt', None)}")
         check(report["terminal"] is (expect in ("ok", "fail")), "run terminal expectation")
         status = scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
-        check(status == {"ok": "succeeded", "fail": "failed", "unknown": "unknown", "timeout": "claimed", "nostream": "claimed"}[expect], f"tool effect status: {status}")
-        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + (0 if expect in ("timeout", "nostream") else ntools), f"{ntools} receipt(s)")
+        check(status == {"ok": "succeeded", "fail": "failed", "unknown": "unknown", "timeout": "claimed", "nostream": "claimed", "denied": "claimed"}[expect], f"tool effect status: {status}")
+        check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + (0 if expect in ("timeout", "nostream", "denied") else ntools), f"{ntools} receipt(s)")
         events_n = int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (effect_id,)))
-        check(events_n == (0 if expect == "nostream" else 1) if expect in ("timeout", "nostream") else events_n >= 2, f"events projected: {events_n}")
+        check(events_n == (0 if expect == "nostream" else 1) if expect in ("timeout", "nostream", "denied") else events_n >= 2, f"events projected: {events_n}")
         if expect == "ok":
             outcome_status = scalar(b, "SELECT outcome->'body'->'result'->>'status' FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
             check(outcome_status == "ok", f"committed tool outcome is visible: {outcome_status}")
             check(int(scalar(b, "SELECT count(*) FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='model_call' AND created_at > (SELECT created_at FROM v29_cordis.effects WHERE effect_id=%s::uuid)", (run_id, effect_id))) >= 1, "history continues after committed tool")
         stream_n = int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,)))
-        check(stream_n >= (0 if expect == "nostream" else 1) if expect in ("timeout", "nostream") else 3 * ntools, f"stream projected: {stream_n}")
+        check(stream_n >= (0 if expect == "nostream" else 1) if expect in ("timeout", "nostream", "denied") else 3 * ntools, f"stream projected: {stream_n}")
         if expect == "ok":
             dup_owner = gw.start(run_id, {}, {})
             eff_att = scalar(b, "SELECT attempt FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
