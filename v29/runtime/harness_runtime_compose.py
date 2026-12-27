@@ -151,7 +151,10 @@ class PerAttemptHarnessGateway:
                                settlement="withheld", replayed=True, driver_decision="stop_recovery")
 
     def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
-        replay = self._committed_replay(dispatch)
+        try:
+            replay = self._committed_replay(dispatch)
+        except RuntimeCompositionError as exc:
+            return self._recover(exc.reason)
         if replay is not None:
             return replay
         if dispatch.kind != TOOL_KIND:

@@ -155,6 +155,16 @@ def main():
             bad = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={},
                                                      context={"attempt": int(eff_att) + 1, "fence": int(eff_fen)}))
             check(bad.replayed is False and bad.driver_decision == "stop_rejected", f"stale token is not replayed: {bad}")
+            if os.environ.get("R2_NONIDLE") == "1":
+                with rt.cursor() as c:
+                    c.execute("SELECT 1")
+                before_nonidle = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
+                nonidle = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={},
+                                                             context={"attempt": int(eff_att), "fence": int(eff_fen)}))
+                check(nonidle.disposition == "send_uncertain" and nonidle.residual_debt == {"reason": "connection_not_idle"},
+                      f"non-idle rejected: {nonidle}")
+                check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == before_nonidle, "non-idle no receipt")
+                rt.rollback()
 
         receipts_before = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         again = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-again"),
