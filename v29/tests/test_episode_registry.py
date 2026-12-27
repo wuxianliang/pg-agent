@@ -22,7 +22,7 @@ import v29.migrations as migrations  # noqa: E402
 
 CASES = 0
 EXPECTED_G8S_VERSIONS = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)
-EXPECTED_VERSIONS = EXPECTED_G8S_VERSIONS + (18, 19, 20, 21, 22, 23)
+EXPECTED_VERSIONS = EXPECTED_G8S_VERSIONS + (18, 19, 20, 21, 22, 23, 24)
 
 
 def check(value: bool, detail: str) -> None:

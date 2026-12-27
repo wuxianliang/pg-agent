@@ -85,8 +85,8 @@ def check_catalog_and_profiles() -> None:
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
     check(migrations.MIGRATION_CATALOG[20].step_name == "0020_cordis_cleanup_debt", "version 20 step name")
     check(migrations.MIGRATION_CATALOG[20].depends_on == (7, 13, 19), "version 20 depends on 7, 13 and 19")
-    check(24 not in migrations.MIGRATION_CATALOG, "probe 24 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 24, "unknown probe is max(catalog)+1")
+    check(25 not in migrations.MIGRATION_CATALOG, "probe 25 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 25, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 

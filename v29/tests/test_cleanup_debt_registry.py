@@ -375,8 +375,8 @@ def check_live() -> None:
     registry = migrations._load_step_registry(profile="g5h")
     registry19 = dataclasses.replace(
         registry,
-        steps={version: step for version, step in registry.steps.items() if version not in (20, 21, 22, 23)},
-        declarations={version: decl for version, decl in registry.declarations.items() if version not in (20, 21, 22, 23)},
+        steps={version: step for version, step in registry.steps.items() if version not in (20, 21, 22, 23, 24)},
+        declarations={version: decl for version, decl in registry.declarations.items() if version not in (20, 21, 22, 23, 24)},
     )
 
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g5h-cleanup-debt-registry") as cluster:
@@ -392,12 +392,12 @@ def check_live() -> None:
                 registry, steps={k: v for k, v in registry.steps.items() if k <= 20}
             )
             applied20 = migrations._apply_registered_steps(connection, registry)
-            check(applied20 == [20, 21, 22, 23], f"apply added 20-23: {applied20}")
+            check(applied20 == [20, 21, 22, 23, 24], f"apply added 20-24: {applied20}")
             after = _catalog_snapshot(connection)
             check(after["tables"] == before["tables"] + 2, "steps 21 and 23 added two tables")
             check(after["indexes"] == before["indexes"] + 2, "steps 21 and 23 added two indexes")
             check(after["triggers"] == before["triggers"], "step 20 created no trigger")
-            check(after["functions"] == before["functions"] + 7, "steps 20-23 added seven functions")
+            check(after["functions"] == before["functions"] + 8, "steps 20-24 added eight functions")
             check(after["debt_columns"] == before["debt_columns"], "step 20 left the debts columns unchanged")
             check(after["debt_columns"] == (
                 "debt_id", "kind", "state", "principal", "fiber_id", "episode_id",
