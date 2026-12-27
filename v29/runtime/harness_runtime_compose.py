@@ -12,6 +12,7 @@ from typing import Any, Callable, Mapping
 
 from v29.runtime.gateway import ExecutionResult, GatewayDispatch, ProviderCapabilities, ProviderOwner
 from v29.contracts.envelope import canonical_json_bytes
+from v29.runtime.harness_dispatch import transaction_status
 from v29.runtime.harness_runtime_identity import RuntimeIdentityError, build_attempt_identity
 
 TOOL_KIND = "tool_call"
@@ -48,6 +49,10 @@ class HarnessRuntimeComposition:
         response = self.ensure_stream(run_id)
         if not isinstance(response, Mapping) or response.get("disposition") not in {"created", "replay"}:
             raise RuntimeCompositionError("stream_state_missing", str(response.get("reason") if isinstance(response, Mapping) else ""))
+
+    def _assert_idle(self) -> None:
+        if transaction_status(self.connection) != 0:
+            raise RuntimeCompositionError("connection_not_idle")
 
     def build(self, dispatch: GatewayDispatch, *, context: Mapping[str, Any]) -> Any:
         run_id = dispatch.run_id
@@ -90,14 +95,18 @@ class PerAttemptHarnessGateway:
 
     def _reject(self, reason: str) -> ExecutionResult:
         self.last_error = reason
-        return ExecutionResult("responded_error", error={"code": reason}, cleanup="complete",
+        result = ExecutionResult("responded_error", error={"code": reason}, cleanup="complete",
                                settlement="withheld", driver_decision="stop_rejected")
+        self.last_result = result
+        return result
 
     def _recover(self, reason: str) -> ExecutionResult:
         self.last_error = reason
-        return ExecutionResult("send_uncertain", cleanup="unknown",
-                               residual_debt={"reason": reason}, settlement="withheld",
-                               driver_decision="stop_recovery")
+        result = ExecutionResult("send_uncertain", cleanup="unknown",
+                                 residual_debt={"reason": reason}, settlement="withheld",
+                                 driver_decision="stop_recovery")
+        self.last_result = result
+        return result
 
     def _committed_replay(self, dispatch: GatewayDispatch) -> ExecutionResult | None:
         connection = self.composition.connection
@@ -175,6 +184,7 @@ class PerAttemptHarnessGateway:
 
     def _authoritative_context(self, dispatch: GatewayDispatch, context: Mapping[str, Any]) -> dict[str, Any]:
         merged = dict(context)
+        self.composition._assert_idle()
         connection = self.composition.connection
         with connection.cursor() as cursor:
             cursor.execute(

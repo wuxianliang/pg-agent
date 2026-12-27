@@ -49,6 +49,9 @@ class _Cursor:
         return False
 
     def execute(self, sql, params=()):
+        if "status, outcome" in sql:
+            self._row = ("claimed", None, context()["attempt"], context()["fence"], None)
+            return
         self._row = (
             context()["fiber_id"], context()["episode_id"], context()["run_id"],
             context()["attempt"], context()["fence"], context()["owner"],
@@ -130,6 +133,7 @@ def make(conn=None, compose_result=None, calls=None):
     comp = HarnessRuntimeComposition(connection=conn, driver=Driver(conn), ensure_stream=ensure,
                                      identity_get=ident, compose_dispatch=compose,
                                      output_decoder=lambda key, out: {"key": key}, budget=BUDGET)
+    comp._assert_idle = lambda: None
     return PerAttemptHarnessGateway(comp), calls
 
 
