@@ -26,7 +26,7 @@ Residual (not PASS):
 
 | ID | Scenario | Why not |
 |---|---|---|
-| F17 | projection-only recovery | needs a legal "stream settled, effect not settled" state; current schema ties terminal outcome to status, so no fixture exists yet |
+| F17 | projection-only recovery | BLOCKED-by-schema: `effects_terminal_outcome_shape` ties terminal outcome/digest to status, so no legal "stream settled / effect unsettled" state exists; constructing one would require bypassing the schema |
 | — | — | — |
 
 Known residual risks pending R2-08:
