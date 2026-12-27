@@ -4,11 +4,11 @@ Scope: Worker-level Harness wiring fault matrix. Status is machine evidence only
 
 | ID | Scenario | Status | Evidence |
 |---|---|---|---|
-| F01 | exact replay after settlement | PASS | `3c4d2b14`, 23 checks |
+| F01 | duplicate after settlement | PASS | `d0a9931c`; unverified owner -> `stop_recovery`, replayed=False, zero duplicate execution |
 | F02 | concurrent gateway admission | PASS | `23c8f056`, 27 checks |
 | F03 | two real Workers | PASS | `26f81a2e`, 30 checks; `claim_busy` -> no work |
 | F04 | T1 commit ACK loss | PASS | `da499e5a`, 31 checks; prepared-only, claimed, 0 receipt |
-| F05 | T2 commit ACK loss | PASS | `da499e5a`, 30 checks; committed, replay on retry |
+| F05 | T2 commit ACK loss | PASS | `d0a9931c`; committed once, retry stops with `stop_recovery`, no second receipt |
 | F08 | re-claim after T1 ACK loss | PASS | `fa04dbac`, 34 checks; one new execution, one receipt |
 | F09 | stale/forged token | PASS | `3c4d2b14` negative; stop_rejected, no receipt |
 | F10 | guest unknown | PASS | `3bf7a93` lineage; 18 checks; unknown status, 3 events |
@@ -17,7 +17,7 @@ Scope: Worker-level Harness wiring fault matrix. Status is machine evidence only
 | F13 | stream state missing | PASS | `3747a290`; stop_rejected, 0 receipt, 0 events |
 | F14 | binding/descriptor drift | PASS-by-invariant | `guard_immutable`: contribution identity/inverse immutable; release blocked by live pin |
 | F15 | non-IDLE caller transaction | PASS | `8fde6047`; rejected before replay, caller txn preserved |
-| F16 | unverifiable replay | PASS-by-invariant | `effects_terminal_outcome_shape` requires outcome_digest for terminal states |
+| F16 | unverifiable replay | PASS | `d0a9931c`; missing owner after settle is a real negative: `stop_recovery`, no replay |
 | F06 | crash after T1 prepared, before T2 | PASS | `a159dee5`; child `os._exit(17)` after prepared commit; claimed, 0 receipt, prepared retained |
 | F07 | crash after execute, before T2 commit | PASS | `a159dee5`; child exits before commit after execution; claimed, 0 receipt, no outcome |
 | F18 | global advisory lock baseline | PASS | 8 workers x 5 runs: 148.3, 149.5, 262.9, 160.4, 273.7 ms; p50=160.4 ms, p95=273.7 ms, max=273.7 ms; one execution and one receipt per run |
