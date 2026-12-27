@@ -222,7 +222,7 @@ def main():
             check(sorted(v.disposition for v in vals) == ["responded_ok", "send_uncertain"], f"one fresh one pending: {[v.disposition for v in vals]}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts4 + 1, "one f02 receipt")
             rtA.close(); rtB.close()
-        if os.environ.get("R2_ACK") == "1":
+        if os.environ.get("R2_ACK") in ("2", "3"):
             class AckProxy:
                 def __init__(self, conn, fail_on):
                     self._c = conn; self.n = 0; self.fail_on = fail_on; self.autocommit = conn.autocommit
@@ -254,7 +254,8 @@ def main():
                 c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'ack',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run5, k5))
             b.commit()
             CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="ack-worker").step(run5)
-            proxy = AckProxy(rt, 3)
+            ACKE = int(os.environ.get("R2_ACK"))
+            proxy = AckProxy(rt, ACKE)
             def ens5(run):
                 v = call(proxy, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); proxy.commit(); return v
             def idg5(pid):
@@ -266,15 +267,32 @@ def main():
             receipts5 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
             first5 = g5.send(g5.start(run5, {}, {}), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={}, context={}))
             check(first5.disposition == "send_uncertain" and first5.driver_decision == "stop_recovery", f"ack loss uncertain: {first5}")
-            check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,)) == "succeeded", "ack loss still committed")
-            check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack loss one receipt")
-            rt.rollback()
-            comp6 = HarnessRuntimeComposition(connection=rt, driver=CordisSqlDriver(rt, rt), ensure_stream=lambda r: {"disposition": "replay"},
-                identity_get=lambda p: {"found": False}, compose_dispatch=hd.compose_harness_dispatch,
+            if ACKE == 3:
+                check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,)) == "succeeded", "T2 ack loss still committed")
+                check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "T2 ack loss one receipt")
+            else:
+                check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,)) == "claimed", "T1 ack loss leaves claimed")
+                check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5, "T1 ack loss no receipt")
+                check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (t5,))) >= 1, "T1 ack loss prepared event")
+            try:
+                rt.rollback()
+            except Exception:
+                pass
+            replay_conn = world.connect_runtime() if ACKE == 2 else rt
+            def ens6(run):
+                v = call(replay_conn, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); replay_conn.commit(); return v
+            def idg6(pid):
+                v = call(replay_conn, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v": 1, "pin_id": pid}); replay_conn.rollback(); return v
+            comp6 = HarnessRuntimeComposition(connection=replay_conn, driver=CordisSqlDriver(replay_conn, replay_conn), ensure_stream=ens6,
+                identity_get=idg6, compose_dispatch=hd.compose_harness_dispatch,
                 output_decoder=lambda k, o: {"status": "ok"}, budget=budget)
             replay5 = PerAttemptHarnessGateway(comp6).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={}, context={}))
-            check(replay5.replayed is True and replay5.settlement == "withheld", f"ack retry replay: {replay5}")
-            check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack retry no receipt")
+            if ACKE == 3:
+                check(replay5.replayed is True and replay5.settlement == "withheld", f"ack retry replay: {replay5}")
+                check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack retry no receipt")
+            else:
+                check(replay5.disposition == "send_uncertain" and replay5.driver_decision == "stop_recovery", f"T1 retry pending: {replay5}")
+                check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5, "T1 retry no receipt")
         print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
