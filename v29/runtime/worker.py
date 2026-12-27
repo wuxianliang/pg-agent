@@ -227,6 +227,8 @@ class RuntimeWorker:
                     "send_uncertain", cleanup="unknown",
                     residual_debt={"reason": "send_exception",
                                    "error_type": type(exc).__name__},
+                    settlement="withheld" if self.harness_opt_in else "eligible",
+                    driver_decision="stop_recovery" if self.harness_opt_in else None,
                 )
 
             # Opt-in Harness results settle inside T2 and must never be settled

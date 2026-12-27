@@ -145,6 +145,17 @@ def main() -> int:
     check(driver.settled == [], "stop_rejected no settle")
     check(report["trail"][0]["driver_decision"] == "stop_rejected", "trail stop_rejected")
 
+    # gateway exception must fail closed in opt-in mode
+    class Boom:
+        def start(self, *a): return object()
+        def send(self, owner, dispatch): raise RuntimeError("boom")
+    driver = FakeDriver([step()])
+    report = RuntimeWorker(driver, RoutingGateway(FakeGateway(ExecutionResult("responded_ok")), Boom(), enabled=True),
+                           harness_opt_in=True).drive("r1")
+    check(driver.settled == [], "opt-in exception is not settled")
+    check(report["trail"][0]["settlement"] == "withheld" and report["trail"][0]["driver_decision"] == "stop_recovery",
+          "opt-in exception withheld")
+
     # eligible + stop_rejected must still not settle in opt-in mode
     driver = FakeDriver([step()])
     worker = RuntimeWorker(driver, RoutingGateway(FakeGateway(ExecutionResult("responded_ok")),
