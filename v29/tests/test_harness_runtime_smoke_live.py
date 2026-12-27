@@ -199,6 +199,7 @@ def main():
         check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid AND entity_type='harness_attempt'", (tool2,))) == 0, "zero harness events with opt-in off")
         if os.environ.get("R2_F02") == "1":
             import threading
+            nw = int(os.environ.get("R2_WORKERS", "2"))
             run4 = r1.start_run(world, "r2-f02")
             d4 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-model")
             m4 = d4.step(run4); check(m4 is not None, "f02 model claim")
@@ -224,7 +225,6 @@ def main():
             claim4 = None
             if os.environ.get("R2_F03") != "1":
                 claim4 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-worker").step(run4)
-            rtA = world.connect_runtime(); rtB = world.connect_runtime()
             def mk(conn):
                 def ens(run):
                     v = call(conn, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); conn.commit(); return v
@@ -234,9 +234,11 @@ def main():
                     compose_dispatch=hd.compose_harness_dispatch,
                     output_decoder=lambda k, o: {"status": "ok", "output": {"value": o.decode("utf-8", "replace")}, "usage": None}, budget=budget)
                 return PerAttemptHarnessGateway(comp2)
-            gA, gB = mk(rtA), mk(rtB)
+            conns = [world.connect_runtime() for _ in range(nw)]
+            gws = [mk(c) for c in conns]
+            gA, gB = gws[0], gws[1]
             receipts4 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
-            bar = threading.Barrier(2); out = {}
+            bar = threading.Barrier(nw); out = {}
             def race(name, g):
                 bar.wait()
                 if os.environ.get("R2_F03") == "1":
@@ -251,14 +253,14 @@ def main():
                     return
                 out[name] = g.send(g.start(run4, {}, {}), GatewayDispatch(effect_id=t4, run_id=run4, kind="tool_call", input={},
                     context={"attempt": claim4.token["attempt"], "fence": claim4.token["fence"], "owner": claim4.token["owner"]}))
-            th = [threading.Thread(target=race, args=(n, g)) for n, g in (("A", gA), ("B", gB))]
+            th = [threading.Thread(target=race, args=(f"w{i}", g)) for i, g in enumerate(gws)]
             t0 = time.monotonic()
             [x.start() for x in th]; [x.join(60) for x in th]
             lock_ms = (time.monotonic() - t0) * 1000.0
             check(lock_ms > 0, f"lock baseline measured: {lock_ms}")
-            print(f"LOCK_BASELINE_MS {lock_ms:.1f} workers=2", flush=True)
+            print(f"LOCK_BASELINE_MS {lock_ms:.1f} workers={nw}", flush=True)
             vals = list(out.values())
-            check(len(vals) == 2, f"two results {vals}")
+            check(len(vals) == nw, f"{nw} results {vals}")
             if os.environ.get("R2_F03") == "1":
                 errs = [v for v in vals if "error" in v]
                 check(not errs, f"both workers returned reports: {errs}")
@@ -268,7 +270,8 @@ def main():
             else:
                 check(sorted(v.disposition for v in vals) == ["responded_ok", "send_uncertain"], f"one fresh one pending: {[v.disposition for v in vals]}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts4 + 1, "one f02 receipt")
-            rtA.close(); rtB.close()
+            for c in conns:
+                c.close()
         if os.environ.get("R2_ACK") in ("2", "3"):
             class AckProxy:
                 def __init__(self, conn, fail_on):
