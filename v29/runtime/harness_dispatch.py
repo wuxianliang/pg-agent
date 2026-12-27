@@ -251,6 +251,10 @@ class G5DispatchTransaction:
             self.commits += 1
         except Exception as exc:  # noqa: BLE001 - commit result is unknown
             self._discarded = True
+            try:
+                setattr(self.connection, "v29_discarded", True)
+            except Exception:  # noqa: BLE001 - best effort marker
+                pass
             return self._failed(
                 T2Failure(
                     COMMIT_UNKNOWN,

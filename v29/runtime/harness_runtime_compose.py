@@ -53,7 +53,7 @@ class HarnessRuntimeComposition:
             raise RuntimeCompositionError("stream_state_missing", str(response.get("reason") if isinstance(response, Mapping) else ""))
 
     def _assert_idle(self) -> None:
-        if getattr(self.connection, "closed", 0) not in (0, False):
+        if getattr(self.connection, "v29_discarded", False) or getattr(self.connection, "closed", 0) not in (0, False):
             raise RuntimeCompositionError("connection_discarded")
         if transaction_status(self.connection) != 0:
             raise RuntimeCompositionError("connection_not_idle")

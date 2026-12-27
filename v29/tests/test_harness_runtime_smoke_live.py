@@ -329,7 +329,7 @@ def main():
                 rt.rollback()
             except Exception:
                 pass
-            replay_conn = world.connect_runtime() if ACKE == 2 else rt
+            replay_conn = world.connect_runtime()
             def ens6(run):
                 v = call(replay_conn, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); replay_conn.commit(); return v
             def idg6(pid):
