@@ -113,6 +113,7 @@ class PerAttemptHarnessGateway:
         return result
 
     def _committed_replay(self, dispatch: GatewayDispatch) -> ExecutionResult | None:
+        self.composition._assert_idle()
         connection = self.composition.connection
         with connection.cursor() as cursor:
             cursor.execute(
