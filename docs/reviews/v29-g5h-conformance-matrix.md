@@ -878,3 +878,17 @@
 | live claim/settle | **未做**（D-G5H-22） |
 
 **边界：** writer 为 `advance_v2`，不新增 migration；live 五模式仍缺 fixture。
+
+---
+
+## WP1/WP2 实施证据（2026-12-27，非 H0 gate）
+
+| 证据 | 结果 |
+|---|---|
+| `test_harness_listener_live.py` | 28 live cases：五模式 + error/unknown |
+| `test_harness_binding.py` | 17 live cases（含 runtime 消费） |
+| `test_harness_binding_unit.py` | 16 cases |
+| migration 21 | `harness_event_bindings` + bind/read，probe 22 |
+| `g5h` accept | 两轮到 21 / probe 22 |
+
+**关闭：** `D-G5H-22`、`D-G5H-19`。
