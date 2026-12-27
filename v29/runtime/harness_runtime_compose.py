@@ -120,6 +120,8 @@ class PerAttemptHarnessGateway:
         ctx = dispatch.context if isinstance(dispatch.context, Mapping) else {}
         if type(ctx.get("attempt")) is not int or type(ctx.get("fence")) is not int:
             return None
+        if ctx.get("run_id") is not None and str(ctx.get("run_id")) != str(dispatch.run_id):
+            return None
         with connection.cursor() as cursor:
             cursor.execute(
                 "SELECT entity_id FROM v29_cordis.events WHERE effect_id=%s::uuid AND entity_type='harness_attempt' "
@@ -155,14 +157,14 @@ class PerAttemptHarnessGateway:
                                settlement="withheld", replayed=True, driver_decision="stop_recovery")
 
     def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
+        if dispatch.kind != TOOL_KIND:
+            return self._reject("operation_not_allowed")
         try:
             replay = self._committed_replay(dispatch)
         except RuntimeCompositionError as exc:
             return self._recover(exc.reason)
         if replay is not None:
             return replay
-        if dispatch.kind != TOOL_KIND:
-            return self._reject("operation_not_allowed")
         context = dispatch.context
         if not isinstance(context, Mapping):
             return self._reject("invalid_context")

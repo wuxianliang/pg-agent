@@ -234,10 +234,7 @@ class RuntimeWorker:
             # Opt-in Harness results settle inside T2 and must never be settled
             # a second time here.  continue means "refresh/observe again";
             # every stop decision leaves the effect to recovery/authority.
-            if self.harness_opt_in and (
-                result.settlement == "withheld"
-                or result.driver_decision in ("stop_recovery", "stop_rejected")
-            ):
+            if self.harness_opt_in and step.kind == "tool_call":
                 trail.append({
                     "effect_id": step.effect_id, "kind": step.kind,
                     "disposition": result.disposition,
