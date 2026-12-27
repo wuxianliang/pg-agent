@@ -98,6 +98,10 @@ def check_live() -> None:
                 check(read["harness_attempt_id"] == str(attempt), "read attempt")
                 none = _read(cursor, 999)
                 check(none["found"] is False, f"read missing {none}")
+                from v29.runtime.harness_binding import HarnessBindingReader
+                reader = HarnessBindingReader(lambda seq: json.dumps(_read(cursor, seq)).encode())
+                check(reader.inverse_event_binding(101, origin_effect_id=str(effect))["harness_attempt_id"] == str(attempt),
+                      "runtime reader consumes the durable binding")
                 bad = _call(cursor, {"v": 1, "global_seq": 101})
                 check(bad["disposition"] == "refused" and bad["reason"] == "invalid_request", "invalid request")
             connection.commit()
