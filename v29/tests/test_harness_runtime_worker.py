@@ -145,6 +145,19 @@ def main() -> int:
     check(driver.settled == [], "stop_rejected no settle")
     check(report["trail"][0]["driver_decision"] == "stop_rejected", "trail stop_rejected")
 
+    # discarded writer must not be refreshed/observed
+    class Disc:
+        class _C: v29_discarded = True
+        connection = _C()
+        def step(self, run): return step()
+        def refresh(self, run): raise AssertionError("refresh on discarded")
+        def observe(self, run): raise AssertionError("observe on discarded")
+    driver = Disc()
+    report = RuntimeWorker(driver, RoutingGateway(FakeGateway(ExecutionResult("responded_ok")),
+                           FakeGateway(ExecutionResult("send_uncertain", settlement="withheld", driver_decision="stop_recovery")),
+                           enabled=True), harness_opt_in=True).drive("r1")
+    check(report["blocked_unknown"] is True and report["terminal"] is False, "discarded writer blocks")
+
     # gateway exception must fail closed in opt-in mode
     class Boom:
         def start(self, *a): return object()

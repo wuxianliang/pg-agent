@@ -168,6 +168,10 @@ class RuntimeWorker:
         run_id = str(run_id)
         trail: list[dict[str, Any]] = []
         count = 0
+        connection = getattr(self.driver, "connection", None)
+        if getattr(connection, "v29_discarded", False):
+            return {"run_id": run_id, "status": "unknown", "steps": 0, "terminal": False,
+                    "blocked_unknown": True, "trail": [], "barrier": None}
         while count < self.max_steps:
             self.driver.refresh(run_id)
             observation = self.driver.observe(run_id)
@@ -289,8 +293,12 @@ class RuntimeWorker:
                 "disposition": result.disposition, "receipt": dict(receipt),
             })
             count += 1
-        self.driver.refresh(run_id)
-        observation = self.driver.observe(run_id)
+        connection = getattr(self.driver, "connection", None)
+        if getattr(connection, "v29_discarded", False):
+            observation = RunObservation(run_id=run_id, status="unknown", terminal=False, blocked_unknown=True)
+        else:
+            self.driver.refresh(run_id)
+            observation = self.driver.observe(run_id)
         barrier_result = None
         if (run_barrier and observation.terminal and self.terminal_barrier is not None
                 and self.barrier_port is not None):
