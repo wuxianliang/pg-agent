@@ -112,6 +112,25 @@ def main():
                               gw, max_steps=4, harness_opt_in=True).drive(run_id)
         check(again["steps"] == 0, f"terminal re-drive is a no-op: {again['steps']}")
         check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts_before, "no receipt on re-drive")
+
+        # E08: opt-in disabled keeps the legacy G4 path and writes zero Harness events.
+        run2 = r1.start_run(world, "r2-legacy")
+        d2 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="r2-legacy-model")
+        m2 = d2.step(run2)
+        check(m2 is not None and m2.kind == "model_call", "legacy model claim")
+        legacy = FakeProviderGateway(
+            model_handler={"text": "use tool", "tool_calls": [{"call_id": "r2-legacy-call", "key": r1.TOOL_KEY, "args": {}}],
+                           "interaction": None, "final": False, "usage": None},
+            tool_handlers={r1.TOOL_KEY: {"status": "ok", "output": {"value": 2}, "usage": None}})
+        own2 = legacy.start(run2, {"run_id": run2}, {"run_id": run2})
+        r2m = legacy.send(own2, GatewayDispatch(effect_id=m2.effect_id, run_id=run2, kind=m2.kind,
+                                                 input=dict(m2.input), context=dict(m2.context)))
+        check(d2.settle(run2, m2.effect_id, m2.token, settlement_envelope(m2, r2m))["disposition"] == "committed", "legacy model settled")
+        tool2 = str(scalar(b, "SELECT effect_id FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='tool_call' AND status='ready' ORDER BY created_at LIMIT 1", (run2,)))
+        legacy_worker = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-legacy"), legacy, max_steps=4)
+        legacy_report = legacy_worker.drive(run2)
+        check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (tool2,)) == "succeeded", "legacy tool succeeded")
+        check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid AND entity_type='harness_attempt'", (tool2,))) == 0, "zero harness events with opt-in off")
         print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
