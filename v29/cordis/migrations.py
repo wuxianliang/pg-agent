@@ -85,6 +85,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 13, 18),
     ),
+    # G5H R2: additive runtime prerequisites (stream initialization and the
+    # trusted S1 artifact identity reader).  Version 22 depends on the kernel
+    # (7), readiness (13), association reads (16), episode snapshots (19) and
+    # durable event bindings (21); it never edits an earlier migration.
+    MigrationStep(
+        version=22,
+        step_name="0022_cordis_runtime_prerequisites",
+        schema_filename="schema_v8_r2.sql",
+        domain="cordis",
+        depends_on=(7, 13, 16, 19, 21),
+    ),
     # G5H WP2a: additive durable Harness event binding.  Version 21 depends on
     # the frozen kernel (7), G4R readiness (13), Harness events (18) and the
     # cleanup debt step (20).  It adds one table and two narrow functions and

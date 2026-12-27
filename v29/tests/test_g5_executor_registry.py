@@ -164,8 +164,8 @@ def check_static() -> None:
     check(migrations.MIGRATION_CATALOG[18].depends_on == (7, 12, 13, 16, 17), "version 18 depends on 7, 12, 13, 16 and 17")
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
     check(migrations.MIGRATION_CATALOG[20].step_name == "0020_cordis_cleanup_debt", "version 20 step name")
-    check(22 not in migrations.MIGRATION_CATALOG, "probe 22 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 22, "unknown probe is max(catalog)+1")
+    check(23 not in migrations.MIGRATION_CATALOG, "probe 23 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 23, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
     check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions include 15 and 16")
     check(migrations.G5_ADMISSION_REQUIRED_VERSIONS == expected[:-2], "admission versions stop at 14")
@@ -394,14 +394,14 @@ def _round(index: int) -> dict[str, object]:
                 cursor.execute("SELECT 1 FROM v29_migrations.schema_migrations WHERE version = 6")
                 check(cursor.fetchone() is None, "version 6 row was written")
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (22, '0022_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (23, '0023_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, full)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 22 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 23 reason {exc.reason}")
                 facts["probe21"] = exc.reason
             else:
                 raise AssertionError("version 21 was accepted")

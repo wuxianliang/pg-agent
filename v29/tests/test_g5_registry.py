@@ -85,8 +85,8 @@ def check_catalog_and_profiles() -> None:
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
     check(migrations.MIGRATION_CATALOG[20].step_name == "0020_cordis_cleanup_debt", "version 20 step name")
     check(migrations.MIGRATION_CATALOG[20].depends_on == (7, 13, 19), "version 20 depends on 7, 13 and 19")
-    check(22 not in migrations.MIGRATION_CATALOG, "probe 22 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 22, "unknown probe is max(catalog)+1")
+    check(23 not in migrations.MIGRATION_CATALOG, "probe 23 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 23, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
@@ -100,8 +100,8 @@ def check_catalog_and_profiles() -> None:
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g8s"] == expected_g8s, "g8s required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"] == frozenset(expected_g8s), "g8s allowed profile exact")
     check(17 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 17")
-    expected_g5h = expected_g8s + (18, 19, 20)
-    check(migrations.G5H_REQUIRED_VERSIONS == expected_g5h, "g5h required versions are g8s plus 18, 19 and 20")
+    expected_g5h = expected_g8s + (18, 19, 20, 21, 22)
+    check(migrations.G5H_REQUIRED_VERSIONS == expected_g5h, "g5h required versions are g8s plus 18-22")
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5h"] == expected_g5h, "g5h required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"] == frozenset(expected_g5h), "g5h allowed profile exact")
     check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 18")

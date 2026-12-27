@@ -92,8 +92,8 @@ def check_static() -> None:
     check(entry.deferred is False, "version 17 is executable")
     check(entry.g1_required is False, "version 17 is not a G1 requirement")
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
-    check(22 not in migrations.MIGRATION_CATALOG, "probe 22 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 22, "unknown probe is max(catalog)+1")
+    check(23 not in migrations.MIGRATION_CATALOG, "probe 23 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 23, "unknown probe is max(catalog)+1")
 
     check(migrations.G8S_REQUIRED_VERSIONS == EXPECTED_VERSIONS, "g8s required versions exact")
     check(
@@ -561,16 +561,16 @@ def check_live() -> None:
             connection.rollback()
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (22, '0022_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (23, '0023_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 22 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 23 reason {exc.reason}")
             else:
-                raise AssertionError("probe 22 was accepted")
+                raise AssertionError("probe 23 was accepted")
             connection.rollback()
         finally:
             connection.close()

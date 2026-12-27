@@ -264,7 +264,7 @@ def _check_static() -> None:
     check(registry.declarations[19].depends_on == (7, 13, 18), "g5h step 19 depends_on")
     migrations._validate_episode_guarded_step(registry.steps[19])
     check(True, "real step 19 passes the episode guard")
-    check(22 not in migrations.MIGRATION_CATALOG, "unknown probe 22 is not registered")
+    check(23 not in migrations.MIGRATION_CATALOG, "unknown probe 23 is not registered")
 
 
 def _check_catalog_contract(connection) -> None:

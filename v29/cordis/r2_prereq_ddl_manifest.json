@@ -1,0 +1,96 @@
+{
+  "schema": "v29-g5h-r2-prereq-ddl-manifest-v1",
+  "version": 22,
+  "step_name": "0022_cordis_runtime_prerequisites",
+  "depends_on": [
+    7,
+    13,
+    16,
+    19,
+    21
+  ],
+  "step_sha256": "8c7b8a4f305f5f4b101cbe534a9c1459d0a40455b84ed4047aa7d19afb0b05f6",
+  "step_bytes": 6200,
+  "owner": "v29_cordis_executor",
+  "search_path": "pg_catalog,v29_cordis,pg_temp",
+  "functions": [
+    {
+      "name": "v29_cordis.run_stream_ensure",
+      "signature": "run_stream_ensure(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.harness_identity_get",
+      "signature": "harness_identity_get(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "stable",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    }
+  ],
+  "acl": [
+    {
+      "name": "v29_cordis.run_stream_ensure",
+      "signature": "run_stream_ensure(bytea)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
+    },
+    {
+      "name": "v29_cordis.harness_identity_get",
+      "signature": "harness_identity_get(bytea)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
+    }
+  ],
+  "request": {
+    "keys": [
+      "v",
+      "run_id",
+      "pin_id"
+    ]
+  },
+  "response": {
+    "dispositions": [
+      "created",
+      "replay",
+      "refused"
+    ],
+    "keys": [
+      "v",
+      "disposition",
+      "run_id",
+      "closed",
+      "reason",
+      "found",
+      "logical_artifact_id",
+      "build_id",
+      "approval_id",
+      "attestation_id",
+      "admission_id",
+      "artifact_digest",
+      "contract_digest",
+      "descriptor_digest"
+    ]
+  },
+  "forbidden_objects": [
+    "trigger",
+    "index",
+    "schema",
+    "role",
+    "sequence",
+    "type",
+    "drop",
+    "truncate"
+  ]
+}
