@@ -1,0 +1,76 @@
+{
+  "schema": "v29-g5h-cleanup-debt-ddl-manifest-v1",
+  "version": 20,
+  "step_name": "0020_cordis_cleanup_debt",
+  "depends_on": [
+    7,
+    13,
+    19
+  ],
+  "step_sha256": "ac291b90913a7572d3a352f121a9e015dcfcf8e309a76d132075071ef3e66949",
+  "step_bytes": 8837,
+  "owner": "v29_cordis_executor",
+  "search_path": "pg_catalog,v29_cordis,pg_temp",
+  "functions": [
+    {
+      "name": "v29_cordis.harness_record_cleanup_debt",
+      "signature": "harness_record_cleanup_debt(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    }
+  ],
+  "acl": [
+    {
+      "name": "v29_cordis.harness_record_cleanup_debt",
+      "signature": "harness_record_cleanup_debt(bytea)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
+    }
+  ],
+  "request": {
+    "keys": [
+      "v",
+      "episode_id",
+      "fiber_id",
+      "effect_id",
+      "contribution_id",
+      "contribution_seq",
+      "reason_code",
+      "evidence_digest"
+    ],
+    "reason_codes": [
+      "teardown_failed",
+      "cleanup_unknown"
+    ]
+  },
+  "response": {
+    "dispositions": [
+      "created",
+      "existing",
+      "refused"
+    ],
+    "keys": [
+      "v",
+      "disposition",
+      "debt_id",
+      "reason"
+    ]
+  },
+  "forbidden_objects": [
+    "table",
+    "trigger",
+    "index",
+    "schema",
+    "role",
+    "sequence",
+    "type",
+    "drop",
+    "truncate"
+  ]
+}

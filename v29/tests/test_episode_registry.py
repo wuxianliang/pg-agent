@@ -2,7 +2,7 @@
 """V29 G5H H3-01 registry: migration 19, g5h profile, manifest, ACL and guard.
 
 This gate proves the installable migration-19 contract: fresh apply to 19,
-replay, unknown probe 20, the exact g5h version set, the closed episode DDL
+replay, unknown probe 21, the exact g5h version set, the closed episode DDL
 manifest, table/function ACLs, and unconditional guard dispatch for step 19.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ import v29.migrations as migrations  # noqa: E402
 
 CASES = 0
 EXPECTED_G8S_VERSIONS = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)
-EXPECTED_VERSIONS = EXPECTED_G8S_VERSIONS + (18, 19)
+EXPECTED_VERSIONS = EXPECTED_G8S_VERSIONS + (18, 19, 20)
 
 
 def check(value: bool, detail: str) -> None:
@@ -87,8 +87,9 @@ def check_static() -> None:
     check(entry.sparse is True, "version 19 is sparse")
     check(entry.deferred is False, "version 19 is executable")
     check(entry.g1_required is False, "version 19 is not a G1 requirement")
-    check(20 not in migrations.MIGRATION_CATALOG, "probe 20 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 20, "unknown probe is max(catalog)+1")
+    check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
+    check(21 not in migrations.MIGRATION_CATALOG, "probe 21 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 21, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_VERSIONS, "g5h required versions exact")
@@ -104,6 +105,8 @@ def check_static() -> None:
     check(migrations.G5_REQUIRED_VERSIONS == EXPECTED_G8S_VERSIONS[:-1], "g5 remains 1-5 and 7-16")
     check(19 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow 19")
     check(19 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow 19")
+    check(20 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow 20")
+    check(20 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow 20")
     check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow 18")
     check(
         set(migrations.G8S_REQUIRED_VERSIONS).issubset(migrations.G5H_REQUIRED_VERSIONS),
@@ -120,7 +123,7 @@ def check_static() -> None:
     check(cordis[19].depends_on == (7, 13, 18), "cordis registrar dependencies")
 
     registry = migrations._load_step_registry(profile="g5h")
-    check(tuple(sorted(registry.steps)) == EXPECTED_VERSIONS, "g5h loads exactly 1-5 and 7-19")
+    check(tuple(sorted(registry.steps)) == EXPECTED_VERSIONS, "g5h loads exactly 1-5 and 7-20")
     check(registry.steps[19].name == "0019_cordis_episode_snapshots", "g5h loads step 19")
     check(
         registry.steps[19].digest == migrations.G5H_EPISODE_GUARDED_STEP_SHA256,
@@ -131,7 +134,7 @@ def check_static() -> None:
     check(18 not in g8s.steps and 19 not in g8s.steps, "g8s loads neither 18 nor 19")
     migrations._check_profile_registration("g5h", set(EXPECTED_VERSIONS))
     check(True, "g5h profile registration accepts the complete chain")
-    for missing in (7, 13, 18, 19):
+    for missing in (7, 13, 18, 19, 20):
         _expect_config_error(
             f"g5h rejects a chain missing {missing}",
             str(missing),
@@ -350,16 +353,16 @@ def _check_live() -> None:
             connection.commit()
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (20, '0020_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (21, '0021_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 20 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 21 reason {exc.reason}")
             else:
-                raise AssertionError("probe 20 was accepted")
+                raise AssertionError("probe 21 was accepted")
             connection.rollback()
         finally:
             connection.close()

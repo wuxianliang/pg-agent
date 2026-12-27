@@ -770,8 +770,9 @@ through 14, probes unknown version 15, and does not execute a guest. The
 executor profile applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16` on a scratch
 cluster. Version 6 stays deferred. At G5 closeout the unknown probe was 17;
 after G8-S WP1 registers version 17 the probe moved to 18, after G5H H1
-registers version 18 it moved to 19, and after G5H H3-01 registers version 19
-the current probe is 20. Version 16 adds
+registers version 18 it moved to 19, after G5H H3-01 registers version 19 it
+moved to 20, and after G5H H4-00 registers version 20 the current probe is 21.
+Version 16 adds
 SELECT-only association reads for the optional G3/G4 references
 (`v29_cordis.effects`, `v29_cordis.runs`, `v29_exec.execution_records`); it
 does not create a second authority.
@@ -823,8 +824,9 @@ protective-regression denominator.
 G8-S WP1 registers version 17 (`0017_cordis_durable_run_streams`) and the
 `g8s` registry profile `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17`. Version 6
 stays deferred. At WP1 registration the unknown-version probe was 18; after
-G5H H1 registers version 18 it moved to 19, and after G5H H3-01 registers
-version 19 the current probe is 20. The existing `g5` profile remains exactly
+G5H H1 registers version 18 it moved to 19, after G5H H3-01 registers version
+19 it moved to 20, and after G5H H4-00 registers version 20 the current probe
+is 21. The existing `g5` profile remains exactly
 through version 16; `g8s` does not add versions to `g1`–`g5`.
 
 Migration 17 installs the stream projection tables
@@ -854,15 +856,16 @@ uv run --frozen python v29/tests/test_g3_registry_catalog.py
 
 `accept --profile g8s` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17` on a
 scratch PostgreSQL 18.4 cluster, proves replay, verifies the stream contract
-and registry rows, proves unknown probe 20 rejection, and records cleanup.
+and registry rows, proves unknown probe 21 rejection, and records cleanup.
 
 ## G5H Harness event schema (H1-01 registration)
 
 G5H H1-01 registers version 18 (`0018_cordis_harness_attempts`). Version 6
 stays deferred. The existing `g5` profile remains exactly through version 16,
 `g8s` remains exactly through version 17, and the `g5h` profile contains the
-complete `g8s` chain plus versions 18 and 19 (the latter registered by H3-01;
-see the next section). The current unknown-version probe is 20.
+complete `g8s` chain plus versions 18, 19 and 20 (19 registered by H3-01 and
+20 registered by H4-00; see the next sections). The current unknown-version
+probe is 21.
 
 Migration 18 (`v29/cordis/schema_v4_harness.sql`) performs only an additive
 `CREATE OR REPLACE` of `v29_cordis.event_payload_valid(text,jsonb)`. The
@@ -896,18 +899,19 @@ uv run --frozen python v29/tests/test_g5_executor_registry.py
 uv run --frozen python v29/tests/test_g2_successor_ready.py
 ```
 
-`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19`
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`
 on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
-stream, Harness and episode contracts, proves unknown probe 20 rejection, and
-records cleanup.
+stream, Harness, episode and cleanup debt contracts, proves unknown probe 21
+rejection, and records cleanup.
 
 ## G5H episode snapshot schema (H3-01 registration)
 
 G5H H3-01 registers version 19 (`0019_cordis_episode_snapshots`) and extends
-the `g5h` registry profile to `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19`.
-Version 6 stays deferred, `g5` remains exactly through version 16, `g8s`
-remains exactly through version 17, and the current unknown-version probe is
-20. Version 19 depends on 7, 13 and 18.
+the `g5h` registry profile to `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19`
+(H4-00 later extends it through version 20). Version 6 stays deferred, `g5`
+remains exactly through version 16, `g8s` remains exactly through version 17,
+and the current unknown-version probe is 21. Version 19 depends on 7, 13 and
+18.
 
 Migration 19 (`v29/cordis/schema_v5_episode.sql`) is additive. It creates
 `v29_cordis.episode_snapshots` with authoritative `state_bytes bytea`,
@@ -956,7 +960,71 @@ uv run --frozen python v29/tests/test_harness_registry.py
 uv run --frozen python v29/tests/test_harness_attempt.py
 ```
 
-`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19`
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`
 on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
-stream, Harness and episode contracts, proves unknown probe 20 rejection, and
-records cleanup.
+stream, Harness, episode and cleanup debt contracts, proves unknown probe 21
+rejection, and records cleanup.
+
+
+## G5H cleanup debt writer (H4-00 registration)
+
+G5H H4-00 registers version 20 (`0020_cordis_cleanup_debt`) and extends the
+`g5h` registry profile to `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`.
+Version 6 stays deferred, `g5` remains exactly through version 16, `g8s`
+remains exactly through version 17, and the current unknown-version probe is
+21. Version 20 depends on 7, 13 and 19.
+
+Migration 20 (`v29/cordis/schema_v6_debt.sql`) is additive and creates no
+table, trigger, index, schema, role, sequence or allocator; it leaves the
+frozen `v29_cordis.debts` schema and its `cleanup` kind constraint unchanged.
+The only API is `v29_cordis.harness_record_cleanup_debt(bytea) RETURNS bytea`,
+owned by `v29_cordis_executor`, `SECURITY DEFINER`, fixed
+`search_path=pg_catalog,v29_cordis,pg_temp`, PUBLIC revoked, and EXECUTE
+granted only to `v29_runtime`. It records `kind='cleanup'`, `state='open'`
+debts with `principal=principal_id(session_user)` and
+`evidence_ref=left(evidence_digest,128)`; it does not grant direct debt DML.
+
+The request is canonical JSON with exactly `v, episode_id, fiber_id, effect_id,
+contribution_id, contribution_seq, reason_code, evidence_digest`. `effect_id`,
+`contribution_id` and `contribution_seq` may be null; `evidence_digest` is 64
+lowercase hex; `reason_code` is closed to `teardown_failed` and
+`cleanup_unknown`. The episode must exist with matching fiber and state
+`closing` or `closed`; a supplied contribution must exist and belong to that
+episode/fiber; a supplied effect must belong to that episode/fiber and any
+derived run must match its owner. The response is closed to `v, disposition,
+debt_id, reason` with dispositions `created`, `existing` and `refused`.
+
+Idempotency uses the deterministic id
+`md5(episode_id|fiber_id|effect_id|contribution_id|contribution_seq|reason_code)::uuid`
+with `INSERT ... ON CONFLICT (debt_id) DO NOTHING` followed by a read. A
+repeated request returns `existing` with the same `debt_id`; a resolved or
+`accepted_unknown` row is never reopened, and a colliding non-cleanup row is
+refused as `debt_conflict`. The guard manifest is
+`v29/cordis/debt_ddl_manifest.json`; step 20 is dispatched unconditionally to
+its own guard. `v29/runtime/harness_debt.py` implements `CleanupDebtPort`
+(`record(item, reason) -> debt_id`) over this function with canonical request
+construction, closed response parsing and fail-closed `HarnessDebtError`.
+
+This step does not edit migrations 17, 18 or 19, the G5 executor, HC/HA/HM/HL,
+or any frozen manifest, and it is not production activation.
+
+```bash
+uv run --frozen python -m v29.migrations accept --profile g5h
+uv run --frozen python v29/tests/test_cleanup_debt.py
+uv run --frozen python v29/tests/test_cleanup_debt_registry.py
+uv run --frozen python v29/tests/test_harness_debt_unit.py
+uv run --frozen python v29/tests/test_contracts.py
+uv run --frozen python v29/tests/test_g5_registry.py
+uv run --frozen python v29/tests/test_g5_executor_registry.py
+uv run --frozen python v29/tests/test_g2_successor_ready.py
+uv run --frozen python v29/tests/test_stream_registry.py
+uv run --frozen python v29/tests/test_harness_registry.py
+uv run --frozen python v29/tests/test_harness_attempt.py
+uv run --frozen python v29/tests/test_episode_registry.py
+uv run --frozen python v29/tests/test_episode_snapshot.py
+```
+
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20`
+on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
+stream, Harness, episode and cleanup debt contracts, proves unknown probe 21
+rejection, and records cleanup.

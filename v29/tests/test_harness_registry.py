@@ -25,7 +25,7 @@ import v29.migrations as migrations  # noqa: E402
 
 CASES = 0
 EXPECTED_G8S_VERSIONS = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)
-EXPECTED_VERSIONS = EXPECTED_G8S_VERSIONS + (18, 19)
+EXPECTED_VERSIONS = EXPECTED_G8S_VERSIONS + (18, 19, 20)
 PRESERVED_KINDS = (
     "install_created", "install_reused", "fiber_target_requested", "episode_begun",
     "contributions_appended", "episode_activated", "episode_closing",
@@ -79,8 +79,9 @@ def check_static() -> None:
     check(entry.sparse is True, "version 18 is sparse")
     check(entry.deferred is False, "version 18 is executable")
     check(entry.g1_required is False, "version 18 is not a G1 requirement")
-    check(20 not in migrations.MIGRATION_CATALOG, "probe 20 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 20, "unknown probe is max(catalog)+1")
+    check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
+    check(21 not in migrations.MIGRATION_CATALOG, "probe 21 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 21, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_VERSIONS, "g5h required versions exact")
@@ -102,6 +103,8 @@ def check_static() -> None:
     check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow 18")
     check(19 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow 19")
     check(19 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow 19")
+    check(20 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow 20")
+    check(20 in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"], "g5h allows 20")
     check(17 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow 17")
 
     from v29.cordis.migrations import MIGRATION_STEPS  # noqa: E402
@@ -114,7 +117,7 @@ def check_static() -> None:
     check(cordis[18].depends_on == (7, 12, 13, 16, 17), "cordis registrar dependencies")
 
     registry = migrations._load_step_registry(profile="g5h")
-    check(tuple(sorted(registry.steps)) == EXPECTED_VERSIONS, "g5h loads exactly 1-5 and 7-19")
+    check(tuple(sorted(registry.steps)) == EXPECTED_VERSIONS, "g5h loads exactly 1-5 and 7-20")
     check(registry.steps[18].name == "0018_cordis_harness_attempts", "g5h loads step 18")
     check(
         registry.steps[18].digest == migrations.G5H_HARNESS_GUARDED_STEP_SHA256,
@@ -125,7 +128,7 @@ def check_static() -> None:
     check(18 not in g8s.steps, "g8s does not load step 18")
     migrations._check_profile_registration("g5h", set(EXPECTED_VERSIONS))
     check(True, "g5h profile registration accepts the complete chain")
-    for missing in (7, 12, 13, 16, 17, 18, 19):
+    for missing in (7, 12, 13, 16, 17, 18, 19, 20):
         _expect_config_error(
             f"g5h rejects a chain missing {missing}",
             str(missing),
@@ -1091,16 +1094,16 @@ def check_live() -> None:
             connection.rollback()
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (20, '0020_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (21, '0021_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 20 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 21 reason {exc.reason}")
             else:
-                raise AssertionError("probe 20 was accepted")
+                raise AssertionError("probe 21 was accepted")
             connection.rollback()
         finally:
             connection.close()

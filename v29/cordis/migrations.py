@@ -85,6 +85,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 13, 18),
     ),
+    # G5H H4-00: additive narrow cleanup debt writer.  Version 20 depends on the
+    # frozen Cordis kernel (7), G4R readiness/debt serialization (13), and the
+    # Harness episode snapshot step (19).  It creates no table, trigger, index
+    # or schema change and never edits any earlier migration.
+    MigrationStep(
+        version=20,
+        step_name="0020_cordis_cleanup_debt",
+        schema_filename="schema_v6_debt.sql",
+        domain="cordis",
+        depends_on=(7, 13, 19),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

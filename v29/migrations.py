@@ -146,6 +146,7 @@ G5_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "ddl_manifes
 G8S_STREAM_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "stream_ddl_manifest.json"
 G5H_HARNESS_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "harness_ddl_manifest.json"
 G5H_EPISODE_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "episode_ddl_manifest.json"
+G5H_CLEANUP_DEBT_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "debt_ddl_manifest.json"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
 # PostgreSQL refuses a Unix socket path longer than 103 bytes.  A checkout under a
 # RepoPrompt worktree easily exceeds that, so sockets live in a short, per-run
@@ -197,6 +198,10 @@ MIGRATION_CATALOG_ENTRIES = (
     # depends on the Cordis kernel (7), G4R readiness/debt (13), and the Harness
     # event business schema (18); it edits no earlier step, including 17 and 18.
     MigrationCatalogEntry(19, "0019_cordis_episode_snapshots", "cordis", "registrar_file", ("schema_v5_episode.sql",), (7, 13, 18), True, False, False),
+    # G5H H4-00 narrow cleanup debt writer.  Version 20 depends on the Cordis
+    # kernel (7), G4R readiness/debt serialization (13), and episode snapshots
+    # (19).  It adds no table, trigger, index or schema change.
+    MigrationCatalogEntry(20, "0020_cordis_cleanup_debt", "cordis", "registrar_file", ("schema_v6_debt.sql",), (7, 13, 19), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -229,10 +234,10 @@ G5_REQUIRED_VERSIONS = tuple(sorted(set(G5_EXECUTOR_REQUIRED_VERSIONS) | {16}))
 # G8-S adds the additive durable run stream contract on top of the complete G5
 # chain.  Legacy profiles (g1..g5) keep their exact version sets.
 G8S_REQUIRED_VERSIONS = tuple(sorted(set(G5_REQUIRED_VERSIONS) | {17}))
-# G5H adds the Harness event business schema (18) and the episode snapshot
-# storage/CAS step (19) on top of the complete G8-S chain.  Legacy profiles
-# (g1..g5) and g8s keep their exact version sets.
-G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19}))
+# G5H adds the Harness event business schema (18), the episode snapshot
+# storage/CAS step (19), and the narrow cleanup debt writer (20) on top of the
+# complete G8-S chain.  Legacy profiles (g1..g5) and g8s keep their exact sets.
+G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -907,7 +912,7 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
         if present_holes:
             raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
-        required = {7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19}
+        required = {7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20}
         missing = sorted(required - set(steps))
         if missing:
             raise MigrationConfigurationError(f"G5H profile requires versions {sorted(required)}; missing {missing}")
@@ -2076,6 +2081,8 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                 _validate_harness_marked_catalog(cursor, registry.steps[version])
             if version == 19:
                 _validate_episode_marked_catalog(cursor, registry.steps[version])
+            if version == 20:
+                _validate_cleanup_debt_marked_catalog(cursor, registry.steps[version])
     for version in sorted(registry.steps):
         if version not in marked:
             if _objects_present(
@@ -2124,6 +2131,16 @@ def _validate_cross_schema_dependency(cursor, version: int) -> None:
         cursor.execute("SELECT to_regclass('v29_cordis.episodes')")
         if cursor.fetchone()[0] is None:
             raise MigrationApplyError("missing_dependency", "step 19 requires the v29_cordis.episodes table")
+    if version == 20:
+        for role_name in ("v29_cordis_executor", "v29_runtime", "v29_readonly"):
+            cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
+            if not cursor.fetchone()[0]:
+                raise MigrationApplyError("missing_dependency", f"step 20 requires role {role_name}")
+        for table in ("v29_cordis.episodes", "v29_cordis.contributions", "v29_cordis.effects",
+                      "v29_cordis.runs", "v29_cordis.debts"):
+            cursor.execute("SELECT to_regclass(%s)", (table,))
+            if cursor.fetchone()[0] is None:
+                raise MigrationApplyError("missing_dependency", f"step 20 requires the {table} table")
 
 
 def _validate_ledger_readonly(connection, registry: StepRegistry) -> list[tuple[int, str, str]]:
@@ -2214,6 +2231,11 @@ def _apply_one_step(
                     # function or table statement removed must not fall into the
                     # non-function exemption.
                     _validate_episode_guarded_step(step)
+                elif step.version == 20:
+                    # Step 20 is guarded unconditionally. Even a variant with the
+                    # function statement removed must not fall into the
+                    # non-function exemption.
+                    _validate_cleanup_debt_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -2234,6 +2256,8 @@ def _apply_one_step(
                     _validate_harness_marked_catalog(cursor, step)
                 if step.version == 19:
                     _validate_episode_marked_catalog(cursor, step)
+                if step.version == 20:
+                    _validate_cleanup_debt_marked_catalog(cursor, step)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
                 cursor.execute(
@@ -7778,6 +7802,411 @@ def _validate_episode_marked_catalog(cursor, step: ExecutableStep) -> None:
         raise MigrationApplyError("guard_artifact_invalid", "marked step 19 episode CAS ACL differs from the manifest")
 
 
+G5H_CLEANUP_DEBT_GUARDED_SCHEMA_ID = "v29-g5h-cleanup-debt-ddl-manifest-v1"
+G5H_CLEANUP_DEBT_GUARDED_STEP_VERSION = 20
+G5H_CLEANUP_DEBT_GUARDED_STEP_NAME = "0020_cordis_cleanup_debt"
+G5H_CLEANUP_DEBT_GUARDED_OWNER = "v29_cordis_executor"
+G5H_CLEANUP_DEBT_GUARDED_DEPENDS_ON = (7, 13, 19)
+G5H_CLEANUP_DEBT_GUARDED_SEARCH_PATH = "pg_catalog,v29_cordis,pg_temp"
+G5H_CLEANUP_DEBT_GUARDED_STEP_SHA256 = "ac291b90913a7572d3a352f121a9e015dcfcf8e309a76d132075071ef3e66949"
+_G5H_CLEANUP_DEBT_MANIFEST_KEYS = frozenset({
+    "schema", "version", "step_name", "depends_on", "step_sha256", "step_bytes",
+    "owner", "search_path", "functions", "acl", "request", "response",
+    "forbidden_objects",
+})
+_G5H_CLEANUP_DEBT_FUNCTION_KEYS = frozenset({
+    "name", "signature", "create", "returns", "language", "volatility",
+    "security_definer", "search_path",
+})
+_G5H_CLEANUP_DEBT_ACL_KEYS = frozenset({"name", "signature", "revoke_public", "execute_grantees"})
+_G5H_CLEANUP_DEBT_FUNCTION_NAME = "v29_cordis.harness_record_cleanup_debt"
+_G5H_CLEANUP_DEBT_SIGNATURE = "harness_record_cleanup_debt(bytea)"
+_G5H_CLEANUP_DEBT_EXPECTED_FUNCTIONS = (
+    {
+        "name": _G5H_CLEANUP_DEBT_FUNCTION_NAME,
+        "signature": _G5H_CLEANUP_DEBT_SIGNATURE,
+        "create": "create",
+        "returns": "bytea",
+        "language": "plpgsql",
+        "volatility": "volatile",
+        "security_definer": True,
+        "search_path": G5H_CLEANUP_DEBT_GUARDED_SEARCH_PATH,
+    },
+)
+_G5H_CLEANUP_DEBT_EXPECTED_ACL = (
+    {
+        "name": _G5H_CLEANUP_DEBT_FUNCTION_NAME,
+        "signature": _G5H_CLEANUP_DEBT_SIGNATURE,
+        "revoke_public": True,
+        "execute_grantees": ["v29_runtime"],
+    },
+)
+_G5H_CLEANUP_DEBT_EXPECTED_REQUEST = {
+    "keys": (
+        "v", "episode_id", "fiber_id", "effect_id", "contribution_id",
+        "contribution_seq", "reason_code", "evidence_digest",
+    ),
+    "reason_codes": ("teardown_failed", "cleanup_unknown"),
+}
+_G5H_CLEANUP_DEBT_EXPECTED_RESPONSE = {
+    "dispositions": ("created", "existing", "refused"),
+    "keys": ("v", "disposition", "debt_id", "reason"),
+}
+_G5H_CLEANUP_DEBT_EXPECTED_FORBIDDEN = (
+    "table", "trigger", "index", "schema", "role", "sequence", "type", "drop", "truncate",
+)
+
+
+def _g5h_cleanup_debt_expected_function_map() -> dict[tuple[str, tuple[str, ...]], dict[str, Any]]:
+    return {
+        _g5h_episode_function_key(entry["name"], _g5h_episode_signature_types(entry["signature"])): dict(entry)
+        for entry in _G5H_CLEANUP_DEBT_EXPECTED_FUNCTIONS
+    }
+
+
+def _g5h_cleanup_debt_expected_acl_map() -> dict[tuple[str, tuple[str, ...]], dict[str, Any]]:
+    return {
+        _g5h_episode_function_key(entry["name"], _g5h_episode_signature_types(entry["signature"])): dict(entry)
+        for entry in _G5H_CLEANUP_DEBT_EXPECTED_ACL
+    }
+
+
+def _load_cleanup_debt_guarded_manifest() -> dict[str, Any]:
+    """Load the closed G5H H4-00 cleanup debt DDL manifest."""
+    path = G5H_CLEANUP_DEBT_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest is absent")
+    try:
+        manifest = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=_g5h_episode_strict_json_object,
+            parse_constant=_g5h_episode_reject_json_constant,
+        )
+    except (OSError, json.JSONDecodeError) as exc:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or set(manifest) != _G5H_CLEANUP_DEBT_MANIFEST_KEYS:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest field set is unsupported")
+    if manifest["schema"] != G5H_CLEANUP_DEBT_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest schema is unsupported")
+    if type(manifest["version"]) is not int or manifest["version"] != G5H_CLEANUP_DEBT_GUARDED_STEP_VERSION:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest version is not 20")
+    if manifest["step_name"] != G5H_CLEANUP_DEBT_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest step name is unsupported")
+    depends_on = manifest["depends_on"]
+    if (
+        not isinstance(depends_on, list)
+        or any(type(item) is not int for item in depends_on)
+        or tuple(depends_on) != G5H_CLEANUP_DEBT_GUARDED_DEPENDS_ON
+    ):
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest depends_on is unsupported")
+    if type(manifest["step_sha256"]) is not str or re.fullmatch(r"[0-9a-f]{64}", manifest["step_sha256"]) is None:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest step digest is malformed")
+    if manifest["step_sha256"] != G5H_CLEANUP_DEBT_GUARDED_STEP_SHA256:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest step digest differs from the fixed pin")
+    if type(manifest["step_bytes"]) is not int or manifest["step_bytes"] <= 0:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest byte count is malformed")
+    if manifest["owner"] != G5H_CLEANUP_DEBT_GUARDED_OWNER:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest owner is not the cordis executor")
+    if manifest["search_path"] != G5H_CLEANUP_DEBT_GUARDED_SEARCH_PATH:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest search_path is unsupported")
+
+    functions = manifest["functions"]
+    if not isinstance(functions, list) or len(functions) != len(_G5H_CLEANUP_DEBT_EXPECTED_FUNCTIONS):
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest function count is unsupported")
+    function_map: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    for entry in functions:
+        if not isinstance(entry, dict) or set(entry) != _G5H_CLEANUP_DEBT_FUNCTION_KEYS:
+            raise MigrationConfigurationError("G5H cleanup debt DDL manifest function entry shape is unsupported")
+        for key in ("name", "signature", "create", "returns", "language", "volatility", "search_path"):
+            if type(entry[key]) is not str or not entry[key]:
+                raise MigrationConfigurationError("G5H cleanup debt DDL manifest function attribute is malformed")
+        if type(entry["security_definer"]) is not bool:
+            raise MigrationConfigurationError("G5H cleanup debt DDL manifest function security flag is malformed")
+        function_key = _g5h_episode_function_key(entry["name"], _g5h_episode_signature_types(entry["signature"]))
+        if function_key in function_map:
+            raise MigrationConfigurationError("G5H cleanup debt DDL manifest repeats a function")
+        function_map[function_key] = dict(entry)
+    if function_map != _g5h_cleanup_debt_expected_function_map():
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest functions differ from the pinned contract")
+
+    acl = manifest["acl"]
+    if not isinstance(acl, list) or len(acl) != len(_G5H_CLEANUP_DEBT_EXPECTED_ACL):
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest acl count is unsupported")
+    acl_map: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    for entry in acl:
+        if not isinstance(entry, dict) or set(entry) != _G5H_CLEANUP_DEBT_ACL_KEYS:
+            raise MigrationConfigurationError("G5H cleanup debt DDL manifest acl entry shape is unsupported")
+        if type(entry["name"]) is not str or type(entry["signature"]) is not str:
+            raise MigrationConfigurationError("G5H cleanup debt DDL manifest acl entry is malformed")
+        if type(entry["revoke_public"]) is not bool:
+            raise MigrationConfigurationError("G5H cleanup debt DDL manifest acl revoke flag is malformed")
+        grantees = entry["execute_grantees"]
+        if (
+            not isinstance(grantees, list)
+            or any(type(grantee) is not str or re.fullmatch(r"v29_[a-z_][a-z0-9_]*", grantee) is None for grantee in grantees)
+            or len(set(grantees)) != len(grantees)
+        ):
+            raise MigrationConfigurationError("G5H cleanup debt DDL manifest acl grantees are malformed")
+        acl_key = _g5h_episode_function_key(entry["name"], _g5h_episode_signature_types(entry["signature"]))
+        if acl_key in acl_map:
+            raise MigrationConfigurationError("G5H cleanup debt DDL manifest repeats an acl entry")
+        acl_map[acl_key] = dict(entry)
+    if acl_map != _g5h_cleanup_debt_expected_acl_map():
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest acl differs from the pinned contract")
+
+    for key, expected in (
+        ("request", _G5H_CLEANUP_DEBT_EXPECTED_REQUEST),
+        ("response", _G5H_CLEANUP_DEBT_EXPECTED_RESPONSE),
+    ):
+        value = manifest[key]
+        if not isinstance(value, dict) or set(value) != set(expected):
+            raise MigrationConfigurationError(f"G5H cleanup debt DDL manifest {key} shape is unsupported")
+        for field, expected_value in expected.items():
+            observed = value[field]
+            if not isinstance(observed, list) or any(type(item) is not str for item in observed):
+                raise MigrationConfigurationError(f"G5H cleanup debt DDL manifest {key}.{field} is malformed")
+            if tuple(observed) != expected_value:
+                raise MigrationConfigurationError(f"G5H cleanup debt DDL manifest {key}.{field} differs from the pinned contract")
+
+    forbidden = manifest["forbidden_objects"]
+    if not isinstance(forbidden, list) or any(type(item) is not str for item in forbidden):
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest forbidden_objects is malformed")
+    if tuple(forbidden) != _G5H_CLEANUP_DEBT_EXPECTED_FORBIDDEN:
+        raise MigrationConfigurationError("G5H cleanup debt DDL manifest forbidden_objects differs from the pinned contract")
+    return manifest
+
+
+def _g5h_cleanup_debt_validate_function_body(body: str) -> None:
+    stripped = _strip_sql_comments(body)
+    if re.search(r"\b(?:DELETE|TRUNCATE|CREATE|ALTER|DROP|GRANT|REVOKE|EXECUTE|COPY|MERGE)\b", stripped, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function body contains forbidden DDL or DML")
+    insert_targets = re.findall(r"\bINSERT\s+INTO\s+([A-Za-z_][A-Za-z0-9_.]*)", stripped, re.IGNORECASE)
+    update_targets = re.findall(r"\bUPDATE\s+([A-Za-z_][A-Za-z0-9_.]*)", stripped, re.IGNORECASE)
+    if any(target.lower() != "v29_cordis.debts" for target in insert_targets):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function writes an undeclared table")
+    if update_targets:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function updates an undeclared table")
+    if len(re.findall(r"\bINSERT\b", stripped, re.IGNORECASE)) != len(insert_targets):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function has an unsupported INSERT form")
+    if not insert_targets:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function lacks its debt insert")
+    if re.search(r"\bpg_advisory\w*", stripped, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function takes an advisory lock")
+    allowed_relations = frozenset({
+        "v29_cordis.episodes", "v29_cordis.contributions", "v29_cordis.effects",
+        "v29_cordis.runs", "v29_cordis.debts",
+    })
+    allowed_helpers = frozenset({
+        "v29_cordis.respond", "v29_cordis.canonical_json", "v29_cordis.exact_keys",
+        "v29_cordis.json_text", "v29_cordis.json_uuid", "v29_cordis.json_int",
+        "v29_cordis.json_hex64", "v29_cordis.principal_id",
+    })
+    for relation in re.findall(r"\bv29_cordis\.([A-Za-z_][A-Za-z0-9_]*)", stripped):
+        name = "v29_cordis." + relation.lower()
+        if name in allowed_relations or name in allowed_helpers:
+            continue
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function references an undeclared object")
+    if "'cleanup'" not in stripped or "'open'" not in stripped:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function does not bind kind and state")
+    for reason_code in _G5H_CLEANUP_DEBT_EXPECTED_REQUEST["reason_codes"]:
+        if reason_code not in stripped:
+            raise MigrationApplyError("guard_artifact_invalid", f"guarded cleanup debt function lacks reason code {reason_code}")
+    if re.search(r"ON\s+CONFLICT\s*\(\s*debt_id\s*\)\s+DO\s+NOTHING", stripped, re.IGNORECASE) is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function lacks deterministic conflict handling")
+    if re.search(r"\bmd5\s*\(", stripped, re.IGNORECASE) is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function lacks deterministic debt id generation")
+    if "principal_id" not in stripped:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function lacks principal binding")
+    if "closing" not in stripped or "closed" not in stripped:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function lacks episode state validation")
+
+
+def _validate_cleanup_debt_guarded_step(step: ExecutableStep) -> None:
+    """Admit step 20 only through the closed G5H H4-00 cleanup debt manifest."""
+    manifest = _load_cleanup_debt_guarded_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step identity does not match the manifest")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step buffer or digest is malformed")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step digest does not cover its exact buffer")
+    if actual != manifest["step_sha256"] or actual != G5H_CLEANUP_DEBT_GUARDED_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step bytes differ from the fixed pin")
+    if len(step.buffer.encode("utf-8")) != manifest["step_bytes"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step byte count differs from the manifest")
+    normalized_buffer = _normalize_sql(step.buffer)
+    if re.search(r"\bINSERT\s+INTO\s+v29_migrations\.schema_migrations\b", normalized_buffer, re.IGNORECASE):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step writes its own version marker")
+    expected_functions = _g5h_cleanup_debt_expected_function_map()
+    expected_acl = _g5h_cleanup_debt_expected_acl_map()
+    observed_functions: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
+    function_owners: dict[tuple[str, tuple[str, ...]], str] = {}
+    function_revokes: set[tuple[str, tuple[str, ...]]] = set()
+    function_grants: dict[tuple[str, tuple[str, ...]], set[str]] = {}
+    comments: set[tuple[str, tuple[str, ...]]] = set()
+
+    for statement in _split_sql_statements(step.buffer):
+        normalized = _normalize_sql(statement)
+        if not normalized:
+            continue
+        upper = normalized.upper()
+        if upper.startswith(("CREATE FUNCTION ", "CREATE OR REPLACE FUNCTION ")):
+            parsed = _g5h_harness_parse_function_statement(normalized)
+            function_key = _g5h_episode_function_key(parsed["qualified_name"], tuple(parsed["argument_types"]))
+            if function_key in observed_functions:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step repeats a function")
+            observed_functions[function_key] = parsed
+        elif upper.startswith("ALTER FUNCTION "):
+            match = re.match(
+                r"(?i)ALTER\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+OWNER\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step has an unsupported ALTER FUNCTION")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g5h_episode_function_key(match.group(1), types)
+            if function_key in function_owners:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step repeats a function owner")
+            function_owners[function_key] = match.group(3)
+        elif upper.startswith("REVOKE ALL ON FUNCTION "):
+            match = re.match(
+                r"(?i)REVOKE\s+ALL\s+ON\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+FROM\s+PUBLIC$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step has an unsupported function revoke")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g5h_episode_function_key(match.group(1), types)
+            if function_key in function_revokes:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step repeats a function revoke")
+            function_revokes.add(function_key)
+        elif upper.startswith("GRANT EXECUTE ON FUNCTION "):
+            match = re.match(
+                r"(?i)GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step has an unsupported function grant")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            function_key = _g5h_episode_function_key(match.group(1), types)
+            function_grants.setdefault(function_key, set()).add(match.group(3))
+        elif upper.startswith("COMMENT ON FUNCTION "):
+            match = re.match(
+                r"(?i)COMMENT\s+ON\s+FUNCTION\s+([^\s(]+)\s*\(([^)]*)\)\s+IS\s+'[^']*'$",
+                normalized,
+            )
+            if match is None:
+                raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step has an unsupported function comment")
+            types = tuple(part.strip().lower() for part in match.group(2).split(",") if part.strip())
+            comments.add(_g5h_episode_function_key(match.group(1), types))
+        elif upper.startswith((
+            "CREATE TABLE ", "CREATE TRIGGER ", "CREATE OR REPLACE TRIGGER ", "CREATE INDEX ",
+            "CREATE UNIQUE INDEX ", "CREATE SCHEMA ", "CREATE ROLE ", "CREATE SEQUENCE ",
+            "CREATE TYPE ", "ALTER TABLE ", "ALTER DEFAULT PRIVILEGES ", "DROP ", "TRUNCATE ",
+            "INSERT ", "UPDATE ", "DELETE ", "CREATE VIEW ", "CREATE OR REPLACE VIEW ",
+        )):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step contains a forbidden or undeclared object statement")
+        else:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step contains an unexpected statement")
+
+    if set(observed_functions) != set(expected_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function set differs from the manifest")
+    for function_key, parsed in observed_functions.items():
+        _g5h_harness_validate_function_attributes(parsed, expected_functions[function_key])
+        _g5h_cleanup_debt_validate_function_body(parsed["prosrc"])
+    if set(function_owners) != set(expected_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function owner set differs from the manifest")
+    if any(owner != manifest["owner"] for owner in function_owners.values()):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function owner differs from the manifest")
+    if function_revokes != set(expected_acl):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function PUBLIC revoke set differs from the manifest")
+    if set(function_grants) - set(expected_acl):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step grants an undeclared function")
+    for function_key, entry in expected_acl.items():
+        if not entry["revoke_public"]:
+            raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt manifest does not revoke PUBLIC")
+        if function_grants.get(function_key, set()) != set(entry["execute_grantees"]):
+            raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function execute grants differ from the manifest")
+    if comments - set(expected_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step comments on an undeclared function")
+    objects = _object_names(step)
+    if objects["schemas"] or objects["roles"] or objects["tables"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step declares an undeclared schema, role or table")
+    if objects["functions"] != (_G5H_CLEANUP_DEBT_FUNCTION_NAME,):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt step function inventory differs from the manifest")
+    observed_inventory = sorted(_scan_guarded_step_functions(step.buffer))
+    declared_inventory = sorted(
+        (entry["name"].lower(), entry["signature"].lower()) for entry in manifest["functions"]
+    )
+    if observed_inventory != declared_inventory:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded cleanup debt function inventory differs from the manifest")
+
+
+def _g5h_cleanup_debt_expected_function_spec() -> dict[str, Any]:
+    entry = _G5H_CLEANUP_DEBT_EXPECTED_FUNCTIONS[0]
+    acl = _G5H_CLEANUP_DEBT_EXPECTED_ACL[0]
+    return {
+        "name": entry["name"],
+        "signature": entry["signature"],
+        "identity_arguments": "request bytea",
+        "owner": G5H_CLEANUP_DEBT_GUARDED_OWNER,
+        "language": entry["language"],
+        "volatility": entry["volatility"],
+        "security_definer": entry["security_definer"],
+        "search_path": entry["search_path"],
+        "returns": entry["returns"],
+        "execute_grantees": tuple(acl["execute_grantees"]),
+    }
+
+
+def _validate_cleanup_debt_marked_catalog(cursor, step: ExecutableStep) -> None:
+    """Re-verify the cleanup debt function, ACL and unchanged debts shape from the live catalog."""
+    manifest = _load_cleanup_debt_guarded_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 20 identity differs from the manifest")
+    cursor.execute("SELECT to_regclass('v29_cordis.debts')")
+    if cursor.fetchone()[0] is None:
+        raise MigrationApplyError("object_missing", "marked step 20 debts table is absent")
+    cursor.execute(
+        """
+        SELECT count(*) FROM pg_attribute
+        WHERE attrelid = 'v29_cordis.debts'::regclass AND attnum > 0 AND NOT attisdropped
+        """
+    )
+    if int(cursor.fetchone()[0]) != 15:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 20 changed the frozen debts column set")
+    cursor.execute(
+        "SELECT count(*) FROM pg_constraint WHERE conrelid = 'v29_cordis.debts'::regclass AND conname = 'debts_kind_closed'"
+    )
+    if int(cursor.fetchone()[0]) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 20 removed the frozen debts kind constraint")
+    cursor.execute(
+        "SELECT count(*) FROM pg_trigger WHERE tgrelid = 'v29_cordis.debts'::regclass AND NOT tgisinternal"
+    )
+    if int(cursor.fetchone()[0]) != 0:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 20 added an unexpected debts trigger")
+    spec = _g5h_cleanup_debt_expected_function_spec()
+    catalog = _g5h_episode_function_catalog_row(cursor, "v29_cordis.harness_record_cleanup_debt(bytea)")
+    if catalog is None:
+        raise MigrationApplyError("object_missing", "marked step 20 harness_record_cleanup_debt is absent")
+    if not _g5h_episode_function_matches_catalog(catalog, spec):
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 20 harness_record_cleanup_debt differs from the guarded step")
+    cursor.execute(
+        """
+        SELECT has_function_privilege('v29_runtime', p.oid, 'EXECUTE'),
+               has_function_privilege('v29_loader_admin', p.oid, 'EXECUTE'),
+               has_function_privilege('v29_readonly', p.oid, 'EXECUTE'),
+               (SELECT count(*) FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+                 WHERE acl.grantee = 0)
+        FROM pg_proc AS p WHERE p.oid = to_regprocedure('v29_cordis.harness_record_cleanup_debt(bytea)')
+        """
+    )
+    runtime_execute, loader_execute, readonly_execute, public_rows = cursor.fetchone()
+    if runtime_execute is not True or loader_execute is not False or readonly_execute is not False or int(public_rows) != 0:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 20 cleanup debt ACL differs from the manifest")
+
+
 G4R_GUARDED_READY_SCHEMA_ID = "v29-g4r-guarded-ready-manifest-v1"
 G4R_GUARDED_READY_STEP_VERSION = 13
 G4R_GUARDED_READY_STEP_NAME = "0013_runtime_successor_ready"
@@ -8878,8 +9307,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-19 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (20, '0020_unknown', %s)",
+                # Versions 10-20 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (21, '0021_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -10075,8 +10504,50 @@ def _episode_contract_probe_request() -> bytes:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+def _assert_cleanup_debt_contract_loaded(connection, registry: StepRegistry) -> None:
+    step = registry.steps.get(20)
+    if step is None:
+        raise MigrationApplyError("cleanup_debt_contract_invalid", "cleanup debt registry lacks step 20")
+    manifest = _load_cleanup_debt_guarded_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("cleanup_debt_contract_invalid", "cleanup debt step identity differs from the manifest")
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT to_regprocedure('v29_cordis.harness_record_cleanup_debt(bytea)')"
+        )
+        if cursor.fetchone()[0] is None:
+            raise MigrationApplyError("cleanup_debt_contract_invalid", "harness_record_cleanup_debt is absent")
+        cursor.execute(
+            "SELECT v29_cordis.harness_record_cleanup_debt(%s::bytea)",
+            (_cleanup_debt_contract_probe_request(),),
+        )
+        raw = cursor.fetchone()[0]
+        if isinstance(raw, memoryview):
+            raw = raw.tobytes()
+        if not isinstance(raw, bytes):
+            raise MigrationApplyError("cleanup_debt_contract_invalid", "cleanup debt response is not bytes")
+        response = json.loads(raw.decode("utf-8"))
+        if response.get("disposition") != "refused" or response.get("reason") != "episode_not_found":
+            raise MigrationApplyError("cleanup_debt_contract_invalid", f"cleanup debt probe returned {response}")
+    connection.rollback()
+
+
+def _cleanup_debt_contract_probe_request() -> bytes:
+    payload = {
+        "v": 1,
+        "episode_id": str(uuid.uuid4()),
+        "fiber_id": str(uuid.uuid4()),
+        "effect_id": None,
+        "contribution_id": None,
+        "contribution_seq": None,
+        "reason_code": "teardown_failed",
+        "evidence_digest": "0" * 64,
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
 def _accept_g8s_registry() -> int:
-    """Apply the g8s chain on a scratch cluster, check probe 20, and prove cleanup."""
+    """Apply the g8s chain on a scratch cluster, check probe 21, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -10100,7 +10571,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (20, '0020_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (21, '0021_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -10110,7 +10581,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 20 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 21 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -10122,7 +10593,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=20 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=21 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -10131,7 +10602,7 @@ def _accept_g8s_registry() -> int:
 
 
 def _accept_g5h_registry() -> int:
-    """Apply the g5h chain on a scratch cluster, check probe 20, and prove cleanup."""
+    """Apply the g5h chain on a scratch cluster, check probe 21, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -10155,9 +10626,10 @@ def _accept_g5h_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 _assert_harness_contract_loaded(connection, registry)
                 _assert_episode_contract_loaded(connection, registry)
+                _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (20, '0020_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (21, '0021_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -10167,7 +10639,7 @@ def _accept_g5h_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 20 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 21 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -10179,7 +10651,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=20 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=21 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
