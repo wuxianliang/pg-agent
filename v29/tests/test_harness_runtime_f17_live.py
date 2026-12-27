@@ -120,6 +120,32 @@ def main():
                 check(not os.path.exists(count_path) or len(Path(count_path).read_text().splitlines()) == 1, "no process respawn")
             finally:
                 conn.close()
+            # positive control: without the projector the same worker does reach Harness start
+            run2, _api2 = sp.start_run(world)
+            d2 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=3000, claim_owner="f17-control-model")
+            model2 = d2.step(run2)
+            gw_model = sp.FakeProviderGateway(model_handler={"text": "tool", "tool_calls": [
+                {"call_id": "f17-control", "key": "gc08.process", "args": args}], "interaction": None, "final": False, "usage": None})
+            own2 = gw_model.start(run2, {"run_id": run2}, {"run_id": run2})
+            res2 = gw_model.send(own2, sp.GatewayDispatch(effect_id=model2.effect_id, run_id=run2, kind=model2.kind,
+                                                           input=dict(model2.input), context=dict(model2.context)))
+            check(d2.settle(run2, model2.effect_id, model2.token, sp.settlement_envelope(model2, res2))["disposition"] == "committed", "control model settled")
+            with world.bootstrap.cursor() as cursor:
+                cursor.execute("SELECT effect_id FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='tool_call' AND status='ready'", (run2,))
+                step2_effect = cursor.fetchone()[0]
+            world.bootstrap.rollback()
+            sp.seed_v25_settlement(world, sp.effect_row(world.bootstrap, str(step2_effect)), "responded_ok")
+            conn2 = world.cluster.connect(login=world.runtime_login)
+            gw2 = CountingHarness()
+            try:
+                try:
+                    RuntimeWorker(CordisSqlDriver(conn2, conn2, lease_ms=3000, claim_owner="f17-control"),
+                                  gw2, max_steps=1, harness_opt_in=True).drive(run2)
+                except AssertionError:
+                    pass
+                check(gw2.starts >= 1, f"control path reaches Harness start: {gw2.starts}")
+            finally:
+                conn2.close()
         print(f"[passed] v29 v25 f17 projection recovery; cases={CASES}; live=true")
         return 0
     finally:
