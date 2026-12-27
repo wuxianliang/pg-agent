@@ -363,6 +363,45 @@ def main():
                 check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,)) == "succeeded", "re-claim succeeded")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "re-claim one receipt")
                 rtR.close()
+        if os.environ.get("R2_CRASH") == "1":
+            import subprocess, tempfile
+            for at in (2, 3):
+                run7 = r1.start_run(world, f"crash{at}")
+                d7 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner=f"crash{at}-model")
+                m7 = d7.step(run7); check(m7 is not None, "crash model claim")
+                f7 = FakeProviderGateway(model_handler={"text": "tool", "tool_calls": [{"call_id": f"crash{at}", "key": r1.TOOL_KEY, "args": {}}],
+                                                        "interaction": None, "final": False, "usage": None})
+                o7 = f7.start(run7, {"run_id": run7}, {"run_id": run7})
+                rr7 = f7.send(o7, GatewayDispatch(effect_id=m7.effect_id, run_id=run7, kind=m7.kind, input=dict(m7.input), context=dict(m7.context)))
+                check(d7.settle(run7, m7.effect_id, m7.token, settlement_envelope(m7, rr7))["disposition"] == "committed", "crash model settled")
+                t7 = str(scalar(b, "SELECT effect_id FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='tool_call' AND status='ready' ORDER BY created_at LIMIT 1", (run7,)))
+                pin7 = scalar(b, "SELECT input->>'pin_id' FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t7,))
+                prov7 = str(scalar(b, "SELECT provider_fiber_id FROM v29_cordis.pins WHERE pin_id=%s::uuid", (pin7,)))
+                inst7 = str(scalar(b, "SELECT install_id FROM v29_cordis.fibers WHERE fiber_id=%s::uuid", (prov7,)))
+                with b.cursor() as c:
+                    c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
+                    at7 = str(c.fetchone()[0])
+                    c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run7,))
+                    c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run7,))
+                    k7 = f"crash{at}-" + uuid.uuid4().hex[:6]
+                    c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('crash',%s,'run_start',%s,%s)", (k7, b"{}", "a"*64))
+                    c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'crash',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run7, k7))
+                b.commit()
+                call(rt, "SELECT v29_cordis.harness_bind_install_artifact(%s::bytea)", {"v": 1, "install_id": inst7, "build_id": art["build_id"], "approval_id": art["approval_id"], "attestation_id": at7, "admission_id": art["admission_id"], "artifact_digest": art["artifact_digest"]}); rt.commit()
+                step7 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner=f"crash{at}-worker").step(run7)
+                check(step7 is not None, "crash tool claimed")
+                ev7 = Path(tempfile.gettempdir()) / f"v29-crash-{at}-{uuid.uuid4().hex[:6]}.json"
+                env7 = dict(os.environ, CRASH_SOCKET=str(world.cluster.socket_dir), CRASH_PORT=str(world.cluster.port), CRASH_DB=world.cluster.database,
+                            CRASH_USER=world.runtime_login, CRASH_AT=str(at), CRASH_EVIDENCE=str(ev7), CRASH_EFFECT=t7, CRASH_RUN=run7,
+                            CRASH_ATTEMPT=str(int(step7.token["attempt"])), CRASH_FENCE=str(int(step7.token["fence"])), CRASH_OWNER=str(step7.token["owner"]))
+                before7 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
+                proc7 = subprocess.run([sys.executable, str(Path(__file__).parent / "_crash_child.py")], env=env7, capture_output=True, text=True, timeout=180)
+                check(proc7.returncode == 17, f"crash {at} exit 17: {proc7.returncode} {proc7.stderr[-200:]}")
+                check(ev7.is_file() and json.loads(ev7.read_text())["stage"] == ("prepared_committed" if at == 2 else "executed_before_commit"), f"crash {at} evidence")
+                check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t7,)) == "claimed", f"crash {at} claimed")
+                check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == before7, f"crash {at} no receipt")
+                check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (t7,))) >= 1, f"crash {at} prepared retained")
+                check(scalar(b, "SELECT outcome IS NULL FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t7,)) is True, f"crash {at} no outcome")
         print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
