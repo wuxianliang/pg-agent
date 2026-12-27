@@ -240,7 +240,14 @@ class HarnessProcessAdapter:
                 cleanup="unknown",
                 residual_debt={"reason": "process_invoker_exception"},
             )
-        result = self.parse_response(raw)
+        try:
+            result = self.parse_response(raw)
+        except ProcessProtocolError as exc:
+            return ExecutionResult(
+                "responded_error",
+                error={"status": "protocol", "reason": exc.reason, "detail": exc.detail},
+                cleanup="complete",
+            )
         return self.to_execution_result(key, result)
 
     # ---- lifecycle -------------------------------------------------------
