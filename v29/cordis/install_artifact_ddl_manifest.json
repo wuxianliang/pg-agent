@@ -1,0 +1,89 @@
+{
+  "schema": "v29-g5h-r2-install-artifact-ddl-manifest-v1",
+  "version": 23,
+  "step_name": "0023_cordis_install_artifact_binding",
+  "depends_on": [
+    7,
+    13,
+    19,
+    22
+  ],
+  "step_sha256": "0f8fdd9dd9865626f4c2011caa32472bf87872d336c326aecf7a728db69241d7",
+  "step_bytes": 8151,
+  "owner": "v29_cordis_executor",
+  "search_path": "pg_catalog,v29_cordis,pg_temp",
+  "functions": [
+    {
+      "name": "v29_cordis.harness_bind_install_artifact",
+      "signature": "harness_bind_install_artifact(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.harness_identity_get_v2",
+      "signature": "harness_identity_get_v2(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "stable",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    }
+  ],
+  "acl": [
+    {
+      "name": "v29_cordis.harness_bind_install_artifact",
+      "signature": "harness_bind_install_artifact(bytea)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime",
+        "v29_loader_admin"
+      ]
+    },
+    {
+      "name": "v29_cordis.harness_identity_get_v2",
+      "signature": "harness_identity_get_v2(bytea)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
+    }
+  ],
+  "request": {
+    "keys": [
+      "v",
+      "install_id",
+      "build_id",
+      "approval_id",
+      "attestation_id",
+      "admission_id",
+      "artifact_digest"
+    ]
+  },
+  "response": {
+    "dispositions": [
+      "committed",
+      "refused"
+    ],
+    "keys": [
+      "v",
+      "disposition",
+      "install_id",
+      "reason"
+    ]
+  },
+  "forbidden_objects": [
+    "trigger",
+    "index",
+    "schema",
+    "role",
+    "sequence",
+    "type",
+    "drop",
+    "truncate"
+  ]
+}

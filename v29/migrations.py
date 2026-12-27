@@ -210,6 +210,8 @@ MIGRATION_CATALOG_ENTRIES = (
     # artifact identity reader.  Version 22 depends on kernel (7), readiness
     # (13), association reads (16), episode snapshots (19) and bindings (21).
     MigrationCatalogEntry(22, "0022_cordis_runtime_prerequisites", "cordis", "registrar_file", ("schema_v8_r2.sql",), (7, 13, 16, 19, 21), True, False, False),
+    # G5H R2 install artifact binding (owner choice A).
+    MigrationCatalogEntry(23, "0023_cordis_install_artifact_binding", "cordis", "registrar_file", ("schema_v9_install_artifact.sql",), (7, 13, 19, 22), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -245,7 +247,7 @@ G8S_REQUIRED_VERSIONS = tuple(sorted(set(G5_REQUIRED_VERSIONS) | {17}))
 # G5H adds the Harness event business schema (18), the episode snapshot
 # storage/CAS step (19), and the narrow cleanup debt writer (20) on top of the
 # complete G8-S chain.  Legacy profiles (g1..g5) and g8s keep their exact sets.
-G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 21, 22}))
+G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 21, 22, 23}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -2251,6 +2253,9 @@ def _apply_one_step(
                 elif step.version == 22:
                     # Step 22 owns the two additive runtime prerequisite functions.
                     _validate_r2_guarded_step(step)
+                elif step.version == 23:
+                    # Step 23 owns the additive install artifact binding.
+                    _validate_install_binding_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -7872,6 +7877,37 @@ def _validate_binding_guarded_step(step: Any) -> None:
             raise MigrationApplyError("guard_artifact_invalid", f"step 21 contains forbidden {forbidden}")
 
 
+G5H_INSTALL_BINDING_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "install_artifact_ddl_manifest.json"
+G5H_INSTALL_BINDING_STEP_NAME = "0023_cordis_install_artifact_binding"
+G5H_INSTALL_BINDING_STEP_SHA256 = "0f8fdd9dd9865626f4c2011caa32472bf87872d336c326aecf7a728db69241d7"
+G5H_INSTALL_BINDING_STEP_BYTES = 8151
+
+
+def _validate_install_binding_guarded_step(step: Any) -> None:
+    path = G5H_INSTALL_BINDING_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("G5H install binding manifest is absent")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or manifest.get("schema") != "v29-g5h-r2-install-artifact-ddl-manifest-v1":
+        raise MigrationConfigurationError("G5H install binding manifest schema is unsupported")
+    if manifest.get("version") != 23 or manifest.get("step_name") != G5H_INSTALL_BINDING_STEP_NAME:
+        raise MigrationConfigurationError("G5H install binding manifest identity is unsupported")
+    if manifest.get("step_sha256") != G5H_INSTALL_BINDING_STEP_SHA256 or manifest.get("step_bytes") != G5H_INSTALL_BINDING_STEP_BYTES:
+        raise MigrationConfigurationError("G5H install binding manifest digest is unsupported")
+    raw = step.buffer.encode("utf-8") if isinstance(step.buffer, str) else step.buffer
+    if len(raw) != G5H_INSTALL_BINDING_STEP_BYTES or hashlib.sha256(raw).hexdigest() != G5H_INSTALL_BINDING_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "step 23 differs from the manifest")
+    sql = raw.decode("utf-8")
+    for token in ("CREATE TABLE v29_cordis.install_artifact_bindings",
+                  "CREATE FUNCTION v29_cordis.harness_bind_install_artifact(request bytea)",
+                  "CREATE FUNCTION v29_cordis.harness_identity_get_v2(request bytea)"):
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 23 lacks {token}")
+    for forbidden in ("DROP TABLE", "DROP FUNCTION", "TRUNCATE", "CREATE TRIGGER"):
+        if forbidden in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 23 contains forbidden {forbidden}")
+
+
 G5H_R2_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "r2_prereq_ddl_manifest.json"
 G5H_R2_GUARDED_STEP_VERSION = 22
 G5H_R2_GUARDED_STEP_NAME = "0022_cordis_runtime_prerequisites"
@@ -9420,7 +9456,7 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             registry,
             lambda cursor: cursor.execute(
                 # Versions 10-20 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (23, '0023_unknown', %s)",
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (24, '0024_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -10683,7 +10719,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (23, '0023_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (24, '0024_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -10705,7 +10741,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=23 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=24 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -10741,7 +10777,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (23, '0023_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (24, '0024_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -10763,7 +10799,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=23 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=24 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )

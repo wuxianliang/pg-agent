@@ -85,6 +85,15 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 13, 18),
     ),
+    # G5H R2 (owner choice A): additive install artifact binding.  Version 23
+    # depends on the runtime prerequisites (22) and never edits an earlier file.
+    MigrationStep(
+        version=23,
+        step_name="0023_cordis_install_artifact_binding",
+        schema_filename="schema_v9_install_artifact.sql",
+        domain="cordis",
+        depends_on=(7, 13, 19, 22),
+    ),
     # G5H R2: additive runtime prerequisites (stream initialization and the
     # trusted S1 artifact identity reader).  Version 22 depends on the kernel
     # (7), readiness (13), association reads (16), episode snapshots (19) and

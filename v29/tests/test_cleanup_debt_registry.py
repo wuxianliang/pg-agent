@@ -4,7 +4,7 @@
 This gate proves the installable migration-20 cleanup debt contract: the exact
 g5h version set through 20, the closed debt DDL manifest, function/ACL shape,
 unconditional guard dispatch, apply to 20 with no table/trigger/index change,
-replay, unknown probe 23, and scratch cleanup.
+replay, unknown probe 24, and scratch cleanup.
 """
 from __future__ import annotations
 
@@ -78,8 +78,8 @@ def check_static() -> None:
     check(entry.sparse is True, "version 20 is sparse")
     check(entry.deferred is False, "version 20 is executable")
     check(entry.g1_required is False, "version 20 is not a G1 requirement")
-    check(23 not in migrations.MIGRATION_CATALOG, "probe 23 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 23, "unknown probe is max(catalog)+1")
+    check(24 not in migrations.MIGRATION_CATALOG, "probe 24 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 24, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(set(EXPECTED_VERSIONS).issubset(migrations.G5H_REQUIRED_VERSIONS), "g5h covers the earlier required versions")
@@ -375,8 +375,8 @@ def check_live() -> None:
     registry = migrations._load_step_registry(profile="g5h")
     registry19 = dataclasses.replace(
         registry,
-        steps={version: step for version, step in registry.steps.items() if version not in (20, 21, 22)},
-        declarations={version: decl for version, decl in registry.declarations.items() if version not in (20, 21, 22)},
+        steps={version: step for version, step in registry.steps.items() if version not in (20, 21, 22, 23)},
+        declarations={version: decl for version, decl in registry.declarations.items() if version not in (20, 21, 22, 23)},
     )
 
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g5h-cleanup-debt-registry") as cluster:
@@ -392,12 +392,12 @@ def check_live() -> None:
                 registry, steps={k: v for k, v in registry.steps.items() if k <= 20}
             )
             applied20 = migrations._apply_registered_steps(connection, registry)
-            check(applied20 == [20, 21, 22], f"apply added 20, 21 and 22: {applied20}")
+            check(applied20 == [20, 21, 22, 23], f"apply added 20-23: {applied20}")
             after = _catalog_snapshot(connection)
-            check(after["tables"] == before["tables"] + 1, "step 21 added exactly one table")
-            check(after["indexes"] == before["indexes"] + 1, "step 21 added one index")
+            check(after["tables"] == before["tables"] + 2, "steps 21 and 23 added two tables")
+            check(after["indexes"] == before["indexes"] + 2, "steps 21 and 23 added two indexes")
             check(after["triggers"] == before["triggers"], "step 20 created no trigger")
-            check(after["functions"] == before["functions"] + 5, "steps 20-22 added five functions")
+            check(after["functions"] == before["functions"] + 7, "steps 20-23 added seven functions")
             check(after["debt_columns"] == before["debt_columns"], "step 20 left the debts columns unchanged")
             check(after["debt_columns"] == (
                 "debt_id", "kind", "state", "principal", "fiber_id", "episode_id",
@@ -413,16 +413,16 @@ def check_live() -> None:
             _check_function_catalog(connection)
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (23, '0023_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (24, '0024_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 23 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 24 reason {exc.reason}")
             else:
-                raise AssertionError("probe 23 was accepted")
+                raise AssertionError("probe 24 was accepted")
             connection.rollback()
         finally:
             connection.close()
