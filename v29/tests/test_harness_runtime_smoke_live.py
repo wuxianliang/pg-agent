@@ -155,12 +155,16 @@ def main():
             dup_owner = gw.start(run_id, {}, {})
             eff_att = scalar(b, "SELECT attempt FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
             eff_fen = scalar(b, "SELECT fence FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
+            eff_own = scalar(b, "SELECT last_claim_owner FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
             dup = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={},
-                                                     context={"attempt": int(eff_att), "fence": int(eff_fen)}))
-            check(dup.replayed is False and dup.driver_decision == "stop_recovery" and dup.residual_debt == {"reason": "replay_owner_unverifiable"}, f"unverified replay stops: {dup}")
+                                                     context={"attempt": int(eff_att), "fence": int(eff_fen), "owner": str(eff_own)}))
+            if os.environ.get("R2_OWNERDBG") == "1":
+                payload = scalar(b, "SELECT payload::text FROM v29_cordis.events WHERE effect_id=%s::uuid AND event_kind='harness.settled'", (effect_id,))
+                print("PAYLOAD_KEYS", scalar(b, "SELECT payload ? '_envelope' FROM v29_cordis.events WHERE effect_id=%s::uuid AND event_kind='harness.settled'", (effect_id,)), scalar(b, "SELECT payload->'_envelope'->'claim'->>'owner' FROM v29_cordis.events WHERE effect_id=%s::uuid AND event_kind='harness.settled'", (effect_id,)), flush=True)
+            check(dup.replayed is True and dup.settlement == "withheld", f"verified replay: {dup}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, "duplicate adds no receipt")
             bad = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={},
-                                                     context={"attempt": int(eff_att) + 1, "fence": int(eff_fen)}))
+                                                     context={"attempt": int(eff_att) + 1, "fence": int(eff_fen), "owner": str(eff_own)}))
             check(bad.replayed is False and bad.driver_decision == "stop_rejected", f"stale token is not replayed: {bad}")
             if os.environ.get("R2_NONIDLE") == "1":
                 with rt.cursor() as c:
@@ -335,7 +339,7 @@ def main():
             replay5 = PerAttemptHarnessGateway(comp6).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={},
                 context={"attempt": claim5.token["attempt"], "fence": claim5.token["fence"], "owner": claim5.token["owner"]}))
             if ACKE == 3:
-                check(replay5.disposition == "send_uncertain" and replay5.driver_decision == "stop_recovery", f"ack retry stops: {replay5}")
+                check(replay5.replayed is True and replay5.settlement == "withheld", f"ack retry replay: {replay5}")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack retry no receipt")
             else:
                 check(replay5.disposition == "send_uncertain" and replay5.driver_decision == "stop_recovery", f"T1 retry pending: {replay5}")

@@ -4,7 +4,7 @@
 This gate proves the installable migration-20 cleanup debt contract: the exact
 g5h version set through 20, the closed debt DDL manifest, function/ACL shape,
 unconditional guard dispatch, apply to 20 with no table/trigger/index change,
-replay, unknown probe 24, and scratch cleanup.
+replay, unknown probe 25, and scratch cleanup.
 """
 from __future__ import annotations
 
@@ -78,8 +78,8 @@ def check_static() -> None:
     check(entry.sparse is True, "version 20 is sparse")
     check(entry.deferred is False, "version 20 is executable")
     check(entry.g1_required is False, "version 20 is not a G1 requirement")
-    check(24 not in migrations.MIGRATION_CATALOG, "probe 24 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 24, "unknown probe is max(catalog)+1")
+    check(25 not in migrations.MIGRATION_CATALOG, "probe 25 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 25, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(set(EXPECTED_VERSIONS).issubset(migrations.G5H_REQUIRED_VERSIONS), "g5h covers the earlier required versions")
@@ -413,16 +413,16 @@ def check_live() -> None:
             _check_function_catalog(connection)
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (24, '0024_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 24 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 25 reason {exc.reason}")
             else:
-                raise AssertionError("probe 24 was accepted")
+                raise AssertionError("probe 25 was accepted")
             connection.rollback()
         finally:
             connection.close()

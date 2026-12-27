@@ -128,22 +128,66 @@ class PerAttemptHarnessGateway:
 
     def _committed_replay(self, dispatch: GatewayDispatch) -> ExecutionResult | None:
         self.composition._assert_idle()
+        from v29.runtime.harness_attempts import SqlAttemptAdmission
+
         connection = self.composition.connection
+        ctx = dispatch.context if isinstance(dispatch.context, Mapping) else {}
+        if type(ctx.get("attempt")) is not int or type(ctx.get("fence")) is not int:
+            return None
         with connection.cursor() as cursor:
-            cursor.execute("SELECT status, attempt, fence FROM v29_cordis.effects WHERE effect_id=%s::uuid", (dispatch.effect_id,))
+            cursor.execute(
+                "SELECT status, attempt, fence, last_claim_owner FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+                (dispatch.effect_id,),
+            )
             row = cursor.fetchone()
         connection.rollback()
         if row is None or row[0] not in ("succeeded", "failed", "unknown"):
             return None
-        ctx = dispatch.context if isinstance(dispatch.context, Mapping) else {}
-        if type(ctx.get("attempt")) is not int or type(ctx.get("fence")) is not int:
-            return None
         if int(ctx["attempt"]) != int(row[1]) or int(ctx["fence"]) != int(row[2]):
             return ExecutionResult("responded_error", error={"code": "stale_claim"}, cleanup="complete",
                                    settlement="withheld", replayed=False, driver_decision="stop_rejected")
-        return ExecutionResult("send_uncertain", cleanup="unknown",
-                               residual_debt={"reason": "replay_owner_unverifiable"},
-                               settlement="withheld", replayed=False, driver_decision="stop_recovery")
+        owner = ctx.get("owner")
+        if not isinstance(owner, str) or not owner or not isinstance(row[3], str) or owner != row[3]:
+            return ExecutionResult("send_uncertain", cleanup="unknown",
+                                   residual_debt={"reason": "replay_owner_unverifiable"},
+                                   settlement="withheld", replayed=False, driver_decision="stop_recovery")
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT entity_id FROM v29_cordis.events WHERE effect_id=%s::uuid AND entity_type='harness_attempt' "
+                "ORDER BY entity_seq DESC LIMIT 1",
+                (dispatch.effect_id,),
+            )
+            event_row = cursor.fetchone()
+        connection.rollback()
+        if event_row is None:
+            return ExecutionResult("send_uncertain", cleanup="unknown",
+                                   residual_debt={"reason": "replay_terminal_unavailable"},
+                                   settlement="withheld", replayed=False, driver_decision="stop_recovery")
+        admission = SqlAttemptAdmission(connection)
+        try:
+            terminal = admission.read_terminal_payload(str(event_row[0]))
+            outcome = admission.read_committed_outcome(
+                dispatch.effect_id, int(ctx["attempt"]), int(ctx["fence"]), terminal,
+            )
+        except Exception:  # noqa: BLE001 - replay must fail closed
+            outcome = None
+        if outcome is None:
+            return ExecutionResult("send_uncertain", cleanup="unknown",
+                                   residual_debt={"reason": "replay_unavailable"},
+                                   settlement="withheld", replayed=False, driver_decision="stop_recovery")
+        status = getattr(outcome, "effect_status", None)
+        if status == "succeeded":
+            value = getattr(outcome, "value", None)
+            return ExecutionResult("responded_ok", value=dict(value) if isinstance(value, Mapping) else value,
+                                   cleanup="complete", settlement="withheld", replayed=True,
+                                   driver_decision="continue")
+        if status == "failed":
+            code = getattr(outcome, "error_code", None)
+            return ExecutionResult("responded_error", error={"code": code or "handler_failed"},
+                                   cleanup="complete", settlement="withheld", replayed=True,
+                                   driver_decision="continue")
+        return ExecutionResult("send_uncertain", cleanup="unknown", residual_debt={"reason": "committed_unknown"},
+                               settlement="withheld", replayed=True, driver_decision="stop_recovery")
 
     def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
         if dispatch.kind != TOOL_KIND:

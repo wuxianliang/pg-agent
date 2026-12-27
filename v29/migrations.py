@@ -212,6 +212,8 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(22, "0022_cordis_runtime_prerequisites", "cordis", "registrar_file", ("schema_v8_r2.sql",), (7, 13, 16, 19, 21), True, False, False),
     # G5H R2 install artifact binding (owner choice A).
     MigrationCatalogEntry(23, "0023_cordis_install_artifact_binding", "cordis", "registrar_file", ("schema_v9_install_artifact.sql",), (7, 13, 19, 22), True, False, False),
+    # G5H R2 full PASS: additive durable last claim owner for exact replay.
+    MigrationCatalogEntry(24, "0024_cordis_effect_last_claim_owner", "cordis", "registrar_file", ("schema_v10_claim_owner.sql",), (7,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -247,7 +249,7 @@ G8S_REQUIRED_VERSIONS = tuple(sorted(set(G5_REQUIRED_VERSIONS) | {17}))
 # G5H adds the Harness event business schema (18), the episode snapshot
 # storage/CAS step (19), and the narrow cleanup debt writer (20) on top of the
 # complete G8-S chain.  Legacy profiles (g1..g5) and g8s keep their exact sets.
-G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 21, 22, 23}))
+G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 21, 22, 23, 24}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -2256,6 +2258,9 @@ def _apply_one_step(
                 elif step.version == 23:
                     # Step 23 owns the additive install artifact binding.
                     _validate_install_binding_guarded_step(step)
+                elif step.version == 24:
+                    # Step 24 owns the additive last-claim-owner column/trigger.
+                    _validate_claim_owner_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -7883,6 +7888,20 @@ G5H_INSTALL_BINDING_STEP_SHA256 = "0f8fdd9dd9865626f4c2011caa32472bf87872d336c32
 G5H_INSTALL_BINDING_STEP_BYTES = 8151
 
 
+def _validate_claim_owner_guarded_step(step: Any) -> None:
+    raw = step.buffer.encode("utf-8") if isinstance(step.buffer, str) else step.buffer
+    sql = raw.decode("utf-8")
+    for token in ("ALTER TABLE v29_cordis.effects",
+                  "ADD COLUMN last_claim_owner text",
+                  "CREATE TRIGGER effects_capture_last_claim_owner",
+                  "BEFORE UPDATE OF status ON v29_cordis.effects"):
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 24 lacks {token}")
+    for forbidden in ("DROP TABLE", "DROP FUNCTION", "TRUNCATE", "GRANT "):
+        if forbidden in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 24 contains forbidden {forbidden}")
+
+
 def _validate_install_binding_guarded_step(step: Any) -> None:
     path = G5H_INSTALL_BINDING_GUARDED_MANIFEST_PATH
     if not path.is_file() or path.is_symlink():
@@ -9456,7 +9475,7 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             registry,
             lambda cursor: cursor.execute(
                 # Versions 10-20 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (24, '0024_unknown', %s)",
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -10719,7 +10738,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (24, '0024_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -10777,7 +10796,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (24, '0024_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()

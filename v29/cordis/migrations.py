@@ -85,6 +85,14 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 13, 18),
     ),
+    # G5H R2 full PASS: additive durable last claim owner for exact replay.
+    MigrationStep(
+        version=24,
+        step_name="0024_cordis_effect_last_claim_owner",
+        schema_filename="schema_v10_claim_owner.sql",
+        domain="cordis",
+        depends_on=(7,),
+    ),
     # G5H R2 (owner choice A): additive install artifact binding.  Version 23
     # depends on the runtime prerequisites (22) and never edits an earlier file.
     MigrationStep(
