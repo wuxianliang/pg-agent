@@ -116,14 +116,14 @@ BEGIN
     RETURN convert_to('{"reason":"artifact_identity_missing","v":1,"found":false}', 'UTF8');
   END IF;
   SELECT * INTO w FROM v29_cordis.wasm_build_bindings b WHERE b.approval_id = i.approval_id;
-  IF NOT FOUND OR w.logical_artifact_id::text <> i.logical_artifact_id THEN
+  IF NOT FOUND THEN
     RETURN convert_to('{"reason":"build_binding_missing","v":1,"found":false}', 'UTF8');
   END IF;
 
   RETURN convert_to(jsonb_build_object(
     'v',1,'found',true,
     'pin_id',v_pin::text,
-    'logical_artifact_id',i.logical_artifact_id,
+    'logical_artifact_id',w.logical_artifact_id::text,
     'build_id',i.build_id::text,
     'approval_id',i.approval_id::text,
     'attestation_id',i.attestation_id::text,
