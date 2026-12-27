@@ -26,7 +26,7 @@ def call(conn, sql, payload):
 
 def main():
     import test_harness_dispatch_live as r1
-    from v29.runtime.gateway import FakeProviderGateway, GatewayDispatch
+    from v29.runtime.gateway import FakeProviderGateway, GatewayDispatch, ProviderOwner
     from v29.runtime.harness_runtime import RoutingGateway
     from v29.runtime.harness_runtime_compose import HarnessRuntimeComposition, PerAttemptHarnessGateway
     from v29.runtime.cordis_sql_driver import CordisSqlDriver
@@ -222,6 +222,59 @@ def main():
             check(sorted(v.disposition for v in vals) == ["responded_ok", "send_uncertain"], f"one fresh one pending: {[v.disposition for v in vals]}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts4 + 1, "one f02 receipt")
             rtA.close(); rtB.close()
+        if os.environ.get("R2_ACK") == "1":
+            class AckProxy:
+                def __init__(self, conn, fail_on):
+                    self._c = conn; self.n = 0; self.fail_on = fail_on; self.autocommit = conn.autocommit
+                def cursor(self): return self._c.cursor()
+                def commit(self):
+                    self.n += 1; self._c.commit()
+                    if self.n == self.fail_on: raise RuntimeError("ack_lost")
+                def rollback(self): return self._c.rollback()
+                def __getattr__(self, name): return getattr(self._c, name)
+            run5 = r1.start_run(world, "r2-ack")
+            d5 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="ack-model")
+            m5 = d5.step(run5); check(m5 is not None, "ack model claim")
+            f5 = FakeProviderGateway(model_handler={"text": "tool", "tool_calls": [{"call_id": "ack-call", "key": r1.TOOL_KEY, "args": {}}],
+                                                     "interaction": None, "final": False, "usage": None})
+            o5 = f5.start(run5, {"run_id": run5}, {"run_id": run5})
+            r5 = f5.send(o5, GatewayDispatch(effect_id=m5.effect_id, run_id=run5, kind=m5.kind, input=dict(m5.input), context=dict(m5.context)))
+            check(d5.settle(run5, m5.effect_id, m5.token, settlement_envelope(m5, r5))["disposition"] == "committed", "ack model settled")
+            t5 = str(scalar(b, "SELECT effect_id FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='tool_call' AND status='ready' ORDER BY created_at LIMIT 1", (run5,)))
+            pin5 = scalar(b, "SELECT input->>'pin_id' FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,))
+            prov5 = str(scalar(b, "SELECT provider_fiber_id FROM v29_cordis.pins WHERE pin_id=%s::uuid", (pin5,)))
+            inst5 = str(scalar(b, "SELECT install_id FROM v29_cordis.fibers WHERE fiber_id=%s::uuid", (prov5,)))
+            with b.cursor() as c:
+                c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
+                at5 = str(c.fetchone()[0])
+                c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run5,))
+                c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run5,))
+                k5 = "ack-" + uuid.uuid4().hex[:6]
+                c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('ack',%s,'run_start',%s,%s)", (k5, b"{}", "a"*64))
+                c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'ack',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run5, k5))
+            b.commit()
+            CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="ack-worker").step(run5)
+            proxy = AckProxy(rt, 3)
+            def ens5(run):
+                v = call(proxy, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); proxy.commit(); return v
+            def idg5(pid):
+                v = call(proxy, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v": 1, "pin_id": pid}); proxy.rollback(); return v
+            comp5 = HarnessRuntimeComposition(connection=proxy, driver=CordisSqlDriver(proxy, proxy), ensure_stream=ens5, identity_get=idg5,
+                compose_dispatch=hd.compose_harness_dispatch,
+                output_decoder=lambda k, o: {"status": "ok", "output": {"value": o.decode("utf-8", "replace")}, "usage": None}, budget=budget)
+            g5 = PerAttemptHarnessGateway(comp5)
+            receipts5 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
+            first5 = g5.send(g5.start(run5, {}, {}), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={}, context={}))
+            check(first5.disposition == "send_uncertain" and first5.driver_decision == "stop_recovery", f"ack loss uncertain: {first5}")
+            check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,)) == "succeeded", "ack loss still committed")
+            check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack loss one receipt")
+            rt.rollback()
+            comp6 = HarnessRuntimeComposition(connection=rt, driver=CordisSqlDriver(rt, rt), ensure_stream=lambda r: {"disposition": "replay"},
+                identity_get=lambda p: {"found": False}, compose_dispatch=hd.compose_harness_dispatch,
+                output_decoder=lambda k, o: {"status": "ok"}, budget=budget)
+            replay5 = PerAttemptHarnessGateway(comp6).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={}, context={}))
+            check(replay5.replayed is True and replay5.settlement == "withheld", f"ack retry replay: {replay5}")
+            check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack retry no receipt")
         print(f"[passed] v29 g5h runtime smoke; lane={lane or 'wat'}; cases={CASES}; live=true")
         rt.close(); return 0
     finally:
