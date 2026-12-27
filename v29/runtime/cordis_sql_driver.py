@@ -193,6 +193,10 @@ class CordisSqlDriver:
         }
         _raw, response, _request = self.advance_v2(effect_id, envelope)
         if not isinstance(response.get("claim"), Mapping):
+            error = response.get("error")
+            detail = error.get("detail") if isinstance(error, Mapping) else None
+            if isinstance(error, Mapping) and error.get("code") == "stale_claim" and isinstance(detail, Mapping) and detail.get("reason") == "claim_busy":
+                return None
             raise RuntimeError(f"claim did not return a token: {response}")
         return DriverStep(
             effect_id=effect_id, token=dict(response["claim"]), kind=kind,

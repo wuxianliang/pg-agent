@@ -214,7 +214,9 @@ def main():
                 c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('f02',%s,'run_start',%s,%s)", (k4, b"{}", "a"*64))
                 c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'f02',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run4, k4))
             b.commit()
-            claim4 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-worker").step(run4)
+            claim4 = None
+            if os.environ.get("R2_F03") != "1":
+                claim4 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="f02-worker").step(run4)
             rtA = world.connect_runtime(); rtB = world.connect_runtime()
             def mk(conn):
                 def ens(run):
@@ -230,13 +232,30 @@ def main():
             bar = threading.Barrier(2); out = {}
             def race(name, g):
                 bar.wait()
+                if os.environ.get("R2_F03") == "1":
+                    from v29.runtime.worker import RuntimeWorker
+                    try:
+                        w = RuntimeWorker(g.composition.driver, RoutingGateway(
+                            FakeProviderGateway(model_handler={"text": "done", "tool_calls": [], "interaction": None, "final": True, "usage": None}),
+                            g, enabled=True), max_steps=2, harness_opt_in=True)
+                        out[name] = w.drive(run4)
+                    except Exception as exc:
+                        out[name] = {"error": f"{type(exc).__name__}: {exc}"}
+                    return
                 out[name] = g.send(g.start(run4, {}, {}), GatewayDispatch(effect_id=t4, run_id=run4, kind="tool_call", input={},
                     context={"attempt": claim4.token["attempt"], "fence": claim4.token["fence"], "owner": claim4.token["owner"]}))
             th = [threading.Thread(target=race, args=(n, g)) for n, g in (("A", gA), ("B", gB))]
             [x.start() for x in th]; [x.join(60) for x in th]
             vals = list(out.values())
             check(len(vals) == 2, f"two results {vals}")
-            check(sorted(v.disposition for v in vals) == ["responded_ok", "send_uncertain"], f"one fresh one pending: {[v.disposition for v in vals]}")
+            if os.environ.get("R2_F03") == "1":
+                errs = [v for v in vals if "error" in v]
+                check(not errs, f"both workers returned reports: {errs}")
+                tool_trails = [x for v in vals if "trail" in v for x in v["trail"] if x["kind"] == "tool_call"]
+                check(len(tool_trails) == 1 and tool_trails[0]["disposition"] == "responded_ok", f"one worker executed: {tool_trails}")
+                check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t4,)) == "succeeded", "f03 tool succeeded")
+            else:
+                check(sorted(v.disposition for v in vals) == ["responded_ok", "send_uncertain"], f"one fresh one pending: {[v.disposition for v in vals]}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts4 + 1, "one f02 receipt")
             rtA.close(); rtB.close()
         if os.environ.get("R2_ACK") in ("2", "3"):
