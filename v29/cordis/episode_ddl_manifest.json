@@ -1,0 +1,110 @@
+{
+  "schema": "v29-g5h-episode-ddl-manifest-v1",
+  "version": 19,
+  "step_name": "0019_cordis_episode_snapshots",
+  "depends_on": [
+    7,
+    13,
+    18
+  ],
+  "step_sha256": "7e62d003883d8e48193d7e3102fc9181b8273f44ffbd895b2e7041e32df6ef7b",
+  "step_bytes": 11869,
+  "owner": "v29_cordis_executor",
+  "search_path": "pg_catalog,v29_cordis,pg_temp",
+  "tables": [
+    {
+      "name": "v29_cordis.episode_snapshots",
+      "columns": [
+        "episode_id",
+        "fiber_id",
+        "episode_epoch",
+        "snapshot_binding_digest",
+        "revision",
+        "state_bytes",
+        "state_digest",
+        "updated_at"
+      ],
+      "constraints": [
+        "episode_snapshots_pkey",
+        "episode_snapshots_episode_fk",
+        "episode_snapshots_episode_fiber_fk",
+        "episode_snapshots_episode_epoch_fk",
+        "episode_snapshots_episode_epoch_nonnegative",
+        "episode_snapshots_binding_digest_sha256_hex",
+        "episode_snapshots_revision_nonnegative",
+        "episode_snapshots_state_bytes_limit",
+        "episode_snapshots_state_digest_sha256_hex",
+        "episode_snapshots_state_digest_matches_bytes"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "v29_cordis.harness_episode_snapshot_cas",
+      "signature": "harness_episode_snapshot_cas(bytea)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    }
+  ],
+  "acl": [
+    {
+      "name": "v29_cordis.harness_episode_snapshot_cas",
+      "signature": "harness_episode_snapshot_cas(bytea)",
+      "revoke_public": true,
+      "execute_grantees": [
+        "v29_runtime"
+      ]
+    }
+  ],
+  "request": {
+    "operations": [
+      "compare_and_set",
+      "read"
+    ],
+    "compare_and_set_keys": [
+      "v",
+      "operation",
+      "episode_id",
+      "fiber_id",
+      "episode_epoch",
+      "snapshot_binding_digest",
+      "expected_revision",
+      "state_bytes",
+      "state_digest"
+    ],
+    "read_keys": [
+      "v",
+      "operation",
+      "episode_id"
+    ]
+  },
+  "response": {
+    "dispositions": [
+      "ok",
+      "conflict",
+      "refused",
+      "not_found"
+    ],
+    "keys": [
+      "v",
+      "disposition",
+      "revision",
+      "state_digest",
+      "reason"
+    ]
+  },
+  "forbidden_objects": [
+    "trigger",
+    "index",
+    "schema",
+    "role",
+    "sequence",
+    "type",
+    "drop",
+    "truncate"
+  ]
+}

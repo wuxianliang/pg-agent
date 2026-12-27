@@ -769,8 +769,9 @@ The admission section above is the historical closeout. It applies versions
 through 14, probes unknown version 15, and does not execute a guest. The
 executor profile applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16` on a scratch
 cluster. Version 6 stays deferred. At G5 closeout the unknown probe was 17;
-after G8-S WP1 registers version 17 the probe moved to 18, and after G5H H1
-registers version 18 the current probe is 19. Version 16 adds
+after G8-S WP1 registers version 17 the probe moved to 18, after G5H H1
+registers version 18 it moved to 19, and after G5H H3-01 registers version 19
+the current probe is 20. Version 16 adds
 SELECT-only association reads for the optional G3/G4 references
 (`v29_cordis.effects`, `v29_cordis.runs`, `v29_exec.execution_records`); it
 does not create a second authority.
@@ -822,8 +823,9 @@ protective-regression denominator.
 G8-S WP1 registers version 17 (`0017_cordis_durable_run_streams`) and the
 `g8s` registry profile `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17`. Version 6
 stays deferred. At WP1 registration the unknown-version probe was 18; after
-G5H H1 registers version 18 the current probe is 19. The existing `g5` profile
-remains exactly through version 16; `g8s` does not add versions to `g1`–`g5`.
+G5H H1 registers version 18 it moved to 19, and after G5H H3-01 registers
+version 19 the current probe is 20. The existing `g5` profile remains exactly
+through version 16; `g8s` does not add versions to `g1`–`g5`.
 
 Migration 17 installs the stream projection tables
 (`run_stream_entries`, `run_stream_producers`, `run_stream_state`,
@@ -852,15 +854,15 @@ uv run --frozen python v29/tests/test_g3_registry_catalog.py
 
 `accept --profile g8s` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17` on a
 scratch PostgreSQL 18.4 cluster, proves replay, verifies the stream contract
-and registry rows, proves unknown probe 19 rejection, and records cleanup.
+and registry rows, proves unknown probe 20 rejection, and records cleanup.
 
 ## G5H Harness event schema (H1-01 registration)
 
-G5H H1-01 registers version 18 (`0018_cordis_harness_attempts`) and the `g5h`
-registry profile `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18`. Version 6 stays
-deferred. The unknown-version probe is 19. The existing `g5` profile remains
-exactly through version 16, `g8s` remains exactly through version 17, and
-`g5h` contains the complete `g8s` chain plus version 18.
+G5H H1-01 registers version 18 (`0018_cordis_harness_attempts`). Version 6
+stays deferred. The existing `g5` profile remains exactly through version 16,
+`g8s` remains exactly through version 17, and the `g5h` profile contains the
+complete `g8s` chain plus versions 18 and 19 (the latter registered by H3-01;
+see the next section). The current unknown-version probe is 20.
 
 Migration 18 (`v29/cordis/schema_v4_harness.sql`) performs only an additive
 `CREATE OR REPLACE` of `v29_cordis.event_payload_valid(text,jsonb)`. The
@@ -880,7 +882,8 @@ and has no EXECUTE grantee.
 This is an installable schema/validator contract only. It does not implement
 `harness_event_append` (H1-02), the append/state machine, an attempt table, a
 new allocator or stream writer, debt/effect/pin/readiness DML, inverse
-descriptor expansion, or episode snapshot schema. It does not modify frozen
+descriptor expansion, or episode snapshot schema (version 19 is the additive
+H3-01 step). It does not modify frozen
 `schema_v1.sql`, `schema_v2.sql`, `schema_v3_projection.sql`,
 `schema_v3_streams.sql`, the G5 executor, or any published 17 manifest/digest.
 
@@ -893,7 +896,67 @@ uv run --frozen python v29/tests/test_g5_executor_registry.py
 uv run --frozen python v29/tests/test_g2_successor_ready.py
 ```
 
-`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18`
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19`
 on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
-stream and Harness contracts, proves unknown probe 19 rejection, and records
-cleanup.
+stream, Harness and episode contracts, proves unknown probe 20 rejection, and
+records cleanup.
+
+## G5H episode snapshot schema (H3-01 registration)
+
+G5H H3-01 registers version 19 (`0019_cordis_episode_snapshots`) and extends
+the `g5h` registry profile to `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19`.
+Version 6 stays deferred, `g5` remains exactly through version 16, `g8s`
+remains exactly through version 17, and the current unknown-version probe is
+20. Version 19 depends on 7, 13 and 18.
+
+Migration 19 (`v29/cordis/schema_v5_episode.sql`) is additive. It creates
+`v29_cordis.episode_snapshots` with authoritative `state_bytes bytea`,
+`state_digest text`, `revision bigint`, stable `snapshot_binding_digest text`,
+fiber/epoch identity, and `updated_at`. It does not reuse `committed_view`,
+`iterator` or any jsonb column as byte storage. The table enforces the
+65,536-byte state limit, digest/byte consistency (domain
+`v29.harness.state.v1`), revision non-negativity, binding digest format, and
+episode/fiber/epoch consistency through foreign keys; it adds no trigger,
+index, schema, role, sequence or allocator.
+
+The only API is `v29_cordis.harness_episode_snapshot_cas(bytea) RETURNS bytea`,
+owned by `v29_cordis_executor`, `SECURITY DEFINER`, fixed
+`search_path=pg_catalog,v29_cordis,pg_temp`, PUBLIC revoked, and EXECUTE
+granted only to `v29_runtime`. The request is canonical JSON with the closed
+operations `compare_and_set` and `read`. `compare_and_set` carries exactly
+`v, operation, episode_id, fiber_id, episode_epoch, snapshot_binding_digest,
+expected_revision, state_bytes, state_digest`; `read` carries exactly
+`v, operation, episode_id`. `state_bytes` is standard base64 in the JSON
+request. The response is closed to `v, disposition, revision, state_digest,
+reason` with dispositions `ok`, `conflict`, `refused`, and `not_found`.
+`compare_and_set` locks the episode and snapshot rows, requires a non-closed
+episode, matching fiber/epoch and (after the first write) binding digest, and
+`revision == expected_revision`; success increments revision by exactly one.
+The first `expected_revision=0` inserts revision 1. A mismatch returns
+`conflict` with zero writes; closed episodes, binding mismatches, oversized
+states, digest mismatches and revision overflow are refused. `read` returns
+the authoritative revision and state digest without writing. The guard
+manifest is `v29/cordis/episode_ddl_manifest.json`; step 19 is dispatched
+unconditionally to its own guard.
+
+This step does not implement inverse/teardown/debt/barrier writers, modify
+`harness_event_append`, or edit any earlier SQL, including migrations 17 and
+18. It does not modify the G5 executor, HC/HA/HM/HL, or any frozen manifest.
+
+```bash
+uv run --frozen python -m v29.migrations accept --profile g5h
+uv run --frozen python v29/tests/test_episode_snapshot.py
+uv run --frozen python v29/tests/test_episode_registry.py
+uv run --frozen python v29/tests/test_contracts.py
+uv run --frozen python v29/tests/test_g5_registry.py
+uv run --frozen python v29/tests/test_g5_executor_registry.py
+uv run --frozen python v29/tests/test_g2_successor_ready.py
+uv run --frozen python v29/tests/test_stream_registry.py
+uv run --frozen python v29/tests/test_harness_registry.py
+uv run --frozen python v29/tests/test_harness_attempt.py
+```
+
+`accept --profile g5h` applies `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19`
+on a scratch PostgreSQL 18.4 cluster, proves replay, verifies the executor,
+stream, Harness and episode contracts, proves unknown probe 20 rejection, and
+records cleanup.

@@ -74,6 +74,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 12, 13, 16, 17),
     ),
+    # G5H H3-01: additive episode snapshot storage and revision CAS/read entry.
+    # Version 19 depends on the frozen Cordis kernel (7), G4R readiness/debt
+    # serialization (13), and the Harness event business schema (18).  It never
+    # edits any earlier migration, including 17 and 18.
+    MigrationStep(
+        version=19,
+        step_name="0019_cordis_episode_snapshots",
+        schema_filename="schema_v5_episode.sql",
+        domain="cordis",
+        depends_on=(7, 13, 18),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

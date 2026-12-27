@@ -690,6 +690,9 @@ def check_static() -> None:
         "stream manifest digest pin",
     )
     check(manifest["step_sha256"] == migrations.G5H_HARNESS_GUARDED_STEP_SHA256, "harness manifest digest pin")
+    check(19 in migrations.G5H_REQUIRED_VERSIONS, "g5h includes episode snapshot version 19")
+    check(20 not in migrations.MIGRATION_CATALOG, "unknown probe 20 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 20, "unknown probe is max(catalog)+1")
 
 
 def _check_contract(connection) -> None:
