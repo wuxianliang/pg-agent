@@ -804,7 +804,7 @@ Cordis claim / prepared commit
 | G8-S WP1 注册完成后 | 17 | 18 | 既有 profile + g8s |
 | G5H H1 注册完成后 | 18 | 19 | 既有 profile + g8s + g5h |
 
-[设计裁决] 19 是最终联合基线上的 unknown probe，不是预先注册的空 migration；若未来真实注册 19，probe 再随 catalog max+1 前移；H0 不修改当前 probe 17；6 始终 deferred；不允许抢占、覆盖或重新解释已发布的 17/18。
+[设计裁决] H3 已注册 19（`0019_cordis_episode_snapshots`），因此 unknown probe 为 **20**；19 不是空 migration，6 始终 deferred；不允许抢占、覆盖或重新解释已发布的 17/18/19。
 
 | 项目 | 值 |
 |---|---|
@@ -822,7 +822,7 @@ Cordis claim / prepared commit
 |---|---|
 | `g5` | `1–5, 7–16` |
 | `g8s` | `1–5, 7–17` |
-| `g5h` | `1–5, 7–18` |
+| `g5h` | `1–5, 7–19` |
 
 [设计裁决] 既有 G1、G2、G3、G4 及其版本化 profile 保持原集合，不能把 H1 的新增版本反向加入 G5。这不是要求 H1 等待 G8-S WP7；H1 的实施前置是 WP0 联合合同闭合，以及 17 的 SQL 契约和 profile 已经稳定安装。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2017-2078`。
 
@@ -955,7 +955,7 @@ Cordis claim / prepared commit
 | terminal 集合 / seal | HA | 只冻结“unknown 不是 run terminal” | HA 冻结四个 terminal 与 seal marker |
 | events-only late audit | HC + HA | 冻结 audit_only 语义与不覆盖 unknown | HA 冻结普通 append 拒绝与受控审计路径 |
 | cursor / historical run / retention | HA | 不另建 cursor；不混用 G4 session cursor | HA 冻结 `v29-stream-cursor/v1`、历史 run、retention（retention INCOMPLETE） |
-| migration 17/18/19 与 profile | HC + HA | 冻结 17→18→19 与 `g5h = 1–5, 7–18` | HA 冻结 WP1/WP2 同步条款 |
+| migration 17/18/19 与 profile | HC + HA | 冻结 17→18→19→20 与 `g5h = 1–5, 7–19` | HA 冻结 WP1/WP2 同步条款 |
 | 无 run 的合法 closing | HC + HA | 冻结 events-only、不伪造 run | HA 冻结不创建 entry/producer/cursor |
 | 联合正负例与消费者责任 | HA/HM | 只索引 ENV 与状态机负例 | HA 冻结 STR 联合向量 |
 
@@ -963,7 +963,7 @@ Cordis claim / prepared commit
 
 [设计裁决] HC 对联合接口的固定边界：G5H 定义七个 Harness event 的业务语义、关联身份及阶段 validator；G8-S 定义六个 stream kind 的 registry binding、producer CAS、entry、cursor 与 seal；正常写入通过 migration 17 提供的内部事务型 stream append 能力完成，migration 18 的窄 Harness writer 负责验证 Harness 调用合法性，再委托该内部能力完成有投影的 append；G8-S 不重新解释业务 settlement，G5H 不直接写 `run_stream_entries`，guest 不直接接触 stream writer；有投影的 Harness 事件只使用一个 allocator 序号、一个 authoritative event 和一条对应 entry，不得同时写 `harness.*` event 与 `run_stream_chunk` 包装 event；无 run 的合法 lifecycle 操作允许写 Cordis events，但不创建虚构 run、stream entry 或 producer 水位，不进入 run cursor；`unknown` 不触发 run seal，`blocked_unknown` 不触发 seal，`audit_only=true` 即使 stream 尚未 seal 也走 events-only；`producer_seq` 与 `entity_seq` 不冻结恒等，`audit_only`、sealed 后审计、无 run attempt、未形成合法 Harness 事件的 observe 不推进 producer 水位。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1687-1922`。
 
-[设计裁决] 版本治理：Envelope 版本为 `v29-harness-envelope-v1`，新增字段、改变闭集或改变语义必须定义新版本；Event kind 的扩展必须通过新的 validator 版本与 migration，不得静默放宽 `event_payload_valid` 的未知 kind `ELSE false`；Stream kind / schema_id / validator_version 的扩展由 HA 的 registry 版本治理，G8-S WP0/WP1/WP2 必须同步；Migration 18 依赖 17，17 可独立安装，18 缺少 17 必须 fail closed，17/18 已发布字节不可修改，implementation defect 使用新的 additive 修复步骤；19 是最终联合基线的 unknown probe，不预先注册空 migration；任何联合接口变更都必须同时更新 HC/HA/HM/HL 的交叉引用与版本说明，不得只改一侧。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1956-2013`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2017-2078`。
+[设计裁决] 版本治理：Envelope 版本为 `v29-harness-envelope-v1`，新增字段、改变闭集或改变语义必须定义新版本；Event kind 的扩展必须通过新的 validator 版本与 migration，不得静默放宽 `event_payload_valid` 的未知 kind `ELSE false`；Stream kind / schema_id / validator_version 的扩展由 HA 的 registry 版本治理，G8-S WP0/WP1/WP2 必须同步；Migration 18 依赖 17，17 可独立安装，18 缺少 17 必须 fail closed，17/18 已发布字节不可修改，implementation defect 使用新的 additive 修复步骤；19 已注册为 episode snapshot；unknown probe 为 20；任何联合接口变更都必须同时更新 HC/HA/HM/HL 的交叉引用与版本说明，不得只改一侧。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1956-2013`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2017-2078`。
 
 [待验证] 当前提供的上下文没有完整 R1–R5 的逐类定义。HA 必须将其标为 WP0 的明确前置项：按正式 retention 文档确定真实 class ID、最短保留窗口及恢复引用规则；无法确认时禁止启用 Harness stream retention 删除；联合 retention 条款不得标记为 FROZEN。WP0 必须对 G2 `advance`、G4 barrier、G4R readiness/debt、G8-S terminal trigger 和 G5H writer 的完整锁图进行交叉审计；无法证明 seal 与 append 串行化时必须停止。HA 自述 retention、锁图、validator/ACL/legacy 注入、terminal trigger 与 barrier 原子性、17/18 实际注册、联合 profile 跨阶段向量、HC/HA 最终交叉校对、§13.4 路径裁决为 INCOMPLETE。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1948-1952`、`docs/designs/v29-g5h-g8s-interface-addendum-2026-12-27.md:577-607`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:1839-1841`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2676-2713`。
 
@@ -1056,7 +1056,7 @@ Cordis claim / prepared commit
 
 [设计裁决] H0 的所有新增机器行必须为 `PENDING`；不得把预期值当 observed result；不得从 G5 旧结果推导新的 G5H PASS。H5 的历史 M4 FAIL、G5 的历史执行证据只能放在独立历史输入区，不能污染 G5H 当前 gate 状态。HM 必须为每个 MUST 类规则至少提供一行追踪；多个独立拒绝原因应拆行，不能只写“覆盖异常情况”。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2332-2352`、`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:2305-2330`。
 
-[设计裁决] 后续责任：H1 负责 migration 18、profile、guard、allocator、attempt gate，退出条件为 `g5h` 精确安装 1–5、7–18、17/18 串行、legacy 不变；H2 负责 C17/Rust HarnessGateway over G5，退出条件为双语言 codec、真实 G5、联合身份、receipt 关联、ENV 全量、无第二次 settlement；H3 负责 snapshot CAS、observe、inverse、teardown，退出条件为四 kind 正负例、CAS、closed-op、pin、debt、barrier；H4 负责 S3 process，退出条件为真实 V25 owner、one-shot、timeout/cancel/crash、unknown/reconcile、cleanup、零自动重试；G8-S WP0/WP1/WP2 负责联合接口、migration 17、append writer、映射、producer、dedupe、terminal、late audit、cursor、retention。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:3240-3383`。
+[设计裁决] 后续责任：H1 负责 migration 18、profile、guard、allocator、attempt gate，退出条件为 `g5h` 精确安装 1–5、7–19、17/18/19 串行、legacy 不变；H2 负责 C17/Rust HarnessGateway over G5，退出条件为双语言 codec、真实 G5、联合身份、receipt 关联、ENV 全量、无第二次 settlement；H3 负责 snapshot CAS、observe、inverse、teardown，退出条件为四 kind 正负例、CAS、closed-op、pin、debt、barrier；H4 负责 S3 process，退出条件为真实 V25 owner、one-shot、timeout/cancel/crash、unknown/reconcile、cleanup、零自动重试；G8-S WP0/WP1/WP2 负责联合接口、migration 17、append writer、映射、producer、dedupe、terminal、late audit、cursor、retention。依据：`docs/plans/v29-g5h-h0-contract-plan-2026-12-27.md:3240-3383`。
 
 ## 16. Future write-boundary appendix 与 STOP 条件
 

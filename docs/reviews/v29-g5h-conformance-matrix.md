@@ -837,3 +837,18 @@
 | 三语 parity | `parity.json` GO 37/37 |
 
 **边界：** `D-G5H-14`（claim-first replay）与 `D-G5H-16`（context adapter）、`D-G5H-17`（引擎 52.x）见 HL。
+
+---
+
+## H3 实施证据（2026-12-27，非 H0 gate）
+
+| 证据 | 结果 |
+|---|---|
+| `test_episode_snapshot.py` | 1162 cases（真实 19 CAS） |
+| `test_episode_registry.py` | 104 cases |
+| `test_harness_inverse.py` | 827 cases |
+| `test_harness_teardown.py` | 1624 cases |
+| `test_harness_lifecycle.py` | 136 live cases（真实 CAS/行 + fake 端口） |
+| `g5h` accept | 两轮到 19 / probe 20 |
+
+**边界：** cleanup debt writer 与持久事件绑定仍缺（`D-G5H-18`/`D-G5H-19`）。
