@@ -157,7 +157,7 @@ def main():
             eff_fen = scalar(b, "SELECT fence FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
             dup = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={},
                                                      context={"attempt": int(eff_att), "fence": int(eff_fen)}))
-            check(dup.replayed is True and dup.settlement == "withheld", f"duplicate replay: {dup}")
+            check(dup.replayed is False and dup.driver_decision == "stop_recovery" and dup.residual_debt == {"reason": "replay_owner_unverifiable"}, f"unverified replay stops: {dup}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, "duplicate adds no receipt")
             bad = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={},
                                                      context={"attempt": int(eff_att) + 1, "fence": int(eff_fen)}))
@@ -340,7 +340,7 @@ def main():
             replay5 = PerAttemptHarnessGateway(comp6).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={},
                 context={"attempt": claim5.token["attempt"], "fence": claim5.token["fence"], "owner": claim5.token["owner"]}))
             if ACKE == 3:
-                check(replay5.replayed is True and replay5.settlement == "withheld", f"ack retry replay: {replay5}")
+                check(replay5.disposition == "send_uncertain" and replay5.driver_decision == "stop_recovery", f"ack retry stops: {replay5}")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "ack retry no receipt")
             else:
                 check(replay5.disposition == "send_uncertain" and replay5.driver_decision == "stop_recovery", f"T1 retry pending: {replay5}")
