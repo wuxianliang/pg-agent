@@ -38,6 +38,7 @@ def main():
         lane = os.environ.get("R2_LANE")
         ntools = int(os.environ.get("R2_TOOLS", "1"))
         expect = os.environ.get("R2_EXPECT", "ok")
+        split = os.environ.get("R2_SPLIT") == "1"
         if lane:
             record = world.lanes.get(lane)
             check(record is not None and record.get("status") == "READY", f"lane {lane} READY")
@@ -107,8 +108,15 @@ def main():
         gw = RoutingGateway(model_gateway,
                             PerAttemptHarnessGateway(comp), enabled=True)
         receipts0 = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
-        report = RuntimeWorker(worker_driver, gw, max_steps=4, harness_opt_in=True).drive(run_id)
-        trails = [x for x in report["trail"] if x["kind"] == "tool_call"]
+        report = RuntimeWorker(worker_driver, gw, max_steps=(1 if split else 4), harness_opt_in=True).drive(run_id)
+        reports = [report]
+        if split:
+            check(report["steps"] == 1 and report["terminal"] is False, f"first slice one step: {report['steps']}")
+            report = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-cont"),
+                                   gw, max_steps=4, harness_opt_in=True).drive(run_id)
+            reports.append(report)
+            check(report["terminal"] is True, "second slice reaches terminal")
+        trails = [x for r in reports for x in r["trail"] if x["kind"] == "tool_call"]
         check(len(trails) == ntools, f"tool trails {len(trails)} == {ntools}")
         want = "responded_error" if expect == "fail" else "responded_ok"
         for item in trails:
@@ -119,6 +127,10 @@ def main():
         check(status == ("failed" if expect == "fail" else "succeeded"), f"tool effect status: {status}")
         check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, f"{ntools} receipt(s)")
         check(int(scalar(b, "SELECT count(*) FROM v29_cordis.events WHERE effect_id=%s::uuid", (effect_id,))) >= 2, "terminal events projected")
+        if expect == "ok":
+            outcome_status = scalar(b, "SELECT outcome->'body'->'result'->>'status' FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
+            check(outcome_status == "ok", f"committed tool outcome is visible: {outcome_status}")
+            check(int(scalar(b, "SELECT count(*) FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='model_call' AND created_at > (SELECT created_at FROM v29_cordis.effects WHERE effect_id=%s::uuid)", (run_id, effect_id))) >= 1, "history continues after committed tool")
         check(int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,))) >= 3 * ntools, "stream projected")
         receipts_before = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         again = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-again"),
