@@ -152,6 +152,9 @@ def main():
                                                      context={"attempt": int(eff_att), "fence": int(eff_fen)}))
             check(dup.replayed is True and dup.settlement == "withheld", f"duplicate replay: {dup}")
             check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts0 + ntools, "duplicate adds no receipt")
+            bad = gw.send(dup_owner, GatewayDispatch(effect_id=effect_id, run_id=run_id, kind="tool_call", input={},
+                                                     context={"attempt": int(eff_att) + 1, "fence": int(eff_fen)}))
+            check(bad.replayed is False and bad.driver_decision == "stop_rejected", f"stale token is not replayed: {bad}")
 
         receipts_before = int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts"))
         again = RuntimeWorker(CordisSqlDriver(rt, rt, lease_ms=300_000, claim_owner="r2-again"),

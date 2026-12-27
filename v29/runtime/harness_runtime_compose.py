@@ -103,7 +103,7 @@ class PerAttemptHarnessGateway:
         connection = self.composition.connection
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT status, outcome FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+                "SELECT status, outcome, attempt, fence, outcome_digest FROM v29_cordis.effects WHERE effect_id=%s::uuid",
                 (dispatch.effect_id,),
             )
             row = cursor.fetchone()
@@ -112,6 +112,11 @@ class PerAttemptHarnessGateway:
             return None
         ctx = dispatch.context if isinstance(dispatch.context, Mapping) else {}
         if type(ctx.get("attempt")) is not int or type(ctx.get("fence")) is not int:
+            return None
+        if int(ctx["attempt"]) != int(row[2]) or int(ctx["fence"]) != int(row[3]):
+            return None
+        digest = row[4]
+        if not isinstance(digest, str) or len(digest) != 64:
             return None
         status = str(row[0])
         outcome = row[1] if isinstance(row[1], Mapping) else {}
