@@ -15,7 +15,7 @@ Verdict: **R2-A ACCEPTED at `fb9f01da`; R2 PASS withheld.** Independent Oracle r
 | R2-05b/c | real C17/Rust/MoonBit tool via worker; root-install artifact binding; 7 + 23 live |
 | migration 23 | install artifact binding + `identity_get_v2`; `g5h` to 23, probe 24 |
 | R2-06 matrix | E01–E09: tri-language, two-tool, trap, history, max_steps, opt-in off, terminal re-drive |
-| R2-07 faults | 17/18 PASS; F17 BLOCKED-by-schema; F06/F07 child `os._exit` crash evidence |
+| R2-07 faults | 18/18 PASS; F17 composed V25+Harness recovery fixture; F06/F07 child `os._exit` crash evidence |
 
 ## R2-FIX series (Oracle P0)
 
@@ -40,7 +40,7 @@ Verdict: **R2-A ACCEPTED at `fb9f01da`; R2 PASS withheld.** Independent Oracle r
 
 ## Residual ledger
 
-- F17 projection-only: BLOCKED-by-schema (`effects_terminal_outcome_shape`).
+- F17 projection-only: covered by the composed `test_harness_runtime_f17_live.py` fixture.
 - Replay path is exercised by F01/F05/F08 only.
 - F14/F16 rely on DB invariants; no runtime negative possible without violating schema.
 - Smoke seeds request/session binding with direct DML; production activation not performed.
