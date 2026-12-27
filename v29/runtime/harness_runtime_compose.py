@@ -64,8 +64,24 @@ class HarnessRuntimeComposition:
         self._ensure(run_id)
         pin_id = context.get("pin_id")
         identity = self.identity_get(pin_id)
+        episode_id = context.get("episode_id")
+        revision = 0
+        if isinstance(episode_id, str):
+            try:
+                with self.connection.cursor() as cursor:
+                    cursor.execute("SELECT revision FROM v29_cordis.episode_snapshots WHERE episode_id=%s::uuid", (episode_id,))
+                    rev_row = cursor.fetchone()
+                self.connection.rollback()
+                if rev_row is not None:
+                    revision = int(rev_row[0])
+            except Exception as exc:
+                import os as _os
+                if _os.environ.get("R2_DEBUG"):
+                    print("REV_ERR", type(exc).__name__, str(exc)[:160], flush=True)
+                self.connection.rollback()
+                revision = 0
         attempt = build_attempt_identity(
-            context=context, identity=identity, budget=self.budget, state_revision=self.state_revision,
+            context=context, identity=identity, budget=self.budget, state_revision=revision,
         )
         composed = self.compose_dispatch(
             connection=self.connection,
@@ -154,9 +170,8 @@ class PerAttemptHarnessGateway:
                 merged = dict(context)
                 merged["binding_digest"] = attempt.binding_digest
                 merged["harness_attempt_id"] = None
-                raw_input = dispatch.input if isinstance(dispatch.input, Mapping) else {}
-                call_key = raw_input.get("key") or "tool"
-                call_args = raw_input.get("args") if isinstance(raw_input.get("args"), Mapping) else {}
+                call_key = context.get("handler_key") or "tool"
+                call_args = context.get("effect_args") if isinstance(context.get("effect_args"), Mapping) else {}
                 dispatch = GatewayDispatch(effect_id=dispatch.effect_id, run_id=dispatch.run_id,
                                            kind=dispatch.kind,
                                            input={"key": call_key, "op": "dispatch",
@@ -211,6 +226,7 @@ class PerAttemptHarnessGateway:
             "request_actor": str(row[6]), "episode_epoch": int(row[8]),
             "pin_id": effect_input.get("pin_id"),
             "handler_key": effect_input.get("key") or "tool",
+            "effect_args": dict(effect_input.get("args")) if isinstance(effect_input.get("args"), Mapping) else {},
             "operation": "dispatch", "request_kind": "dispatch",
         })
         if row[2] is not None:

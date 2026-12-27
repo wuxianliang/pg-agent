@@ -70,6 +70,9 @@ def main():
         with b.cursor() as c:
             c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
             attestation = str(c.fetchone()[0])
+        with b.cursor() as _c:
+            _c.execute("GRANT SELECT ON v29_cordis.episode_snapshots TO v29_runtime")
+        b.commit()
         rt = world.connect_runtime()
         from v29.runtime.harness_writer import HarnessWriter
         writer = HarnessWriter(rt)
@@ -152,7 +155,7 @@ def main():
             check(outcome_status == "ok", f"committed tool outcome is visible: {outcome_status}")
             check(int(scalar(b, "SELECT count(*) FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='model_call' AND created_at > (SELECT created_at FROM v29_cordis.effects WHERE effect_id=%s::uuid)", (run_id, effect_id))) >= 1, "history continues after committed tool")
         stream_n = int(scalar(b, "SELECT count(*) FROM v29_cordis.run_stream_entries WHERE run_id=%s::uuid", (run_id,)))
-        check(stream_n >= (0 if expect == "nostream" else 1) if expect in ("timeout", "nostream", "denied") else 3 * ntools, f"stream projected: {stream_n}")
+        check(stream_n >= ((0 if expect == "nostream" else 1) if expect in ("timeout", "nostream", "denied") else 3 * ntools), f"stream projected: {stream_n}")
         if expect == "ok":
             dup_owner = gw.start(run_id, {}, {})
             eff_att = scalar(b, "SELECT attempt FROM v29_cordis.effects WHERE effect_id=%s::uuid", (effect_id,))
