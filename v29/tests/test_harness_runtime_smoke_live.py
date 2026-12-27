@@ -82,11 +82,6 @@ def main():
         check(bound["disposition"] in ("committed", "refused"), f"install bind {bound}")
         with b.cursor() as c:
             c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run_id,))
-            c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run_id,))
-            key = "r2-" + uuid.uuid4().hex[:6]
-            c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('r2',%s,'run_start',%s,%s)", (key, b"{}", "a"*64))
-            c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'r2',%s,%s,%s)",
-                      (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run_id, key))
         b.commit()
         def identity_get(pid):
             value = call(writer, "SELECT v29_cordis.harness_identity_get_v2(%s::bytea)", {"v": 1, "pin_id": pid})
@@ -221,11 +216,7 @@ def main():
                 c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
                 at4 = str(c.fetchone()[0])
             with b.cursor() as c:
-                c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run4,))
                 c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run4,))
-                k4 = "f02-" + uuid.uuid4().hex[:6]
-                c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('f02',%s,'run_start',%s,%s)", (k4, b"{}", "a"*64))
-                c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'f02',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run4, k4))
             b.commit()
             claim4 = None
             if os.environ.get("R2_F03") != "1":
@@ -305,11 +296,7 @@ def main():
             with b.cursor() as c:
                 c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
                 at5 = str(c.fetchone()[0])
-                c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run5,))
                 c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run5,))
-                k5 = "ack-" + uuid.uuid4().hex[:6]
-                c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('ack',%s,'run_start',%s,%s)", (k5, b"{}", "a"*64))
-                c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'ack',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run5, k5))
             b.commit()
             claim5 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="ack-worker").step(run5)
             ACKE = int(os.environ.get("R2_ACK"))
@@ -389,11 +376,7 @@ def main():
                 with b.cursor() as c:
                     c.execute("SELECT attestation_id FROM pgagent_wasm.artifact_build_attestation WHERE build_id=%s", (art["build_id"],))
                     at7 = str(c.fetchone()[0])
-                    c.execute("DELETE FROM v29_cordis.session_bindings WHERE current_run_id=%s::uuid", (run7,))
                     c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run7,))
-                    k7 = f"crash{at}-" + uuid.uuid4().hex[:6]
-                    c.execute("INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES ('crash',%s,'run_start',%s,%s)", (k7, b"{}", "a"*64))
-                    c.execute("INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,'crash',%s,%s,%s)", (str(uuid.uuid4()), "c-"+uuid.uuid4().hex[:6], run7, k7))
                 b.commit()
                 call(rt, "SELECT v29_cordis.harness_bind_install_artifact(%s::bytea)", {"v": 1, "install_id": inst7, "build_id": art["build_id"], "approval_id": art["approval_id"], "attestation_id": at7, "admission_id": art["admission_id"], "artifact_digest": art["artifact_digest"]}); rt.commit()
                 step7 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner=f"crash{at}-worker").step(run7)
