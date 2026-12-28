@@ -52,6 +52,12 @@ class _Cursor:
         return False
 
     def execute(self, sql, params=()):
+        if "episode_snapshots" in sql:
+            self._row = (0,)
+            return
+        if "last_claim_owner" in sql:
+            self._row = ("claimed", context()["attempt"], context()["fence"], None)
+            return
         if "status, outcome" in sql:
             self._row = ("claimed", None, context()["attempt"], context()["fence"], None)
             return
