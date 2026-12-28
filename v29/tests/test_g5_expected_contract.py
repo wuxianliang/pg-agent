@@ -20,7 +20,7 @@ PACKAGE = ROOT / "v29/wasm/pgagent_wasm"
 CONTRACT_DIR = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber"
 MANIFEST_PATH = PACKAGE / "expected_contract_manifest.json"
 LIMITS_PATH = ROOT / "docs/designs/v29-g0/pgagent-component/limits-v29-wasm-admission-profile-v1.md"
-PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
+PARSER = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
 CONTRACT_ID = "pgagent:fiber-core@1.0.0#fiber"
 SOURCE_DOMAIN = b"v29-wasm-admission-profile-v1/expected-wit"
 SOURCE_DIGEST = "88347c0fd803bad0fbf0e07a64d70850905af5e590fac377048aec1d3b5d7bfc"
@@ -119,7 +119,7 @@ def resolve_surface(wit_path: Path, resolver: str) -> str:
     if identity.get("parser_coordinate") != PARSER:
         print("[failed] v29 g5 expected contract; reason=unsupported_parser_coordinate; cases=0")
         raise SystemExit(1)
-    if identity.get("wasmparser") != "0.263.0" or identity.get("wit_parser") != "0.263.0":
+    if identity.get("wasmparser") != "0.264.0" or identity.get("wit_parser") != "0.264.0":
         print("[failed] v29 g5 expected contract; reason=unsupported_parser_coordinate; cases=0")
         raise SystemExit(1)
     if identity.get("surface_model_version") != 1:

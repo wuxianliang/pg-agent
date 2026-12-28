@@ -24,8 +24,8 @@ pub static CAS_ROOT: GucSetting<Option<CString>> = GucSetting::<Option<CString>>
 
 static GUEST_ENTRIES: AtomicU64 = AtomicU64::new(0);
 
-const RESOLVER_DIGEST: &str = "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb";
-const PARSER: &str = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0";
+const RESOLVER_DIGEST: &str = "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507";
+const PARSER: &str = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0";
 const ENGINE_VERSION: &str = "52.0.1";
 const ABI: &str = "pgagent:fiber-core@1.0.0#fiber";
 const SURFACE_DOMAIN: &str = "v29-wasm-admission-profile-v1/surface";

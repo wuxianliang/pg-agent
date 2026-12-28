@@ -11,7 +11,7 @@ pub const DECLARATION_SECTION_NAME: &str = "pgagent:component";
 pub const DECLARATION_SCHEMA: &str = "v29-wasm-admission-declaration-v1";
 pub const DECLARATION_SCHEMA_VERSION: i64 = 1;
 pub const PARSER_COORDINATE: &str =
-    "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0";
+    "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0";
 pub const MAX_COMPONENT_BYTES: usize = 65536;
 pub const MAX_JSON_BYTES: usize = 4096;
 pub const MAX_JSON_DEPTH: usize = 8;

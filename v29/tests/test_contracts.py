@@ -1504,16 +1504,16 @@ def check_sparse_migration_registry_policy() -> None:
                 profile=profile,
             )
 
-        # Versions 13 through 20 are real steps; the probe uses a version no catalog names.
+        # Versions 13 through 25 are real steps; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 21 rejected in current profile",
-            "unknown version 21",
-            lambda: load_with((step7._replace(version=21),) + base_cordis[1:]),
+            "unknown registrar version 26 rejected in current profile",
+            "unknown version 26",
+            lambda: load_with((step7._replace(version=26),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 21 rejected in frozen G1 profile",
-            "unknown version 21",
-            lambda: load_with((step7._replace(version=21),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 26 rejected in frozen G1 profile",
+            "unknown version 26",
+            lambda: load_with((step7._replace(version=26),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1563,13 +1563,13 @@ def check_sparse_migration_registry_policy() -> None:
         )
 
         unknown_version = max(migrations.MIGRATION_CATALOG) + 1
-        check(unknown_version == 21, "unknown version is max(catalog)+1 == 21")
+        check(unknown_version == 26, "unknown version is max(catalog)+1 == 26")
 
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(21, "0021_unknown", "0" * 64)]
+        unknown_probe.rows = [(26, "0026_unknown", "0" * 64)]
         expect_apply_rejection(
-            "ledger version 21 remains unknown and rejected",
+            "ledger version 26 remains unknown and rejected",
             "unknown_higher_version",
             lambda: migrations._validate_ledger(unknown_probe.cursor(), registry),
         )

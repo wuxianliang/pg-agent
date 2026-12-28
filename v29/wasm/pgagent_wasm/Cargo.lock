@@ -790,9 +790,9 @@ dependencies = [
  "pgrx",
  "serde_json",
  "sha2 0.10.9",
- "wasmparser 0.263.0",
+ "wasmparser",
  "wasmtime",
- "wit-parser 0.263.0",
+ "wit-parser",
 ]
 
 [[package]]
@@ -1367,7 +1367,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "574848c680febb315739f766586b322da8ef271572c495ff5504c780d5de40ad"
 dependencies = [
  "leb128fmt",
- "wasmparser 0.264.0",
+ "wasmparser",
 ]
 
 [[package]]
@@ -1379,20 +1379,7 @@ dependencies = [
  "anyhow",
  "indexmap",
  "wasm-encoder",
- "wasmparser 0.264.0",
-]
-
-[[package]]
-name = "wasmparser"
-version = "0.263.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f5fa0a054ae153606df820eb0a84213e28cda41bbe04ba2628e71b6ba100fcb"
-dependencies = [
- "bitflags",
- "hashbrown 0.17.2",
- "indexmap",
- "semver",
- "serde",
+ "wasmparser",
 ]
 
 [[package]]
@@ -1416,7 +1403,7 @@ checksum = "919b0b7c9ec22fd71b2691218d445b736c2d3a583ed7cb388403768c0159f7bd"
 dependencies = [
  "anyhow",
  "termcolor",
- "wasmparser 0.264.0",
+ "wasmparser",
 ]
 
 [[package]]
@@ -1447,7 +1434,7 @@ dependencies = [
  "serde_derive",
  "smallvec",
  "target-lexicon",
- "wasmparser 0.264.0",
+ "wasmparser",
  "wasmtime-environ",
  "wasmtime-internal-component-macro",
  "wasmtime-internal-component-util",
@@ -1485,7 +1472,7 @@ dependencies = [
  "smallvec",
  "target-lexicon",
  "wasm-encoder",
- "wasmparser 0.264.0",
+ "wasmparser",
  "wasmprinter",
  "wasmtime-internal-component-util",
  "wasmtime-internal-core",
@@ -1503,7 +1490,7 @@ dependencies = [
  "syn 3.0.10",
  "wasmtime-internal-component-util",
  "wasmtime-internal-wit-bindgen",
- "wit-parser 0.264.0",
+ "wit-parser",
 ]
 
 [[package]]
@@ -1540,7 +1527,7 @@ dependencies = [
  "object",
  "smallvec",
  "target-lexicon",
- "wasmparser 0.264.0",
+ "wasmparser",
  "wasmtime-environ",
  "wasmtime-internal-core",
  "wasmtime-internal-unwinder",
@@ -1616,7 +1603,7 @@ dependencies = [
  "heck",
  "indexmap",
  "wit-component",
- "wit-parser 0.264.0",
+ "wit-parser",
 ]
 
 [[package]]
@@ -1774,27 +1761,8 @@ dependencies = [
  "serde_json",
  "wasm-encoder",
  "wasm-metadata",
- "wasmparser 0.264.0",
- "wit-parser 0.264.0",
-]
-
-[[package]]
-name = "wit-parser"
-version = "0.263.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "874d6ce9db4261cb66980ab14f3da066b24292497b6f46f988c0d1b9b27913f3"
-dependencies = [
- "anyhow",
- "hashbrown 0.17.2",
- "id-arena",
- "indexmap",
- "log",
- "semver",
- "serde",
- "serde_derive",
- "serde_json",
- "unicode-ident",
- "wasmparser 0.263.0",
+ "wasmparser",
+ "wit-parser",
 ]
 
 [[package]]
@@ -1813,7 +1781,7 @@ dependencies = [
  "serde_derive",
  "serde_json",
  "unicode-ident",
- "wasmparser 0.264.0",
+ "wasmparser",
 ]
 
 [[package]]

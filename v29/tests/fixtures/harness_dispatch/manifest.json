@@ -15,7 +15,7 @@
   "generated": "2026-12-27",
   "lanes": [
     {
-      "component_digest": "48cc98d5a56efa1a16de1057a37c3e1b5eabb285840faca0a5bb51845fc99ff3",
+      "component_digest": "6d5e45daeb8cb1d9b59205ff9c8c533e5d3b305265d6ded1cc1f53d807500bce",
       "component_digest_recipe": "sha256 of the .wasm component incl. the pgagent:component declaration section",
       "expected_duplicate": {
         "decision": "replay",
@@ -52,13 +52,13 @@
         "kind": "c17",
         "locked": {
           "clang": "Homebrew clang version 23.1.6",
-          "wasm_tools": "wasm-tools 1.263.0"
+          "wasm_tools": "wasm-tools 1.264.0"
         },
         "notes": "Homebrew clang, wasm32 freestanding core module wrapped into a component by wasm-tools"
       }
     },
     {
-      "component_digest": "1a318cec2a35d58e319bd68269c61ff0b676ed33f51a3a90ebce31ff2a3fa44a",
+      "component_digest": "8078996a86f73e8729f6b895c7f5e1850b40170decd5570e85766980f530bd9c",
       "component_digest_recipe": "sha256 of the .wasm component incl. the pgagent:component declaration section",
       "expected_duplicate": {
         "decision": "replay",
@@ -95,13 +95,13 @@
         "kind": "c17",
         "locked": {
           "clang": "Homebrew clang version 23.1.6",
-          "wasm_tools": "wasm-tools 1.263.0"
+          "wasm_tools": "wasm-tools 1.264.0"
         },
         "notes": "Homebrew clang, wasm32 freestanding core module wrapped into a component by wasm-tools"
       }
     },
     {
-      "component_digest": "86f66b5d2f8a03b25a4aca2e49f04672396f9066f00bb46eb29db0bd60a69af5",
+      "component_digest": "06407b6683da7f6bf31062c712aff00dbe668c48e5334897a1308e908df5c173",
       "component_digest_recipe": "sha256 of the .wasm component incl. the pgagent:component declaration section",
       "expected_duplicate": {
         "decision": "replay",
@@ -138,13 +138,13 @@
         "kind": "c17",
         "locked": {
           "clang": "Homebrew clang version 23.1.6",
-          "wasm_tools": "wasm-tools 1.263.0"
+          "wasm_tools": "wasm-tools 1.264.0"
         },
         "notes": "Homebrew clang, wasm32 freestanding core module wrapped into a component by wasm-tools"
       }
     },
     {
-      "component_digest": "496ecea14eca7ca535877a81554d7f8fa1ee8ad1428a46892f009b3a274d2027",
+      "component_digest": "4b7c64aa7b9103ac043a13f9e6c2fc27ffb3c40fb658434e9fb64cbe9d2073a3",
       "component_digest_recipe": "sha256 of the .wasm component incl. the pgagent:component declaration section",
       "expected_duplicate": {
         "decision": "replay",
@@ -181,13 +181,13 @@
         "kind": "c17",
         "locked": {
           "clang": "Homebrew clang version 23.1.6",
-          "wasm_tools": "wasm-tools 1.263.0"
+          "wasm_tools": "wasm-tools 1.264.0"
         },
         "notes": "Homebrew clang, wasm32 freestanding core module wrapped into a component by wasm-tools"
       }
     },
     {
-      "component_digest": "46c0a722ddb8151df0c8b9037936cf3bfe10bfa38a101e65c4380629fb2c4b96",
+      "component_digest": "0bb46807bd670d7cd9f7651ef0b654c427a28386468605a7d42b347a646fe5ff",
       "component_digest_recipe": "sha256 of the .wasm component incl. the pgagent:component declaration section",
       "expected_duplicate": {
         "debt_reason": "attempt_pending",
@@ -224,13 +224,13 @@
         "kind": "c17",
         "locked": {
           "clang": "Homebrew clang version 23.1.6",
-          "wasm_tools": "wasm-tools 1.263.0"
+          "wasm_tools": "wasm-tools 1.264.0"
         },
         "notes": "Homebrew clang, wasm32 freestanding core module wrapped into a component by wasm-tools"
       }
     },
     {
-      "component_digest": "460ff64d84eb0d1f3dc49f91724b842e372ea516e055014bb7e4f4d91e122c6b",
+      "component_digest": "10a8d0981f79dd59f1e7cb0490f43a41e47c029d5407b06d4662126a452c64b0",
       "component_digest_recipe": "sha256 of the .wasm component incl. the pgagent:component declaration section",
       "expected_duplicate": {
         "debt_reason": "attempt_unknown",
@@ -268,13 +268,13 @@
         "kind": "c17",
         "locked": {
           "clang": "Homebrew clang version 23.1.6",
-          "wasm_tools": "wasm-tools 1.263.0"
+          "wasm_tools": "wasm-tools 1.264.0"
         },
         "notes": "Homebrew clang, wasm32 freestanding core module wrapped into a component by wasm-tools"
       }
     },
     {
-      "component_digest": "28b801cbea1cd634f491f923aa4337f89b276d7cf92cb356b58c369ddd7fb13f",
+      "component_digest": "a1833494946317219c654f6ade5dabfd4f310a69e12cc7531de5fd3a62af3d17",
       "component_digest_recipe": "sha256 of the .wasm component incl. the pgagent:component declaration section",
       "expected_duplicate": {
         "decision": "replay",
@@ -314,13 +314,13 @@
         "locked": {
           "cargo": "cargo 1.102.0-nightly (ae8f06eb4 2026-11-21)",
           "rustc": "rustc 1.102.0-nightly (c82ce1563 2026-11-27)",
-          "wasm_tools": "wasm-tools 1.263.0"
+          "wasm_tools": "wasm-tools 1.264.0"
         },
         "notes": "rustc/cargo nightly with the wasm32-unknown-unknown target and no dependencies; the H2a wit-bindgen guest is not used because its 30-crate vendor tree and the wasm32-wasip2 target are not committable/available offline"
       }
     },
     {
-      "component_digest": "7534d8bb4dffebef5cabc157919e78afc74654ef02964d78a0205e279db5627f",
+      "component_digest": "b2ed8c696992b9636f8f4719a3669d1cdc5085cf2ae9f1c3012317c06aeff4e4",
       "component_digest_recipe": "sha256 of the .wasm component incl. the pgagent:component declaration section",
       "expected_duplicate": {
         "decision": "replay",
@@ -370,7 +370,7 @@
           "moon_sha256": "b9c71abae789c31d9695b2ae7ccf6bf8e0e1a2469ac5edbe889b18268d4f654f",
           "moonc": "v1.0.0-rc3+59b6157b9 (2026-12-22)",
           "moonc_sha256": "153a10bf6f8c45f17b539d3ae830e2dcd487c429d787854280e3c31fbcf08bf3",
-          "wasm_tools": "wasm-tools 1.263.0"
+          "wasm_tools": "wasm-tools 1.264.0"
         },
         "notes": "moon/moonc pinned by v29/wasm/languages/moonbit/toolchain.lock (H5c); the toolchain is located via MOON_HOME or the H5c staging directory and its SHA-256 is re-verified"
       }

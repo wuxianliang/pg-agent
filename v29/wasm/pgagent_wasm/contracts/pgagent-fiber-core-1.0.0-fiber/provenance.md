@@ -7,6 +7,6 @@ are LF, there is no BOM, and the file is 117 bytes.
 `expected_wit_source_digest` is SHA-256 of
 `v29-wasm-admission-profile-v1/expected-wit` NUL plus those raw bytes.
 `expected_surface_digest` is the output of the locked dig-surface resolver
-(`wasmparser 0.263.0`, `wit-parser 0.263.0`, surface model 1), not a hand-written
+(`wasmparser 0.264.0`, `wit-parser 0.264.0`, surface model 1), not a hand-written
 digest. `limits_profile_digest` is the SHA-256 of the frozen limits profile
 `docs/designs/v29-g0/pgagent-component/limits-v29-wasm-admission-profile-v1.md`.

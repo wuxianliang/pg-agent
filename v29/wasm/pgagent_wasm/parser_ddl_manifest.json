@@ -1,0 +1,195 @@
+{
+  "schema": "v29-parser-v2-guarded-ddl-manifest-v1",
+  "version": 25,
+  "step_name": "0025_wasm_parser_v2",
+  "depends_on": [
+    14
+  ],
+  "step_sha256": "f00865090d5024295f91c8e55282a1c983be00b88751f0495efc2446cffba04e",
+  "step_bytes": 26134,
+  "owner": "v29_wasm_extension_owner",
+  "search_path": "pgagent_wasm, pg_catalog",
+  "parser": {
+    "profile_id": "v29-wasm-admission-profile-v1",
+    "schema_id": "v29-wasm-admission-declaration-v1",
+    "schema_version": 1,
+    "surface_model_version": 1,
+    "current_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+    "legacy_coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
+    "current_wasmparser": "0.264.0",
+    "current_wit_parser": "0.264.0",
+    "current_wasm_tools": "1.264.0",
+    "current_wasm_tools_sha256": "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518",
+    "current_coordinate_occurrences": 12,
+    "legacy_coordinate_occurrences": 4,
+    "current_admission_context_digest": "cf9cdfa0535c9dff5d8f4a0af2b3a13320930c12fb48bd43b86a524e3942959b",
+    "legacy_admission_context_digest": "3fdd25bf1a224773603176c93c6ed80693a3fe5a6b6bcc6150a8ff08988b0700"
+  },
+  "replaced_functions": [
+    {
+      "name": "pgagent_wasm.record_rejection",
+      "signature": "record_rejection(text, text, text)",
+      "create": "create_or_replace",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": []
+    },
+    {
+      "name": "pgagent_wasm.artifact_admit",
+      "signature": "artifact_admit(bytea)",
+      "create": "create_or_replace",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ]
+    },
+    {
+      "name": "pgagent_wasm.expected_contract_register",
+      "signature": "expected_contract_register(bytea)",
+      "create": "create_or_replace",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_migration_admin"
+      ]
+    },
+    {
+      "name": "pgagent_wasm.artifact_admission_rules",
+      "signature": "artifact_admission_rules()",
+      "create": "create_or_replace",
+      "returns": "bytea",
+      "language": "sql",
+      "volatility": "immutable",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_cordis_executor",
+        "v29_loader_admin",
+        "v29_migration_admin",
+        "v29_readonly",
+        "v29_wasm_executor"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "table": "pgagent_wasm.expected_wit_contracts",
+      "name": "expected_wit_contracts_parser",
+      "accepts": [
+        "legacy_coordinate",
+        "current_coordinate"
+      ]
+    },
+    {
+      "table": "pgagent_wasm.artifact_admissions",
+      "name": "artifact_admissions_profile",
+      "accepts": [
+        "legacy_coordinate",
+        "current_coordinate"
+      ]
+    },
+    {
+      "table": "pgagent_wasm.artifact_admission_rejections",
+      "name": "artifact_admission_rejections_profile",
+      "accepts": [
+        "legacy_coordinate",
+        "current_coordinate"
+      ]
+    },
+    {
+      "table": "v29_cordis.wasm_artifact_approvals",
+      "name": "wasm_artifact_approvals_profile",
+      "accepts": [
+        "legacy_coordinate",
+        "current_coordinate"
+      ]
+    },
+    {
+      "table": "v29_cordis.wasm_artifact_approvals",
+      "name": "wasm_artifact_approvals_context",
+      "accepts": [
+        "legacy_admission_context_digest",
+        "current_admission_context_digest"
+      ]
+    }
+  ],
+  "required_sql_tokens": [
+    "ALTER TABLE pgagent_wasm.expected_wit_contracts",
+    "ALTER TABLE pgagent_wasm.artifact_admissions",
+    "ALTER TABLE pgagent_wasm.artifact_admission_rejections",
+    "ALTER TABLE v29_cordis.wasm_artifact_approvals",
+    "CREATE OR REPLACE FUNCTION pgagent_wasm.record_rejection(artifact text, contract_id text, reason text)",
+    "CREATE OR REPLACE FUNCTION pgagent_wasm.artifact_admit(envelope bytea)",
+    "CREATE OR REPLACE FUNCTION pgagent_wasm.expected_contract_register(envelope bytea)",
+    "CREATE OR REPLACE FUNCTION pgagent_wasm.artifact_admission_rules()",
+    "REVOKE ALL ON FUNCTION pgagent_wasm.record_rejection(text, text, text) FROM PUBLIC",
+    "REVOKE ALL ON FUNCTION pgagent_wasm.artifact_admit(bytea) FROM PUBLIC",
+    "REVOKE ALL ON FUNCTION pgagent_wasm.expected_contract_register(bytea) FROM PUBLIC",
+    "REVOKE ALL ON FUNCTION pgagent_wasm.artifact_admission_rules() FROM PUBLIC",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.artifact_admit(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.expected_contract_register(bytea) TO v29_migration_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.artifact_admission_rules() TO v29_readonly, v29_loader_admin, v29_migration_admin, v29_wasm_executor, v29_cordis_executor"
+  ],
+  "forbidden_sql_tokens": [
+    "DROP TABLE",
+    "DROP SCHEMA",
+    "DROP FUNCTION",
+    "DROP ROLE",
+    "CREATE TABLE",
+    "CREATE SCHEMA",
+    "CREATE ROLE",
+    "CREATE TRIGGER",
+    "CREATE INDEX",
+    "CREATE UNIQUE INDEX",
+    "DELETE FROM",
+    "TRUNCATE",
+    "BEGIN;",
+    "COMMIT;",
+    "CREATE EXTENSION",
+    "ALTER EXTENSION",
+    "SET ROLE"
+  ],
+  "frozen_surface": [
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/schema.sql",
+      "sha256": "c0dc9bf8e696b52dda8413eee704b554cb56a9163b522c5447fc4e50e99bada6",
+      "bytes": 91671
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/schema_v2_executor.sql",
+      "sha256": "d7598320ff5c7b1a5cca16bb34b63999a814a16e4a3150ead60dd946b2ed5574",
+      "bytes": 27291
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/schema_v3_association_reads.sql",
+      "sha256": "be8d50589955f569814c75e2a54f84c6ed9cabdb8d5bd6102e223096078e1bcb",
+      "bytes": 807
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/ddl_manifest.json",
+      "sha256": "b55e079e17e1a0ea7c9efef594c16c329ec630373f8ef9558dcd78acbdce9c50",
+      "bytes": 3687
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/executor_ddl_manifest.json",
+      "sha256": "8de72dc446255a8e18e808f6def2d76802fd5490e5599fb17c7096701d731e4a",
+      "bytes": 4265
+    }
+  ],
+  "frozen_surface_note": "Step 25 is additive. These step 14/15/16 bytes and their guard manifests must remain byte-identical; the guard recomputes each digest before the step runs.",
+  "notes": [
+    "The four replaced functions are the only schema.sql functions that hardcode the parser coordinate.",
+    "Legacy coordinates remain allowed in table CHECK constraints so rows written by an earlier parser generation still satisfy them; the replaced functions never emit a legacy coordinate.",
+    "approval rows are append-only and are created from the admission row binding, so a 0.264 admission produces the 0.264 coordinate and the recomputed admission context digest."
+  ]
+}

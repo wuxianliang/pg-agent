@@ -24,8 +24,9 @@ if str(ROOT) not in sys.path:
 import v29.migrations as migrations  # noqa: E402
 
 CASES = 0
-EXPECTED_G8S_VERSIONS = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)
-EXPECTED_VERSIONS = EXPECTED_G8S_VERSIONS + (18, 19, 20, 21, 22, 23, 24)
+EXPECTED_G5_VERSIONS = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 25)
+EXPECTED_G8S_VERSIONS = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25)
+EXPECTED_VERSIONS = tuple(sorted(EXPECTED_G8S_VERSIONS + (18, 19, 20, 21, 22, 23, 24)))
 PRESERVED_KINDS = (
     "install_created", "install_reused", "fiber_target_requested", "episode_begun",
     "contributions_appended", "episode_activated", "episode_closing",
@@ -80,8 +81,8 @@ def check_static() -> None:
     check(entry.deferred is False, "version 18 is executable")
     check(entry.g1_required is False, "version 18 is not a G1 requirement")
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
-    check(25 not in migrations.MIGRATION_CATALOG, "probe 25 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 25, "unknown probe is max(catalog)+1")
+    check(26 not in migrations.MIGRATION_CATALOG, "probe 26 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 26, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_VERSIONS, "g5h required versions exact")
@@ -94,7 +95,7 @@ def check_static() -> None:
         "g5h allowed profile exact",
     )
     check(migrations.G8S_REQUIRED_VERSIONS == EXPECTED_G8S_VERSIONS, "g8s remains 1-5 and 7-17")
-    check(migrations.G5_REQUIRED_VERSIONS == EXPECTED_G8S_VERSIONS[:-1], "g5 remains 1-5 and 7-16")
+    check(migrations.G5_REQUIRED_VERSIONS == EXPECTED_G5_VERSIONS, "g5 remains the pre-17 chain plus parser-v2")
     check(
         set(migrations.G8S_REQUIRED_VERSIONS).issubset(migrations.G5H_REQUIRED_VERSIONS),
         "g5h contains the complete g8s chain",
@@ -1094,16 +1095,16 @@ def check_live() -> None:
             connection.rollback()
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 25 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 26 reason {exc.reason}")
             else:
-                raise AssertionError("probe 25 was accepted")
+                raise AssertionError("probe 26 was accepted")
             connection.rollback()
         finally:
             connection.close()

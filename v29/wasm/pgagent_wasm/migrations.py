@@ -39,6 +39,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="wasm",
         depends_on=(15,),
     ),
+    # parser-v2: additive successor of the G5 admission chain. It replaces the
+    # four functions that hardcode the 0.263 parser coordinate and widens the
+    # table CHECK constraints to accept legacy rows; it edits no step 14/15/16
+    # byte and adds no table.
+    MigrationStep(
+        version=25,
+        step_name="0025_wasm_parser_v2",
+        schema_filename="sql/schema_v4_parser.sql",
+        domain="wasm",
+        depends_on=(14,),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

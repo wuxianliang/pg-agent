@@ -2,7 +2,7 @@
 """V29 G5 registry closeout: versions 14 and 15, the g5 profile, and two clean accepts.
 
 Version 13 stays the G4R runtime successor. Version 6 stays the deferred hole.
-The current unknown-version probe is 21 after G5H registers versions 18, 19 and 20.
+The current unknown-version probe is 26 after parser-v2 registers version 25.
 Historical admission closeout evidence stopped at version 14 and is left in
 place. These accepts land under the executor scratch.
 """
@@ -85,22 +85,32 @@ def check_catalog_and_profiles() -> None:
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
     check(migrations.MIGRATION_CATALOG[20].step_name == "0020_cordis_cleanup_debt", "version 20 step name")
     check(migrations.MIGRATION_CATALOG[20].depends_on == (7, 13, 19), "version 20 depends on 7, 13 and 19")
-    check(25 not in migrations.MIGRATION_CATALOG, "probe 25 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 25, "unknown probe is max(catalog)+1")
+    check(25 in migrations.MIGRATION_CATALOG, "version 25 is registered")
+    parser_step = migrations.MIGRATION_CATALOG[25]
+    check(parser_step.step_name == "0025_wasm_parser_v2", "version 25 step name")
+    check(parser_step.domain == "wasm", "version 25 domain is wasm")
+    check(parser_step.depends_on == (14,), "version 25 depends on the wasm admission step 14")
+    check(parser_step.schema_filenames == ("sql/schema_v4_parser.sql",), "version 25 schema filename")
+    check(parser_step.deferred is False, "version 25 is executable")
+    check(parser_step.g1_required is False, "version 25 is not a G1 requirement")
+    check(parser_step.sparse is True, "version 25 is a sparse later-gate step")
+    check(26 not in migrations.MIGRATION_CATALOG, "probe 26 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 26, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
-    expected = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
-    check(migrations.G5_ADMISSION_REQUIRED_VERSIONS == expected[:-2], "admission required versions stay through 14")
-    check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions are admission plus 15 and 16")
+    expected = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 25)
+    expected_admission = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14)
+    check(migrations.G5_ADMISSION_REQUIRED_VERSIONS == expected_admission, "admission required versions stay through 14")
+    check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions are admission plus 15, 16 and parser-v2 25")
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5"] == expected, "g5 required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"] == frozenset(expected), "g5 allowed profile exact")
-    expected_g8s = expected + (17,)
+    expected_g8s = tuple(sorted(expected + (17,)))
     check(migrations.G8S_REQUIRED_VERSIONS == expected_g8s, "g8s required versions are g5 plus 17")
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g8s"] == expected_g8s, "g8s required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"] == frozenset(expected_g8s), "g8s allowed profile exact")
     check(17 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 17")
-    expected_g5h = expected_g8s + (18, 19, 20, 21, 22, 23, 24)
+    expected_g5h = tuple(sorted(expected_g8s + (18, 19, 20, 21, 22, 23, 24)))
     check(migrations.G5H_REQUIRED_VERSIONS == expected_g5h, "g5h required versions are g8s plus 18-24")
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5h"] == expected_g5h, "g5h required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"] == frozenset(expected_g5h), "g5h allowed profile exact")
@@ -110,7 +120,7 @@ def check_catalog_and_profiles() -> None:
     check(19 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow version 19")
     check(20 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 20")
     check(20 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow version 20")
-    check(migrations.G4R_REQUIRED_VERSIONS == expected[:-3], "g4r required versions stay through 13")
+    check(migrations.G4R_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13), "g4r required versions stay through 13")
     check(14 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 14")
     check(15 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 15")
     check(16 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"], "g4r does not allow version 16")
@@ -129,7 +139,7 @@ def check_catalog_and_profiles() -> None:
     check(14 not in g4r.steps and 15 not in g4r.steps, "g4r profile does not load versions 14 or 15")
 
     g5h = migrations._load_step_registry(profile="g5h")
-    check(tuple(sorted(g5h.steps)) == expected_g5h, "g5h profile loads exactly 1-5 and 7-20")
+    check(tuple(sorted(g5h.steps)) == expected_g5h, "g5h profile loads exactly 1-5, 7-24 and parser-v2 25")
     check(18 in g5h.steps, "g5h profile loads harness version 18")
     check(g5h.declarations[18].domain == "cordis", "loaded version 18 stays in the cordis domain")
     check(g5h.declarations[18].depends_on == (7, 12, 13, 16, 17), "loaded version 18 depends_on")
@@ -182,6 +192,47 @@ def check_catalog_and_profiles() -> None:
     with contextlib.redirect_stderr(io.StringIO()) as stderr_buffer:
         usage_code = migrations.main(["accept", "--profile", "g4r"])
     check(usage_code == 2 and "usage:" in stderr_buffer.getvalue(), "g4r remains outside the accept profiles")
+
+
+def check_parser_v2_guard() -> None:
+    """The parser-v2 guard must accept its own step and reject any byte drift."""
+    g5h = migrations._load_step_registry(profile="g5h")
+    step = g5h.steps[25]
+    migrations._validate_parser_v2_guarded_step(step)
+    check(True, "parser-v2 guarded step matches its manifest")
+    check(
+        migrations._sha256_text(step.buffer) == migrations.PARSER_V2_GUARDED_STEP_SHA256,
+        "parser-v2 guarded digest is pinned",
+    )
+    check(
+        migrations.PARSER_V2_CURRENT_COORDINATE in step.buffer
+        and migrations.PARSER_V2_LEGACY_COORDINATE in step.buffer,
+        "parser-v2 step carries both generations in its CHECK constraints",
+    )
+    check(
+        migrations.PARSER_V2_CURRENT_CONTEXT_DIGEST in step.buffer
+        and migrations.PARSER_V2_LEGACY_CONTEXT_DIGEST in step.buffer,
+        "parser-v2 step carries both admission context digests",
+    )
+    tampered_buffer = step.buffer.replace(
+        "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+        "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-9.9.9",
+        1,
+    )
+    check(tampered_buffer != step.buffer, "parser-v2 tamper probe changed the step")
+    tampered = migrations.ExecutableStep(
+        version=25,
+        name="0025_wasm_parser_v2",
+        buffer=tampered_buffer,
+        digest=migrations._sha256_text(tampered_buffer),
+        source="test#0025_wasm_parser_v2",
+    )
+    try:
+        migrations._validate_parser_v2_guarded_step(tampered)
+    except migrations.MigrationApplyError as exc:
+        check(exc.reason == "guard_artifact_invalid", f"parser-v2 tamper reason {exc.reason}")
+    else:
+        raise AssertionError("a tampered parser-v2 step passed the guard")
 
 
 def check_wasm_scanner_and_manifest() -> None:
@@ -272,7 +323,7 @@ def check_two_clean_accepts() -> None:
         check(code == 0, f"accept g5 run {index} exited {code}: {text}")
         prefix, _started = text.split(" started=", 1)
         check(
-            prefix == "g5_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16 cleanup=pass",
+            prefix == "g5_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,25 cleanup=pass",
             f"accept g5 run {index} line {text}",
         )
         reproduced.append(prefix)
@@ -285,6 +336,7 @@ def check_two_clean_accepts() -> None:
 
 def main() -> int:
     check_catalog_and_profiles()
+    check_parser_v2_guard()
     check_wasm_scanner_and_manifest()
     check_two_clean_accepts()
     print(f"[passed] v29 g5 admission trust chain; cases={CASES}; live=true")

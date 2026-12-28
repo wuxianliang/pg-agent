@@ -6,6 +6,7 @@ receipt. The harness lives here. The fault sections live in test_wasm_executor.p
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import subprocess
 import sys
@@ -196,8 +197,25 @@ def use_wp5_scratch() -> None:
 
 
 def static_checks(gate: Gate) -> None:
-    diff = subprocess.run(["git", "diff", "HEAD", "--", *FROZEN], cwd=ROOT, check=False, capture_output=True, text=True)
-    gate.check(diff.returncode == 0 and diff.stdout == "", "a frozen path differs from HEAD")
+    # parser-v2 re-pins the admission surface; budget.FROZEN_REPIN_SHA256 is the
+    # single reviewed table of re-pinned bytes, so this gate still fails closed on
+    # any change outside that exact set (and on the frozen step 14/15 bytes).
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", "HEAD", "--", *FROZEN],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    changed = {line.strip() for line in diff.stdout.splitlines() if line.strip()}
+    gate.check(diff.returncode == 0, "the frozen-path diff could not be read")
+    gate.check(changed == set(budget.FROZEN_REPIN_SHA256), f"frozen path change set drifted: {sorted(changed)}")
+    for relative, digest in budget.FROZEN_REPIN_SHA256.items():
+        gate.check(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest,
+                   f"re-pinned frozen bytes drifted: {relative}")
+    for relative, digest in budget.FROZEN_UNCHANGED_SHA256.items():
+        gate.check(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest,
+                   f"frozen bytes drifted: {relative}")
     for path in (budget.CRATE / "src").glob("*.rs"):
         gate.check("catch_unwind" not in path.read_text(encoding="utf-8"), f"catch_unwind in {path.name}")
     executor = (budget.CRATE / "src" / "executor.rs").read_text(encoding="utf-8")
@@ -282,7 +300,7 @@ def _build_gate(gate: Gate) -> Gate:
     _version, version_num = migrations._check_server_version(gate.bootstrap)
     gate.check(version_num == 180004, f"server version {version_num}")
     applied = migrations._apply_registered_steps(gate.bootstrap, registry)
-    gate.check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], f"applied chain {applied}")
+    gate.check(applied == list(migrations.G5_REQUIRED_VERSIONS), f"applied chain {applied}")
     with gate.bootstrap.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM v29_cordis.requests")
         gate.requests_before = int(cursor.fetchone()[0])

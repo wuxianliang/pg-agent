@@ -14,7 +14,7 @@ from typing import Any
 
 PROFILE_ID = "v29-wasm-admission-profile-v1"
 SCHEMA_ID = "v29-wasm-admission-declaration-v1"
-PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
+PARSER = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
 CONTRACT_ID = "pgagent:fiber-core@1.0.0#fiber"
 SECTION_DOMAIN = b"v29-wasm-admission-profile-v1/section"
 CONTEXT_DOMAIN = b"v29-wasm-admission-profile-v1/admission-context"

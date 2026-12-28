@@ -10,9 +10,9 @@ use std::path::PathBuf;
 
 use sha2::{Digest, Sha256};
 
-const WASMPARSER: &str = "0.263.0";
-const WIT_PARSER: &str = "0.263.0";
-const WASM_TOOLS: &str = "1.263.0";
+const WASMPARSER: &str = "0.264.0";
+const WIT_PARSER: &str = "0.264.0";
+const WASM_TOOLS: &str = "1.264.0";
 
 fn package_version(lock: &str, package: &str) -> Option<String> {
     let mut name: Option<&str> = None;

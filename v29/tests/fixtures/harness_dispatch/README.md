@@ -96,8 +96,8 @@ v29/.scratch/r1-fix-02/<run-id>/<lane-id>/
 
 | 语言 | 工具链 | 锁定值（`manifest.json` 的 `toolchain.locked`） |
 |---|---|---|
-| c17 | Homebrew LLVM `clang`（wasm32 freestanding）+ `wasm-tools` | `Homebrew clang version 23.1.6`、`wasm-tools 1.263.0` |
-| rust | `cargo`/`rustc` nightly + `wasm32-unknown-unknown` target，**零依赖**（无 vendor、无网络） | `cargo 1.102.0-nightly (ae8f06eb4 2026-11-21)`、`rustc 1.102.0-nightly (c82ce1563 2026-11-27)`、`wasm-tools 1.263.0` |
+| c17 | Homebrew LLVM `clang`（wasm32 freestanding）+ `wasm-tools` | `Homebrew clang version 23.1.6`、`wasm-tools 1.264.0` |
+| rust | `cargo`/`rustc` nightly + `wasm32-unknown-unknown` target，**零依赖**（无 vendor、无网络） | `cargo 1.102.0-nightly (ae8f06eb4 2026-11-21)`、`rustc 1.102.0-nightly (c82ce1563 2026-11-27)`、`wasm-tools 1.264.0` |
 | moonbit | `moon`/`moonc`（`MOON_HOME` 或 `v29/.scratch/h5-moonbit/toolchain/moon-home`）+ `wasm-tools` | `moon 0.1.20261218 (6ec65ea 2026-12-18)`、`moonc v1.0.0-rc3+59b6157b9`、pin 在 `v29/wasm/languages/moonbit/toolchain.lock` 的 `moon_sha256`/`moonc_sha256` |
 
 共同前提：
@@ -110,6 +110,9 @@ v29/.scratch/r1-fix-02/<run-id>/<lane-id>/
 - 工具链版本与 manifest 的 `toolchain.locked` 不一致 → **BLOCKED
   `toolchain_drift`**，不会静默重编。升级工具链必须：重跑构建 → 复核新的
   `component_digest` → 在同一提交里更新 manifest。
+- parser-v2（2026-12-28）把 `wasm-tools` 从 1.263.0 升到 1.264.0 以关闭
+  resolver/engine 的 0.263/0.264 混合代际；八个 lane 的 source/语义未变，
+  `component_digest` 因 component 字节随 `wasm-tools` 改变而整体重锁。
 
 ### 3.1 Rust 为什么不是 H2a 的 wit-bindgen guest
 

@@ -148,7 +148,7 @@ def _expect_invalid(step: migrations.ExecutableStep, detail: str) -> None:
 
 
 def check_static() -> None:
-    expected = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
+    expected = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 25)
     check(15 in migrations.MIGRATION_CATALOG, "version 15 is registered")
     check(migrations.MIGRATION_CATALOG[15].step_name == "0015_wasm_executor", "version 15 step name")
     check(migrations.MIGRATION_CATALOG[15].depends_on == (14,), "version 15 depends on 14")
@@ -164,11 +164,11 @@ def check_static() -> None:
     check(migrations.MIGRATION_CATALOG[18].depends_on == (7, 12, 13, 16, 17), "version 18 depends on 7, 12, 13, 16 and 17")
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
     check(migrations.MIGRATION_CATALOG[20].step_name == "0020_cordis_cleanup_debt", "version 20 step name")
-    check(25 not in migrations.MIGRATION_CATALOG, "probe 25 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 25, "unknown probe is max(catalog)+1")
+    check(26 not in migrations.MIGRATION_CATALOG, "probe 26 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 26, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
-    check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions include 15 and 16")
-    check(migrations.G5_ADMISSION_REQUIRED_VERSIONS == expected[:-2], "admission versions stop at 14")
+    check(migrations.G5_REQUIRED_VERSIONS == expected, "g5 required versions include 15, 16 and parser-v2 25")
+    check(migrations.G5_ADMISSION_REQUIRED_VERSIONS == expected[:13], "admission versions stop at 14")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} does not require version 6")
     check(14 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g1"], "g1 does not allow 14")
@@ -394,17 +394,17 @@ def _round(index: int) -> dict[str, object]:
                 cursor.execute("SELECT 1 FROM v29_migrations.schema_migrations WHERE version = 6")
                 check(cursor.fetchone() is None, "version 6 row was written")
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, full)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 25 reason {exc.reason}")
-                facts["probe21"] = exc.reason
+                check(exc.reason == "unknown_higher_version", f"probe 26 reason {exc.reason}")
+                facts["probe26"] = exc.reason
             else:
-                raise AssertionError("version 21 was accepted")
+                raise AssertionError("version 26 was accepted")
             facts["applied"] = applied
             facts["replay"] = replay
             facts["fresh"] = snapshot
@@ -420,7 +420,8 @@ def _round(index: int) -> dict[str, object]:
         try:
             baseline = _registry_without(full, 16)
             before = migrations._apply_registered_steps(connection, baseline)
-            check(before == list(migrations.G5_REQUIRED_VERSIONS[:-1]), f"upgrade baseline {before}")
+            expected_baseline = [version for version in migrations.G5_REQUIRED_VERSIONS if version != 16]
+            check(before == expected_baseline, f"upgrade baseline {before}")
             upgraded = migrations._apply_registered_steps(connection, full)
             check(upgraded == [16], f"upgrade applied {upgraded}")
             upgrade_snapshot = _extension_snapshot(connection)

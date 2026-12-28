@@ -2500,8 +2500,8 @@ fn base_result(input_sha: Option<String>, cli: &Cli) -> Value {
         "parser": {
             "resolver": "v29-dig-surface-resolver",
             "resolver_version": env!("CARGO_PKG_VERSION"),
-            "wit_parser": "0.263.0",
-            "wasmparser": "0.263.0",
+            "wit_parser": env!("V29_WIT_PARSER_VERSION"),
+            "wasmparser": env!("V29_WASMPARSER_VERSION"),
             "rustc_requirement": "1.96.0 (recorded by run.py)",
         },
         "canonical_encoding": {

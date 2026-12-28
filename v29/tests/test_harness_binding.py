@@ -115,7 +115,7 @@ def main() -> int:
     check(21 in catalog and catalog[21].step_name == "0021_cordis_harness_event_bindings", "catalog 21")
     check(21 in migrations.G5H_REQUIRED_VERSIONS, "g5h includes 21")
     check(catalog[21].depends_on == (7, 13, 18), "21 depends on 7,13,18")
-    check(max(catalog) + 1 == 25, "unknown probe is 22")
+    check(max(catalog) + 1 == 26, "unknown probe is max(catalog)+1")
     check_live()
     print(f"[passed] v29 g5h event binding; cases={CASES}; live=true")
     return 0

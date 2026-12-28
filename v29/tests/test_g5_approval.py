@@ -37,13 +37,13 @@ PACKAGE = ROOT / "v29/wasm/pgagent_wasm"
 CONTRACT_PATH = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber/contract.json"
 CONTRACT_WIT_PATH = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber/expected.wit"
 COMPONENT_PATH = ROOT / "v29/.scratch/g5-spikes/dig-surface/corpus/components/v29_core_impl_b.wasm"
-PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
+PARSER = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
 CANONICAL = (
     '{"capabilities":[],"component":{"package":"pgagent:fiber-core","version":"1.0.0","world":"fiber"},'
     '"exports":["step"],"imports":[],"profile":"v29-wasm-admission-profile-v1",'
     '"schema":"v29-wasm-admission-declaration-v1","schema_version":1}'
 )
-CONTEXT = "3fdd25bf1a224773603176c93c6ed80693a3fe5a6b6bcc6150a8ff08988b0700"
+CONTEXT = "cf9cdfa0535c9dff5d8f4a0af2b3a13320930c12fb48bd43b86a524e3942959b"
 FROZEN_CORDIS_TABLES = frozenset({
     "event_allocator",
     "compensation_policies",
@@ -261,7 +261,7 @@ def main() -> int:
             version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], f"applied chain {applied}")
+            check(applied == list(migrations.G5_REQUIRED_VERSIONS), f"applied chain {applied}")
             with bootstrap.cursor() as cursor:
                 cursor.execute("SELECT count(*) FROM v29_cordis.requests")
                 requests_before = int(cursor.fetchone()[0])

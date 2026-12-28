@@ -214,6 +214,11 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(23, "0023_cordis_install_artifact_binding", "cordis", "registrar_file", ("schema_v9_install_artifact.sql",), (7, 13, 19, 22), True, False, False),
     # G5H R2 full PASS: additive durable last claim owner for exact replay.
     MigrationCatalogEntry(24, "0024_cordis_effect_last_claim_owner", "cordis", "registrar_file", ("schema_v10_claim_owner.sql",), (7,), True, False, False),
+    # parser-v2: additive successor of the G5 wasm admission chain. It replaces
+    # the four admission functions that hardcode the 0.263 parser coordinate and
+    # widens the table CHECK constraints so legacy rows stay valid. It edits no
+    # step 14/15/16 byte and owns no table.
+    MigrationCatalogEntry(25, "0025_wasm_parser_v2", "wasm", "registrar_file", ("sql/schema_v4_parser.sql",), (14,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -242,7 +247,10 @@ G4R_REQUIRED_VERSIONS = tuple(sorted(set(G4V2_REQUIRED_VERSIONS) | {13}))
 # profile adds version 15 on top of that baseline. g1..g4r keep their sets.
 G5_ADMISSION_REQUIRED_VERSIONS = tuple(sorted(set(G4R_REQUIRED_VERSIONS) | {14}))
 G5_EXECUTOR_REQUIRED_VERSIONS = tuple(sorted(set(G5_ADMISSION_REQUIRED_VERSIONS) | {15}))
-G5_REQUIRED_VERSIONS = tuple(sorted(set(G5_EXECUTOR_REQUIRED_VERSIONS) | {16}))
+# parser-v2 (25) is the additive successor of the G5 admission surface: it moves
+# the resolver/admission generation from 0.263 to 0.264 and must be part of every
+# G5-derived profile so no gate keeps running the old parser generation.
+G5_REQUIRED_VERSIONS = tuple(sorted(set(G5_EXECUTOR_REQUIRED_VERSIONS) | {16, 25}))
 # G8-S adds the additive durable run stream contract on top of the complete G5
 # chain.  Legacy profiles (g1..g5) keep their exact version sets.
 G8S_REQUIRED_VERSIONS = tuple(sorted(set(G5_REQUIRED_VERSIONS) | {17}))
@@ -1817,6 +1825,27 @@ def _harness_excluded_object_functions(version: int) -> frozenset[str]:
     return frozenset()
 
 
+PARSER_V2_REPLACEMENT_FUNCTIONS = frozenset({
+    "pgagent_wasm.artifact_admit",
+    "pgagent_wasm.artifact_admission_rules",
+    "pgagent_wasm.expected_contract_register",
+    "pgagent_wasm.record_rejection",
+})
+
+
+def _parser_v2_excluded_object_functions(version: int) -> frozenset[str]:
+    """Replaced admission functions already owned by step 14 that step 25 must not probe.
+
+    Step 25 is a pure successor: it re-creates four functions that step 14 owns
+    and re-declares five table CHECK constraints. None of those is a new object,
+    so the "objects present without a marker" probe must not treat step 25 as
+    already applied.
+    """
+    if version == PARSER_V2_GUARDED_STEP_VERSION:
+        return PARSER_V2_REPLACEMENT_FUNCTIONS
+    return frozenset()
+
+
 def _object_names(step: ExecutableStep, exclude_functions: frozenset[str] = frozenset()) -> dict[str, tuple[str, ...]]:
     schemas: list[str] = []
     roles: list[str] = []
@@ -2081,7 +2110,8 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                     registry.steps[version],
                     _declared_stub_names()
                     | _g4r_excluded_object_functions(version)
-                    | _harness_excluded_object_functions(version),
+                    | _harness_excluded_object_functions(version)
+                    | _parser_v2_excluded_object_functions(version),
                 ),
                 loose_function_signature=version > 5,
             )
@@ -2103,7 +2133,8 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                     registry.steps[version],
                     _declared_stub_names()
                     | _g4r_excluded_object_functions(version)
-                    | _harness_excluded_object_functions(version),
+                    | _harness_excluded_object_functions(version)
+                    | _parser_v2_excluded_object_functions(version),
                 ),
                 loose_function_signature=version > 5,
             ):
@@ -2261,6 +2292,12 @@ def _apply_one_step(
                 elif step.version == 24:
                     # Step 24 owns the additive last-claim-owner column/trigger.
                     _validate_claim_owner_guarded_step(step)
+                elif step.version == 25:
+                    # Step 25 is the parser-v2 successor of the G5 chain. It is
+                    # guarded unconditionally against its own manifest and it
+                    # re-verifies that the step 14/15/16 frozen surface is
+                    # byte-identical before it runs.
+                    _validate_parser_v2_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -2283,6 +2320,8 @@ def _apply_one_step(
                     _validate_episode_marked_catalog(cursor, step)
                 if step.version == 20:
                     _validate_cleanup_debt_marked_catalog(cursor, step)
+                if step.version == 25:
+                    _validate_parser_v2_marked_catalog(cursor, step)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
                 cursor.execute(
@@ -7969,6 +8008,170 @@ def _validate_r2_guarded_step(step: Any) -> None:
             raise MigrationApplyError("guard_artifact_invalid", f"step 22 contains forbidden {forbidden}")
 
 
+PARSER_V2_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "parser_ddl_manifest.json"
+PARSER_V2_GUARDED_SCHEMA_ID = "v29-parser-v2-guarded-ddl-manifest-v1"
+PARSER_V2_GUARDED_STEP_VERSION = 25
+PARSER_V2_GUARDED_STEP_NAME = "0025_wasm_parser_v2"
+PARSER_V2_GUARDED_DEPENDS_ON = (14,)
+PARSER_V2_GUARDED_STEP_SHA256 = "f00865090d5024295f91c8e55282a1c983be00b88751f0495efc2446cffba04e"
+PARSER_V2_GUARDED_STEP_BYTES = 26134
+PARSER_V2_CURRENT_COORDINATE = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
+PARSER_V2_LEGACY_COORDINATE = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
+PARSER_V2_CURRENT_CONTEXT_DIGEST = "cf9cdfa0535c9dff5d8f4a0af2b3a13320930c12fb48bd43b86a524e3942959b"
+PARSER_V2_LEGACY_CONTEXT_DIGEST = "3fdd25bf1a224773603176c93c6ed80693a3fe5a6b6bcc6150a8ff08988b0700"
+PARSER_V2_REPLACED_FUNCTIONS = (
+    ("pgagent_wasm.record_rejection(text, text, text)", "CREATE OR REPLACE FUNCTION pgagent_wasm.record_rejection(artifact text, contract_id text, reason text)"),
+    ("pgagent_wasm.artifact_admit(bytea)", "CREATE OR REPLACE FUNCTION pgagent_wasm.artifact_admit(envelope bytea)"),
+    ("pgagent_wasm.expected_contract_register(bytea)", "CREATE OR REPLACE FUNCTION pgagent_wasm.expected_contract_register(envelope bytea)"),
+    ("pgagent_wasm.artifact_admission_rules()", "CREATE OR REPLACE FUNCTION pgagent_wasm.artifact_admission_rules()"),
+)
+PARSER_V2_FROZEN_SURFACE = (
+    ("v29/wasm/pgagent_wasm/sql/schema.sql", "c0dc9bf8e696b52dda8413eee704b554cb56a9163b522c5447fc4e50e99bada6", 91671),
+    ("v29/wasm/pgagent_wasm/sql/schema_v2_executor.sql", "d7598320ff5c7b1a5cca16bb34b63999a814a16e4a3150ead60dd946b2ed5574", 27291),
+    ("v29/wasm/pgagent_wasm/sql/schema_v3_association_reads.sql", "be8d50589955f569814c75e2a54f84c6ed9cabdb8d5bd6102e223096078e1bcb", 807),
+    ("v29/wasm/pgagent_wasm/ddl_manifest.json", "b55e079e17e1a0ea7c9efef594c16c329ec630373f8ef9558dcd78acbdce9c50", 3687),
+    ("v29/wasm/pgagent_wasm/executor_ddl_manifest.json", "8de72dc446255a8e18e808f6def2d76802fd5490e5599fb17c7096701d731e4a", 4265),
+)
+PARSER_V2_CONSTRAINTS = (
+    ("pgagent_wasm.expected_wit_contracts", "expected_wit_contracts_parser"),
+    ("pgagent_wasm.artifact_admissions", "artifact_admissions_profile"),
+    ("pgagent_wasm.artifact_admission_rejections", "artifact_admission_rejections_profile"),
+    ("v29_cordis.wasm_artifact_approvals", "wasm_artifact_approvals_profile"),
+    ("v29_cordis.wasm_artifact_approvals", "wasm_artifact_approvals_context"),
+)
+
+
+def _parser_v2_frozen_surface_ok() -> None:
+    """Re-verify that no step 14/15/16 byte or guard manifest moved."""
+    for relative, expected_digest, expected_bytes in PARSER_V2_FROZEN_SURFACE:
+        path = PACKAGE_ROOT.parent / relative
+        if not path.is_file() or path.is_symlink():
+            raise MigrationConfigurationError(f"parser-v2 frozen surface is absent: {relative}")
+        raw = path.read_bytes()
+        if len(raw) != expected_bytes or hashlib.sha256(raw).hexdigest() != expected_digest:
+            raise MigrationApplyError("guard_artifact_invalid", f"parser-v2 frozen surface changed: {relative}")
+
+
+def _validate_parser_v2_guarded_step(step: Any) -> None:
+    """Closed guard for migration 25 (wasm parser-v2 successor of the G5 chain)."""
+    path = PARSER_V2_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("parser-v2 DDL manifest is absent")
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise MigrationConfigurationError("parser-v2 DDL manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != PARSER_V2_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("parser-v2 DDL manifest schema is unsupported")
+    if manifest.get("version") != PARSER_V2_GUARDED_STEP_VERSION or manifest.get("step_name") != PARSER_V2_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("parser-v2 DDL manifest identity is unsupported")
+    if tuple(manifest.get("depends_on") or ()) != PARSER_V2_GUARDED_DEPENDS_ON:
+        raise MigrationConfigurationError("parser-v2 DDL manifest depends_on is unsupported")
+    if manifest.get("step_sha256") != PARSER_V2_GUARDED_STEP_SHA256 or manifest.get("step_bytes") != PARSER_V2_GUARDED_STEP_BYTES:
+        raise MigrationConfigurationError("parser-v2 DDL manifest digest is unsupported")
+    parser = manifest.get("parser") or {}
+    if not isinstance(parser, dict):
+        raise MigrationConfigurationError("parser-v2 DDL manifest parser block is unsupported")
+    if parser.get("current_coordinate") != PARSER_V2_CURRENT_COORDINATE:
+        raise MigrationConfigurationError("parser-v2 DDL manifest current coordinate is unsupported")
+    if parser.get("legacy_coordinate") != PARSER_V2_LEGACY_COORDINATE:
+        raise MigrationConfigurationError("parser-v2 DDL manifest legacy coordinate is unsupported")
+    if parser.get("current_admission_context_digest") != PARSER_V2_CURRENT_CONTEXT_DIGEST:
+        raise MigrationConfigurationError("parser-v2 DDL manifest current admission context is unsupported")
+    if parser.get("legacy_admission_context_digest") != PARSER_V2_LEGACY_CONTEXT_DIGEST:
+        raise MigrationConfigurationError("parser-v2 DDL manifest legacy admission context is unsupported")
+    frozen = manifest.get("frozen_surface")
+    if not isinstance(frozen, list):
+        raise MigrationConfigurationError("parser-v2 DDL manifest frozen surface is absent")
+    recorded = tuple((entry.get("path"), entry.get("sha256"), entry.get("bytes")) for entry in frozen if isinstance(entry, dict))
+    if recorded != PARSER_V2_FROZEN_SURFACE:
+        raise MigrationConfigurationError("parser-v2 DDL manifest frozen surface is unsupported")
+    constraints = manifest.get("constraints")
+    if not isinstance(constraints, list):
+        raise MigrationConfigurationError("parser-v2 DDL manifest constraints are absent")
+    recorded_constraints = tuple((entry.get("table"), entry.get("name")) for entry in constraints if isinstance(entry, dict))
+    if recorded_constraints != PARSER_V2_CONSTRAINTS:
+        raise MigrationConfigurationError("parser-v2 DDL manifest constraints are unsupported")
+    for entry in constraints:
+        accepts = entry.get("accepts")
+        if not isinstance(accepts, list) or len(accepts) != 2:
+            raise MigrationConfigurationError("parser-v2 DDL manifest constraint acceptance is unsupported")
+        for key in accepts:
+            if key not in {"legacy_coordinate", "current_coordinate",
+                           "legacy_admission_context_digest", "current_admission_context_digest"}:
+                raise MigrationConfigurationError("parser-v2 DDL manifest constraint acceptance key is unsupported")
+    required_tokens = manifest.get("required_sql_tokens")
+    forbidden_tokens = manifest.get("forbidden_sql_tokens")
+    if not isinstance(required_tokens, list) or not required_tokens or not isinstance(forbidden_tokens, list) or not forbidden_tokens:
+        raise MigrationConfigurationError("parser-v2 DDL manifest token policy is absent")
+
+    raw = step.buffer.encode("utf-8") if isinstance(step.buffer, str) else step.buffer
+    if len(raw) != PARSER_V2_GUARDED_STEP_BYTES:
+        raise MigrationApplyError("guard_artifact_invalid", "step 25 byte count differs from the manifest")
+    if hashlib.sha256(raw).hexdigest() != PARSER_V2_GUARDED_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "step 25 digest differs from the manifest")
+    sql = raw.decode("utf-8")
+    if sql.count(PARSER_V2_CURRENT_COORDINATE) != parser.get("current_coordinate_occurrences"):
+        raise MigrationApplyError("guard_artifact_invalid", "step 25 current parser coordinate occurrences differ from the manifest")
+    if sql.count(PARSER_V2_LEGACY_COORDINATE) != parser.get("legacy_coordinate_occurrences"):
+        raise MigrationApplyError("guard_artifact_invalid", "step 25 legacy parser coordinate occurrences differ from the manifest")
+    for token in required_tokens:
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 25 lacks {token}")
+    for token in forbidden_tokens:
+        if token in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 25 contains forbidden {token}")
+    for _signature, header in PARSER_V2_REPLACED_FUNCTIONS:
+        if header not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 25 lacks {header}")
+    _parser_v2_frozen_surface_ok()
+
+
+def _validate_parser_v2_marked_catalog(cursor: Any, step: Any) -> None:
+    """Assert the applied step 25 catalog state, not just its bytes."""
+    del step
+    for table, name in PARSER_V2_CONSTRAINTS:
+        cursor.execute(
+            "SELECT pg_get_constraintdef(c.oid) FROM pg_constraint AS c "
+            "WHERE c.conrelid = to_regclass(%s) AND c.conname = %s",
+            (table, name),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise MigrationApplyError("guard_artifact_invalid", f"marked step 25 constraint {name} is absent")
+        definition = str(row[0])
+        if name == "wasm_artifact_approvals_context":
+            wanted = (PARSER_V2_LEGACY_CONTEXT_DIGEST, PARSER_V2_CURRENT_CONTEXT_DIGEST)
+        else:
+            wanted = (PARSER_V2_LEGACY_COORDINATE, PARSER_V2_CURRENT_COORDINATE)
+        for value in wanted:
+            if value not in definition:
+                raise MigrationApplyError("guard_artifact_invalid", f"marked step 25 constraint {name} lost {value}")
+    cursor.execute("SELECT pg_get_functiondef(p.oid) FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)",
+                   ("pgagent_wasm.artifact_admit(bytea)",))
+    row = cursor.fetchone()
+    if row is None:
+        raise MigrationApplyError("object_missing", "marked step 25 artifact_admit is absent")
+    definition = str(row[0])
+    if PARSER_V2_CURRENT_COORDINATE not in definition or PARSER_V2_LEGACY_COORDINATE in definition:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 25 artifact_admit does not enforce the current parser only")
+    cursor.execute("SELECT pg_get_functiondef(p.oid) FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)",
+                   ("pgagent_wasm.expected_contract_register(bytea)",))
+    row = cursor.fetchone()
+    if row is None:
+        raise MigrationApplyError("object_missing", "marked step 25 expected_contract_register is absent")
+    definition = str(row[0])
+    if PARSER_V2_CURRENT_COORDINATE not in definition or PARSER_V2_LEGACY_COORDINATE in definition:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 25 expected_contract_register does not enforce the current parser only")
+    cursor.execute("SELECT convert_from(pgagent_wasm.artifact_admission_rules(), 'UTF8')")
+    row = cursor.fetchone()
+    if row is None:
+        raise MigrationApplyError("object_missing", "marked step 25 artifact_admission_rules is absent")
+    rules = str(row[0])
+    if PARSER_V2_CURRENT_COORDINATE not in rules or PARSER_V2_LEGACY_COORDINATE in rules:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 25 artifact_admission_rules reports a non-current parser")
+
+
 G5H_CLEANUP_DEBT_GUARDED_SCHEMA_ID = "v29-g5h-cleanup-debt-ddl-manifest-v1"
 G5H_CLEANUP_DEBT_GUARDED_STEP_VERSION = 20
 G5H_CLEANUP_DEBT_GUARDED_STEP_NAME = "0020_cordis_cleanup_debt"
@@ -9474,8 +9677,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-20 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
+                # Versions 10-25 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -10738,7 +10941,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -10748,7 +10951,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 21 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 26 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -10760,7 +10963,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=25 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=26 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -10796,7 +10999,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (25, '0025_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -10806,7 +11009,7 @@ def _accept_g5h_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 21 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 26 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -10818,7 +11021,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=25 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=26 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )

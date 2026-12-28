@@ -42,7 +42,7 @@ PACKAGE = ROOT / "v29/wasm/pgagent_wasm"
 CONTRACT_PATH = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber/contract.json"
 CONTRACT_WIT_PATH = PACKAGE / "contracts/pgagent-fiber-core-1.0.0-fiber/expected.wit"
 COMPONENT_PATH = ROOT / "v29/.scratch/g5-spikes/dig-surface/corpus/components/v29_core_impl_b.wasm"
-PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
+PARSER = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
 STEP14_DIGEST = "57e1f9fbfd4ed98b2920c1ab42141f0ec627f86b07816a7b8c4715faaa985a8d"
 CANONICAL = (
     '{"capabilities":[],"component":{"package":"pgagent:fiber-core","version":"1.0.0","world":"fiber"},'
@@ -64,6 +64,26 @@ FROZEN_PATHS = (
     "v29/wasm/pgagent_wasm/contracts",
     "docs/designs/v29-g0/sql/0006_wasm.sql",
 )
+# parser-v2 re-pins the admission surface to wasmparser/wit-parser 0.264.0 and
+# wasm-tools 1.264.0. The frozen-path assertion keeps its original meaning --
+# "nothing outside the reviewed change set moved" -- by pinning the exact bytes
+# of every re-pinned file and requiring the untouched bytes to stand.
+FROZEN_REPIN_SHA256 = {
+    "v29/wasm/pgagent_wasm/expected_contract_manifest.json":
+        "ffcf32d0b0c40b0e89ca980b247f6a6ff49fb61ef84254532b4db438a2224b29",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-core-1.0.0-fiber/contract.json":
+        "07cf4ba82306aa1eacda34b7c3371765d85856d55167d959a96abb6866c61918",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-core-1.0.0-fiber/provenance.md":
+        "5aca572466f750f52424f0bc79a8cb7d4de3373c1edc268fe13c10a48934ad32",
+}
+FROZEN_UNCHANGED_SHA256 = {
+    "v29/wasm/pgagent_wasm/sql/schema.sql":
+        "c0dc9bf8e696b52dda8413eee704b554cb56a9163b522c5447fc4e50e99bada6",
+    "v29/wasm/pgagent_wasm/ddl_manifest.json":
+        "b55e079e17e1a0ea7c9efef594c16c329ec630373f8ef9558dcd78acbdce9c50",
+    "docs/designs/v29-g0/sql/0006_wasm.sql":
+        "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
+}
 CATALOG_TABLES = (
     "pgagent_wasm.artifact",
     "pgagent_wasm.artifact_build",
@@ -195,13 +215,21 @@ def main() -> int:
         print("usage: test_g5_executor_role_audit.py", file=sys.stderr)
         return 2
     diff = subprocess.run(
-        ["git", "diff", "HEAD", "--", *FROZEN_PATHS],
+        ["git", "diff", "--name-only", "HEAD", "--", *FROZEN_PATHS],
         cwd=ROOT,
         check=False,
         capture_output=True,
         text=True,
     )
-    check(diff.returncode == 0 and diff.stdout == "", "a protected path differs from HEAD")
+    changed = {line.strip() for line in diff.stdout.splitlines() if line.strip()}
+    check(diff.returncode == 0, "the protected-path diff could not be read")
+    check(changed == set(FROZEN_REPIN_SHA256), f"protected path change set drifted: {sorted(changed)}")
+    for relative, digest in FROZEN_REPIN_SHA256.items():
+        check(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest,
+              f"re-pinned protected bytes drifted: {relative}")
+    for relative, digest in FROZEN_UNCHANGED_SHA256.items():
+        check(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest,
+              f"protected bytes drifted: {relative}")
     source = (PACKAGE / "src" / "lib.rs").read_text(encoding="utf-8")
     check("wasmtime::" not in source and "Instance::" not in source, "native binding instantiates a guest")
     registry = migrations._load_step_registry(profile="g5")
@@ -258,7 +286,7 @@ def main() -> int:
             version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], f"applied chain {applied}")
+            check(applied == list(migrations.G5_REQUIRED_VERSIONS), f"applied chain {applied}")
             with bootstrap.cursor() as cursor:
                 cursor.execute("SELECT count(*) FROM v29_cordis.requests")
                 requests_before = int(cursor.fetchone()[0])

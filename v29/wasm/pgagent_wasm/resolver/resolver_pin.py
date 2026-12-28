@@ -70,11 +70,11 @@ def verify_manifest(manifest: dict) -> None:
     parser = manifest["parser"]
     binary = manifest["binary"]
     envelope = manifest["admission_envelope"]
-    if parser.get("coordinate") != "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0":
+    if parser.get("coordinate") != "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0":
         raise ResolverPinError("unsupported_parser_coordinate")
-    if parser.get("wasmparser") != "0.263.0" or parser.get("wit_parser") != "0.263.0":
+    if parser.get("wasmparser") != "0.264.0" or parser.get("wit_parser") != "0.264.0":
         raise ResolverPinError("unsupported_parser_coordinate")
-    if parser.get("wasm_tools") != "1.263.0":
+    if parser.get("wasm_tools") != "1.264.0":
         raise ResolverPinError("unsupported_parser_coordinate")
     if envelope.get("required_resolver_coordinate") != parser["coordinate"]:
         raise ResolverPinError("resolver_coordinate_unsupported")

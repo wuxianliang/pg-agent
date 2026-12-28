@@ -49,10 +49,10 @@ PACKAGE = ROOT / "v29/.scratch/g5-executor-wp1/package"
 SCRATCH = ROOT / "v29/.scratch/g5-executor-wp3"
 TARGET = SCRATCH / "target"
 PG_CONFIG = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config"
-PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
-RESOLVER_DIGEST = "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb"
+PARSER = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
+RESOLVER_DIGEST = "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507"
 ENGINE_VERSION = "52.0.1"
-CONTEXT = "3fdd25bf1a224773603176c93c6ed80693a3fe5a6b6bcc6150a8ff08988b0700"
+CONTEXT = "cf9cdfa0535c9dff5d8f4a0af2b3a13320930c12fb48bd43b86a524e3942959b"
 SURFACE = "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334"
 ABI = CONTRACT_ID
 POLICY = "ab" * 32
@@ -67,6 +67,40 @@ PROTECTED = (
     "v29/wasm/pgagent_wasm/resolver",
     "docs/designs/v29-g0/sql/0006_wasm.sql",
 )
+# parser-v2 re-pins the admission surface to wasmparser/wit-parser 0.264.0 and
+# wasm-tools 1.264.0. The protected-path assertion keeps its original meaning --
+# "nothing outside the reviewed change set moved" -- by pinning the exact bytes
+# of every re-pinned file and requiring the frozen step 14/15 bytes to stay put.
+PROTECTED_REPIN_SHA256 = {
+    "v29/wasm/pgagent_wasm/expected_contract_manifest.json":
+        "ffcf32d0b0c40b0e89ca980b247f6a6ff49fb61ef84254532b4db438a2224b29",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-core-1.0.0-fiber/contract.json":
+        "07cf4ba82306aa1eacda34b7c3371765d85856d55167d959a96abb6866c61918",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-core-1.0.0-fiber/provenance.md":
+        "5aca572466f750f52424f0bc79a8cb7d4de3373c1edc268fe13c10a48934ad32",
+    "v29/wasm/pgagent_wasm/resolver/Cargo.lock":
+        "6951380de873fd3d656cf51922e21a5aaf50ba968dd22e2c3952794117409c1d",
+    "v29/wasm/pgagent_wasm/resolver/Cargo.toml":
+        "d9a05f8372173a47385beca73a274bb58d64af7e38c1b2a0c568ad2e9b6d27a2",
+    "v29/wasm/pgagent_wasm/resolver/build.py":
+        "685210e71c1c7b9737d56b3bdadfe10b18844ab93683c61a17cc196a6c61ebbf",
+    "v29/wasm/pgagent_wasm/resolver/build.rs":
+        "29e39dcdd7f88c3f8f0c0cf4a7071798f5d382a6247d7aa6b3b1c7f497ab99de",
+    "v29/wasm/pgagent_wasm/resolver/resolver_pin.py":
+        "de94bc54f50bc023fcafc094ac4ded6d2e06cf0f80c5ef39b610217fabaa8a9f",
+    "v29/wasm/pgagent_wasm/resolver/src/main.rs":
+        "cf231c19c6bcd20466177b33b46d769d981d0c10b2ee4abefebaa2c786cc72ea",
+    "v29/wasm/pgagent_wasm/resolver/src/pgagent_component.rs":
+        "0e8498eb540f257ca545c527c5a7146b98ac679630ffcef3edbd33dcb6885e12",
+}
+PROTECTED_FROZEN_SHA256 = {
+    "v29/wasm/pgagent_wasm/sql/schema.sql":
+        "c0dc9bf8e696b52dda8413eee704b554cb56a9163b522c5447fc4e50e99bada6",
+    "v29/wasm/pgagent_wasm/ddl_manifest.json":
+        "b55e079e17e1a0ea7c9efef594c16c329ec630373f8ef9558dcd78acbdce9c50",
+    "docs/designs/v29-g0/sql/0006_wasm.sql":
+        "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
+}
 CASES = 0
 
 
@@ -325,8 +359,8 @@ publish = false
 [dependencies]
 serde_json = "=1.0.157"
 sha2 = "=0.10.9"
-wasmparser = { version = "=0.263.0", features = ["component-model", "validate", "simd", "features"] }
-wit-parser = { version = "=0.263.0", features = ["decoding", "serde"] }
+wasmparser = { version = "=0.264.0", features = ["component-model", "validate", "simd", "features"] }
+wit-parser = { version = "=0.264.0", features = ["decoding", "serde"] }
 """
     main = (
         "#[path = \""
@@ -520,8 +554,20 @@ def main() -> int:
     if not toolchain_ready():
         print("toolchain_incomplete", file=sys.stderr)
         return 2
-    diff = subprocess.run(["git", "diff", "HEAD", "--", *PROTECTED], cwd=ROOT, check=False, capture_output=True, text=True)
-    check(diff.returncode == 0 and diff.stdout == "", "a protected path differs from HEAD")
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", "HEAD", "--", *PROTECTED],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    changed = {line.strip() for line in diff.stdout.splitlines() if line.strip()}
+    check(diff.returncode == 0, "the protected-path diff could not be read")
+    check(changed == set(PROTECTED_REPIN_SHA256), f"protected path change set drifted: {sorted(changed)}")
+    for relative, digest in PROTECTED_REPIN_SHA256.items():
+        check(sha256((ROOT / relative).read_bytes()) == digest, f"re-pinned protected bytes drifted: {relative}")
+    for relative, digest in PROTECTED_FROZEN_SHA256.items():
+        check(sha256((ROOT / relative).read_bytes()) == digest, f"frozen protected bytes drifted: {relative}")
     lib_rs = (CRATE / "src" / "lib.rs").read_text(encoding="utf-8")
     trust = (CRATE / "src" / "trust_chain.rs").read_text(encoding="utf-8")
     check("wasmtime::" not in lib_rs and "Instance::" not in lib_rs, "lib.rs instantiates a guest")
@@ -538,7 +584,13 @@ def main() -> int:
         env={**os.environ, "CARGO_NET_OFFLINE": "true", "RUSTUP_TOOLCHAIN": "1.99.1"},
     )
     tree_text = tree.stdout + tree.stderr
-    check("wasmparser v0.263.0" in tree_text and "wasmparser v0.264.0" in tree_text, f"wasmparser pins collapsed: {tree_text}")
+    # parser-v2: direct wasmparser/wit-parser now share the Wasmtime 52 generation,
+    # so the graph must carry exactly one wasmparser and one wit-parser version and
+    # no 0.263 generation may survive anywhere in the tree.
+    check("wasmparser v0.264.0" in tree_text, f"wasmparser 0.264 generation missing: {tree_text}")
+    check("wasmparser v0.263.0" not in tree_text, f"a stale wasmparser 0.263 generation remains: {tree_text}")
+    check("wit-parser v0.264.0" in tree_text, f"wit-parser 0.264 generation missing: {tree_text}")
+    check("wit-parser v0.263.0" not in tree_text, f"a stale wit-parser 0.263 generation remains: {tree_text}")
     library = ensure_library()
     binary = resolver_pin.pinned_resolver_binary()
     check(sha256(binary.read_bytes()) == RESOLVER_DIGEST, "pinned resolver binary digest")
@@ -581,7 +633,7 @@ def main() -> int:
         version, version_num = migrations._check_server_version(bootstrap)
         check(version_num == 180004, f"server version {version}")
         applied = migrations._apply_registered_steps(bootstrap, registry)
-        check(applied == [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], f"applied chain {applied}")
+        check(applied == list(migrations.G5_REQUIRED_VERSIONS), f"applied chain {applied}")
         with bootstrap.cursor() as cursor:
             cursor.execute("SELECT count(*) FROM v29_cordis.requests")
             requests_before = int(cursor.fetchone()[0])

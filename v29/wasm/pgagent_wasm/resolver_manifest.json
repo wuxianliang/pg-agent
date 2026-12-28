@@ -5,32 +5,32 @@
     "package": "v29-dig-surface-resolver",
     "version": "0.1.0",
     "source_dir": "v29/wasm/pgagent_wasm/resolver",
-    "source_tree_sha256": "753d174b903423584974c5eb4a563705fa9d67be95f6656399dea38364ac7d93",
+    "source_tree_sha256": "e1939c5d464baee71b3688a6a1ba9f139383823fffaea91f1ae4007a70b4d608",
     "source_digest_algorithm": "v29-g5-resolver-source-tree-v1: SHA-256 over sorted build inputs; for each input: UTF-8 path || 0x00 || raw file bytes || 0x00",
     "source_files": {
-      "Cargo.lock": "8135e4d57ec8b5d964e6744a367a949b74e0df83ee3e7f0d14763530d6390824",
-      "Cargo.toml": "7c2503b5a6b6f6aa1178972a9ac308b345f0016b4febb795f56ea3969dd5a804",
-      "build.rs": "ec487b7346e65832ae90a3dc629350633e4ffc3a823360855e87b09724aac08d",
+      "Cargo.lock": "6951380de873fd3d656cf51922e21a5aaf50ba968dd22e2c3952794117409c1d",
+      "Cargo.toml": "d9a05f8372173a47385beca73a274bb58d64af7e38c1b2a0c568ad2e9b6d27a2",
+      "build.rs": "29e39dcdd7f88c3f8f0c0cf4a7071798f5d382a6247d7aa6b3b1c7f497ab99de",
       "rust-toolchain.toml": "ca67e66659a82661386e5a08471c913cb8b3f7c7ce37592207d3f513589a41c2",
-      "src/main.rs": "6484430f4d43a5de222612707f72c320efc84d42a2742815b20d5267f0120e0e",
-      "src/pgagent_component.rs": "2169d31b2c27f91f998c4147088cc4d23c0e802009a2395df305f5b0b8d15016",
+      "src/main.rs": "cf231c19c6bcd20466177b33b46d769d981d0c10b2ee4abefebaa2c786cc72ea",
+      "src/pgagent_component.rs": "0e8498eb540f257ca545c527c5a7146b98ac679630ffcef3edbd33dcb6885e12",
       "src/strict_json.rs": "71c2e82a9e06eadf19dab08fd5284872a20936c9e697ed92da1820d2f4909158"
     },
-    "cargo_toml_sha256": "7c2503b5a6b6f6aa1178972a9ac308b345f0016b4febb795f56ea3969dd5a804",
-    "cargo_lock_sha256": "8135e4d57ec8b5d964e6744a367a949b74e0df83ee3e7f0d14763530d6390824",
+    "cargo_toml_sha256": "d9a05f8372173a47385beca73a274bb58d64af7e38c1b2a0c568ad2e9b6d27a2",
+    "cargo_lock_sha256": "6951380de873fd3d656cf51922e21a5aaf50ba968dd22e2c3952794117409c1d",
     "build_recipe": {
       "path": "v29/wasm/pgagent_wasm/resolver/build.py",
-      "sha256": "f3d42464d5c0ee940c3f965ff67a99a42a2c11859add498a470a398e1dacd026"
+      "sha256": "685210e71c1c7b9737d56b3bdadfe10b18844ab93683c61a17cc196a6c61ebbf"
     },
     "pin_helper": {
       "path": "v29/wasm/pgagent_wasm/resolver/resolver_pin.py",
-      "sha256": "fad46ec3ef7a8f383ef7d76ea982c09577dd88c2dc2a4e4f406248e49799a13a"
+      "sha256": "de94bc54f50bc023fcafc094ac4ded6d2e06cf0f80c5ef39b610217fabaa8a9f"
     }
   },
   "binary": {
     "name": "v29-dig-surface-resolver",
-    "sha256": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
-    "size_bytes": 2610848,
+    "sha256": "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507",
+    "size_bytes": 2627568,
     "target": "aarch64-apple-darwin",
     "profile": "release",
     "build_command": [
@@ -52,19 +52,21 @@
     "reproducibility": {
       "clean_builds": 2,
       "binary_sha256_equal": true,
-      "build_1_sha256": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
-      "build_2_sha256": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
-      "evidence_path": "v29/.scratch/g5-resolver-pin/build-final.json",
+      "build_1_sha256": "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507",
+      "build_2_sha256": "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507",
+      "build_1_size_bytes": 2627568,
+      "build_2_size_bytes": 2627568,
+      "evidence_path": "v29/.scratch/g6/parser-v2/build",
       "scope": "same aarch64-apple-darwin host, Rust 1.99.1, offline local cargo registry, clean build directories; no cross-host or cross-platform claim"
     }
   },
   "parser": {
-    "coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
-    "wasmparser": "0.263.0",
-    "wit_parser": "0.263.0",
-    "wasm_tools": "1.263.0",
+    "coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+    "wasmparser": "0.264.0",
+    "wit_parser": "0.264.0",
+    "wasm_tools": "1.264.0",
     "wasm_tools_path": "/opt/homebrew/bin/wasm-tools",
-    "wasm_tools_sha256": "74848fd45a5be18118995544470c1de5e7f3b68432cc23c609181f76e03b8ce6",
+    "wasm_tools_sha256": "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518",
     "coordinate_source": "build.rs derives wasmparser and wit-parser from Cargo.lock at compile time and fails the build on drift; wasm-tools is an external validation tool recorded by the build environment"
   },
   "toolchain": {
@@ -78,8 +80,8 @@
   "admission_envelope": {
     "resolver_coordinate_field": "resolver_coordinate",
     "resolver_digest_field": "resolver_digest",
-    "required_resolver_coordinate": "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0",
-    "required_resolver_digest": "d8e1fdacc7ef46401ec6429c92831455ace997fee8bd9f0b0d392bbefd304dbb",
+    "required_resolver_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+    "required_resolver_digest": "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507",
     "new_fields_required": false,
     "convention": "resolver_coordinate MUST equal parser_coordinate (the singleton coordinate); resolver_digest MUST be the SHA-256 of the pinned resolver binary bytes.",
     "compatibility": "The existing admission envelope already carries both fields, and step 14 SQL already enforces resolver_coordinate = parser_coordinate plus a 64-hex resolver_digest. No step 14 SQL or ddl_manifest.json change is needed. The executor trust chain must compare resolver_digest with binary.sha256; the SQL layer does not pin the digest value.",

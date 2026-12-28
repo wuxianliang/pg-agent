@@ -22,8 +22,8 @@ ROOT = RESOLVER_DIR.parents[3]
 DEFAULT_OUT_DIR = ROOT / "v29/.scratch/g5-resolver-pin/build"
 RUST_TOOLCHAIN = "1.99.1"
 BINARY_NAME = "v29-dig-surface-resolver"
-PARSER_COORDINATE = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
-PARSER_VERSIONS = {"wasmparser": "0.263.0", "wit-parser": "0.263.0", "wasm-tools": "1.263.0"}
+PARSER_COORDINATE = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
+PARSER_VERSIONS = {"wasmparser": "0.264.0", "wit-parser": "0.264.0", "wasm-tools": "1.264.0"}
 
 
 def sha256_file(path: Path) -> str:
@@ -44,8 +44,8 @@ def wasm_tools_metadata() -> dict[str, object]:
         capture_output=True,
         text=True,
     ).stdout.strip()
-    if "1.263.0" not in version:
-        raise RuntimeError(f"toolchain_incomplete: wasm-tools 1.263.0 required, got {version}")
+    if "1.264.0" not in version:
+        raise RuntimeError(f"toolchain_incomplete: wasm-tools 1.264.0 required, got {version}")
     return {
         "path": path,
         "version": version,

@@ -45,7 +45,7 @@ ORACLE = ROOT / "v29/.scratch/g5-spikes/dig-surface/oracle/oracle.py"
 SCRATCH = ROOT / "v29/.scratch/g5-resolver-pin"
 EVIDENCE_DIR = SCRATCH / "test-evidence"
 
-PARSER = "wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0"
+PARSER = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
 SURFACE_DOMAIN = b"v29-wasm-admission-profile-v1/surface"
 WIT_DOMAIN = b"v29-wasm-admission-profile-v1/expected-wit"
 EXPECTED_SURFACE = "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334"
@@ -178,8 +178,8 @@ def toolchain_versions() -> dict[str, str]:
         raise RuntimeError(f"toolchain_incomplete: rustc 1.99.1 required, got {rustc_version}")
     if "cargo 1.99.1" not in cargo_version:
         raise RuntimeError(f"toolchain_incomplete: cargo 1.99.1 required, got {cargo_version}")
-    if "1.263.0" not in wasm_tools_version:
-        raise RuntimeError(f"toolchain_incomplete: wasm-tools 1.263.0 required, got {wasm_tools_version}")
+    if "1.264.0" not in wasm_tools_version:
+        raise RuntimeError(f"toolchain_incomplete: wasm-tools 1.264.0 required, got {wasm_tools_version}")
     return {
         "rustc": rustc_version,
         "cargo": cargo_version,
@@ -197,9 +197,9 @@ def verify_pin(manifest: dict, binary: Path) -> None:
     envelope = manifest["admission_envelope"]
     if parser.get("coordinate") != PARSER:
         raise PinError("unsupported_parser_coordinate")
-    if parser.get("wasmparser") != "0.263.0" or parser.get("wit_parser") != "0.263.0":
+    if parser.get("wasmparser") != "0.264.0" or parser.get("wit_parser") != "0.264.0":
         raise PinError("unsupported_parser_coordinate")
-    if parser.get("wasm_tools") != "1.263.0":
+    if parser.get("wasm_tools") != "1.264.0":
         raise PinError("unsupported_parser_coordinate")
     if envelope.get("required_resolver_coordinate") != PARSER:
         raise PinError("resolver_coordinate_unsupported")
@@ -344,9 +344,9 @@ def main() -> int:
     check(manifest["resolver"]["version"] == "0.1.0", "resolver version")
     check(manifest["parser"]["coordinate"] == PARSER, "manifest parser coordinate")
     check(manifest["parser"]["coordinate"] == expected_manifest["parser_coordinate"], "parser coordinate agrees with expected-contract manifest")
-    check(manifest["parser"]["wasmparser"] == "0.263.0", "manifest wasmparser version")
-    check(manifest["parser"]["wit_parser"] == "0.263.0", "manifest wit-parser version")
-    check(manifest["parser"]["wasm_tools"] == "1.263.0", "manifest wasm-tools version")
+    check(manifest["parser"]["wasmparser"] == "0.264.0", "manifest wasmparser version")
+    check(manifest["parser"]["wit_parser"] == "0.264.0", "manifest wit-parser version")
+    check(manifest["parser"]["wasm_tools"] == "1.264.0", "manifest wasm-tools version")
 
     inputs = build_inputs()
     check(set(manifest["resolver"]["source_files"]) == set(inputs), "manifest source file set")
@@ -364,13 +364,13 @@ def main() -> int:
         "resolver pin helper digest",
     )
     lock_text = (RESOLVER_DIR / "Cargo.lock").read_text(encoding="utf-8")
-    check(lock_package_version(lock_text, "wasmparser") == "0.263.0", "Cargo.lock wasmparser 0.263.0")
-    check(lock_package_version(lock_text, "wit-parser") == "0.263.0", "Cargo.lock wit-parser 0.263.0")
+    check(lock_package_version(lock_text, "wasmparser") == "0.264.0", "Cargo.lock wasmparser 0.264.0")
+    check(lock_package_version(lock_text, "wit-parser") == "0.264.0", "Cargo.lock wit-parser 0.264.0")
 
     versions = toolchain_versions()
     check(versions["rustc"] == manifest["toolchain"]["rustc"], "rustc version matches manifest")
     check(versions["cargo"] == manifest["toolchain"]["cargo"], "cargo version matches manifest")
-    check(versions["wasm_tools"] == "wasm-tools 1.263.0", "wasm-tools version")
+    check(versions["wasm_tools"] == "wasm-tools 1.264.0", "wasm-tools version")
     check(
         sha256_file(Path(versions["wasm_tools_path"]).resolve()) == manifest["parser"]["wasm_tools_sha256"],
         "wasm-tools binary digest",
@@ -393,8 +393,8 @@ def main() -> int:
     check(version_proc.returncode == 0, "resolver version exits zero")
     version = json.loads(version_proc.stdout)
     check(version["parser_coordinate"] == PARSER, "resolver version parser coordinate")
-    check(version["wasmparser"] == "0.263.0", "resolver version wasmparser")
-    check(version["wit_parser"] == "0.263.0", "resolver version wit-parser")
+    check(version["wasmparser"] == "0.264.0", "resolver version wasmparser")
+    check(version["wit_parser"] == "0.264.0", "resolver version wit-parser")
     check(version["cargo_lock_sha256"] == manifest["resolver"]["cargo_lock_sha256"], "resolver version Cargo.lock digest")
     check(version["resolver"] == manifest["resolver"]["name"], "resolver version name")
     check(version["resolver_version"] == manifest["resolver"]["version"], "resolver version value")
@@ -678,6 +678,8 @@ def main() -> int:
         check(str(exc) == "resolver_binary_digest_mismatch", "tampered binary reason")
     negatives.append({"case": "tampered_resolver_binary", "reason_code": "resolver_binary_digest_mismatch"})
 
+    # Same wasmparser/wit-parser generation but a wasm-tools version that is not
+    # the pinned one: the coordinate is the singleton pin, so this must be refused.
     rc, coordinate_neg, _ = run_resolver(
         binary,
         PINNED_SAMPLE,
