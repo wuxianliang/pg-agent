@@ -1,0 +1,29 @@
+# V29 G6-2 formal Rust envelope-v1 toolchain lock (2026-12-28).
+#
+# Every pin below is verified by build.sh before a single byte is compiled.
+# Update this file on any toolchain upgrade and re-run the two clean rounds and
+# the offline golden/negative probe (see README.md).
+schema = "v29-rust-toolchain-lock-v1"
+
+# rustup toolchain name; the guest is built with exactly this toolchain.
+rust_toolchain = "1.100.0"
+rust_release = "1.100.0"
+rustc_version = "1.100.0 (0ef1bc386 2026-11-09)"
+rustc_sha256 = "574f8ce13814c332aa5e63445f68ce7fee7c506f802d6135194731d2ae8370ad"
+cargo_version = "1.100.0 (3acc79c0c 2026-11-05)"
+cargo_sha256 = "ad0566b5b484db86c6787b2c77d96c753c31193b23f36d121a334ecadaf6c788"
+
+# Cross-compilation target. Guest must stay no_std / no WASI / zero imports.
+wasm_target = "wasm32-unknown-unknown"
+
+# Component tooling used for embed/new/validate/targets.
+wasm_tools_version = "1.264.0"
+wasm_tools_sha256 = "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518"
+
+# G5 admission ceiling for the declared component.
+component_bytes_limit = "65536"
+
+# Offline probe only: build.sh does NOT invoke wasmtime. This pin records the
+# CLI used by the README verification recipe and by the G6-2 evidence run.
+probe_wasmtime_version = "51.0.0"
+probe_wasmtime_sha256 = "eb3dfa564000cfea3cf6829b6c0834f2cc4bc3d90c240303ccfff0ab0868d896"

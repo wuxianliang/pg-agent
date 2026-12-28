@@ -1,0 +1,21 @@
+[package]
+name = "v29-g6-rust-envelope-guest"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "V29 G6-2 formal Rust v29-harness-envelope-v1 guest (zero dependencies, no_std)"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+# No dependencies on purpose: the formal guest must build offline with no
+# vendor tree, no registry access and no WASI. See src/lib.rs and README.md.
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

@@ -6,7 +6,9 @@ Run from the repository root (exit code 0 = PASS)::
     uv run --frozen python v29/tests/test_multilang.py
 
 The gate loads ``v29/wasm/vectors/{manifest,golden,abi-negative}.json`` and
-validates, without a database, network, language tree, or Wasmtime:
+validates the frozen corpus, then builds the formal C17 and Rust language trees
+offline and probes their components with the pinned wasmtime CLI. No database
+or network is used:
 
 1. manifest/schema identity, baseline metadata, limits, counts, required ids;
 2. stable unique case ids and the required golden N / tag / disposition coverage;
@@ -28,7 +30,10 @@ validates, without a database, network, language tree, or Wasmtime:
    literal grounded in the referenced G5 source files;
 10. two-round deterministic generation in two ``TemporaryDirectory`` outputs,
     byte-for-byte and SHA-256 identical, equal to the committed corpus, with the
-    committed files unchanged afterwards.
+    committed files unchanged afterwards;
+11. G6-2 formal C17/Rust trees: two clean builds, component size/import/export
+    checks, and exact guest response bytes for every golden and guest-negative
+    vector via the offline wasmtime component probe.
 
 No ``preflight-step-v1`` or raw-step semantics may appear in the corpus itself.
 """
@@ -40,6 +45,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1008,6 +1014,194 @@ def check_two_round_generation(committed: Mapping[str, bytes]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# G6-2 formal C17/Rust language trees
+# ---------------------------------------------------------------------------
+
+FORMAL_LANGUAGES = ("c17", "rust")
+FORMAL_TREE_ROOT = ROOT / "v29" / "wasm" / "languages"
+G5_CONTRACT_WIT = (
+    ROOT / "v29" / "wasm" / "pgagent_wasm" / "contracts"
+    / "pgagent-fiber-core-1.0.0-fiber" / "expected.wit"
+)
+FORMAL_COMPONENT_LIMIT = 65536
+
+
+def _formal_build(language: str, out_dir: Path) -> Path | None:
+    tree = FORMAL_TREE_ROOT / language
+    script = tree / "build.sh"
+    check(script.is_file() and os.access(script, os.X_OK), f"{language}: build.sh is executable")
+    check((tree / "toolchain.lock").is_file(), f"{language}: toolchain.lock exists")
+    check(not any(tree.rglob("*.wasm")), f"{language}: no generated wasm committed in the tree")
+    env = os.environ.copy()
+    env["OUT_DIR"] = str(out_dir)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    completed = subprocess.run(
+        ["bash", str(script)],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=900,
+    )
+    if completed.returncode != 0:
+        check(
+            False,
+            f"{language}: build.sh failed rc={completed.returncode}: "
+            f"{(completed.stderr or completed.stdout)[-1200:]}",
+        )
+        return None
+    return Path(out_dir)
+
+
+def _formal_tool(argv: list[Any], label: str) -> str | None:
+    completed = subprocess.run(
+        [str(item) for item in argv],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    if completed.returncode != 0:
+        check(
+            False,
+            f"{label}: rc={completed.returncode}: "
+            f"{(completed.stderr or completed.stdout)[-1200:]}",
+        )
+        return None
+    return completed.stdout
+
+
+def _invoke_guest(wasmtime: str, component: Path, request: bytes) -> bytes | None:
+    invoke = "step([{}])".format(",".join(str(byte) for byte in request))
+    completed = subprocess.run(
+        [wasmtime, "run", "--invoke", invoke, str(component)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    if completed.returncode != 0:
+        check(
+            False,
+            f"wasmtime step failed rc={completed.returncode}: "
+            f"{(completed.stderr or completed.stdout)[-800:]}",
+        )
+        return None
+    text = (completed.stdout or "").strip()
+    match = re.fullmatch(r"ok\(\[(.*)\]\)", text, re.S)
+    if match is None:
+        check(False, f"wasmtime step returned unexpected shape: {text[:200]!r}")
+        return None
+    body = match.group(1).strip()
+    if not body:
+        return b""
+    try:
+        values = [int(part) for part in re.findall(r"\d+", body)]
+        return bytes(values)
+    except ValueError:
+        check(False, f"wasmtime step returned unparsable bytes: {text[:200]!r}")
+        return None
+
+
+def check_formal_tree(
+    language: str,
+    golden: Mapping[str, Any],
+    abi_negative: Mapping[str, Any],
+) -> dict[str, Any]:
+    tree = FORMAL_TREE_ROOT / language
+    result: dict[str, Any] = {"language": language, "golden": 0, "guest_negative": 0}
+    check(tree.is_dir(), f"{language}: language tree exists")
+    with tempfile.TemporaryDirectory(prefix=f"g6-{language}-a-") as first, \
+            tempfile.TemporaryDirectory(prefix=f"g6-{language}-b-") as second:
+        built_first = _formal_build(language, Path(first))
+        built_second = _formal_build(language, Path(second))
+        if built_first is None or built_second is None:
+            return result
+        names = ("core.wasm", "component.wasm", "declared.wasm", "build.json")
+        for name in names:
+            left = Path(first) / name
+            right = Path(second) / name
+            check(left.is_file() and right.is_file(), f"{language}: build emits {name}")
+            if left.is_file() and right.is_file():
+                check_equal(left.read_bytes(), right.read_bytes(), f"{language}: two-round identical {name}")
+        declared = Path(first) / "declared.wasm"
+        if not declared.is_file():
+            return result
+        metadata = json.loads((Path(first) / "build.json").read_text(encoding="utf-8"))
+        check_equal(metadata.get("language"), language, f"{language}: build metadata language")
+        check(bool(metadata.get("toolchain")), f"{language}: build metadata records toolchain")
+        check(
+            bool(metadata.get("gates", {}).get("two_round_digest_match")),
+            f"{language}: build metadata records two-round digest match",
+        )
+        artifacts = metadata.get("artifacts", {})
+        for key in ("core", "component", "declared"):
+            entry = artifacts.get(key)
+            check(isinstance(entry, Mapping), f"{language}: build metadata has {key}")
+            if not isinstance(entry, Mapping):
+                continue
+            relative = entry.get("file") or entry.get("path")
+            check(isinstance(relative, str), f"{language}: build metadata names {key}")
+            if not isinstance(relative, str):
+                continue
+            artifact = Path(first) / relative
+            check(artifact.is_file(), f"{language}: build emits {relative}")
+            if artifact.is_file():
+                raw = artifact.read_bytes()
+                check_equal(len(raw), entry.get("bytes"), f"{language}: {key} size matches metadata")
+                check_equal(sha256(raw), entry.get("sha256"), f"{language}: {key} digest matches metadata")
+        size = declared.stat().st_size
+        check(size <= FORMAL_COMPONENT_LIMIT, f"{language}: declared component within 65536 B ({size})")
+        wasm_tools = shutil.which("wasm-tools")
+        check(wasm_tools is not None, f"{language}: wasm-tools is available")
+        if wasm_tools is None:
+            return result
+        check(
+            _formal_tool([wasm_tools, "validate", declared], f"{language}: wasm-tools validate") is not None,
+            f"{language}: declared component validates",
+        )
+        check(
+            _formal_tool(
+                [wasm_tools, "component", "targets", G5_CONTRACT_WIT, "--world", "fiber", declared],
+                f"{language}: component targets",
+            ) is not None,
+            f"{language}: component targets the frozen fiber world",
+        )
+        printed = _formal_tool([wasm_tools, "print", declared], f"{language}: wasm-tools print")
+        if printed is not None:
+            check("(import " not in printed, f"{language}: component has zero imports")
+        wit = _formal_tool([wasm_tools, "component", "wit", declared], f"{language}: component wit")
+        if wit is not None:
+            check(
+                "export step: func(input: list<u8>) -> result<list<u8>, string>;" in wit,
+                f"{language}: component exports exact step signature",
+            )
+        wasmtime = shutil.which("wasmtime")
+        check(wasmtime is not None, f"{language}: wasmtime CLI is available")
+        if wasmtime is None:
+            return result
+        for case in golden["cases"]:
+            request = base64.b64decode(case["request"]["data"], validate=True)
+            expected = base64.b64decode(case["response"]["data"], validate=True)
+            repeat = max(1, int(case.get("repeat_count", 1) or 1))
+            for run in range(repeat):
+                actual = _invoke_guest(wasmtime, declared, request)
+                if actual is not None:
+                    check_equal(actual, expected, f"{language}: golden {case['id']} run {run + 1}")
+            result["golden"] += 1
+        for case in abi_negative["cases"]:
+            if case.get("layer") != "guest":
+                continue
+            request = base64.b64decode(case["request"]["data"], validate=True)
+            expected = base64.b64decode(case["expected"]["response"]["data"], validate=True)
+            actual = _invoke_guest(wasmtime, declared, request)
+            if actual is not None:
+                check_equal(actual, expected, f"{language}: guest negative {case['id']}")
+            result["guest_negative"] += 1
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -1029,6 +1223,10 @@ def run() -> dict[str, Any]:
     check_dispositions(golden)
     check_abi_negative(abi_negative, abi_text)
     check_two_round_generation(committed)
+    formal = {
+        language: check_formal_tree(language, golden, abi_negative)
+        for language in FORMAL_LANGUAGES
+    }
 
     return {
         "total": manifest["counts"]["total_vectors"],
@@ -1037,6 +1235,7 @@ def run() -> dict[str, Any]:
         "abi_negative": len(abi_negative["cases"]),
         "negative_layers": len(manifest["required_negative_layers"]),
         "declared": abi_negative["counts"]["by_verification_state"].get("declared_not_live", 0),
+        "formal_trees": formal,
     }
 
 
@@ -1063,6 +1262,16 @@ def main() -> int:
             checks=CHECKS, **summary
         )
     )
+    formal = summary.get("formal_trees", {})
+    if formal:
+        print(
+            "[passed] v29 g6 formal trees; "
+            + "; ".join(
+                f"{language}=golden/{item['golden']}/guest-negative/{item['guest_negative']}"
+                for language, item in sorted(formal.items())
+            )
+            + f"; checks={CHECKS}"
+        )
     return 0
 
 

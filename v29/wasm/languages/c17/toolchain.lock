@@ -1,0 +1,33 @@
+# V29 G6-2 C17 S1 toolchain lock (2026-12-28)
+#
+# Exact toolchain for the formal C17 `pgagent:fiber-core@1.0.0#fiber` language
+# tree.  build.sh fails closed on any version or binary SHA-256 drift; update
+# this file and rerun the G6-2 build + validation when a tool changes.
+#
+# Every value below is a public coordinate: no secrets, no private paths.
+
+schema = "v29-c17-toolchain-lock-v1"
+
+# --- C17 compiler (LLVM clang, wasm32 freestanding) -------------------------
+clang_path = "/opt/homebrew/opt/llvm/bin/clang"
+clang_version = "Homebrew clang version 23.1.6"
+clang_sha256 = "868307cf1f26e59a9c18a278a71fb43d4704fc157b982f30345958baa4a43f78"
+
+# --- component tooling ------------------------------------------------------
+wasm_tools_path = "/opt/homebrew/bin/wasm-tools"
+wasm_tools_version = "wasm-tools 1.264.0"
+wasm_tools_sha256 = "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518"
+
+# --- offline self-test probe runner (NOT invoked by build.sh) ---------------
+# Used only by the offline validation described in README.md:
+#   wasmtime run --invoke 'step([...])' declared.wasm
+wasmtime_selftest_path = "/opt/homebrew/bin/wasmtime"
+wasmtime_selftest_version = "wasmtime 51.0.0"
+wasmtime_selftest_sha256 = "eb3dfa564000cfea3cf6829b6c0834f2cc4bc3d90c240303ccfff0ab0868d896"
+
+# --- frozen contract coordinates -------------------------------------------
+guest_abi = "pgagent:fiber-core@1.0.0#fiber"
+guest_world = "fiber"
+component_size_limit = "65536"
+declaration_size = "236"
+declaration_sha256 = "f5b67b6a363bc4d5b79244082c084c28526eb042b5cb3d8dfb24c71096c1974c"
