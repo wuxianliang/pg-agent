@@ -538,6 +538,10 @@ class MigrationApplyError(RuntimeError):
         self.detail = detail
 
 
+class G5ExecutorPackagingError(RuntimeError):
+    """The private G5 executor package cannot be built, staged, or verified."""
+
+
 @dataclass(frozen=True)
 class ExecutableStep:
     version: int
@@ -5612,7 +5616,40 @@ G5_EXECUTOR_PACKAGE_DIR = SCRATCH_ROOT / "g5-executor-wp1" / "package"
 G5_EXECUTOR_INSTALL_SQL_SHA256 = "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b"
 G5_EXECUTOR_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "executor_ddl_manifest.json"
 G5_EXECUTOR_CONTROL_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "pgagent_wasm.control"
+G5_EXECUTOR_CONTROL_SHA256 = "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5"
 G5_EXECUTOR_MANIFEST_SCHEMA = "v29-g5-executor-ddl-manifest-v1"
+# The canonical 1.0.0 package is the pinned SQL/control plus a library built from
+# the current source tree. `cargo pgrx package`-generated SQL is not canonical:
+# it differs from the pin by source line comments and the `payload`/`_payload`
+# argument name. The staging helpers below therefore never require generated SQL
+# to equal the pinned script.
+G5_EXECUTOR_CRATE_DIR = PACKAGE_ROOT / "wasm" / "pgagent_wasm"
+G5_EXECUTOR_LIBRARY_NAMES = frozenset({"pgagent_wasm.dylib", "pgagent_wasm.so"})
+G5_EXECUTOR_PACKAGE_SCRIPT_NAME = "pgagent_wasm--1.0.0.sql"
+G5_EXECUTOR_PACKAGE_CONTROL_NAME = "pgagent_wasm.control"
+G5_EXECUTOR_PACKAGE_MARKER_NAME = "pgagent_wasm.package.json"
+G5_EXECUTOR_PACKAGE_MARKER_SCHEMA = "v29-g5-executor-package-v1"
+G5_EXECUTOR_SOURCE_DIGEST_ALGORITHM = (
+    "v29-g5-executor-source-tree-v1: SHA-256 over sorted build inputs; "
+    "for each input: UTF-8 path || 0x00 || raw file bytes || 0x00"
+)
+G5_EXECUTOR_CARGO_TARGET_DIR = SCRATCH_ROOT / "g5-executor-package" / "cargo-target"
+G5_EXECUTOR_CARGO_TARGET_ENV = "V29_G5_EXECUTOR_CARGO_TARGET_DIR"
+G5_EXECUTOR_RUST_TOOLCHAIN = "1.99.1"
+G5_EXECUTOR_RUSTFLAGS = "-Clink-arg=-Wl,-undefined,dynamic_lookup"
+G5_EXECUTOR_BUILD_TIMEOUT_SECONDS = 3600
+
+
+class G5ExecutorPackageFiles(NamedTuple):
+    """Verified private package layout: one library, control, script, and marker."""
+
+    root: Path
+    library: Path
+    control: Path
+    script: Path
+    marker: Path
+
+
 _G5_EXECUTOR_EXTENSION_SQL = re.compile(
     r"CREATE\s+EXTENSION\s+pgagent_wasm\s+WITH\s+SCHEMA\s+pgagent_wasm\s+VERSION\s+'1\.0\.0'\s*;",
     re.IGNORECASE,
@@ -5823,9 +5860,9 @@ def _validate_g5_executor_step(step: ExecutableStep) -> None:
         raise MigrationApplyError("guard_artifact_invalid", "packaged extension control or SQL digest drifted")
 
 
-def _stage_g5_executor_extension(install_dir: Path) -> None:
+def _stage_g5_executor_extension(install_dir: Path, package_dir: Path | None = None) -> None:
     """Copy the private pgrx package into one disposable PostgreSQL prefix."""
-    package = G5_EXECUTOR_PACKAGE_DIR
+    package = G5_EXECUTOR_PACKAGE_DIR if package_dir is None else Path(package_dir)
     if not package.is_dir():
         raise MigrationApplyError("extension_package_absent", f"package directory is absent: {package}")
     lib_dir = install_dir / "lib" / "postgresql"
@@ -5850,6 +5887,8 @@ def _stage_g5_executor_extension(install_dir: Path) -> None:
         )
     if _sha256_file(scripts[0]) != G5_EXECUTOR_INSTALL_SQL_SHA256:
         raise MigrationApplyError("guard_artifact_invalid", "packaged extension SQL digest does not match the pinned install script")
+    if _sha256_file(controls[0]) != G5_EXECUTOR_CONTROL_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "packaged extension control digest does not match the pinned control file")
     destinations = (
         (libraries[0], lib_dir / libraries[0].name),
         (controls[0], ext_dir / "pgagent_wasm.control"),
@@ -5863,6 +5902,454 @@ def _stage_g5_executor_extension(install_dir: Path) -> None:
     for source, destination in destinations:
         shutil.copy2(source, destination)
         os.chmod(destination, 0o600)
+
+
+def _g5_executor_resolve_package_dir(package_dir: Path | None) -> Path:
+    return G5_EXECUTOR_PACKAGE_DIR if package_dir is None else Path(package_dir)
+
+
+def _g5_executor_assert_private_path(path: Path, label: str) -> Path:
+    """Reject shared-prefix and tracked-checkout staging paths (fail closed)."""
+    if path.is_symlink():
+        raise G5ExecutorPackagingError(f"{label} must not be a symlink")
+    try:
+        resolved = path.resolve()
+        shared_root = PGINSTALL_SOURCE.resolve()
+        repo_root = ROOT.resolve()
+        scratch_root = SCRATCH_ROOT.resolve()
+    except OSError as exc:
+        raise G5ExecutorPackagingError(f"{label} cannot be resolved") from exc
+    if resolved == shared_root or shared_root in resolved.parents:
+        raise G5ExecutorPackagingError(f"{label} is inside the shared pgembed prefix")
+    if resolved == repo_root or repo_root in resolved.parents:
+        if resolved != scratch_root and scratch_root not in resolved.parents:
+            raise G5ExecutorPackagingError(f"{label} is inside the repository but outside v29/.scratch")
+    return resolved
+
+
+def _g5_executor_crate_dir(crate_dir: Path | None = None) -> Path:
+    crate = G5_EXECUTOR_CRATE_DIR if crate_dir is None else Path(crate_dir)
+    try:
+        resolved = crate.resolve()
+        expected = G5_EXECUTOR_CRATE_DIR.resolve()
+    except OSError as exc:
+        raise G5ExecutorPackagingError("pgagent_wasm crate directory cannot be resolved") from exc
+    if resolved != expected:
+        raise G5ExecutorPackagingError("pgagent_wasm crate directory is not the supported source tree")
+    if not (resolved / "Cargo.toml").is_file() or not (resolved / "src" / "lib.rs").is_file():
+        raise G5ExecutorPackagingError("pgagent_wasm crate directory is incomplete")
+    return resolved
+
+
+def g5_executor_source_inputs(crate_dir: Path | None = None) -> tuple[Path, ...]:
+    """Return the ordered build inputs whose bytes define the fresh library.
+
+    The digest covers Cargo.toml/Cargo.lock/rust-toolchain.toml, build.rs when
+    present, every Rust source file under src/, and every embedded manifest or
+    contract input referenced by `include_str!`/`include_bytes!`.
+    """
+    crate = _g5_executor_crate_dir(crate_dir)
+    inputs: list[Path] = []
+
+    def add(path: Path, *, required: bool) -> None:
+        relative = path.relative_to(crate).as_posix()
+        if path.is_symlink():
+            raise G5ExecutorPackagingError(f"build input is a symlink: {relative}")
+        if path.is_file():
+            inputs.append(path)
+        elif required:
+            raise G5ExecutorPackagingError(f"build input is absent: {relative}")
+
+    for name in ("Cargo.toml", "Cargo.lock"):
+        add(crate / name, required=True)
+    add(crate / "rust-toolchain.toml", required=False)
+    add(crate / "build.rs", required=False)
+    source_dir = crate / "src"
+    if not source_dir.is_dir():
+        raise G5ExecutorPackagingError("pgagent_wasm src directory is absent")
+    rust_sources = sorted(source_dir.rglob("*.rs"))
+    if not rust_sources:
+        raise G5ExecutorPackagingError("pgagent_wasm src directory has no Rust sources")
+    for path in rust_sources:
+        add(path, required=True)
+    for name in ("expected_contract_manifest.json", "runtime_manifest.json"):
+        add(crate / name, required=True)
+    contracts_dir = crate / "contracts"
+    if not contracts_dir.is_dir():
+        raise G5ExecutorPackagingError("pgagent_wasm contracts directory is absent")
+    for path in sorted(contracts_dir.rglob("*")):
+        if path.is_dir() and not path.is_symlink():
+            continue
+        add(path, required=True)
+    unique = {path.relative_to(crate).as_posix(): path for path in inputs}
+    return tuple(unique[name] for name in sorted(unique))
+
+
+def _g5_executor_digest_inputs(crate: Path, inputs: tuple[Path, ...]) -> str:
+    digest = hashlib.sha256()
+    for path in inputs:
+        relative = path.relative_to(crate).as_posix()
+        try:
+            payload = path.read_bytes()
+        except OSError as exc:
+            raise G5ExecutorPackagingError(f"build input cannot be read: {relative}") from exc
+        digest.update(relative.encode("utf-8"))
+        digest.update(b"\x00")
+        digest.update(payload)
+        digest.update(b"\x00")
+    return digest.hexdigest()
+
+
+def g5_executor_source_digest(crate_dir: Path | None = None) -> str:
+    """Return the current source-tree digest used for package freshness."""
+    crate = _g5_executor_crate_dir(crate_dir)
+    return _g5_executor_digest_inputs(crate, g5_executor_source_inputs(crate))
+
+
+def g5_shared_prefix_extensions(prefix: Path | None = None) -> tuple[Path, ...]:
+    """Return any `pgagent_wasm*` path under the shared pgembed prefix."""
+    root = PGINSTALL_SOURCE if prefix is None else Path(prefix)
+    if not root.is_dir():
+        return ()
+    try:
+        return tuple(sorted(root.rglob("pgagent_wasm*")))
+    except OSError as exc:
+        raise G5ExecutorPackagingError("shared pgembed prefix scan failed") from exc
+
+
+def assert_g5_shared_prefix_clean(prefix: Path | None = None) -> None:
+    leaked = g5_shared_prefix_extensions(prefix)
+    if leaked:
+        raise G5ExecutorPackagingError(f"shared pgembed prefix contains {len(leaked)} pgagent_wasm paths")
+
+
+def _g5_executor_package_marker(marker_path: Path) -> dict[str, Any]:
+    if not marker_path.is_file() or marker_path.is_symlink():
+        raise G5ExecutorPackagingError("package source-digest marker is absent")
+    try:
+        marker = json.loads(marker_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise G5ExecutorPackagingError("package source-digest marker is not valid JSON") from exc
+    if not isinstance(marker, dict) or marker.get("schema") != G5_EXECUTOR_PACKAGE_MARKER_SCHEMA:
+        raise G5ExecutorPackagingError("package source-digest marker schema is unsupported")
+    if marker.get("extension") != "pgagent_wasm" or marker.get("version") != "1.0.0":
+        raise G5ExecutorPackagingError("package source-digest marker extension identity is unsupported")
+    if marker.get("crate") != "v29/wasm/pgagent_wasm":
+        raise G5ExecutorPackagingError("package source-digest marker names an unsupported crate")
+    if marker.get("source_digest_algorithm") != G5_EXECUTOR_SOURCE_DIGEST_ALGORITHM:
+        raise G5ExecutorPackagingError("package source-digest algorithm is unsupported")
+    for key in ("source_digest", "library_sha256", "install_sql_sha256", "control_sha256"):
+        value = marker.get(key)
+        if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+            raise G5ExecutorPackagingError(f"package source-digest marker {key} is malformed")
+    if not isinstance(marker.get("library"), str) or marker["library"] not in G5_EXECUTOR_LIBRARY_NAMES:
+        raise G5ExecutorPackagingError("package source-digest marker library name is unsupported")
+    if not isinstance(marker.get("library_size"), int) or marker["library_size"] <= 0:
+        raise G5ExecutorPackagingError("package source-digest marker library size is malformed")
+    if not isinstance(marker.get("source_file_count"), int) or marker["source_file_count"] <= 0:
+        raise G5ExecutorPackagingError("package source-digest marker source file count is malformed")
+    return marker
+
+
+def g5_executor_package_files(package_dir: Path | None = None) -> G5ExecutorPackageFiles:
+    """Verify exactly one library, pinned SQL/control, and a fresh-source marker."""
+    package = _g5_executor_assert_private_path(_g5_executor_resolve_package_dir(package_dir), "package directory")
+    if not package.is_dir():
+        raise G5ExecutorPackagingError("package directory is absent")
+    libraries = sorted(
+        path for path in package.rglob("*")
+        if path.is_file() and not path.is_symlink() and path.name in G5_EXECUTOR_LIBRARY_NAMES
+    )
+    controls = sorted(
+        path for path in package.rglob(G5_EXECUTOR_PACKAGE_CONTROL_NAME)
+        if path.is_file() and not path.is_symlink()
+    )
+    scripts = sorted(
+        path for path in package.rglob(G5_EXECUTOR_PACKAGE_SCRIPT_NAME)
+        if path.is_file() and not path.is_symlink()
+    )
+    markers = sorted(
+        path for path in package.rglob(G5_EXECUTOR_PACKAGE_MARKER_NAME)
+        if path.is_file() and not path.is_symlink()
+    )
+    if len(libraries) != 1 or len(controls) != 1 or len(scripts) != 1 or len(markers) != 1:
+        raise G5ExecutorPackagingError(
+            "package layout is incomplete "
+            f"libraries={len(libraries)} controls={len(controls)} scripts={len(scripts)} markers={len(markers)}"
+        )
+    if markers[0].parent != package:
+        raise G5ExecutorPackagingError("package source-digest marker is not at the package root")
+    if _sha256_file(scripts[0]) != G5_EXECUTOR_INSTALL_SQL_SHA256:
+        raise G5ExecutorPackagingError("packaged install SQL digest does not match the pinned script")
+    if _sha256_file(controls[0]) != G5_EXECUTOR_CONTROL_SHA256:
+        raise G5ExecutorPackagingError("packaged control digest does not match the pinned control file")
+    try:
+        manifest = _load_g5_executor_manifest()
+    except MigrationConfigurationError as exc:
+        raise G5ExecutorPackagingError("G5 executor manifest is unavailable") from exc
+    if manifest["install_sql_sha256"] != G5_EXECUTOR_INSTALL_SQL_SHA256 or manifest["control_sha256"] != G5_EXECUTOR_CONTROL_SHA256:
+        raise G5ExecutorPackagingError("pinned package digests disagree with the executor manifest")
+    marker = _g5_executor_package_marker(markers[0])
+    inputs = g5_executor_source_inputs()
+    source_digest = _g5_executor_digest_inputs(_g5_executor_crate_dir(), inputs)
+    if marker["source_digest"] != source_digest:
+        raise G5ExecutorPackagingError("package library is stale for the current source digest")
+    if marker["source_file_count"] != len(inputs):
+        raise G5ExecutorPackagingError("package source file count drifted")
+    if marker["library"] != libraries[0].name:
+        raise G5ExecutorPackagingError("package source-digest marker names a different library")
+    if marker["library_sha256"] != _sha256_file(libraries[0]):
+        raise G5ExecutorPackagingError("package library digest does not match its marker")
+    if marker["library_size"] != libraries[0].stat().st_size:
+        raise G5ExecutorPackagingError("package library size does not match its marker")
+    if marker["install_sql_sha256"] != G5_EXECUTOR_INSTALL_SQL_SHA256 or marker["control_sha256"] != G5_EXECUTOR_CONTROL_SHA256:
+        raise G5ExecutorPackagingError("package source-digest marker pins different SQL/control digests")
+    return G5ExecutorPackageFiles(
+        root=package,
+        library=libraries[0],
+        control=controls[0],
+        script=scripts[0],
+        marker=markers[0],
+    )
+
+
+def g5_executor_package_ready(package_dir: Path | None = None) -> bool:
+    """Return whether the private package is complete, pinned, and source-fresh."""
+    try:
+        g5_executor_package_files(package_dir)
+    except (G5ExecutorPackagingError, OSError):
+        return False
+    return True
+
+
+def _g5_executor_default_target_dir() -> Path:
+    override = os.environ.get(G5_EXECUTOR_CARGO_TARGET_ENV)
+    if not override:
+        return G5_EXECUTOR_CARGO_TARGET_DIR
+    candidate = Path(override).expanduser()
+    return candidate if candidate.is_absolute() else (ROOT / candidate)
+
+
+def _g5_executor_build_environment(target_dir: Path) -> dict[str, str]:
+    pg_config = PGINSTALL_SOURCE / "bin" / "pg_config"
+    if not pg_config.is_file():
+        raise G5ExecutorPackagingError("shared PostgreSQL pg_config is absent")
+    environment = os.environ.copy()
+    for key in (
+        "CARGO_TARGET_DIR",
+        "CARGO_BUILD_TARGET",
+        "CARGO_ENCODED_RUSTFLAGS",
+        "RUSTFLAGS",
+        "RUSTUP_TOOLCHAIN",
+        "PGRX_PG_CONFIG_PATH",
+        "CARGO_NET_OFFLINE",
+        "CARGO_INCREMENTAL",
+        "CLANG_NO_DEFAULT_CONFIG",
+    ):
+        environment.pop(key, None)
+    environment.update({
+        "CARGO_TARGET_DIR": str(target_dir),
+        "CARGO_NET_OFFLINE": "true",
+        "CARGO_INCREMENTAL": "0",
+        "CLANG_NO_DEFAULT_CONFIG": "1",
+        "RUSTFLAGS": G5_EXECUTOR_RUSTFLAGS,
+        "PGRX_PG_CONFIG_PATH": str(pg_config),
+        "CARGO_TERM_COLOR": "never",
+        "LC_ALL": "C",
+        "LANG": "C",
+        "PYTHONDONTWRITEBYTECODE": "1",
+    })
+    return environment
+
+
+def _g5_executor_build_library(crate: Path, target_dir: Path, log_path: Path) -> Path:
+    """Build a fresh release cdylib offline with the pinned Rust toolchain."""
+    target_dir = _g5_executor_assert_private_path(target_dir, "cargo target directory")
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        raise G5ExecutorPackagingError("cargo is not available on PATH")
+    target_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(target_dir, 0o700)
+    log_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    command = [
+        cargo,
+        f"+{G5_EXECUTOR_RUST_TOOLCHAIN}",
+        "build",
+        "--release",
+        "--locked",
+        "--offline",
+        "--no-default-features",
+        "--features",
+        "pg18",
+    ]
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=crate,
+            env=_g5_executor_build_environment(target_dir),
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=G5_EXECUTOR_BUILD_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        detail = f"cargo build timed out after {G5_EXECUTOR_BUILD_TIMEOUT_SECONDS}s"
+        try:
+            log_path.write_text(str(exc.stdout or "") + "\n" + str(exc.stderr or ""), encoding="utf-8")
+            os.chmod(log_path, 0o600)
+        except OSError:
+            pass
+        raise G5ExecutorPackagingError(detail) from exc
+    log_text = (completed.stdout or "") + "\n" + (completed.stderr or "")
+    try:
+        log_path.write_text(log_text, encoding="utf-8")
+        os.chmod(log_path, 0o600)
+    except OSError as exc:
+        raise G5ExecutorPackagingError("cargo build log cannot be written") from exc
+    if completed.returncode != 0:
+        tail = re.sub(r"\s+", " ", log_text[-1200:]).strip()
+        raise G5ExecutorPackagingError(f"cargo build exit {completed.returncode}; log={log_path.name}; tail={tail}")
+    candidates = [
+        target_dir / "release" / f"libpgagent_wasm{suffix}"
+        for suffix in (".dylib", ".so")
+        if (target_dir / "release" / f"libpgagent_wasm{suffix}").is_file()
+        and not (target_dir / "release" / f"libpgagent_wasm{suffix}").is_symlink()
+    ]
+    if not candidates:
+        candidates = sorted(
+            path for path in target_dir.glob("*/release/libpgagent_wasm.*")
+            if path.is_file() and not path.is_symlink()
+        )
+    if len(candidates) != 1:
+        raise G5ExecutorPackagingError(f"cargo build produced {len(candidates)} candidate libraries")
+    library = candidates[0]
+    if library.stat().st_size <= 0:
+        raise G5ExecutorPackagingError("cargo build produced an empty library")
+    return library
+
+
+def _g5_executor_write_package(package: Path, library: Path, marker: dict[str, Any], staged_library_name: str) -> None:
+    """Write pinned SQL/control plus the fresh library and marker as one package."""
+    package = _g5_executor_assert_private_path(package, "package directory")
+    if not G5_EXECUTOR_INSTALL_SQL_PATH.is_file() or G5_EXECUTOR_INSTALL_SQL_PATH.is_symlink():
+        raise G5ExecutorPackagingError("pinned install SQL is absent")
+    if _sha256_file(G5_EXECUTOR_INSTALL_SQL_PATH) != G5_EXECUTOR_INSTALL_SQL_SHA256:
+        raise G5ExecutorPackagingError("pinned install SQL digest drifted")
+    if not G5_EXECUTOR_CONTROL_PATH.is_file() or G5_EXECUTOR_CONTROL_PATH.is_symlink():
+        raise G5ExecutorPackagingError("pinned control file is absent")
+    if _sha256_file(G5_EXECUTOR_CONTROL_PATH) != G5_EXECUTOR_CONTROL_SHA256:
+        raise G5ExecutorPackagingError("pinned control digest drifted")
+    package.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(package.parent, 0o700)
+    if package.exists():
+        if package.is_symlink() or not package.is_dir():
+            raise G5ExecutorPackagingError("package path exists but is not a directory")
+        shutil.rmtree(package)
+    package.mkdir(mode=0o700)
+    os.chmod(package, 0o700)
+    for source, name in (
+        (G5_EXECUTOR_INSTALL_SQL_PATH, G5_EXECUTOR_PACKAGE_SCRIPT_NAME),
+        (G5_EXECUTOR_CONTROL_PATH, G5_EXECUTOR_PACKAGE_CONTROL_NAME),
+        (library, staged_library_name),
+    ):
+        if not source.is_file() or source.is_symlink():
+            raise G5ExecutorPackagingError(f"package source is not a regular file: {source.name}")
+        shutil.copyfile(source, package / name)
+        os.chmod(package / name, 0o600)
+    marker_path = package / G5_EXECUTOR_PACKAGE_MARKER_NAME
+    marker_path.write_text(json.dumps(marker, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.chmod(marker_path, 0o600)
+
+
+def prepare_g5_executor_package(
+    package_dir: Path | None = None,
+    *,
+    target_dir: Path | None = None,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Build and stage the supported canonical G5 executor package.
+
+    A ready package (one library, pinned SQL/control, fresh source marker) is
+    reused. Otherwise a fresh release library is built offline from the current
+    crate source and staged with the pinned SQL/control. Generated pgrx SQL is
+    never compared with the pinned script.
+    """
+    package = _g5_executor_assert_private_path(_g5_executor_resolve_package_dir(package_dir), "package directory")
+    if package == SCRATCH_ROOT.resolve():
+        raise G5ExecutorPackagingError("package directory must be a child of the scratch root")
+    if not force:
+        try:
+            files = g5_executor_package_files(package)
+        except G5ExecutorPackagingError:
+            files = None
+        if files is not None:
+            assert_g5_shared_prefix_clean()
+            return _g5_executor_package_evidence(files, reused=True, built=False)
+    crate = _g5_executor_crate_dir()
+    target = _g5_executor_assert_private_path(
+        _g5_executor_default_target_dir() if target_dir is None else Path(target_dir),
+        "cargo target directory",
+    )
+    before = g5_shared_prefix_extensions()
+    if before:
+        raise G5ExecutorPackagingError(f"shared pgembed prefix already contains {len(before)} pgagent_wasm paths")
+    source_inputs = g5_executor_source_inputs(crate)
+    source_digest = _g5_executor_digest_inputs(crate, source_inputs)
+    log_path = target.parent / "g5-executor-build.log"
+    library = _g5_executor_build_library(crate, target, log_path)
+    rebuilt_inputs = g5_executor_source_inputs(crate)
+    rebuilt_digest = _g5_executor_digest_inputs(crate, rebuilt_inputs)
+    if rebuilt_digest != source_digest or len(rebuilt_inputs) != len(source_inputs):
+        raise G5ExecutorPackagingError("pgagent_wasm source tree changed during the build")
+    library_digest = _sha256_file(library)
+    staged_library_name = "pgagent_wasm.dylib" if library.suffix == ".dylib" else "pgagent_wasm.so"
+    marker = {
+        "schema": G5_EXECUTOR_PACKAGE_MARKER_SCHEMA,
+        "extension": "pgagent_wasm",
+        "version": "1.0.0",
+        "crate": "v29/wasm/pgagent_wasm",
+        "source_digest": source_digest,
+        "source_digest_algorithm": G5_EXECUTOR_SOURCE_DIGEST_ALGORITHM,
+        "source_file_count": len(source_inputs),
+        "library": staged_library_name,
+        "library_sha256": library_digest,
+        "library_size": library.stat().st_size,
+        "install_sql_sha256": G5_EXECUTOR_INSTALL_SQL_SHA256,
+        "control_sha256": G5_EXECUTOR_CONTROL_SHA256,
+        "toolchain": G5_EXECUTOR_RUST_TOOLCHAIN,
+        "build": {
+            "command": "cargo +1.99.1 build --release --locked --offline --no-default-features --features pg18",
+            "profile": "release",
+            "locked": True,
+            "offline": True,
+            "features": ["pg18"],
+        },
+    }
+    _g5_executor_write_package(package, library, marker, staged_library_name)
+    files = g5_executor_package_files(package)
+    assert_g5_shared_prefix_clean()
+    return _g5_executor_package_evidence(files, reused=False, built=True)
+
+
+def _g5_executor_package_evidence(
+    files: G5ExecutorPackageFiles,
+    *,
+    reused: bool,
+    built: bool,
+) -> dict[str, Any]:
+    marker = _g5_executor_package_marker(files.marker)
+    return {
+        "schema": "v29-g5-executor-package-staging-v1",
+        "reused": reused,
+        "built": built,
+        "library": files.library.name,
+        "library_sha256": marker["library_sha256"],
+        "library_size": marker["library_size"],
+        "source_digest": marker["source_digest"],
+        "source_file_count": marker["source_file_count"],
+        "install_sql_sha256": marker["install_sql_sha256"],
+        "control_sha256": marker["control_sha256"],
+    }
 
 
 def _assert_g5_executor_extension_loaded(connection) -> None:

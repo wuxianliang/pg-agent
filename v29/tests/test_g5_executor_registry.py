@@ -13,7 +13,6 @@ import contextlib
 import dataclasses
 import json
 import os
-import shutil
 import subprocess
 import sys
 import uuid
@@ -28,12 +27,12 @@ import v29.migrations as migrations  # noqa: E402
 CASES = 0
 STEP14_DIGEST = "57e1f9fbfd4ed98b2920c1ab42141f0ec627f86b07816a7b8c4715faaa985a8d"
 DENIAL = b'{"disposition":"refused","entered":0,"reason_code":"malformed_envelope"}'
-PG_CONFIG = "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin/pg_config"
-SHARED_PREFIX = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
 CRATE = ROOT / "v29" / "wasm" / "pgagent_wasm"
 SCRATCH = ROOT / "v29" / ".scratch" / "g5-executor-wp1"
 PACKAGE = SCRATCH / "package"
-TARGET = SCRATCH / "target"
+# Reuse the shared scratch cargo cache so a clean-clone run builds once and the
+# gate stays bounded; the package itself remains private to this scratch lane.
+TARGET = migrations.G5_EXECUTOR_CARGO_TARGET_DIR
 EVIDENCE = SCRATCH / "executor-registry"
 FROZEN_PATHS = (
     "v29/wasm/pgagent_wasm/sql/schema.sql",
@@ -48,79 +47,55 @@ def check(value: bool, detail: str) -> None:
         raise AssertionError(detail)
 
 
-def _package_files() -> tuple[list[Path], list[Path], list[Path]]:
-    libraries = sorted(
-        path for path in PACKAGE.rglob("*")
-        if path.name in {"pgagent_wasm.dylib", "pgagent_wasm.so"} and path.is_file()
+def ensure_g5_executor_package() -> dict[str, object]:
+    """Stage the supported canonical package: pinned SQL/control + fresh library.
+
+    Raw `cargo pgrx package` output is deliberately not used as the install
+    script: generated SQL differs from the pinned script only by metadata, and
+    step 15 pins the canonical bytes. The helper builds a fresh library offline
+    and stages it with the pinned SQL/control plus a source-digest marker.
+    """
+    migrations.assert_g5_shared_prefix_clean()
+    evidence = migrations.prepare_g5_executor_package(package_dir=PACKAGE, target_dir=TARGET)
+    migrations.assert_g5_shared_prefix_clean()
+    return evidence
+
+
+def check_package() -> None:
+    files = migrations.g5_executor_package_files(PACKAGE)
+    check(files.root == PACKAGE, "package root is the private scratch package")
+    check(files.library.name in migrations.G5_EXECUTOR_LIBRARY_NAMES, f"package library {files.library.name}")
+    check(files.script.name == migrations.G5_EXECUTOR_PACKAGE_SCRIPT_NAME, "package install script name")
+    check(files.control.name == migrations.G5_EXECUTOR_PACKAGE_CONTROL_NAME, "package control name")
+    check(files.marker.is_file(), "package source-digest marker is present")
+    check(migrations.g5_executor_package_ready(PACKAGE), "package is complete, pinned, and source-fresh")
+    source_digest = migrations.g5_executor_source_digest()
+    check(
+        json.loads(files.marker.read_text(encoding="utf-8"))["source_digest"] == source_digest,
+        "package marker matches the current source digest",
     )
-    controls = sorted(path for path in PACKAGE.rglob("pgagent_wasm.control") if path.is_file())
-    scripts = sorted(path for path in PACKAGE.rglob("pgagent_wasm--1.0.0.sql") if path.is_file())
-    return libraries, controls, scripts
-
-
-def _package_ready() -> bool:
-    libraries, controls, scripts = _package_files()
-    if len(libraries) != 1 or len(controls) != 1 or len(scripts) != 1:
-        return False
-    pin = migrations.G5_EXECUTOR_INSTALL_SQL_SHA256
-    if not migrations.G5_EXECUTOR_INSTALL_SQL_PATH.is_file():
-        return False
-    return (
-        migrations._sha256_file(scripts[0]) == pin
-        and migrations._sha256_file(migrations.G5_EXECUTOR_INSTALL_SQL_PATH) == pin
+    check(
+        migrations._sha256_file(files.script) == migrations.G5_EXECUTOR_INSTALL_SQL_SHA256,
+        "package install SQL digest is pinned",
     )
-
-
-def _assert_shared_prefix_clean() -> None:
-    leaked = sorted(SHARED_PREFIX.rglob("pgagent_wasm*"))
-    if leaked:
-        raise RuntimeError(f"shared pgembed prefix contains extension files: {leaked[:5]}")
-
-
-def ensure_g5_executor_package() -> None:
-    """Build the private pgrx package, or keep it when the pinned SQL matches."""
-    SCRATCH.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(SCRATCH, 0o700)
-    if _package_ready():
-        _assert_shared_prefix_clean()
-        return
-    if PACKAGE.exists():
-        shutil.rmtree(PACKAGE)
-    PACKAGE.mkdir(mode=0o700)
-    env = os.environ.copy()
-    env.update({
-        "RUSTUP_TOOLCHAIN": "1.99.1",
-        "CARGO_NET_OFFLINE": "true",
-        "CLANG_NO_DEFAULT_CONFIG": "1",
-        "CARGO_INCREMENTAL": "0",
-        "CARGO_TARGET_DIR": str(TARGET),
-        "RUSTFLAGS": "-Clink-arg=-Wl,-undefined,dynamic_lookup",
-        "PGRX_PG_CONFIG_PATH": PG_CONFIG,
-    })
-    command = [
-        "cargo", "+1.99.1", "pgrx", "package",
-        "--pg-config", PG_CONFIG,
-        "--cargo", "--offline --locked",
-        "--no-default-features",
-        "--features", "pg18",
-        "--out-dir", str(PACKAGE),
-    ]
-    completed = subprocess.run(
-        command,
-        cwd=CRATE,
-        env=env,
-        check=False,
-        capture_output=True,
-        text=True,
+    check(
+        migrations._sha256_file(files.control) == migrations.G5_EXECUTOR_CONTROL_SHA256,
+        "package control digest is pinned",
     )
-    log_path = SCRATCH / "pgrx-package.log"
-    log_path.write_text(completed.stdout + "\n" + completed.stderr, encoding="utf-8")
-    os.chmod(log_path, 0o600)
-    os.chmod(PACKAGE, 0o700)
-    if completed.returncode != 0 or not _package_ready():
-        tail = (completed.stderr or completed.stdout)[-2000:]
-        raise RuntimeError(f"pgrx package exit {completed.returncode}; log {log_path}; tail {tail}")
-    _assert_shared_prefix_clean()
+    evidence = migrations.prepare_g5_executor_package(package_dir=PACKAGE, target_dir=TARGET)
+    check(evidence["reused"] is True and evidence["built"] is False, "a fresh package is reused instead of rebuilt")
+    original = files.marker.read_bytes()
+    try:
+        stale = json.loads(original)
+        stale["source_digest"] = "0" * 64
+        files.marker.write_text(json.dumps(stale, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        os.chmod(files.marker, 0o600)
+        check(not migrations.g5_executor_package_ready(PACKAGE), "a stale source digest is not treated as ready")
+    finally:
+        files.marker.write_bytes(original)
+        os.chmod(files.marker, 0o600)
+    check(migrations.g5_executor_package_ready(PACKAGE), "the restored package is ready again")
+    check(migrations.g5_shared_prefix_extensions() == (), "shared pgembed prefix stays free of pgagent_wasm files")
 
 
 def _registry_without(full: migrations.StepRegistry, version: int, step: migrations.ExecutableStep | None = None) -> migrations.StepRegistry:
@@ -367,7 +342,7 @@ def _round(index: int) -> dict[str, object]:
     full = migrations._load_step_registry(profile="g5")
     facts: dict[str, object] = {}
     with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-r{index}") as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        migrations._stage_g5_executor_extension(cluster.install_dir, PACKAGE)
         connection = cluster.connect()
         try:
             version, version_num = migrations._check_server_version(connection)
@@ -415,7 +390,7 @@ def _round(index: int) -> dict[str, object]:
 
     print(f"[round {index}] upgrade cluster", flush=True)
     with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-up-r{index}") as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        migrations._stage_g5_executor_extension(cluster.install_dir, PACKAGE)
         connection = cluster.connect()
         try:
             baseline = _registry_without(full, 16)
@@ -437,7 +412,7 @@ def _round(index: int) -> dict[str, object]:
     bad_registry = _registry_without(full, 15, bad_step)
     print(f"[round {index}] bad-version cluster", flush=True)
     with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-ver-r{index}") as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        migrations._stage_g5_executor_extension(cluster.install_dir, PACKAGE)
         connection = cluster.connect()
         try:
             facts["bad_version"] = _reject_step15(connection, bad_registry, "guard_artifact_invalid")
@@ -446,7 +421,7 @@ def _round(index: int) -> dict[str, object]:
 
     print(f"[round {index}] missing-script cluster", flush=True)
     with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-miss-r{index}") as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        migrations._stage_g5_executor_extension(cluster.install_dir, PACKAGE)
         staged_sql = cluster.install_dir / "share" / "postgresql" / "extension" / "pgagent_wasm--1.0.0.sql"
         check(staged_sql.is_file(), "staged install script is absent before the negative")
         staged_sql.unlink()
@@ -462,7 +437,7 @@ def _round(index: int) -> dict[str, object]:
     try:
         with migrations.ScratchCluster.create(str(uuid.uuid4()), f"g5-exec-digest-r{index}") as cluster:
             try:
-                migrations._stage_g5_executor_extension(cluster.install_dir)
+                migrations._stage_g5_executor_extension(cluster.install_dir, PACKAGE)
             except migrations.MigrationApplyError as exc:
                 check(exc.reason == "guard_artifact_invalid", f"staged digest reason {exc.reason}")
                 connection = cluster.connect()
@@ -478,7 +453,6 @@ def _round(index: int) -> dict[str, object]:
 
 
 def check_two_rounds() -> None:
-    ensure_g5_executor_package()
     first = _round(1)
     second = _round(2)
     check(first == second, f"the two executor rounds disagree: {first} vs {second}")
@@ -490,6 +464,8 @@ def check_two_rounds() -> None:
 
 
 def main() -> int:
+    ensure_g5_executor_package()
+    check_package()
     check_static()
     check_two_rounds()
     print(f"[passed] v29 g5 executor registry; cases={CASES}; live=true")
