@@ -25,6 +25,8 @@ def call(conn, sql, payload):
     return json.loads(bytes(val).decode())
 
 def main():
+    if os.environ.get("R2_ACK") == "2":
+        os.environ["V29_REPLAY_CONCURRENT"] = "1"
     import test_harness_dispatch_live as r1
     from v29.runtime.gateway import FakeProviderGateway, GatewayDispatch, ProviderOwner
     from v29.runtime.harness_runtime import RoutingGateway
@@ -302,7 +304,7 @@ def main():
                 at5 = str(c.fetchone()[0])
                 c.execute("DELETE FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid", (run5,))
             b.commit()
-            claim5 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner="ack-worker").step(run5)
+            claim5 = CordisSqlDriver(world.runtime, world.runtime, lease_ms=500, claim_owner="ack-worker").step(run5)
             ACKE = int(os.environ.get("R2_ACK"))
             proxy = AckProxy(rt, ACKE)
             def ens5(run):
@@ -344,11 +346,15 @@ def main():
             else:
                 check(replay5.disposition == "send_uncertain" and replay5.driver_decision == "stop_recovery", f"T1 retry pending: {replay5}")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5, "T1 retry no receipt")
-                with b.cursor() as c:
-                    c.execute("UPDATE v29_cordis.effects SET status='claimed', attempt=attempt+1, fence=fence+1, claim_owner='f02-reclaim', lease_until=clock_timestamp()+interval '1 hour' WHERE effect_id=%s::uuid RETURNING attempt, fence", (t5,))
-                    na, nf = c.fetchone()
-                b.commit()
+                time.sleep(1.0)
                 rtR = world.connect_runtime()
+                reclaim_driver = CordisSqlDriver(rtR, rtR, lease_ms=300_000, claim_owner="f02-reclaim")
+                _rawR, respR, _reqR = reclaim_driver.advance_v2(t5, {"v": 1, "class": "claim", "claim": None, "body": {"lease_ms": 300000}})
+                claimR = respR.get("claim")
+                check(isinstance(claimR, dict), f"formal re-claim token: {respR}")
+                na = int(claimR["attempt"]); nf = int(claimR["fence"]); ownerR = str(claimR["owner"])
+                check(na == int(claim5.token["attempt"]) + 1 and nf == int(claim5.token["fence"]) + 1 and ownerR == str(claim5.token["owner"]),
+                      f"re-claim advances attempt/fence: {claim5.token} -> {claimR}")
                 def ensR(run):
                     v = call(rtR, "SELECT v29_cordis.run_stream_ensure(%s::bytea)", {"v": 1, "run_id": run}); rtR.commit(); return v
                 def idgR(pid):
@@ -356,8 +362,11 @@ def main():
                 compR = HarnessRuntimeComposition(connection=rtR, driver=CordisSqlDriver(rtR, rtR), ensure_stream=ensR, identity_get=idgR,
                     compose_dispatch=hd.compose_harness_dispatch,
                     output_decoder=lambda k, o: {"status": "ok", "output": {"value": o.decode("utf-8", "replace")}, "usage": None}, budget=budget)
+                stale = PerAttemptHarnessGateway(compR).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={},
+                    context={"attempt": int(claim5.token["attempt"]), "fence": int(claim5.token["fence"]), "owner": str(claim5.token["owner"])}))
+                check(stale.driver_decision == "stop_rejected", f"old token rejected after re-claim: {stale}")
                 got = PerAttemptHarnessGateway(compR).send(ProviderOwner(run5), GatewayDispatch(effect_id=t5, run_id=run5, kind="tool_call", input={},
-                    context={"attempt": int(na), "fence": int(nf), "owner": "f02-reclaim"}))
+                    context={"attempt": na, "fence": nf, "owner": ownerR}))
                 check(got.disposition == "responded_ok", f"re-claim executed: {got}")
                 check(scalar(b, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid", (t5,)) == "succeeded", "re-claim succeeded")
                 check(int(scalar(b, "SELECT count(*) FROM pgagent_wasm.step_receipts")) == receipts5 + 1, "re-claim one receipt")

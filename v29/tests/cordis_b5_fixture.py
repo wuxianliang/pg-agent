@@ -830,7 +830,8 @@ def _provided_entries(provides: list[Any] | tuple[Any, ...]) -> tuple[list[dict[
             contract = {
                 "contract_version": str(entry.get("contract_version", "1")),
                 "handler_digest": "a" * 64,
-                "replay": {"repeat": True, "concurrent": False},
+                "replay": {"repeat": True,
+                           "concurrent": __import__("os").environ.get("V29_REPLAY_CONCURRENT") == "1"},
             }
             previous = contracts.setdefault(capability, contract)
             _require(previous == contract, f"conflicting contracts for capability {capability}")
