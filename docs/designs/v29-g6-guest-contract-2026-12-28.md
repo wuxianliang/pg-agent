@@ -1,13 +1,14 @@
 # V29 G6 guest 合同冻结（2026-12-28）
 
-**状态：** G6-1-01 设计与文档冻结；**不是 G6 gate PASS**，不是 G6-1 PASS，不是 production activation，也不是冻结 SQL 修改。
+**状态：** G6-1-01 设计与文档冻结（合同语义未改）；**G6-1-05 关闭附录（§9）**追加记录 **G6-1 entry gate = PASS（G6-1 entry closure，2026-12-28）**。该 PASS 只闭合 G6-1 入口，**不是 G6-S1 PASS**，**不是 G6 PASS**，不是 production activation，也不是冻结 SQL 修改；G6-2/G6-3/G6-4 仍 **DEFERRED**。
 **实际基线：** `b1f63b71109324407304b884832416cab2990860`（`main` / `origin/main`）
 **R2 接受候选：** `2c56513238eede2561b0c08015cf149c56fcdf2e`
-**当前 profile：** `g5h` = `1–5, 7–24`，unknown probe **25**；engine Wasmtime **52.0.1**；parser-v2 未关闭（resolver 0.263 代 vs engine 内部 0.264 代）。
+**当前 profile：** `g5h` = `1–5, 7–25`（version 6 deferred），unknown probe **26**；engine Wasmtime **52.0.1**；parser-v2 已关闭（`wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0`）。
+**G6-1-01 冻结哈希：** 本文件在 G6-1-01 冻结时 sha256 = `1b8b0ce1dadeab9cf4cdcefa419958cde50e7ab5afd2667276983747a68d5654`；§9 只追加状态/证据，不改变合同语义与测试语义，因此当前文件哈希已不同，旧哈希不得用于校验当前文件。
 **配套：** [G6 deep plan](../plans/v29-g6-deep-plan-2026-12-28.md)、[G6 baseline audit](../reviews/v29-g6-baseline-audit.md)、[G6 conformance matrix](../reviews/v29-g6-conformance-matrix.md)、[G6 deviation ledger](../reviews/v29-g6-deviation-ledger.md)
 **上游合同：** [Cordis Harness v1](v29-cordis-harness-contract-2026-12-26.md)、[主设计](v29-multilang-cordis-agent-2026-12-09.md)、[engine version policy](v29-engine-version-policy-2026-12-27.md)
 
-> 本文件冻结 G6 的 scope 与 `v29-harness-envelope-v1` guest 合同，并记录 G6-1-01 的写域和 gate 状态。它不实现语言树、不生成 vectors、不修改 migration，也不把任何历史 GO/PASS 改写成 G6 结论。
+> 本文件冻结 G6 的 scope 与 `v29-harness-envelope-v1` guest 合同，并记录 G6-1-01 的写域和 gate 状态。它不实现语言树、不生成 vectors、不修改 migration，也不把任何历史 GO/PASS 改写成 G6 结论。G6-1-05 的入口闭合记录只追加在 §9，不重写 §0–§8 的合同语义。
 
 ---
 
@@ -15,7 +16,9 @@
 
 | 项 | 本文件冻结的结论 |
 |---|---|
-| G6-1-01 状态 | 文档冻结完成；G6-1 gate 仍 **PENDING**，因为 G6-1-02..05 未完成 |
+| G6-1-01 状态 | 文档冻结完成（历史）；G6-1-02..05 已由 G6-1-05 闭合，入口 gate 结果见下行 |
+| G6-1 entry gate | **PASS（G6-1 entry closure，2026-12-28）**：deep plan §4.3 谓词 11/11 满足（证据见 §9 与 matrix §4–§5）；只闭合入口，不是 G6-S1/G6 PASS |
+| G6-2 / G6-3 / G6-4 | 仍 **DEFERRED**；G6-2 已具备重新准入条件，但本任务未启动 |
 | G6 scope | 采用当前 S1 口径 **G6-S1 = C17 + Rust + MoonBit（MoonBit 条件准入）**；JS/TS 走 S3/deferred；原始主设计 C17+Rust+JS/TS 最小集**未满足** |
 | G6 PASS 标签 | 任何 G6 PASS 必须标为 **G6-S1**，并同时写明原始最小集未满足；若用户坚持原始最小集，G6 为 **NO-GO / BLOCKED** |
 | guest 入口 | `step(input: list<u8>)` 的 `input` 是**完整 canonical `v29-harness-envelope-v1` request CBOR**，不是裸 step bytes |
@@ -33,11 +36,12 @@
 
 | 项 | 当前值 | 来源 |
 |---|---|---|
-| HEAD | `b1f63b71109324407304b884832416cab2990860` | 任务基线；`main` / `origin/main` 同点 |
+| G6 基线 HEAD | `b1f63b71109324407304b884832416cab2990860` | 任务基线；`main` / `origin/main` 同点 |
+| G6-1 代码头 | `da4ca258`（parser-v2）+ `d7061ed9`（packaging）+ G6-1-05 doc/test-fix commit（parent `d7061ed9`，哈希写入时未生成） | `git log`；§9 |
 | R2 接受候选 | `2c56513238eede2561b0c08015cf149c56fcdf2e` | [R2 conformance](../reviews/v29-g5h-r2-conformance.md)、[R2 pass evidence](../reviews/v29-g5h-r2-pass-evidence.md) |
-| `g5h` profile | `1,2,3,4,5,7..24`（version 6 deferred），probe **25** | `v29/migrations.py:252`、`v29/migrations.py:10780`、`v29/migrations.py:10821` |
+| `g5h` profile | `1,2,3,4,5,7..25`（version 6 deferred；25 = parser-v2），probe **26** | `v29/migrations.py` 的 `G5H_REQUIRED_VERSIONS` / g5h accept 输出；§9 |
 | engine | Wasmtime **52.0.1**，`engine_fingerprint=92f0f5dc…` | `v29/wasm/pgagent_wasm/runtime_manifest.json:26` |
-| parser | `wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0`；engine 52 内部为 0.264 代 | `v29/wasm/pgagent_wasm/runtime_manifest.json:28`；[baseline audit §3.2](../reviews/v29-g6-baseline-audit.md) |
+| parser | `wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0`（已与 engine 52 内部 0.264 同代，parser-v2 已关闭） | `v29/wasm/pgagent_wasm/runtime_manifest.json:28`；[baseline audit §3.2](../reviews/v29-g6-baseline-audit.md)；§9 |
 | G5 ceilings | component 65,536 B；memory 16 MiB；table 1,024；fuel 1e9；I/O/serialization 各 1 MiB；depth 1；zero imports；WASI off；fresh Store/Instance | `v29/wasm/pgagent_wasm/runtime_manifest.json:3-12`；[HC §13.1](v29-cordis-harness-contract-2026-12-26.md) |
 | guest 合同 | `v29-harness-envelope-v1` canonical CBOR request/response | [HC §5/§6](v29-cordis-harness-contract-2026-12-26.md) |
 | live 路径 | `RuntimeWorker(harness_opt_in=True)` + T1/T2 + 真实 G5 + `g5h` | [baseline audit §5.3](../reviews/v29-g6-baseline-audit.md) |
@@ -51,6 +55,8 @@
 3. 不覆盖、不改写 H5/H5b/H5c、G5、G5H、R2 历史证据；引用时保留其原始口径与日期。
 4. 旧 preflight 的 GO、R2 PASS、fixture gate 246、H5c 落地报告都不能直接充当 G6 PASS；相关边界见 [baseline audit §7](../reviews/v29-g6-baseline-audit.md) 与 G6 deviation ledger。
 5. 本文件的 scope 结论是“当前 S1 实施口径 + 原始最小集未满足”的记录，不是对原始主设计的静默缩减。
+
+G6-1-05 的入口结果不违反上述纪律：它只依据 §9 列出的机器/文档证据，并且只标为 **G6-1 entry closure**；G6-1-01 自身仍不产生任何 PASS。
 
 ---
 
@@ -205,7 +211,7 @@ G6 live 证据**必须**满足：
 
 - 使用 `RuntimeWorker(harness_opt_in=True)` 实际驱动；
 - 真实发生 T1（prepared）与 T2（execute + settle + terminal）；
-- 使用 `g5h` profile（当前 `1–5,7–24`，probe 25；若 G6-1 新增 migration 则用显式升级后的 profile）；
+- 使用 `g5h` profile（当前 `1–5,7–25`，probe 26；25 为 parser-v2，version 6 仍 deferred）；
 - 真实 PostgreSQL 18.4、真实 G5 executor、真实 `CordisSqlDriver`；
 - 每 attempt 恰好 1 次 `execute_step`、receipt 增量 1、无重复执行、无第二次 settlement；
 - `harness_opt_in=False` 路径不写 Harness 事件（回归，不作为 G6 成功路径）。
@@ -248,17 +254,19 @@ direct `execute_step` 只能作为组件探针/负例诊断，**永远不是 G6 
 
 ### 5.1 写域（严格）
 
-本任务只写以下三份文档：
+下表是 G6-1-01 的写域快照（历史）。G6-1-05 在同一三份文档内追加状态/证据（§9），没有扩大写域，也没有写代码、SQL 或 migration。
 
 | 文件 | 内容 | 不包含 |
 |---|---|---|
 | `docs/designs/v29-g6-guest-contract-2026-12-28.md` | G6 scope、guest 合同、测试语义、live 路径、边界、stage 依赖 | 代码、SQL、migration、vectors |
-| `docs/reviews/v29-g6-conformance-matrix.md` | G6 matrix 骨架；全部机器证据待填 | 不写任何 PASS 或虚构 case 数 |
-| `docs/reviews/v29-g6-deviation-ledger.md` | G6 deviation ledger 骨架；D-G6-01..08 未关闭 | 修改旧 G5H/HL ledger |
+| `docs/reviews/v29-g6-conformance-matrix.md` | G6 matrix；G6-1-01 时是骨架，G6-1-05 填入证据（§9） | 不虚构 case 数或未执行的证据 |
+| `docs/reviews/v29-g6-deviation-ledger.md` | G6 deviation ledger；G6-1-01 时 D-G6-01..08 全 OPEN，G6-1-05 追加关闭记录 | 修改旧 G5H/HL ledger |
 
 不写：`v29/**`、任何测试/构建脚本、SQL/migration、LoopX 文件、`.egm/**`；不运行 `git add`/`commit`/`push`；不连接 PostgreSQL、网络或 production。
 
 ### 5.2 G6-1-01 验收
+
+以下是 G6-1-01 时点的验收快照（历史）；G6-1-05 的 PASS/关闭记录见 §9。
 
 - 合同文档包含 scope A/B、canonical CBOR、request/response、ceilings、live 路径、测试语义、边界、stage 表；
 - matrix/ledger 骨架存在，且没有任何 PASS 或已关闭行；
@@ -267,10 +275,11 @@ direct `execute_step` 只能作为组件探针/负例诊断，**永远不是 G6 
 
 ### 5.3 Gate 状态
 
-- **G6-1-01：文档冻结完成（document freeze only）**；不是 G6-1 PASS。
-- **G6-1 gate：PENDING**，因为 G6-1-02（parser-v2）、G6-1-03（packaging staging）、G6-1-04（vectors）、G6-1-05（docs/gate skeleton）均未完成。
-- **G6-2 / G6-3 / G6-4：DEFERRED**，必须等 G6-1-05 完成且 G6-1 全部谓词满足后才能启动。
-- 本任务提前建立 matrix/ledger 骨架，但这两份骨架的 gate 归属仍是 G6-1-05；G6-1-05 在补充 `v29/tests/test_multilang.py` 骨架与完整 gate 证据前保持 PENDING。
+- **G6-1-01：文档冻结完成（document freeze only）**；本身不是 G6-1 PASS。
+- **G6-1-02..05：已由 G6-1-05 闭合**（parser-v2 `da4ca258`、packaging `d7061ed9`、vectors `e2022c4e`、docs/gate 在 G6-1-05 doc/test-fix commit）。
+- **G6-1 entry gate：PASS（G6-1 entry closure，2026-12-28）**，deep plan §4.3 谓词 11/11；证据与边界见 §9、[matrix §4–§5](../reviews/v29-g6-conformance-matrix.md)。该 PASS **不是 G6-S1 PASS**，**不是 G6 PASS**。
+- **G6-2 / G6-3 / G6-4：DEFERRED**；G6-2 的重新准入条件已满足，但本任务未启动，也未创建任何正式语言树。
+- D-G6-01（A/B scope）仍 **OPEN**：G6-1 entry closure 不解除用户 A/B 选择，也不把原始 A 口径改写成已满足。
 
 ---
 
@@ -278,34 +287,38 @@ direct `execute_step` 只能作为组件探针/负例诊断，**永远不是 G6 
 
 | 阶段 | 意图 | 启动/恢复条件 | 当前状态 |
 |---|---|---|---|
-| **G6-1-01** | 冻结 G6 scope 与 `v29-harness-envelope-v1` guest 合同；建立 matrix/ledger 骨架 | 本任务 | 文档冻结完成；非 PASS |
-| **G6-1-02** | 关闭 parser-v2：resolver 升 0.264 同代、matching wasm-tools、additive migration + profile/probe | 可与 G6-1-03/04 并行准备；G6-1 gate 前合并验证 | PENDING |
-| **G6-1-03** | 建立 clean-clone packaging staging：pinned SQL/control + fresh library | G6-1 入口 | PENDING |
-| **G6-1-04** | 正式化 `v29/wasm/vectors/**` 的 envelope-v1 golden/ABI-negative，两轮 digest 一致 | G6-1-02/03 可并行准备，gate 前合并验证 | PENDING |
-| **G6-1-05** | 完成 G6 文档/gate 骨架（含 `test_multilang.py` 骨架与 matrix/ledger 完整行） | G6-1-02..04 与骨架 | PENDING |
-| **G6-2** | 新建 C17/Rust 正式语言树 + envelope guest + RuntimeWorker/T1/T2 live | G6-1-05 完成且 G6-1 PASS | DEFERRED |
+| **G6-1-01** | 冻结 G6 scope 与 `v29-harness-envelope-v1` guest 合同；建立 matrix/ledger 骨架 | 本任务 | 文档冻结完成；本身非 PASS |
+| **G6-1-02** | 关闭 parser-v2：resolver 升 0.264 同代、matching wasm-tools、additive migration + profile/probe | 可与 G6-1-03/04 并行准备；G6-1 gate 前合并验证 | COMPLETE / VERIFIED（`da4ca258`） |
+| **G6-1-03** | 建立 clean-clone packaging staging：pinned SQL/control + fresh library | G6-1 入口 | COMPLETE / VERIFIED（`d7061ed9`） |
+| **G6-1-04** | 正式化 `v29/wasm/vectors/**` 的 envelope-v1 golden/ABI-negative，两轮 digest 一致 | G6-1-02/03 可并行准备，gate 前合并验证 | COMPLETE / VERIFIED（`e2022c4e`） |
+| **G6-1-05** | 完成 G6 文档/gate 骨架（含 `test_multilang.py` 骨架与 matrix/ledger 完整行） | G6-1-02..04 与骨架 | COMPLETE / VERIFIED（G6-1-05 doc/test-fix commit） |
+| **G6-2** | 新建 C17/Rust 正式语言树 + envelope guest + RuntimeWorker/T1/T2 live | G6-1 entry gate PASS（已满足，2026-12-28） | DEFERRED（可准入，未启动） |
 | **G6-3** | MoonBit envelope guest + JS/TS GO/NO-GO/INCONCLUSIVE verdict | G6-2 PASS | DEFERRED |
 | **G6-4** | G6 全矩阵、R2 回归、scope 结算、closeout | G6-3 PASS | DEFERRED |
 
 硬规则：
 
-1. **G6-1 gate 未 PASS → 不启动 G6-2**；G6-1-02..05 任一未完成都保持 PENDING。
+1. **G6-1 gate 未 PASS → 不启动 G6-2**；G6-1 entry gate 已 PASS（2026-12-28），因此 G6-2 可重新准入，但启动仍需要独立任务。
 2. **G6-2 未 PASS → 不启动 G6-3**；G6-3 未 PASS → 不进入 G6-4。
 3. **R2 PASS（`2c565132`）与 G5H 完成不等于 G6 PASS**；它们只覆盖各自范围。
 4. 任何阶段都不得用 fixture、旧 preflight、direct `execute_step` 或 prose review 替代机器 gate。
+5. **G6-1 entry gate PASS 不是 G6-S1 PASS**；在 G6-4 结算前，不得把入口闭合写成整体 G6 结论。
 
 ---
 
 ## 7. 不声明
 
-- 不声明 G6 PASS、G6-S1 PASS 或 G6-1 PASS；
-- 不声明原始主设计 C17+Rust+JS/TS 最小集已满足；
-- 不声明 parser-v2 已关闭、packaging staging 已闭合、vectors 已锁定、任何正式语言树已建立；
+- 不声明 **G6 PASS** 或 **G6-S1 PASS**；G6-1 entry gate PASS 只是入口闭合，不是整体 G6 结论；
+- 不声明原始主设计 C17+Rust+JS/TS 最小集已满足（A 口径未满足，D-G6-01 未关闭）；
+- 不声明任何正式语言树已建立、MoonBit 已是 envelope-v1 guest、JS/TS verdict 已形成；G6-2/G6-3/G6-4 仍 DEFERRED；
 - 不声明 JS/TS 可用，也不声明 S3/deferred 已评估完成；
-- 不声明 production activation、冻结 SQL 修改、G5 ceilings 放宽、WASI/host import 启用；
+- 不声明“全部仓库测试 green”：`test_contracts.py` 静态 preflight 因 pre-existing 的 psycopg2 single-loader 命中而红（D-G6-09），阻断更大范围 R2/final G6 回归声明；
+- 不声明 production activation、冻结 SQL 修改、G5 ceilings 放宽、WASI/host import 启用、shared `pgembed` prefix 写入；
 - 不声明 R2、G5H、H5c、旧 preflight 或 fixture gate 是 G6 证据。
 
-**结束状态：G6-1-01 文档冻结；G6-1 PENDING；无 machine PASS；无 activation。**
+可以声明的历史事实：parser-v2（`da4ca258`）、packaging staging（`d7061ed9`）、vectors（`e2022c4e`）已在 G6-1-05 复核通过，`g5h` = `1–5,7–25` / probe 26 两轮 exact accept；这些是 G6-1 入口证据，不是 G6 live 证据。
+
+**结束状态（G6-1-01 段）：G6-1-01 文档冻结；本身无 machine PASS；无 activation。G6-1-05 追加段见 §9。**
 
 ---
 
@@ -321,3 +334,54 @@ direct `execute_step` 只能作为组件探针/负例诊断，**永远不是 G6 
 - `v29/migrations.py`：`G5H_REQUIRED_VERSIONS`（L252）、`_accept_g5h_registry`（L10771–10826）。
 - `v29/wasm/pgagent_wasm/runtime_manifest.json`：engine、parser、ceilings。
 - `v29/tests/fixtures/harness_dispatch/README.md` 与 `manifest.json`：fixture lane 语义与业务输出形状。
+
+---
+
+## 9. G6-1-05 关闭附录（2026-12-28，追加）
+
+### 9.0 附录性质
+
+本附录**只追加状态与证据元数据**。§2–§4 的合同语义（scope A/B、canonical CBOR、request/response、错误码闭集）、§4.4 的 G5 ceilings、§4.6 的确定性 dispatch 测试语义、§4.5 的 live 路径要求都**没有修改**；本附录也不改写任何历史 GO/PASS 或旧 evidence。
+
+G6-1-01 冻结时本文件 sha256 = `1b8b0ce1dadeab9cf4cdcefa419958cde50e7ab5afd2667276983747a68d5654`。该哈希描述的是冻结时点，不是当前文件；当前哈希因本附录而不同。
+
+### 9.1 当前状态
+
+| 项 | 当前值 |
+|---|---|
+| `g5h` profile | `1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25`（version 6 deferred；25 = parser-v2） |
+| Unknown probe | **26**；catalog max 25，无 26 注册；accept 期间 26 被拒绝 |
+| parser-v2 | **已关闭**：`wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0`，与 engine 52.0.1 内部 0.264 同代 |
+| G6-1 entry gate | **PASS（G6-1 entry closure，2026-12-28）**；deep plan §4.3 谓词 11/11 |
+| G6-2 / G6-3 / G6-4 | **DEFERRED**；G6-2 满足重新准入条件，但本任务未启动、未创建任何正式语言树 |
+| D-G6-01（A/B scope） | 仍 **OPEN**；B 口径为当前实施口径，原始 A（C17+Rust+JS/TS）未满足，用户选择未取得 |
+
+### 9.2 证据摘要
+
+| 项 | 证据 |
+|---|---|
+| Parser-v2 | commit `da4ca258c780f2bb89fdd85eb6a2a46afc8cd639`；resolver binary sha256 `b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507`（两轮 build 相同）；`wasm-tools` 1.264.0 binary sha256 `57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518`；migration 25 `0025_wasm_parser_v2`；`parser_ddl_manifest.json` sha256 `5971d391641f4f444164fcb322fcffabb37fc80589242a939996d6bcf2229a11`；`schema_v4_parser.sql` sha256 `8250b23ee089de58aec1e03f50ee3a1c060ae7301bb5a256feb08219cee047e1` |
+| Packaging staging | commit `d7061ed918caa3c72eaef71440be1e0b51af70d7`；pinned install SQL sha256 `9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b`；pinned control sha256 `32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5`；fresh library digest `4049d3d7af63cfb684e107a96219e2ba83e0e90752fca466f9fb62f936c0eacb`；source digest `cbd919e4e112b01333733ff00245f32d388a8348a93779f044660bc0269c6dea`；`test_g5_packaging_staging.py` 56 cases live；shared `pgembed` prefix `pgagent_wasm*` = 0；replay `[]`；`extversion=1.0.0`；restart smoke pass |
+| Vectors | commit `e2022c4e`；`golden.json` `1346d86b1526aaf72df3c6ed87dd3a7eb972bcd34c6ad942074ea454229469b8`（9 cases）；`abi-negative.json` `f49a971bf3bdc8fe99b21acef57a23ac9e05763cfc3724116c1da68f90f5c622`（34 cases）；`manifest.json` `a1093b1225d05302728de7d20fafb6795bb493a8a80804b233aed34611da638c`；`test_multilang.py` 47 cases / dispositions 4 / 1760 checks / `two_round=identical` |
+| `g5h` accept ×2 | `uv run python -m v29.migrations accept --profile g5h`；两轮 clean scratch exit 0；`g5h_accept=pass applied=1,2,3,4,5,7,...,25 probe=26 cleanup=pass`；时间戳 `2026-12-28T04:06:29Z` 与 `2026-12-28T04:06:45Z` |
+| 冻结面 / 无语言树 | `git diff b1f63b71..HEAD` 对 `schema.sql`、`schema_v2_executor.sql`、`schema_v3_association_reads.sql`、`pgagent_wasm--1.0.0.sql`、`pgagent_wasm.control`、`ddl_manifest.json`、`executor_ddl_manifest.json`、R2/H5 证据为空；SQL 侧仅新增 `schema_v4_parser.sql`；`v29/wasm/languages` diff 为空 |
+| Docs / gate | 本附录 + [matrix](../reviews/v29-g6-conformance-matrix.md) + [ledger](../reviews/v29-g6-deviation-ledger.md)；matrix §5 逐步列出 11 项谓词；`git diff --check` exit 0 |
+
+**G6-1 入口阶段的 gate 证据修正（不是合同或 parser-v2 的新特性）：** `test_g5_executor_budget/firewall/role_audit/trust_chain` 原先把 `git diff HEAD` 当作 parser-v2 重钉的受审变更集；提交后该 diff 为空，测试误报。G6-1-05 改为同时比较 `b1f63b71109324407304b884832416cab2990860..HEAD` 与 `HEAD..worktree`，冻结路径含义不变；重跑 129/260/211/109 全部通过。该修复不改变本文件的合同或 ceilings。
+
+### 9.3 谓词结果
+
+deep plan §4.3 的 `G6_1_PASS` 11 项全部满足：`ParserV2_PASS`、`PackagingStaging_CleanClone_PASS`、`G6ScopeDecision_Recorded`、`G6GuestContract_v1_Frozen`、`G6Vectors_Locked ∧ TwoRoundGenVerify_Identical`、`G5H_AcceptTwice_Exact`、`ProbeRejectsNextUnknownVersion`、`FrozenSQL_Unchanged`、`AdditiveMigrationOnly`、`NoProductionActivation`、`NoG6LanguageTreeImplementedYet`。逐项证据指针见 [matrix §5](../reviews/v29-g6-conformance-matrix.md)。
+
+结论：**G6-1 entry gate = PASS（G6-1 entry closure，2026-12-28）**。该结论是入口闭合，不是 G6-S1/G6 PASS，也不是原始 A 口径闭合；D-G6-01 保持 OPEN。
+
+### 9.4 附录的非声明
+
+- 不声明 G6-S1 PASS、G6 PASS 或原始 G6 完成；
+- 不声明 C17/Rust 正式树、MoonBit envelope guest 或 JS/TS verdict 已存在；
+- 不声明 G6-2/G6-3/G6-4 已启动（G6-2 仅“可准入”）；
+- 不声明原始 C17+Rust+JS/TS 最小集已满足，也不声明用户已完成 A/B 选择；
+- 不声明“全部仓库测试 green”：`test_contracts.py` 的 400 schema cases 通过，但静态 preflight 因 pre-existing 的 `single psycopg2 loader violation: ['v29/migrations.py', 'v29/tests/_crash_child.py']` 而红（exit 1，D-G6-09），须在更大范围 R2/final G6 回归声明前解决；
+- 不声明 production activation、冻结 SQL 修改、G5 ceilings 放宽、WASI/host import 启用、shared `pgembed` prefix 写入。
+
+**§9 结束状态：G6-1 entry gate PASS（entry closure）；G6-2/3/4 DEFERRED；G6-S1/G6 非 PASS；合同语义与 ceilings 未改；无 activation。**

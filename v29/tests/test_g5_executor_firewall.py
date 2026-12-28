@@ -200,15 +200,20 @@ def static_checks(gate: Gate) -> None:
     # parser-v2 re-pins the admission surface; budget.FROZEN_REPIN_SHA256 is the
     # single reviewed table of re-pinned bytes, so this gate still fails closed on
     # any change outside that exact set (and on the frozen step 14/15 bytes).
-    diff = subprocess.run(
+    changed: set[str] = set()
+    for command in (
+        ["git", "diff", "--name-only", budget.G6_BASELINE_COMMIT, "HEAD", "--", *FROZEN],
         ["git", "diff", "--name-only", "HEAD", "--", *FROZEN],
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    changed = {line.strip() for line in diff.stdout.splitlines() if line.strip()}
-    gate.check(diff.returncode == 0, "the frozen-path diff could not be read")
+    ):
+        diff = subprocess.run(
+            command,
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        gate.check(diff.returncode == 0, "the frozen-path diff could not be read")
+        changed.update(line.strip() for line in diff.stdout.splitlines() if line.strip())
     gate.check(changed == set(budget.FROZEN_REPIN_SHA256), f"frozen path change set drifted: {sorted(changed)}")
     for relative, digest in budget.FROZEN_REPIN_SHA256.items():
         gate.check(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest,

@@ -67,6 +67,9 @@ PROTECTED = (
     "v29/wasm/pgagent_wasm/resolver",
     "docs/designs/v29-g0/sql/0006_wasm.sql",
 )
+# The reviewed parser-v2 re-pin was committed after this G6 baseline. Post-commit
+# gates must compare the committed range, not `git diff HEAD`, which is empty.
+G6_BASELINE_COMMIT = "b1f63b71109324407304b884832416cab2990860"
 # parser-v2 re-pins the admission surface to wasmparser/wit-parser 0.264.0 and
 # wasm-tools 1.264.0. The protected-path assertion keeps its original meaning --
 # "nothing outside the reviewed change set moved" -- by pinning the exact bytes
@@ -554,15 +557,20 @@ def main() -> int:
     if not toolchain_ready():
         print("toolchain_incomplete", file=sys.stderr)
         return 2
-    diff = subprocess.run(
+    changed: set[str] = set()
+    for command in (
+        ["git", "diff", "--name-only", G6_BASELINE_COMMIT, "HEAD", "--", *PROTECTED],
         ["git", "diff", "--name-only", "HEAD", "--", *PROTECTED],
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    changed = {line.strip() for line in diff.stdout.splitlines() if line.strip()}
-    check(diff.returncode == 0, "the protected-path diff could not be read")
+    ):
+        diff = subprocess.run(
+            command,
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        check(diff.returncode == 0, "the protected-path diff could not be read")
+        changed.update(line.strip() for line in diff.stdout.splitlines() if line.strip())
     check(changed == set(PROTECTED_REPIN_SHA256), f"protected path change set drifted: {sorted(changed)}")
     for relative, digest in PROTECTED_REPIN_SHA256.items():
         check(sha256((ROOT / relative).read_bytes()) == digest, f"re-pinned protected bytes drifted: {relative}")
