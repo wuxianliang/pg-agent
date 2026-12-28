@@ -61,4 +61,4 @@ All 29 commands exit 0 after the R2 alignment fixes:
 
 - Production activation is not performed.
 - The `nostream` negative intentionally deletes a binding to exercise fail-closed behavior.
-- Oracle re-review of this candidate is the remaining gate.
+- Oracle re-review: **ACCEPT R2 PASS** at `94764f82`.
