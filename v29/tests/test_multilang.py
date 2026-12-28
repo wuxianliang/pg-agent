@@ -1,0 +1,1070 @@
+#!/usr/bin/env python3
+"""V29 G6-1-04 standalone gate: formal vector corpus + deterministic generation.
+
+Run from the repository root (exit code 0 = PASS)::
+
+    uv run --frozen python v29/tests/test_multilang.py
+
+The gate loads ``v29/wasm/vectors/{manifest,golden,abi-negative}.json`` and
+validates, without a database, network, language tree, or Wasmtime:
+
+1. manifest/schema identity, baseline metadata, limits, counts, required ids;
+2. stable unique case ids and the required golden N / tag / disposition coverage;
+3. every blob's base64, length, and SHA-256, plus the request/response/input/
+   output domain digests;
+4. canonical CBOR through the real ``v29.runtime.harness_protocol`` codec and
+   exact request/response round-trip equality;
+5. the canonical S1 business JSON bytes for every success case;
+6. closed response fields, dispositions, guest error-code buckets, and layer
+   attribution;
+7. Host request negatives by catching ``HarnessProtocolError`` and asserting the
+   declared closed error code; Host response negatives the same way after
+   proving the bytes are canonical CBOR;
+8. guest negatives by proving the Host codec accepts the request (so the
+   rejection is attributed to the guest layer) and that the declared response is
+   a valid canonical envelope with the declared disposition/error code;
+9. declarative G5 ABI/resource boundaries as declarations only: closed layer,
+   ``declared_not_live`` state, numeric limit direction, and ``reject_class``
+   literal grounded in the referenced G5 source files;
+10. two-round deterministic generation in two ``TemporaryDirectory`` outputs,
+    byte-for-byte and SHA-256 identical, equal to the committed corpus, with the
+    committed files unchanged afterwards.
+
+No ``preflight-step-v1`` or raw-step semantics may appear in the corpus itself.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+from typing import Any, Callable, Iterable, Mapping
+
+sys.dont_write_bytecode = True
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from v29.contracts.envelope import canonical_json_bytes  # noqa: E402
+import v29.runtime.harness_protocol as hp  # noqa: E402
+
+VECTORS = ROOT / "v29" / "wasm" / "vectors"
+GENERATOR = VECTORS / "build.py"
+GOLDEN_PATH = VECTORS / "golden.json"
+ABI_NEGATIVE_PATH = VECTORS / "abi-negative.json"
+MANIFEST_PATH = VECTORS / "manifest.json"
+GENERATED_FILES = ("abi-negative.json", "golden.json", "manifest.json")
+
+SCHEMA_GOLDEN = "v29-g6-vectors-golden-v1"
+SCHEMA_ABI_NEGATIVE = "v29-g6-vectors-abi-negative-v1"
+SCHEMA_MANIFEST = "v29-g6-vectors-manifest-v1"
+SCHEMA_VERSION = 1
+CORPUS_ID = "v29-g6-vectors-v1"
+TASK_ID = "G6-1-04"
+SEMANTICS_ID = "g6-dispatch-u53-v1"
+DISPOSITION_SEMANTICS_ID = "g6-response-disposition-example-v1"
+
+REQUIRED_N = (0, 1, 42, 255, 256, 65_535, 4_294_967_295, hp.UINT53_MAX)
+REQUIRED_TAGS = (
+    "8_byte_binary",
+    "ff_byte_present",
+    "one",
+    "repeat",
+    "uint8_boundary",
+    "uint8_max",
+    "uint16_max",
+    "uint32_max",
+    "uint53_max",
+    "zero",
+)
+REQUIRED_NEGATIVE_LAYERS = (
+    "host_request_codec",
+    "host_request_schema",
+    "guest",
+    "host_response_codec",
+    "host_response_schema",
+    "g5_admission",
+    "g5_executor",
+)
+REQUIRED_BOUNDARY_DIMENSIONS = (
+    "component_bytes",
+    "host_import",
+    "wasi_import",
+    "step_export",
+    "memory_bytes",
+    "table_elements",
+    "fuel_consumed",
+    "input_bytes",
+    "output_bytes",
+    "serialization_bytes",
+    "depth",
+)
+DECLARATIVE_LAYERS = frozenset({"g5_admission", "g5_executor"})
+HOST_REQUEST_LAYERS = frozenset({"host_request_codec", "host_request_schema"})
+HOST_RESPONSE_LAYERS = frozenset({"host_response_codec", "host_response_schema"})
+VERIFICATION_STATES = frozenset({"verified_offline", "declared_not_live"})
+FORBIDDEN_CORPUS_TEXT = (
+    "preflight-step-v1",
+    "preflight",
+    ":g6",
+    "raw_step",
+    "raw-step",
+    "input ||",
+    "step(bytes)",
+)
+G5_SOURCE_PREFIX = "v29/wasm/pgagent_wasm/"
+G5_SOURCE_SUFFIXES = (".py", ".rs")
+
+CHECKS = 0
+FAILURES: list[str] = []
+
+
+# ---------------------------------------------------------------------------
+# Assertion helpers
+# ---------------------------------------------------------------------------
+
+
+def check(condition: Any, label: str) -> bool:
+    global CHECKS
+    CHECKS += 1
+    if not condition:
+        FAILURES.append(label)
+        return False
+    return True
+
+
+def check_equal(actual: Any, expected: Any, label: str) -> bool:
+    global CHECKS
+    CHECKS += 1
+    if actual != expected:
+        FAILURES.append("%s: %r != %r" % (label, actual, expected))
+        return False
+    return True
+
+
+def sha256(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def check_protocol_error(fn: Callable[[], Any], expected_code: str, label: str) -> None:
+    """Require ``HarnessProtocolError`` with exactly the declared closed code."""
+
+    global CHECKS
+    CHECKS += 1
+    try:
+        fn()
+    except hp.HarnessProtocolError as exc:
+        if exc.code != expected_code:
+            FAILURES.append("%s: raised %s, expected %s" % (label, exc.code, expected_code))
+    except Exception as exc:  # noqa: BLE001 - the gate must classify the failure
+        FAILURES.append(
+            "%s: unexpected %s: %s" % (label, type(exc).__name__, exc)
+        )
+    else:
+        FAILURES.append("%s: no HarnessProtocolError (expected %s)" % (label, expected_code))
+
+
+def decode_blob(blob: Mapping[str, Any], label: str, *, with_hex: bool = False) -> bytes:
+    """Validate one base64 blob (encoding, padding, length, sha256, optional hex)."""
+
+    check(isinstance(blob, Mapping), label + ": blob is a mapping")
+    if not isinstance(blob, Mapping):
+        return b""
+    check_equal(blob.get("encoding"), "base64", label + ": encoding")
+    data = blob.get("data")
+    if not check(isinstance(data, str), label + ": data is text"):
+        return b""
+    try:
+        raw = base64.b64decode(data.encode("ascii"), validate=True)
+    except Exception as exc:  # noqa: BLE001
+        FAILURES.append("%s: invalid base64 (%s)" % (label, exc))
+        return b""
+    check_equal(base64.b64encode(raw).decode("ascii"), data, label + ": canonical base64")
+    check_equal(blob.get("length"), len(raw), label + ": length")
+    check_equal(blob.get("sha256"), sha256(raw), label + ": sha256")
+    if with_hex:
+        check_equal(blob.get("hex"), raw.hex(), label + ": hex")
+    return raw
+
+
+def decode_json_blob(blob: Mapping[str, Any], label: str) -> bytes:
+    return decode_blob(blob, label)
+
+
+def iter_keys(value: Any) -> Iterable[str]:
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            yield key
+            yield from iter_keys(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from iter_keys(item)
+
+
+def is_lower_hex(text: Any, length: int) -> bool:
+    return isinstance(text, str) and re.fullmatch("[0-9a-f]{%d}" % length, text) is not None
+
+
+def is_uuid(text: Any) -> bool:
+    if not isinstance(text, str):
+        return False
+    try:
+        hp.validate_uuid_text(text)
+    except hp.HarnessProtocolError:
+        return False
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Loading
+# ---------------------------------------------------------------------------
+
+
+def load_document(path: Path, label: str) -> tuple[dict[str, Any], bytes, str]:
+    global CHECKS
+    check(path.is_file(), label + ": file exists")
+    raw = path.read_bytes()
+    text = raw.decode("utf-8")
+    check(text.endswith("\n"), label + ": trailing newline")
+    payload = json.loads(text)
+    # Strict deterministic JSON: sorted keys, two-space indent, UTF-8, one LF.
+    roundtrip = (
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    ).encode("utf-8")
+    check_equal(roundtrip, raw, label + ": deterministic JSON formatting")
+    CHECKS += 1
+    volatile = sorted(
+        {
+            key
+            for key in iter_keys(payload)
+            if key in {"generated_on", "generated_at", "timestamp", "created_at", "time"}
+        }
+    )
+    if volatile:
+        FAILURES.append("%s: volatile metadata keys %r" % (label, volatile))
+    return payload, raw, text
+
+
+# ---------------------------------------------------------------------------
+# Manifest
+# ---------------------------------------------------------------------------
+
+
+def check_manifest(
+    manifest: Mapping[str, Any],
+    golden: Mapping[str, Any],
+    abi_negative: Mapping[str, Any],
+    raw_documents: Mapping[str, bytes],
+) -> None:
+    check_equal(manifest.get("schema"), SCHEMA_MANIFEST, "manifest: schema")
+    check_equal(manifest.get("schema_version"), SCHEMA_VERSION, "manifest: schema_version")
+    check_equal(manifest.get("corpus_id"), CORPUS_ID, "manifest: corpus_id")
+    check_equal(manifest.get("task"), TASK_ID, "manifest: task")
+
+    baseline = manifest.get("baseline", {})
+    check(is_lower_hex(baseline.get("source_head"), 40), "manifest: baseline source_head")
+    check(is_lower_hex(baseline.get("contract_freeze_head"), 40), "manifest: contract freeze head")
+    g5_profile = baseline.get("g5_profile", {})
+    expected_versions = sorted({1, 2, 3, 4, 5} | set(range(7, 25)))
+    check_equal(g5_profile.get("versions"), expected_versions, "manifest: g5h versions")
+    check_equal(g5_profile.get("unknown_probe"), 25, "manifest: g5h probe")
+    check_equal(g5_profile.get("name"), "g5h", "manifest: g5h profile name")
+    engine = baseline.get("engine", {})
+    check_equal(engine.get("name"), "wasmtime", "manifest: engine name")
+    check_equal(engine.get("version"), "52.0.1", "manifest: engine version")
+
+    protocol = manifest.get("protocol", {})
+    check_equal(protocol.get("protocol_id"), hp.PROTOCOL_ID, "manifest: protocol id")
+    check_equal(protocol.get("cbor_profile_id"), hp.CBOR_PROFILE_ID, "manifest: cbor profile")
+    check_equal(protocol.get("envelope_version"), hp.ENVELOPE_VERSION, "manifest: envelope version")
+    check_equal(
+        protocol.get("output_schema_version"), hp.OUTPUT_SCHEMA_VERSION,
+        "manifest: output schema version",
+    )
+    check_equal(protocol.get("dispositions"), sorted(hp.DISPOSITIONS), "manifest: dispositions")
+    check_equal(protocol.get("request_kinds"), sorted(hp.REQUEST_KINDS), "manifest: request kinds")
+    check_equal(protocol.get("response_keys"), sorted(hp.RESPONSE_KEYS), "manifest: response keys")
+    check_equal(
+        protocol.get("response_required_keys"), sorted(hp.RESPONSE_REQUIRED_KEYS),
+        "manifest: response required keys",
+    )
+    check_equal(protocol.get("uint53_max"), hp.UINT53_MAX, "manifest: uint53 max")
+
+    check_equal(manifest.get("abi", {}).get("abi_version"), hp.S1_ABI_VERSION, "manifest: abi version")
+
+    limits = manifest.get("limits", {})
+    check_equal(limits.get("component_bytes"), 65_536, "manifest: component limit")
+    check_equal(limits.get("memory_bytes"), hp.MAX_MEMORY_BYTES, "manifest: memory limit")
+    check_equal(limits.get("table_elements"), hp.MAX_TABLE_ELEMENTS, "manifest: table limit")
+    check_equal(limits.get("fuel"), hp.MAX_FUEL, "manifest: fuel limit")
+    check_equal(limits.get("input_bytes"), hp.MAX_INPUT_BYTES, "manifest: input limit")
+    check_equal(limits.get("output_bytes"), hp.MAX_OUTPUT_BYTES, "manifest: output limit")
+    check_equal(limits.get("document_bytes"), hp.MAX_DOCUMENT_BYTES, "manifest: document limit")
+    check_equal(limits.get("state_bytes"), hp.MAX_STATE_BYTES, "manifest: state limit")
+    check_equal(limits.get("depth"), hp.BUDGET_DEPTH, "manifest: depth limit")
+
+    # Files: only the two digested corpus files, and no self-referential digest.
+    files = manifest.get("files", [])
+    check(isinstance(files, list), "manifest: files is a list")
+    paths = sorted(item.get("path") for item in files if isinstance(item, Mapping))
+    check_equal(paths, ["abi-negative.json", "golden.json"], "manifest: digested file set")
+    check("manifest.json" not in paths, "manifest: no self-referential digest")
+    for item in files:
+        if not isinstance(item, Mapping):
+            continue
+        path = str(item.get("path"))
+        raw = raw_documents.get(path)
+        if not check(raw is not None, "manifest: digest for known file %s" % path):
+            continue
+        check_equal(item.get("length"), len(raw), "manifest: %s length" % path)
+        check_equal(item.get("sha256"), sha256(raw), "manifest: %s sha256" % path)
+    check_equal(
+        sha256(GENERATOR.read_bytes()), manifest.get("generator", {}).get("sha256"),
+        "manifest: generator sha256",
+    )
+
+    # Required case ids must be exactly the cases present in the corpus files.
+    required = manifest.get("required_case_ids", {})
+    golden_ids = sorted(case["id"] for case in golden["cases"])
+    example_ids = sorted(item["id"] for item in golden["disposition_examples"])
+    abi_ids = sorted(case["id"] for case in abi_negative["cases"])
+    check_equal(required.get("golden"), golden_ids, "manifest: required golden ids")
+    check_equal(required.get("disposition_examples"), example_ids, "manifest: required example ids")
+    check_equal(required.get("abi_negative"), abi_ids, "manifest: required abi ids")
+    check_equal(manifest.get("required_golden_n"), list(REQUIRED_N), "manifest: required N")
+    check_equal(
+        manifest.get("required_golden_tags"), list(REQUIRED_TAGS), "manifest: required tags"
+    )
+    check_equal(
+        manifest.get("required_negative_layers"), list(REQUIRED_NEGATIVE_LAYERS),
+        "manifest: required negative layers",
+    )
+    check_equal(
+        manifest.get("required_boundary_dimensions"), list(REQUIRED_BOUNDARY_DIMENSIONS),
+        "manifest: required boundary dimensions",
+    )
+    check_equal(
+        manifest.get("required_dispositions"), sorted(hp.DISPOSITIONS),
+        "manifest: required dispositions",
+    )
+
+    # Counts must be recomputable from the corpus files.
+    counts = manifest.get("counts", {})
+    golden_counts = counts.get("golden", {})
+    abi_counts = counts.get("abi_negative", {})
+    check_equal(golden_counts.get("cases"), len(golden_ids), "manifest: golden case count")
+    check_equal(
+        golden_counts.get("disposition_examples"), len(example_ids),
+        "manifest: disposition example count",
+    )
+    check_equal(abi_counts.get("cases"), len(abi_ids), "manifest: abi case count")
+    check_equal(
+        counts.get("total_vectors"), len(golden_ids) + len(example_ids) + len(abi_ids),
+        "manifest: total vectors",
+    )
+    by_layer: dict[str, int] = {}
+    by_category: dict[str, int] = {}
+    by_state: dict[str, int] = {}
+    tag_counts: dict[str, int] = {}
+    for case in abi_negative["cases"]:
+        by_layer[case["layer"]] = by_layer.get(case["layer"], 0) + 1
+        by_category[case["category"]] = by_category.get(case["category"], 0) + 1
+        state = case["verification_state"]
+        by_state[state] = by_state.get(state, 0) + 1
+    for case in golden["cases"]:
+        for tag in case["tags"]:
+            tag_counts[tag] = tag_counts.get(tag, 0) + 1
+    check_equal(abi_counts.get("by_layer"), dict(sorted(by_layer.items())), "manifest: layer counts")
+    check_equal(
+        abi_counts.get("by_category"), dict(sorted(by_category.items())),
+        "manifest: category counts",
+    )
+    check_equal(
+        abi_counts.get("by_verification_state"), dict(sorted(by_state.items())),
+        "manifest: verification state counts",
+    )
+    check_equal(golden_counts.get("tags"), dict(sorted(tag_counts.items())), "manifest: tag counts")
+
+    # Explicit non-claims and the seed-only statement.
+    statements = " ".join(str(item) for item in manifest.get("statements", []))
+    for anchor in ("seed only", "not G6 PASS", "declared_not_live", "self-referential digest"):
+        check(anchor in statements, "manifest: statement anchor %r" % anchor)
+    not_claimed = set(manifest.get("not_claimed", []))
+    for token in (
+        "g6_pass",
+        "live_g5_evidence",
+        "language_tree_evidence",
+        "production_activation",
+    ):
+        check(token in not_claimed, "manifest: not_claimed %s" % token)
+    verification = manifest.get("verification", {})
+    check_equal(verification.get("live_g5_execution"), False, "manifest: no live G5 claim")
+    check_equal(verification.get("live_engine_invoked"), False, "manifest: no live engine claim")
+    check_equal(verification.get("network_or_database"), False, "manifest: no network or database")
+    check_equal(
+        verification.get("timestamp_or_randomness"), False, "manifest: no timestamps or randomness"
+    )
+    check_equal(
+        verification.get("generated_files"), list(GENERATED_FILES), "manifest: generated files"
+    )
+    check_equal(
+        manifest.get("semantics", {}).get("semantics_id"), SEMANTICS_ID,
+        "manifest: semantics id",
+    )
+    check_equal(
+        golden.get("semantics", {}).get("semantics_id"), SEMANTICS_ID,
+        "golden: semantics id",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Golden cases
+# ---------------------------------------------------------------------------
+
+
+def check_golden(golden: Mapping[str, Any], raw_text: str) -> None:
+    check_equal(golden.get("schema"), SCHEMA_GOLDEN, "golden: schema")
+    check_equal(golden.get("schema_version"), SCHEMA_VERSION, "golden: schema_version")
+    check_equal(golden.get("corpus_id"), CORPUS_ID, "golden: corpus_id")
+    check_equal(golden.get("abi", {}).get("abi_version"), hp.S1_ABI_VERSION, "golden: abi version")
+    check_equal(golden.get("limits", {}).get("memory_bytes"), hp.MAX_MEMORY_BYTES, "golden: limits")
+    check_equal(golden.get("required_n"), list(REQUIRED_N), "golden: required N")
+    for forbidden in FORBIDDEN_CORPUS_TEXT:
+        check(forbidden not in raw_text, "golden: forbidden text %r" % forbidden)
+
+    cases = golden.get("cases", [])
+    check(isinstance(cases, list) and bool(cases), "golden: cases present")
+    ids: list[str] = []
+    n_by_case: dict[str, int] = {}
+    output_by_n: dict[int, str] = {}
+    response_digests: list[str] = []
+    repeat_cases: list[Mapping[str, Any]] = []
+    seen_ff = False
+
+    for case in cases:
+        case_id = case.get("id")
+        label = "golden[%s]" % case_id
+        check(isinstance(case_id, str) and case_id.startswith("GOLD-"), label + ": id prefix")
+        ids.append(str(case_id))
+        check_equal(case.get("category"), "dispatch_ok", label + ": category")
+        check_equal(case.get("semantics"), SEMANTICS_ID, label + ": semantics")
+
+        n = case.get("n")
+        check(isinstance(n, int) and 0 <= n <= hp.UINT53_MAX, label + ": n range")
+        n_by_case[str(case_id)] = n
+        tags = case.get("tags")
+        check(isinstance(tags, list) and bool(tags), label + ": tags")
+        repeat_count = case.get("repeat_count")
+        check(isinstance(repeat_count, int) and repeat_count >= 1, label + ": repeat_count")
+
+        # input = exact 8-byte big-endian N
+        input_bytes = decode_blob(case.get("input", {}), label + " input", with_hex=True)
+        check_equal(len(input_bytes), 8, label + ": input is 8 bytes")
+        check_equal(input_bytes, int(n).to_bytes(8, "big"), label + ": input encodes N")
+        check(b"\x00" in input_bytes, label + ": input contains 0x00")
+        if b"\xff" in input_bytes:
+            seen_ff = True
+
+        # request: real codec decode, canonical re-encode, schema expectations
+        request_bytes = decode_json_blob(case.get("request", {}), label + " request")
+        request_doc = hp.decode_request(request_bytes)
+        check_equal(hp.encode_request(request_doc), request_bytes, label + ": request round-trip")
+        check_equal(request_doc.get("v"), hp.ENVELOPE_VERSION, label + ": request v")
+        check_equal(request_doc.get("kind"), "dispatch", label + ": request kind")
+        check_equal(
+            request_doc.get("harness", {}).get("abi_version"), hp.S1_ABI_VERSION,
+            label + ": request abi",
+        )
+        check(
+            is_uuid(request_doc.get("harness", {}).get("logical_artifact_id")),
+            label + ": logical_artifact_id",
+        )
+        check(
+            is_uuid(request_doc.get("harness", {}).get("build_id")),
+            label + ": build_id",
+        )
+        check_equal(request_doc.get("call", {}).get("input"), input_bytes, label + ": call.input")
+        check_equal(request_doc.get("call", {}).get("op"), "invoke", label + ": call.op")
+        check_equal(
+            request_doc.get("call", {}).get("key"), "slot:tools:main", label + ": call.key",
+        )
+        check_equal(
+            set(request_doc.get("call", {}).get("budget", {})), set(hp.BUDGET_KEYS),
+            label + ": budget keys",
+        )
+        check_equal(
+            request_doc.get("expect"), {"output_schema_version": hp.OUTPUT_SCHEMA_VERSION},
+            label + ": expect",
+        )
+
+        # response: real codec decode, canonical re-encode, closed ok fields
+        response_bytes = decode_json_blob(case.get("response", {}), label + " response")
+        response_doc = hp.decode_response(response_bytes, kind="dispatch")
+        check_equal(
+            hp.encode_response(response_doc, kind="dispatch"), response_bytes,
+            label + ": response round-trip",
+        )
+        check_equal(response_doc.get("disposition"), "ok", label + ": disposition")
+        check("output" in response_doc, label + ": ok carries output")
+        for forbidden_key in ("error", "state", "inverse_hint", "usage"):
+            check(forbidden_key not in response_doc, label + ": no %s" % forbidden_key)
+        check(
+            set(response_doc) <= hp.RESPONSE_KEYS, label + ": response fields are closed",
+        )
+        expected = case.get("expected", {})
+        check_equal(
+            sorted(response_doc), list(expected.get("response_keys", [])),
+            label + ": declared response keys",
+        )
+        check_equal(expected.get("usage"), "omitted", label + ": usage omitted")
+        check_equal(expected.get("error"), "absent", label + ": error absent")
+        check_equal(expected.get("layer"), "guest", label + ": layer attribution")
+        check_equal(expected.get("kind"), "dispatch", label + ": expected kind")
+        check_equal(expected.get("disposition"), "ok", label + ": expected disposition")
+        check_equal(
+            expected.get("v25_label"), hp.DISPOSITION_TO_V25["ok"], label + ": v25 label",
+        )
+        check_equal(
+            expected.get("repeat_stable"), repeat_count > 1, label + ": repeat_stable flag",
+        )
+
+        # business output: canonical S1 JSON bytes
+        business = response_doc.get("output")
+        frozen = ('{"output":{"value":%d},"status":"ok","usage":null}' % int(n)).encode("utf-8")
+        check_equal(business, frozen, label + ": business bytes")
+        check(isinstance(business, bytes) and not business.endswith(b"\n"), label + ": no trailing LF")
+        decoded = json.loads(business.decode("utf-8"))
+        check_equal(
+            decoded, {"output": {"value": int(n)}, "status": "ok", "usage": None},
+            label + ": business value",
+        )
+        check_equal(canonical_json_bytes(decoded), business, label + ": canonical JSON bytes")
+        declared_business = expected.get("business_output", {})
+        check_equal(
+            decode_blob(declared_business, label + " business"), business,
+            label + ": declared business bytes",
+        )
+        check_equal(
+            declared_business.get("utf8"), business.decode("utf-8"), label + ": declared business text"
+        )
+        check_equal(declared_business.get("canonical_json"), True, label + ": canonical flag")
+
+        # digests recomputed from real protocol helpers
+        digests = case.get("digests", {})
+        check_equal(
+            digests.get("request"), hp.request_digest(request_bytes), label + ": request digest"
+        )
+        check_equal(
+            digests.get("response"), hp.response_digest(response_bytes), label + ": response digest"
+        )
+        check_equal(digests.get("input"), hp.input_digest(input_bytes), label + ": input digest")
+        check_equal(digests.get("output"), hp.output_digest(business), label + ": output digest")
+
+        # repeated-call stability against the real codec
+        if repeat_count > 1:
+            repeat_cases.append(case)
+            for round_index in range(repeat_count):
+                rebuilt = hp.encode_response(
+                    hp.decode_response(response_bytes, kind="dispatch"), kind="dispatch"
+                )
+                check_equal(
+                    rebuilt, response_bytes,
+                    label + ": stable repeat %d" % round_index,
+                )
+
+        if int(n) not in output_by_n:
+            output_by_n[int(n)] = digests.get("output")
+        response_digests.append(str(digests.get("response")))
+
+    check_equal(len(ids), 9, "golden: case count")
+    check_equal(len(set(ids)), len(ids), "golden: unique ids")
+    check(bool(repeat_cases), "golden: repeated-call case present")
+    check(
+        any(case["repeat_count"] >= 3 for case in repeat_cases),
+        "golden: repeat_count >= 3",
+    )
+    check(seen_ff, "golden: 0xff byte coverage")
+
+    single_cases = sorted(
+        n_by_case[case_id] for case_id, case in zip(ids, cases) if case["repeat_count"] == 1
+    )
+    check_equal(single_cases, list(REQUIRED_N), "golden: required N coverage")
+    check_equal(len(set(output_by_n.values())), len(output_by_n), "golden: distinct outputs")
+    check_equal(len(set(response_digests)), len(response_digests), "golden: distinct responses")
+    max_case_input = hp.UINT53_MAX.to_bytes(8, "big")
+    check(
+        any(decode_blob(case["input"], "coverage") == max_case_input for case in cases),
+        "golden: Uint53 max 8-byte input",
+    )
+
+    tags = {tag for case in cases for tag in case["tags"]}
+    missing = sorted(set(REQUIRED_TAGS) - tags)
+    check_equal(missing, [], "golden: required tag coverage")
+    check_equal(golden.get("counts", {}).get("cases"), len(cases), "golden: declared case count")
+
+
+def check_dispositions(golden: Mapping[str, Any]) -> None:
+    examples = golden.get("disposition_examples", [])
+    check_equal(len(examples), 4, "dispositions: count")
+    seen: list[str] = []
+    producible: dict[str, bool] = {}
+    for example in examples:
+        example_id = example.get("id")
+        label = "disposition[%s]" % example_id
+        check(isinstance(example_id, str) and example_id.startswith("DISP-"), label + ": id")
+        expected = example.get("expected", {})
+        disposition = expected.get("disposition")
+        seen.append(str(disposition))
+        producible[str(disposition)] = bool(expected.get("baseline_producible"))
+        check(disposition in hp.DISPOSITIONS, label + ": closed disposition")
+        check_equal(expected.get("layer"), "guest", label + ": layer")
+        check_equal(expected.get("usage"), "omitted", label + ": usage")
+        check_equal(
+            expected.get("v25_label"), hp.DISPOSITION_TO_V25.get(str(disposition)),
+            label + ": v25 label",
+        )
+        check_equal(example.get("category"), "response_disposition", label + ": category")
+        expected_semantics = (
+            SEMANTICS_ID if expected.get("baseline_producible") else DISPOSITION_SEMANTICS_ID
+        )
+        check_equal(example.get("semantics"), expected_semantics, label + ": semantics")
+
+        request_bytes = decode_blob(example.get("request", {}), label + " request")
+        request_doc = hp.decode_request(request_bytes)
+        check_equal(hp.encode_request(request_doc), request_bytes, label + ": request round-trip")
+        response_bytes = decode_blob(example.get("response", {}), label + " response")
+        response_doc = hp.decode_response(response_bytes, kind="dispatch")
+        check_equal(
+            hp.encode_response(response_doc, kind="dispatch"), response_bytes,
+            label + ": response round-trip",
+        )
+        check_equal(response_doc.get("disposition"), disposition, label + ": decoded disposition")
+        check(
+            set(response_doc) <= hp.RESPONSE_KEYS, label + ": response fields closed"
+        )
+        check_equal(
+            sorted(response_doc), list(expected.get("response_keys", [])),
+            label + ": declared response keys",
+        )
+
+        digests = example.get("digests", {})
+        check_equal(
+            digests.get("request"), hp.request_digest(request_bytes), label + ": request digest"
+        )
+        check_equal(
+            digests.get("response"), hp.response_digest(response_bytes), label + ": response digest"
+        )
+        check_equal(
+            digests.get("input"), hp.input_digest(request_doc["call"]["input"]),
+            label + ": input digest",
+        )
+
+        if disposition == "ok":
+            check("output" in response_doc, label + ": ok output")
+            check("error" not in response_doc, label + ": ok has no error")
+            n = int.from_bytes(request_doc["call"]["input"], "big")
+            frozen = ('{"output":{"value":%d},"status":"ok","usage":null}' % n).encode("utf-8")
+            check_equal(response_doc.get("output"), frozen, label + ": ok business bytes")
+            check_equal(
+                digests.get("output"), hp.output_digest(frozen), label + ": ok output digest"
+            )
+            check_equal(
+                decode_blob(expected.get("business_output", {}), label + " business"),
+                frozen,
+                label + ": declared business bytes",
+            )
+            check_equal(expected.get("error_code"), None, label + ": ok error_code")
+        else:
+            check("output" not in response_doc, label + ": non-ok has no output")
+            for forbidden_key in ("state", "inverse_hint"):
+                check(forbidden_key not in response_doc, label + ": non-ok has no %s" % forbidden_key)
+            error = response_doc.get("error", {})
+            check_equal(set(error), set(hp.ERROR_KEYS), label + ": error keys")
+            allowed = hp.GUEST_ERROR_CODES_BY_DISPOSITION[str(disposition)]
+            check(
+                error.get("code") in allowed,
+                label + ": error code in disposition bucket",
+            )
+            check_equal(expected.get("error_code"), error.get("code"), label + ": declared code")
+            check(
+                isinstance(error.get("detail"), str) and bool(error.get("detail")),
+                label + ": sanitized detail text",
+            )
+            check("output" not in digests, label + ": non-ok has no output digest")
+
+    check_equal(sorted(seen), sorted(hp.DISPOSITIONS), "dispositions: closed set coverage")
+    check_equal(producible, {"ok": True, "error": True, "refused": True, "unknown": False},
+                "dispositions: baseline producibility")
+
+
+# ---------------------------------------------------------------------------
+# ABI negatives
+# ---------------------------------------------------------------------------
+
+
+def _check_declarative_case(case: Mapping[str, Any]) -> None:
+    case_id = case.get("id")
+    label = "declarative[%s]" % case_id
+    layer = case.get("layer")
+    check(layer in DECLARATIVE_LAYERS, label + ": layer")
+    check_equal(case.get("category"), "abi_boundary", label + ": category")
+    check_equal(case.get("verification_state"), "declared_not_live", label + ": declared state")
+    verification = case.get("verification", {})
+    check_equal(verification.get("method"), "declaration_only", label + ": verification method")
+    check_equal(verification.get("live_execution"), False, label + ": no live execution")
+    check_equal(
+        verification.get("artifact_bytes_included"), False, label + ": no artifact bytes",
+    )
+    check("artifact" not in case, label + ": no component artifact")
+    check("response" not in case, label + ": no fabricated response")
+
+    expected = case.get("expected", {})
+    reject_class = expected.get("reject_class")
+    check(isinstance(reject_class, str) and bool(reject_class), label + ": reject class")
+    check_equal(expected.get("reject_stage"), layer, label + ": reject stage")
+    check_equal(expected.get("outcome"), "rejected", label + ": outcome")
+
+    limit = case.get("limit", {})
+    relation = limit.get("relation")
+    ceiling = limit.get("ceiling")
+    observed = limit.get("observed")
+    check(isinstance(ceiling, int) and isinstance(observed, int), label + ": numeric limit")
+    check(isinstance(limit.get("name"), str) and bool(limit.get("name")), label + ": limit name")
+    check(isinstance(limit.get("unit"), str) and bool(limit.get("unit")), label + ": limit unit")
+    if relation == "above_ceiling":
+        check(observed > ceiling, label + ": observed above ceiling")
+    elif relation == "below_required":
+        check(observed < ceiling, label + ": observed below requirement")
+    elif relation == "present_forbidden":
+        check(ceiling == 0 and observed >= 1, label + ": forbidden presence")
+    else:
+        FAILURES.append("%s: unknown limit relation %r" % (label, relation))
+        CHECKS += 1
+
+    evidence_refs = case.get("evidence_refs")
+    check(isinstance(evidence_refs, list) and bool(evidence_refs), label + ": evidence refs")
+    if not isinstance(evidence_refs, list):
+        evidence_refs = []
+    grounded = False
+    for ref in evidence_refs:
+        check(isinstance(ref, str), label + ": evidence ref is text")
+        if not isinstance(ref, str):
+            continue
+        path = Path(ref)
+        check(not path.is_absolute(), label + ": evidence ref is repo-relative")
+        check(ref.startswith(G5_SOURCE_PREFIX), label + ": evidence ref inside G5 sources")
+        check(ref.endswith(G5_SOURCE_SUFFIXES), label + ": evidence ref is G5 source code")
+        source = ROOT / ref
+        if check(source.is_file(), "%s: evidence ref exists (%s)" % (label, ref)):
+            if isinstance(reject_class, str) and reject_class in source.read_text(encoding="utf-8"):
+                grounded = True
+    check(grounded, label + ": reject class literal grounded in G5 source")
+
+
+def check_abi_negative(abi_negative: Mapping[str, Any], raw_text: str) -> None:
+    check_equal(abi_negative.get("schema"), SCHEMA_ABI_NEGATIVE, "abi_negative: schema")
+    check_equal(abi_negative.get("schema_version"), SCHEMA_VERSION, "abi_negative: schema_version")
+    check_equal(abi_negative.get("corpus_id"), CORPUS_ID, "abi_negative: corpus_id")
+    check_equal(
+        abi_negative.get("layers"), list(REQUIRED_NEGATIVE_LAYERS), "abi_negative: layers"
+    )
+    check_equal(
+        abi_negative.get("required_boundary_dimensions"), list(REQUIRED_BOUNDARY_DIMENSIONS),
+        "abi_negative: boundary dimensions",
+    )
+    for forbidden in FORBIDDEN_CORPUS_TEXT:
+        check(forbidden not in raw_text, "abi_negative: forbidden text %r" % forbidden)
+
+    cases = abi_negative.get("cases", [])
+    check(isinstance(cases, list) and bool(cases), "abi_negative: cases present")
+    ids: list[str] = []
+    layers: dict[str, int] = {}
+    dimensions: set[str] = set()
+    request_error_codes: set[str] = set()
+    response_error_codes: set[str] = set()
+    guest_error_codes: set[str] = set()
+
+    for case in cases:
+        case_id = case.get("id")
+        label = "abi[%s]" % case_id
+        check(
+            isinstance(case_id, str) and case_id.startswith(("NEG-", "DECL-")),
+            label + ": id prefix",
+        )
+        ids.append(str(case_id))
+        layer = case.get("layer")
+        layers[str(layer)] = layers.get(str(layer), 0) + 1
+        if case.get("dimension"):
+            dimensions.add(str(case.get("dimension")))
+        check(layer in REQUIRED_NEGATIVE_LAYERS, label + ": closed layer")
+        state = case.get("verification_state")
+        check(state in VERIFICATION_STATES, label + ": verification state")
+        expected = case.get("expected", {})
+        if case.get("category") == "abi_boundary":
+            check_equal(layer in DECLARATIVE_LAYERS, True, label + ": boundary layer")
+            _check_declarative_case(case)
+            continue
+        check_equal(expected.get("error_layer"), layer, label + ": error layer attribution")
+        check_equal(case.get("category"), layer, label + ": category equals layer")
+
+        if layer in HOST_REQUEST_LAYERS:
+            expected_code = expected.get("error_code")
+            check(expected_code in hp.ALL_ERROR_CODES, label + ": closed error code")
+            request_error_codes.add(str(expected_code))
+            request_bytes = decode_blob(case.get("request", {}), label + " request")
+            check_protocol_error(
+                lambda raw=request_bytes: hp.decode_request(raw),
+                str(expected_code),
+                label + ": request rejection",
+            )
+            check_equal(
+                case.get("verification_state"), "verified_offline", label + ": offline state",
+            )
+            check_equal(expected.get("outcome"), "rejected", label + ": outcome")
+        elif layer == "guest":
+            expected_code = expected.get("error_code")
+            guest_error_codes.add(str(expected_code))
+            check_equal(expected.get("host_request_accepted"), True, label + ": host accepts request")
+            request_bytes = decode_blob(case.get("request", {}), label + " request")
+            request_doc = hp.decode_request(request_bytes)
+            check_equal(
+                hp.encode_request(request_doc), request_bytes, label + ": request round-trip"
+            )
+            disposition = expected.get("disposition")
+            check(disposition in hp.DISPOSITIONS, label + ": declared disposition is closed")
+            check(
+                expected_code
+                in hp.GUEST_ERROR_CODES_BY_DISPOSITION.get(str(disposition), frozenset()),
+                label + ": guest error code bucket",
+            )
+            check_equal(
+                expected.get("v25_label"), hp.DISPOSITION_TO_V25.get(str(disposition)),
+                label + ": v25 label",
+            )
+            response_bytes = decode_blob(expected.get("response", {}), label + " response")
+            response_doc = hp.decode_response(response_bytes, kind="dispatch")
+            check_equal(
+                hp.encode_response(response_doc, kind="dispatch"), response_bytes,
+                label + ": response round-trip",
+            )
+            check_equal(response_doc.get("disposition"), disposition, label + ": decoded disposition")
+            check_equal(
+                response_doc.get("error", {}).get("code"), expected_code, label + ": decoded code"
+            )
+            check_equal(expected.get("outcome"), "guest_response", label + ": outcome")
+            check_equal(
+                case.get("verification_state"), "declared_not_live",
+                label + ": guest semantics are not live-verified",
+            )
+        elif layer in HOST_RESPONSE_LAYERS:
+            expected_code = expected.get("error_code")
+            response_error_codes.add(str(expected_code))
+            response_bytes = decode_blob(case.get("response", {}), label + " response")
+            verification = case.get("verification", {})
+            codec_canonical = verification.get("codec_canonical")
+            check_equal(isinstance(codec_canonical, bool), True, label + ": codec_canonical flag")
+            if codec_canonical is True:
+                check_equal(
+                    hp.encode_cbor(hp.decode_cbor(response_bytes)), response_bytes,
+                    label + ": response bytes are canonical CBOR",
+                )
+            else:
+                check_protocol_error(
+                    lambda raw=response_bytes: hp.decode_cbor(raw),
+                    str(expected_code),
+                    label + ": response codec rejection",
+                )
+            check_protocol_error(
+                lambda raw=response_bytes: hp.decode_response(raw, kind="dispatch"),
+                str(expected_code),
+                label + ": response schema rejection",
+            )
+            check_equal(
+                case.get("verification_state"), "verified_offline", label + ": offline state",
+            )
+            check_equal(expected.get("decode_kind"), "dispatch", label + ": decode kind")
+        else:  # pragma: no cover - closed layer set already checked
+            FAILURES.append("%s: unhandled layer %r" % (label, layer))
+            CHECKS += 1
+
+    check_equal(len(set(ids)), len(ids), "abi_negative: unique ids")
+    check_equal(sorted(layers), sorted(REQUIRED_NEGATIVE_LAYERS), "abi_negative: layer coverage")
+    check_equal(
+        sorted(set(REQUIRED_BOUNDARY_DIMENSIONS) - dimensions), [],
+        "abi_negative: boundary dimension coverage",
+    )
+
+    # Independent kind coverage (does not trust the declared counts).
+    for required_code in (
+        "malformed_cbor",
+        "noncanonical_cbor",
+        "duplicate_key",
+        "trailing_bytes",
+        "unknown_field",
+        "missing_field",
+        "invalid_type",
+        "invalid_value",
+        "unsupported_version",
+        "input_too_large",
+    ):
+        check(
+            required_code in request_error_codes,
+            "abi_negative: request coverage %s" % required_code,
+        )
+    for required_code in ("invalid_response", "invalid_value", "missing_field", "unknown_field",
+                          "trailing_bytes"):
+        check(
+            required_code in response_error_codes,
+            "abi_negative: response coverage %s" % required_code,
+        )
+    check_equal(
+        sorted(guest_error_codes), ["invalid_input", "unsupported_operation"],
+        "abi_negative: guest error coverage",
+    )
+    length_dimensions = [
+        case for case in cases if case.get("dimension") == "call_input_length"
+    ]
+    check_equal(len(length_dimensions), 2, "abi_negative: 7-byte and 9-byte inputs")
+    for case in length_dimensions:
+        request_bytes = decode_blob(case["request"], "length coverage")
+        request_doc = hp.decode_request(request_bytes)
+        check_equal(
+            len(request_doc["call"]["input"]), 7 if "LEN-7" in case["id"] else 9,
+            "abi_negative: %s input length" % case["id"],
+        )
+    check_equal(
+        abi_negative.get("counts", {}).get("cases"), len(cases), "abi_negative: declared count"
+    )
+    # No fake PASS anywhere in the negative corpus.
+    for case in cases:
+        check(
+            case.get("expected", {}).get("outcome") in {"rejected", "guest_response"},
+            "abi_negative[%s]: no PASS outcome" % case.get("id"),
+        )
+
+
+# ---------------------------------------------------------------------------
+# Two-round deterministic generation
+# ---------------------------------------------------------------------------
+
+
+def check_two_round_generation(committed: Mapping[str, bytes]) -> None:
+    """Generate twice into TemporaryDirectory outputs and compare everything."""
+
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    before = {name: committed[name] for name in GENERATED_FILES}
+
+    with tempfile.TemporaryDirectory(prefix="g6-vectors-round-1-") as tmp1:
+        with tempfile.TemporaryDirectory(prefix="g6-vectors-round-2-") as tmp2:
+            round_one = Path(tmp1) / "out"
+            round_two = Path(tmp2) / "out"
+            outputs: list[Path] = []
+            for index, out_dir in enumerate((round_one, round_two), start=1):
+                proc = subprocess.run(
+                    [sys.executable, "-B", str(GENERATOR), "--out-dir", str(out_dir)],
+                    cwd=str(ROOT),
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                )
+                check_equal(
+                    proc.returncode,
+                    0,
+                    "generation round %d exit code (stderr=%r)" % (index, proc.stderr[-400:]),
+                )
+                check(out_dir.is_dir(), "generation round %d produced an output dir" % index)
+                produced = (
+                    sorted(item.name for item in out_dir.iterdir()) if out_dir.is_dir() else []
+                )
+                check_equal(produced, list(GENERATED_FILES), "generation round %d file set" % index)
+                outputs.append(out_dir)
+
+            for name in GENERATED_FILES:
+                first = (outputs[0] / name).read_bytes() if (outputs[0] / name).is_file() else b""
+                second = (outputs[1] / name).read_bytes() if (outputs[1] / name).is_file() else b""
+                check_equal(first, second, "two-round byte identity: %s" % name)
+                check_equal(sha256(first), sha256(second), "two-round sha256: %s" % name)
+                check_equal(first, before[name], "committed corpus matches generation: %s" % name)
+                check_equal(
+                    sha256(first), sha256(before[name]),
+                    "committed sha256 matches generation: %s" % name,
+                )
+
+    # The gate only reads the committed corpus: nothing may change on disk.
+    for name in GENERATED_FILES:
+        check_equal(
+            (VECTORS / name).read_bytes(), before[name],
+            "committed corpus unchanged: %s" % name,
+        )
+
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+
+
+def run() -> dict[str, Any]:
+    golden, golden_raw, golden_text = load_document(GOLDEN_PATH, "golden.json")
+    abi_negative, abi_raw, abi_text = load_document(ABI_NEGATIVE_PATH, "abi-negative.json")
+    manifest, manifest_raw, _manifest_text = load_document(MANIFEST_PATH, "manifest.json")
+
+    raw_documents = {"golden.json": golden_raw, "abi-negative.json": abi_raw}
+    committed = {
+        "golden.json": golden_raw,
+        "abi-negative.json": abi_raw,
+        "manifest.json": manifest_raw,
+    }
+
+    check_manifest(manifest, golden, abi_negative, raw_documents)
+    check_golden(golden, golden_text)
+    check_dispositions(golden)
+    check_abi_negative(abi_negative, abi_text)
+    check_two_round_generation(committed)
+
+    return {
+        "total": manifest["counts"]["total_vectors"],
+        "golden": len(golden["cases"]),
+        "dispositions": len(golden["disposition_examples"]),
+        "abi_negative": len(abi_negative["cases"]),
+        "negative_layers": len(manifest["required_negative_layers"]),
+        "declared": abi_negative["counts"]["by_verification_state"].get("declared_not_live", 0),
+    }
+
+
+def main() -> int:
+    summary: dict[str, Any] | None = None
+    try:
+        summary = run()
+    except Exception as exc:  # noqa: BLE001 - the gate fails closed with a code
+        FAILURES.append("unexpected %s: %s" % (type(exc).__name__, exc))
+        traceback.print_exc()
+
+    if FAILURES or summary is None:
+        print("[failed] v29 g6 vectors; checks=%d; failures=%d" % (CHECKS, len(FAILURES)))
+        for item in FAILURES[:40]:
+            print("  - %s" % item)
+        if len(FAILURES) > 40:
+            print("  ... %d more" % (len(FAILURES) - 40))
+        return 1
+
+    print(
+        "[passed] v29 g6 vectors; cases={total}; golden={golden}; dispositions={dispositions}; "
+        "abi_negative={abi_negative}; negative_layers={negative_layers}; "
+        "not_live={declared}; checks={checks}; two_round=identical".format(
+            checks=CHECKS, **summary
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

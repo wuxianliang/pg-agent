@@ -1,0 +1,1104 @@
+{
+  "abi": {
+    "abi_version": "pgagent:fiber-core@1.0.0#fiber",
+    "contract_id": "pgagent:fiber-core@1.0.0#fiber",
+    "export": "step: func(input: list<u8>) -> result<list<u8>, string>",
+    "guest_input": "complete canonical v29-harness-envelope-v1 request CBOR",
+    "guest_output": "complete canonical v29-harness-envelope-v1 response CBOR",
+    "package": "pgagent:fiber-core",
+    "version": "1.0.0",
+    "world": "fiber"
+  },
+  "baseline": {
+    "contract_freeze_head": "ffc4eb47a9e9c855b8b24ab9cb4bf595d03c08a1",
+    "engine": {
+      "coordinate_source": "docs/reviews/v29-g6-baseline-audit.md",
+      "name": "wasmtime",
+      "version": "52.0.1"
+    },
+    "g5_profile": {
+      "name": "g5h",
+      "unknown_probe": 25,
+      "versions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    "source_head": "b1f63b71109324407304b884832416cab2990860"
+  },
+  "cases": [
+    {
+      "category": "host_request_codec",
+      "description": "A truncated request document is malformed CBOR and must never be best-effort parsed.",
+      "error_class": "codec",
+      "expected": {
+        "error_code": "malformed_cbor",
+        "error_layer": "host_request_codec",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-CODEC-MALFORMED-01",
+      "layer": "host_request_codec",
+      "mutation": "truncate the canonical request inside the top-level map",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGZpbnZva2U=",
+        "encoding": "base64",
+        "length": 20,
+        "sha256": "4a5b7951b80bf9418a18997d96924ccf88efcc1ec762945fa5bc1570d691a46d"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_codec",
+      "description": "A non-shortest top-level map length violates the deterministic CBOR profile.",
+      "error_class": "codec",
+      "expected": {
+        "error_code": "noncanonical_cbor",
+        "error_layer": "host_request_codec",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-CODEC-NONCANONICAL-01",
+      "layer": "host_request_codec",
+      "mutation": "top-level map header re-encoded with a non-shortest one-byte length",
+      "request": {
+        "data": "uAZhdgFkY2FsbKRib3BmaW52b2tlY2tleW9zbG90OnRvb2xzOm1haW5laW5wdXRIAAAAAAAAACpmYnVkZ2V0pmRmdWVsGgCYloBlZGVwdGgBa2lucHV0X2J5dGVzGgAQAABsbWVtb3J5X2J5dGVzGgEAAABsb3V0cHV0X2J5dGVzGgAQAABudGFibGVfZWxlbWVudHMZBABka2luZGhkaXNwYXRjaGVhc3NvY6ZlZmVuY2UBZ2F0dGVtcHQBaGZpYmVyX2lkeCRlMWRjOTk0ZC1hOTRjLTUyMTUtYmJhNy1kZmE1YTI0OTM2YmVpZWZmZWN0X2lkeCRmNTAyZGQ1Ny0xNDMzLTVhMmYtOGZlZi00MzhjZTBkODc3NTVqZXBpc29kZV9pZHgkZTA4YWY5MWMtZDhmYy01YTg4LTkwODMtY2Q2MzI5YzlhYTMwcmhhcm5lc3NfYXR0ZW1wdF9pZHgkZTYxMzg2YmItNzNmMi01OWZmLTliOGMtNTdmOTA5ODA3M2JmZmV4cGVjdKF1b3V0cHV0X3NjaGVtYV92ZXJzaW9uAWdoYXJuZXNzo2hidWlsZF9pZHgkOWIyZTRjMTEtN2EzZC01ZjY4LThjMDItMWQ0ZTZmODA5MTMya2FiaV92ZXJzaW9ueB5wZ2FnZW50OmZpYmVyLWNvcmVAMS4wLjAjZmliZXJzbG9naWNhbF9hcnRpZmFjdF9pZHgkNmYxZDBmNmUtM2MyYi01YTRhLTlhMWUtMmI3YzlkMGU0ZjEw",
+        "encoding": "base64",
+        "length": 579,
+        "sha256": "6f898ebe053d1e442215af3ea3dca963c25de3583514ca1a7d9a27da307b7884"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_codec",
+      "description": "Duplicate keys are rejected at every map level, including the request root.",
+      "error_class": "codec",
+      "expected": {
+        "error_code": "duplicate_key",
+        "error_layer": "host_request_codec",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-CODEC-DUPLICATE-01",
+      "layer": "host_request_codec",
+      "mutation": "duplicate the first top-level key/value pair",
+      "request": {
+        "data": "p2F2AWF2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAAAAAAAAAKmZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMaABAAAGxtZW1vcnlfYnl0ZXMaAQAAAGxvdXRwdXRfYnl0ZXMaABAAAG50YWJsZV9lbGVtZW50cxkEAGRraW5kaGRpc3BhdGNoZWFzc29jpmVmZW5jZQFnYXR0ZW1wdAFoZmliZXJfaWR4JGUxZGM5OTRkLWE5NGMtNTIxNS1iYmE3LWRmYTVhMjQ5MzZiZWllZmZlY3RfaWR4JGY1MDJkZDU3LTE0MzMtNWEyZi04ZmVmLTQzOGNlMGQ4Nzc1NWplcGlzb2RlX2lkeCRlMDhhZjkxYy1kOGZjLTVhODgtOTA4My1jZDYzMjljOWFhMzByaGFybmVzc19hdHRlbXB0X2lkeCRlNjEzODZiYi03M2YyLTU5ZmYtOWI4Yy01N2Y5MDk4MDczYmZmZXhwZWN0oXVvdXRwdXRfc2NoZW1hX3ZlcnNpb24BZ2hhcm5lc3OjaGJ1aWxkX2lkeCQ5YjJlNGMxMS03YTNkLTVmNjgtOGMwMi0xZDRlNmY4MDkxMzJrYWJpX3ZlcnNpb254HnBnYWdlbnQ6ZmliZXItY29yZUAxLjAuMCNmaWJlcnNsb2dpY2FsX2FydGlmYWN0X2lkeCQ2ZjFkMGY2ZS0zYzJiLTVhNGEtOWExZS0yYjdjOWQwZTRmMTA=",
+        "encoding": "base64",
+        "length": 581,
+        "sha256": "e55c52d00fd68b6cc18dde97ea3069e73534f2fd6b7b23b558eed441a509ca71"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_codec",
+      "description": "Trailing bytes after the single canonical request item are rejected.",
+      "error_class": "codec",
+      "expected": {
+        "error_code": "trailing_bytes",
+        "error_layer": "host_request_codec",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-CODEC-TRAILING-01",
+      "layer": "host_request_codec",
+      "mutation": "append one zero byte after the canonical request item",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAAAAAAAAAKmZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMaABAAAGxtZW1vcnlfYnl0ZXMaAQAAAGxvdXRwdXRfYnl0ZXMaABAAAG50YWJsZV9lbGVtZW50cxkEAGRraW5kaGRpc3BhdGNoZWFzc29jpmVmZW5jZQFnYXR0ZW1wdAFoZmliZXJfaWR4JGUxZGM5OTRkLWE5NGMtNTIxNS1iYmE3LWRmYTVhMjQ5MzZiZWllZmZlY3RfaWR4JGY1MDJkZDU3LTE0MzMtNWEyZi04ZmVmLTQzOGNlMGQ4Nzc1NWplcGlzb2RlX2lkeCRlMDhhZjkxYy1kOGZjLTVhODgtOTA4My1jZDYzMjljOWFhMzByaGFybmVzc19hdHRlbXB0X2lkeCRlNjEzODZiYi03M2YyLTU5ZmYtOWI4Yy01N2Y5MDk4MDczYmZmZXhwZWN0oXVvdXRwdXRfc2NoZW1hX3ZlcnNpb24BZ2hhcm5lc3OjaGJ1aWxkX2lkeCQ5YjJlNGMxMS03YTNkLTVmNjgtOGMwMi0xZDRlNmY4MDkxMzJrYWJpX3ZlcnNpb254HnBnYWdlbnQ6ZmliZXItY29yZUAxLjAuMCNmaWJlcnNsb2dpY2FsX2FydGlmYWN0X2lkeCQ2ZjFkMGY2ZS0zYzJiLTVhNGEtOWExZS0yYjdjOWQwZTRmMTAA",
+        "encoding": "base64",
+        "length": 579,
+        "sha256": "8c13c4ea1524b8f2e98b0ce5273cc893efe6d11ae77eb83a1761e7ee9a4dfb93"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_schema",
+      "description": "The request schema is closed; an extra top-level field is rejected, never silently ignored.",
+      "error_class": "schema",
+      "expected": {
+        "error_code": "unknown_field",
+        "error_layer": "host_request_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-SCHEMA-UNKNOWN-FIELD-01",
+      "layer": "host_request_schema",
+      "mutation": "add an undeclared top-level field",
+      "request": {
+        "data": "p2F2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAAAAAAAAAKmZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMaABAAAGxtZW1vcnlfYnl0ZXMaAQAAAGxvdXRwdXRfYnl0ZXMaABAAAG50YWJsZV9lbGVtZW50cxkEAGRraW5kaGRpc3BhdGNoZWFzc29jpmVmZW5jZQFnYXR0ZW1wdAFoZmliZXJfaWR4JGUxZGM5OTRkLWE5NGMtNTIxNS1iYmE3LWRmYTVhMjQ5MzZiZWllZmZlY3RfaWR4JGY1MDJkZDU3LTE0MzMtNWEyZi04ZmVmLTQzOGNlMGQ4Nzc1NWplcGlzb2RlX2lkeCRlMDhhZjkxYy1kOGZjLTVhODgtOTA4My1jZDYzMjljOWFhMzByaGFybmVzc19hdHRlbXB0X2lkeCRlNjEzODZiYi03M2YyLTU5ZmYtOWI4Yy01N2Y5MDk4MDczYmZmZXhwZWN0oXVvdXRwdXRfc2NoZW1hX3ZlcnNpb24BZ2hhcm5lc3OjaGJ1aWxkX2lkeCQ5YjJlNGMxMS03YTNkLTVmNjgtOGMwMi0xZDRlNmY4MDkxMzJrYWJpX3ZlcnNpb254HnBnYWdlbnQ6ZmliZXItY29yZUAxLjAuMCNmaWJlcnNsb2dpY2FsX2FydGlmYWN0X2lkeCQ2ZjFkMGY2ZS0zYzJiLTVhNGEtOWExZS0yYjdjOWQwZTRmMTBpcHJpbmNpcGFsZGhvc3Q=",
+        "encoding": "base64",
+        "length": 593,
+        "sha256": "a9e50c3c42b9a97140a1dc6a858dd52766c46a23dd02e0b193bb22eff6fde201"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_schema",
+      "description": "Every required top-level field must be present.",
+      "error_class": "schema",
+      "expected": {
+        "error_code": "missing_field",
+        "error_layer": "host_request_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-SCHEMA-MISSING-FIELD-01",
+      "layer": "host_request_schema",
+      "mutation": "drop the required top-level expect field",
+      "request": {
+        "data": "pWF2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAAAAAAAAAKmZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMaABAAAGxtZW1vcnlfYnl0ZXMaAQAAAGxvdXRwdXRfYnl0ZXMaABAAAG50YWJsZV9lbGVtZW50cxkEAGRraW5kaGRpc3BhdGNoZWFzc29jpmVmZW5jZQFnYXR0ZW1wdAFoZmliZXJfaWR4JGUxZGM5OTRkLWE5NGMtNTIxNS1iYmE3LWRmYTVhMjQ5MzZiZWllZmZlY3RfaWR4JGY1MDJkZDU3LTE0MzMtNWEyZi04ZmVmLTQzOGNlMGQ4Nzc1NWplcGlzb2RlX2lkeCRlMDhhZjkxYy1kOGZjLTVhODgtOTA4My1jZDYzMjljOWFhMzByaGFybmVzc19hdHRlbXB0X2lkeCRlNjEzODZiYi03M2YyLTU5ZmYtOWI4Yy01N2Y5MDk4MDczYmZnaGFybmVzc6NoYnVpbGRfaWR4JDliMmU0YzExLTdhM2QtNWY2OC04YzAyLTFkNGU2ZjgwOTEzMmthYmlfdmVyc2lvbngecGdhZ2VudDpmaWJlci1jb3JlQDEuMC4wI2ZpYmVyc2xvZ2ljYWxfYXJ0aWZhY3RfaWR4JDZmMWQwZjZlLTNjMmItNWE0YS05YTFlLTJiN2M5ZDBlNGYxMA==",
+        "encoding": "base64",
+        "length": 547,
+        "sha256": "8888b719cf6604f420983f2ff3897fe2ff9a7741bd463aa0be30df5dcf72dbf6"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_schema",
+      "description": "Field types are closed: a text version is invalid_type, not a coerced integer.",
+      "error_class": "schema",
+      "expected": {
+        "error_code": "invalid_type",
+        "error_layer": "host_request_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-SCHEMA-INVALID-TYPE-01",
+      "layer": "host_request_schema",
+      "mutation": "encode the version field as text instead of an unsigned integer",
+      "request": {
+        "data": "pmF2YTFkY2FsbKRib3BmaW52b2tlY2tleW9zbG90OnRvb2xzOm1haW5laW5wdXRIAAAAAAAAACpmYnVkZ2V0pmRmdWVsGgCYloBlZGVwdGgBa2lucHV0X2J5dGVzGgAQAABsbWVtb3J5X2J5dGVzGgEAAABsb3V0cHV0X2J5dGVzGgAQAABudGFibGVfZWxlbWVudHMZBABka2luZGhkaXNwYXRjaGVhc3NvY6ZlZmVuY2UBZ2F0dGVtcHQBaGZpYmVyX2lkeCRlMWRjOTk0ZC1hOTRjLTUyMTUtYmJhNy1kZmE1YTI0OTM2YmVpZWZmZWN0X2lkeCRmNTAyZGQ1Ny0xNDMzLTVhMmYtOGZlZi00MzhjZTBkODc3NTVqZXBpc29kZV9pZHgkZTA4YWY5MWMtZDhmYy01YTg4LTkwODMtY2Q2MzI5YzlhYTMwcmhhcm5lc3NfYXR0ZW1wdF9pZHgkZTYxMzg2YmItNzNmMi01OWZmLTliOGMtNTdmOTA5ODA3M2JmZmV4cGVjdKF1b3V0cHV0X3NjaGVtYV92ZXJzaW9uAWdoYXJuZXNzo2hidWlsZF9pZHgkOWIyZTRjMTEtN2EzZC01ZjY4LThjMDItMWQ0ZTZmODA5MTMya2FiaV92ZXJzaW9ueB5wZ2FnZW50OmZpYmVyLWNvcmVAMS4wLjAjZmliZXJzbG9naWNhbF9hcnRpZmFjdF9pZHgkNmYxZDBmNmUtM2MyYi01YTRhLTlhMWUtMmI3YzlkMGU0ZjEw",
+        "encoding": "base64",
+        "length": 579,
+        "sha256": "7c3c3d795df86389fc77e71a5aa106b0743888a482a6dcbe2fd5f29870297e82"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_schema",
+      "description": "Cross-field invariants are enforced: fence must not exceed attempt.",
+      "error_class": "schema",
+      "expected": {
+        "error_code": "invalid_value",
+        "error_layer": "host_request_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-SCHEMA-INVALID-VALUE-01",
+      "layer": "host_request_schema",
+      "mutation": "set assoc.fence greater than assoc.attempt",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAAAAAAAAAKmZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMaABAAAGxtZW1vcnlfYnl0ZXMaAQAAAGxvdXRwdXRfYnl0ZXMaABAAAG50YWJsZV9lbGVtZW50cxkEAGRraW5kaGRpc3BhdGNoZWFzc29jpmVmZW5jZQJnYXR0ZW1wdAFoZmliZXJfaWR4JGUxZGM5OTRkLWE5NGMtNTIxNS1iYmE3LWRmYTVhMjQ5MzZiZWllZmZlY3RfaWR4JGY1MDJkZDU3LTE0MzMtNWEyZi04ZmVmLTQzOGNlMGQ4Nzc1NWplcGlzb2RlX2lkeCRlMDhhZjkxYy1kOGZjLTVhODgtOTA4My1jZDYzMjljOWFhMzByaGFybmVzc19hdHRlbXB0X2lkeCRlNjEzODZiYi03M2YyLTU5ZmYtOWI4Yy01N2Y5MDk4MDczYmZmZXhwZWN0oXVvdXRwdXRfc2NoZW1hX3ZlcnNpb24BZ2hhcm5lc3OjaGJ1aWxkX2lkeCQ5YjJlNGMxMS03YTNkLTVmNjgtOGMwMi0xZDRlNmY4MDkxMzJrYWJpX3ZlcnNpb254HnBnYWdlbnQ6ZmliZXItY29yZUAxLjAuMCNmaWJlcnNsb2dpY2FsX2FydGlmYWN0X2lkeCQ2ZjFkMGY2ZS0zYzJiLTVhNGEtOWExZS0yYjdjOWQwZTRmMTA=",
+        "encoding": "base64",
+        "length": 578,
+        "sha256": "4a89a0280eaccba2556b42e0bdfec45601679959bf9c4d7b4f3458199dd648ec"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_schema",
+      "description": "Only envelope version 1 is supported; there is no downgrade or negotiation path.",
+      "error_class": "schema",
+      "expected": {
+        "error_code": "unsupported_version",
+        "error_layer": "host_request_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-SCHEMA-UNSUPPORTED-VERSION-01",
+      "layer": "host_request_schema",
+      "mutation": "set the envelope version to 2",
+      "request": {
+        "data": "pmF2AmRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAAAAAAAAAKmZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMaABAAAGxtZW1vcnlfYnl0ZXMaAQAAAGxvdXRwdXRfYnl0ZXMaABAAAG50YWJsZV9lbGVtZW50cxkEAGRraW5kaGRpc3BhdGNoZWFzc29jpmVmZW5jZQFnYXR0ZW1wdAFoZmliZXJfaWR4JGUxZGM5OTRkLWE5NGMtNTIxNS1iYmE3LWRmYTVhMjQ5MzZiZWllZmZlY3RfaWR4JGY1MDJkZDU3LTE0MzMtNWEyZi04ZmVmLTQzOGNlMGQ4Nzc1NWplcGlzb2RlX2lkeCRlMDhhZjkxYy1kOGZjLTVhODgtOTA4My1jZDYzMjljOWFhMzByaGFybmVzc19hdHRlbXB0X2lkeCRlNjEzODZiYi03M2YyLTU5ZmYtOWI4Yy01N2Y5MDk4MDczYmZmZXhwZWN0oXVvdXRwdXRfc2NoZW1hX3ZlcnNpb24BZ2hhcm5lc3OjaGJ1aWxkX2lkeCQ5YjJlNGMxMS03YTNkLTVmNjgtOGMwMi0xZDRlNmY4MDkxMzJrYWJpX3ZlcnNpb254HnBnYWdlbnQ6ZmliZXItY29yZUAxLjAuMCNmaWJlcnNsb2dpY2FsX2FydGlmYWN0X2lkeCQ2ZjFkMGY2ZS0zYzJiLTVhNGEtOWExZS0yYjdjOWQwZTRmMTA=",
+        "encoding": "base64",
+        "length": 578,
+        "sha256": "458f0889c11c6cac7fbbb5208ed74d679ae014f5df6992418cafea53da8e7a1f"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_request_schema",
+      "description": "The canonical request document must fit budget.input_bytes; the size check is per layer.",
+      "error_class": "resource",
+      "expected": {
+        "error_code": "input_too_large",
+        "error_layer": "host_request_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-REQ-RESOURCE-INPUT-BUDGET-01",
+      "layer": "host_request_schema",
+      "mutation": "declare budget.input_bytes = 8 for a larger canonical request document",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAAAAAAAAAKmZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMIbG1lbW9yeV9ieXRlcxoBAAAAbG91dHB1dF9ieXRlcxoAEAAAbnRhYmxlX2VsZW1lbnRzGQQAZGtpbmRoZGlzcGF0Y2hlYXNzb2OmZWZlbmNlAWdhdHRlbXB0AWhmaWJlcl9pZHgkZTFkYzk5NGQtYTk0Yy01MjE1LWJiYTctZGZhNWEyNDkzNmJlaWVmZmVjdF9pZHgkZjUwMmRkNTctMTQzMy01YTJmLThmZWYtNDM4Y2UwZDg3NzU1amVwaXNvZGVfaWR4JGUwOGFmOTFjLWQ4ZmMtNWE4OC05MDgzLWNkNjMyOWM5YWEzMHJoYXJuZXNzX2F0dGVtcHRfaWR4JGU2MTM4NmJiLTczZjItNTlmZi05YjhjLTU3ZjkwOTgwNzNiZmZleHBlY3ShdW91dHB1dF9zY2hlbWFfdmVyc2lvbgFnaGFybmVzc6NoYnVpbGRfaWR4JDliMmU0YzExLTdhM2QtNWY2OC04YzAyLTFkNGU2ZjgwOTEzMmthYmlfdmVyc2lvbngecGdhZ2VudDpmaWJlci1jb3JlQDEuMC4wI2ZpYmVyc2xvZ2ljYWxfYXJ0aWZhY3RfaWR4JDZmMWQwZjZlLTNjMmItNWE0YS05YTFlLTJiN2M5ZDBlNGYxMA==",
+        "encoding": "base64",
+        "length": 574,
+        "sha256": "d76d88a4f714a9ef660ca0167abd056526baf7deaf2acfaa031887a8a56824ca"
+      },
+      "verification": {
+        "assertion": "HarnessProtocolError.code == expected.error_code",
+        "method": "v29.runtime.harness_protocol.decode_request"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "guest",
+      "description": "A 7-byte call.input is a valid envelope but an invalid guest input.",
+      "dimension": "call_input_length",
+      "expected": {
+        "disposition": "error",
+        "error_code": "invalid_input",
+        "error_layer": "guest",
+        "host_request_accepted": true,
+        "outcome": "guest_response",
+        "response": {
+          "data": "o2F2AWVlcnJvcqJkY29kZW1pbnZhbGlkX2lucHV0ZmRldGFpbHgiY2FsbC5pbnB1dCBtdXN0IGJlIGV4YWN0bHkgOCBieXRlc2tkaXNwb3NpdGlvbmVlcnJvcg==",
+          "encoding": "base64",
+          "length": 91,
+          "sha256": "f76cbfd7d539f343d1c809d5c831c3d524d14eeb388321d1a7ef5ded067d4927"
+        },
+        "v25_label": "responded_error"
+      },
+      "id": "NEG-GUEST-INPUT-LEN-7-01",
+      "layer": "guest",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEcAAAAAAAAqZmJ1ZGdldKZkZnVlbBoAmJaAZWRlcHRoAWtpbnB1dF9ieXRlcxoAEAAAbG1lbW9yeV9ieXRlcxoBAAAAbG91dHB1dF9ieXRlcxoAEAAAbnRhYmxlX2VsZW1lbnRzGQQAZGtpbmRoZGlzcGF0Y2hlYXNzb2OmZWZlbmNlAWdhdHRlbXB0AWhmaWJlcl9pZHgkOTA4MGMzNWYtYmQ1Mi01OTRjLTkzMDMtMDYzNzlhNjJhYjczaWVmZmVjdF9pZHgkODRjNDdlNzEtZDdkNi01OTY5LWIzZmMtNjEwMjI0NGE4YTY5amVwaXNvZGVfaWR4JGUxMTdjNDgzLTc5YmItNWRhYS1iMDhkLTI3ZTcwZGQ2MTNmNHJoYXJuZXNzX2F0dGVtcHRfaWR4JGYzNzE0ZjZmLWU2ZTUtNWZjZC05MzBlLTBiMDU4N2Y3ZmI5ZWZleHBlY3ShdW91dHB1dF9zY2hlbWFfdmVyc2lvbgFnaGFybmVzc6NoYnVpbGRfaWR4JDliMmU0YzExLTdhM2QtNWY2OC04YzAyLTFkNGU2ZjgwOTEzMmthYmlfdmVyc2lvbngecGdhZ2VudDpmaWJlci1jb3JlQDEuMC4wI2ZpYmVyc2xvZ2ljYWxfYXJ0aWZhY3RfaWR4JDZmMWQwZjZlLTNjMmItNWE0YS05YTFlLTJiN2M5ZDBlNGYxMA==",
+        "encoding": "base64",
+        "length": 577,
+        "sha256": "bcaa8f9d13721a6f48208e05d35220dd4e6a6a7596fe181dc7423cb5c83be9da"
+      },
+      "verification": {
+        "live_execution": false,
+        "method": "declared guest semantics (contract section 4.6) plus offline response-codec validation"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "guest",
+      "description": "A 9-byte call.input is a valid envelope but an invalid guest input.",
+      "dimension": "call_input_length",
+      "expected": {
+        "disposition": "error",
+        "error_code": "invalid_input",
+        "error_layer": "guest",
+        "host_request_accepted": true,
+        "outcome": "guest_response",
+        "response": {
+          "data": "o2F2AWVlcnJvcqJkY29kZW1pbnZhbGlkX2lucHV0ZmRldGFpbHgiY2FsbC5pbnB1dCBtdXN0IGJlIGV4YWN0bHkgOCBieXRlc2tkaXNwb3NpdGlvbmVlcnJvcg==",
+          "encoding": "base64",
+          "length": 91,
+          "sha256": "f76cbfd7d539f343d1c809d5c831c3d524d14eeb388321d1a7ef5ded067d4927"
+        },
+        "v25_label": "responded_error"
+      },
+      "id": "NEG-GUEST-INPUT-LEN-9-01",
+      "layer": "guest",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEkAAAAAAAAAACpmYnVkZ2V0pmRmdWVsGgCYloBlZGVwdGgBa2lucHV0X2J5dGVzGgAQAABsbWVtb3J5X2J5dGVzGgEAAABsb3V0cHV0X2J5dGVzGgAQAABudGFibGVfZWxlbWVudHMZBABka2luZGhkaXNwYXRjaGVhc3NvY6ZlZmVuY2UBZ2F0dGVtcHQBaGZpYmVyX2lkeCQyZjhlMjM0OS04YmIwLTU3YzgtYWVkZi1iNWQ2YzhmMjQ3MjBpZWZmZWN0X2lkeCQ0MGM0MTRiMi1hYTkxLTVmMTYtODc4MC1iZmU0YjdlYjg3MzhqZXBpc29kZV9pZHgkZjg2NGY0YWQtNDlhNC01YzFlLWEwNjMtMWU4MWFjYmYwODU3cmhhcm5lc3NfYXR0ZW1wdF9pZHgkNjkwZWIzZTAtNjk0MS01Y2ZhLTg4NjItNjIwMjFkNjgyYWE1ZmV4cGVjdKF1b3V0cHV0X3NjaGVtYV92ZXJzaW9uAWdoYXJuZXNzo2hidWlsZF9pZHgkOWIyZTRjMTEtN2EzZC01ZjY4LThjMDItMWQ0ZTZmODA5MTMya2FiaV92ZXJzaW9ueB5wZ2FnZW50OmZpYmVyLWNvcmVAMS4wLjAjZmliZXJzbG9naWNhbF9hcnRpZmFjdF9pZHgkNmYxZDBmNmUtM2MyYi01YTRhLTlhMWUtMmI3YzlkMGU0ZjEw",
+        "encoding": "base64",
+        "length": 579,
+        "sha256": "f46336a1305e5b6ca602418edfcc9615c10024310b6939cfb1a39784cba50ead"
+      },
+      "verification": {
+        "live_execution": false,
+        "method": "declared guest semantics (contract section 4.6) plus offline response-codec validation"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "guest",
+      "description": "N = 2^53 is exactly 8 bytes and still above the frozen Uint53 bound.",
+      "dimension": "call_input_range",
+      "expected": {
+        "disposition": "error",
+        "error_code": "invalid_input",
+        "error_layer": "guest",
+        "host_request_accepted": true,
+        "outcome": "guest_response",
+        "response": {
+          "data": "o2F2AWVlcnJvcqJkY29kZW1pbnZhbGlkX2lucHV0ZmRldGFpbHgZY2FsbC5pbnB1dCBleGNlZWRzIFVpbnQ1M2tkaXNwb3NpdGlvbmVlcnJvcg==",
+          "encoding": "base64",
+          "length": 82,
+          "sha256": "b67bf2773366081d781c9559c45c360a6961d7b350eefd0d2fce9e6015921569"
+        },
+        "v25_label": "responded_error"
+      },
+      "id": "NEG-GUEST-INPUT-OVER-UINT53-01",
+      "layer": "guest",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGZpbnZva2Vja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAIAAAAAAAAGZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMaABAAAGxtZW1vcnlfYnl0ZXMaAQAAAGxvdXRwdXRfYnl0ZXMaABAAAG50YWJsZV9lbGVtZW50cxkEAGRraW5kaGRpc3BhdGNoZWFzc29jpmVmZW5jZQFnYXR0ZW1wdAFoZmliZXJfaWR4JGRmY2M3ZDBjLWE0NmMtNTIwYS1hNTQ4LWM4ZDNhZmQ3NDQ0YWllZmZlY3RfaWR4JGE5ZDllNzY3LTJlNGYtNWQ0Yi1hNzAyLTc1ZDM1MjJiMWI5ZmplcGlzb2RlX2lkeCQ2ZjA4ZTA1Yi1kNjJmLTUzNjAtODMyMC1iMzAwODI5NzkzMmFyaGFybmVzc19hdHRlbXB0X2lkeCQ1ODRkMjFkYS0xN2VhLTVkYmYtYTJkNC0wMDY1NjM2OGJlYzFmZXhwZWN0oXVvdXRwdXRfc2NoZW1hX3ZlcnNpb24BZ2hhcm5lc3OjaGJ1aWxkX2lkeCQ5YjJlNGMxMS03YTNkLTVmNjgtOGMwMi0xZDRlNmY4MDkxMzJrYWJpX3ZlcnNpb254HnBnYWdlbnQ6ZmliZXItY29yZUAxLjAuMCNmaWJlcnNsb2dpY2FsX2FydGlmYWN0X2lkeCQ2ZjFkMGY2ZS0zYzJiLTVhNGEtOWExZS0yYjdjOWQwZTRmMTA=",
+        "encoding": "base64",
+        "length": 578,
+        "sha256": "baadf254ec30375cce8f030bd180e2407221ad3008071894fc7ce86fa708f9a2"
+      },
+      "verification": {
+        "live_execution": false,
+        "method": "declared guest semantics (contract section 4.6) plus offline response-codec validation"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "guest",
+      "description": "An unknown dispatch op is refused by the guest, not reclassified as a Host error.",
+      "dimension": "call_op",
+      "expected": {
+        "disposition": "refused",
+        "error_code": "unsupported_operation",
+        "error_layer": "guest",
+        "host_request_accepted": true,
+        "outcome": "guest_response",
+        "response": {
+          "data": "o2F2AWVlcnJvcqJkY29kZXV1bnN1cHBvcnRlZF9vcGVyYXRpb25mZGV0YWlseDNvcGVyYXRpb24gaXMgbm90IHN1cHBvcnRlZCBieSB0aGUgRzYgYmFzZWxpbmUgZ3Vlc3RrZGlzcG9zaXRpb25ncmVmdXNlZA==",
+          "encoding": "base64",
+          "length": 118,
+          "sha256": "e431e7d7b1c54a81acf601a88625cb29d71759552197d5a56c6e5c3d5976512c"
+        },
+        "v25_label": "responded_error"
+      },
+      "id": "NEG-GUEST-UNSUPPORTED-OP-01",
+      "layer": "guest",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcG5nNi51bnN1cHBvcnRlZGNrZXlvc2xvdDp0b29sczptYWluZWlucHV0SAAAAAAAAAAqZmJ1ZGdldKZkZnVlbBoAmJaAZWRlcHRoAWtpbnB1dF9ieXRlcxoAEAAAbG1lbW9yeV9ieXRlcxoBAAAAbG91dHB1dF9ieXRlcxoAEAAAbnRhYmxlX2VsZW1lbnRzGQQAZGtpbmRoZGlzcGF0Y2hlYXNzb2OmZWZlbmNlAWdhdHRlbXB0AWhmaWJlcl9pZHgkZWRkNThmMDctZWFlZi01MGYzLWE3OGQtYzUxMzc1YzdmOThiaWVmZmVjdF9pZHgkNThkNjI4OGEtMjkxZi01YTZiLWIwMDEtNWQ3ZGU1MDc1OWQwamVwaXNvZGVfaWR4JGEyNWNkMzU5LTE0ZDAtNWI3NS04NzAyLWE5NmEwOGIwN2U0OXJoYXJuZXNzX2F0dGVtcHRfaWR4JDRiY2YzYWU1LTMzNTctNWYzNy1iMzNlLTEyNTBkNjBiZDU0YmZleHBlY3ShdW91dHB1dF9zY2hlbWFfdmVyc2lvbgFnaGFybmVzc6NoYnVpbGRfaWR4JDliMmU0YzExLTdhM2QtNWY2OC04YzAyLTFkNGU2ZjgwOTEzMmthYmlfdmVyc2lvbngecGdhZ2VudDpmaWJlci1jb3JlQDEuMC4wI2ZpYmVyc2xvZ2ljYWxfYXJ0aWZhY3RfaWR4JDZmMWQwZjZlLTNjMmItNWE0YS05YTFlLTJiN2M5ZDBlNGYxMA==",
+        "encoding": "base64",
+        "length": 586,
+        "sha256": "44a05082d92fd9145f8dad59237ac1ca736e6aab7c6edc8d21c37477cbf7ef38"
+      },
+      "verification": {
+        "live_execution": false,
+        "method": "declared guest semantics (contract section 4.6) plus offline response-codec validation"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "host_response_codec",
+      "description": "A canonical response with trailing bytes is rejected by the response decoder.",
+      "error_class": "codec",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "trailing_bytes",
+        "error_layer": "host_response_codec",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-CODEC-TRAILING-01",
+      "layer": "host_response_codec",
+      "mutation": "append one zero byte after the canonical response item",
+      "response": {
+        "data": "o2F2AWZvdXRwdXRYMnsib3V0cHV0Ijp7InZhbHVlIjo0Mn0sInN0YXR1cyI6Im9rIiwidXNhZ2UiOm51bGx9a2Rpc3Bvc2l0aW9uYm9rAA==",
+        "encoding": "base64",
+        "length": 79,
+        "sha256": "b082dfc0ef0e723e8145df7f9aee421f6423e8c12020a04be02a99b05a749492"
+      },
+      "verification": {
+        "codec_canonical": false,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_response_schema",
+      "description": "Only ok/error/refused/unknown are admissible dispositions.",
+      "error_class": "schema",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "invalid_value",
+        "error_layer": "host_response_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-SCHEMA-DISPOSITION-INVALID-01",
+      "layer": "host_response_schema",
+      "mutation": "set disposition to an out-of-set value",
+      "response": {
+        "data": "o2F2AWZvdXRwdXRYMnsib3V0cHV0Ijp7InZhbHVlIjo0Mn0sInN0YXR1cyI6Im9rIiwidXNhZ2UiOm51bGx9a2Rpc3Bvc2l0aW9uZGRvbmU=",
+        "encoding": "base64",
+        "length": 80,
+        "sha256": "3a724c611d2765b8aab89943b286041b4f512c997e9ad69cc1493e8409b49a94"
+      },
+      "verification": {
+        "codec_canonical": true,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_response_schema",
+      "description": "disposition is required on every response.",
+      "error_class": "schema",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "missing_field",
+        "error_layer": "host_response_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-SCHEMA-DISPOSITION-MISSING-01",
+      "layer": "host_response_schema",
+      "mutation": "drop the required disposition field",
+      "response": {
+        "data": "omF2AWZvdXRwdXRYMnsib3V0cHV0Ijp7InZhbHVlIjo0Mn0sInN0YXR1cyI6Im9rIiwidXNhZ2UiOm51bGx9",
+        "encoding": "base64",
+        "length": 63,
+        "sha256": "1ce59d73bf66b1d6f7177d5393c8de578cfd1d1bb98d7d25f4b6142e31c7f61c"
+      },
+      "verification": {
+        "codec_canonical": true,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_response_schema",
+      "description": "The response schema is closed; authority fields such as principal are forbidden.",
+      "error_class": "schema",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "unknown_field",
+        "error_layer": "host_response_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-SCHEMA-UNKNOWN-FIELD-01",
+      "layer": "host_response_schema",
+      "mutation": "add an undeclared response field",
+      "response": {
+        "data": "pGF2AWZvdXRwdXRYMnsib3V0cHV0Ijp7InZhbHVlIjo0Mn0sInN0YXR1cyI6Im9rIiwidXNhZ2UiOm51bGx9aXByaW5jaXBhbGRob3N0a2Rpc3Bvc2l0aW9uYm9r",
+        "encoding": "base64",
+        "length": 93,
+        "sha256": "4ac6f346eb30d2c8255282e9966aac663170840fb473970fcfc9ba2f82586c5f"
+      },
+      "verification": {
+        "codec_canonical": true,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_response_schema",
+      "description": "An ok disposition must carry output.",
+      "error_class": "schema",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "invalid_response",
+        "error_layer": "host_response_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-SCHEMA-OK-WITHOUT-OUTPUT-01",
+      "layer": "host_response_schema",
+      "mutation": "drop the output field from an ok response",
+      "response": {
+        "data": "omF2AWtkaXNwb3NpdGlvbmJvaw==",
+        "encoding": "base64",
+        "length": 19,
+        "sha256": "8e90382a98cf5a255344b7677356dbd111d5d278fbb77d1edb0395eb8276de0b"
+      },
+      "verification": {
+        "codec_canonical": true,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_response_schema",
+      "description": "Every non-ok disposition must carry error.",
+      "error_class": "schema",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "invalid_response",
+        "error_layer": "host_response_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-SCHEMA-ERROR-WITHOUT-ERROR-01",
+      "layer": "host_response_schema",
+      "mutation": "drop the error field from a non-ok response",
+      "response": {
+        "data": "omF2AWtkaXNwb3NpdGlvbmVlcnJvcg==",
+        "encoding": "base64",
+        "length": 22,
+        "sha256": "c27fce7db72874303c8e24c0f95157f9f2f757314c375593e986f531eae96fd8"
+      },
+      "verification": {
+        "codec_canonical": true,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_response_schema",
+      "description": "A non-ok disposition must not carry output (or state or inverse_hint).",
+      "error_class": "schema",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "invalid_response",
+        "error_layer": "host_response_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-SCHEMA-ERROR-WITH-OUTPUT-01",
+      "layer": "host_response_schema",
+      "mutation": "add output to an error response",
+      "response": {
+        "data": "pGF2AWVlcnJvcqJkY29kZW1pbnZhbGlkX2lucHV0ZmRldGFpbGliYWQgaW5wdXRmb3V0cHV0WDJ7Im91dHB1dCI6eyJ2YWx1ZSI6NDJ9LCJzdGF0dXMiOiJvayIsInVzYWdlIjpudWxsfWtkaXNwb3NpdGlvbmVlcnJvcg==",
+        "encoding": "base64",
+        "length": 124,
+        "sha256": "acb5fb1fc126e9db80ed6ca9f315471f31b527e4337fff8dbd63cb4c8234948e"
+      },
+      "verification": {
+        "codec_canonical": true,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_response_schema",
+      "description": "Guest error codes are closed per disposition; error may not borrow unsupported_operation.",
+      "error_class": "schema",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "invalid_response",
+        "error_layer": "host_response_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-SCHEMA-WRONG-ERROR-CODE-01",
+      "layer": "host_response_schema",
+      "mutation": "use a refused-only guest error code for an error disposition",
+      "response": {
+        "data": "o2F2AWVlcnJvcqJkY29kZXV1bnN1cHBvcnRlZF9vcGVyYXRpb25mZGV0YWlsbHdyb25nIGJ1Y2tldGtkaXNwb3NpdGlvbmVlcnJvcg==",
+        "encoding": "base64",
+        "length": 76,
+        "sha256": "1cd3d7320ada8ef4cb7ddd1098f6622ec03ca7bd9f2173e3d44c2cee0890e0b3"
+      },
+      "verification": {
+        "codec_canonical": true,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "host_response_schema",
+      "description": "teardown_failed is only admissible for teardown; kind attribution is checked.",
+      "error_class": "schema",
+      "expected": {
+        "decode_kind": "dispatch",
+        "error_code": "invalid_response",
+        "error_layer": "host_response_schema",
+        "outcome": "rejected"
+      },
+      "id": "NEG-HOST-RESP-SCHEMA-WRONG-ERROR-KIND-01",
+      "layer": "host_response_schema",
+      "mutation": "return teardown_failed while decoding with kind=dispatch",
+      "response": {
+        "data": "o2F2AWVlcnJvcqJkY29kZW90ZWFyZG93bl9mYWlsZWRmZGV0YWlsandyb25nIGtpbmRrZGlzcG9zaXRpb25lZXJyb3I=",
+        "encoding": "base64",
+        "length": 68,
+        "sha256": "67cdcc0b308a68c33fcfeb3015a292246c331fead56b5f0a6d2fde46e36b7bd6"
+      },
+      "verification": {
+        "codec_canonical": true,
+        "method": "v29.runtime.harness_protocol.decode_response(data, kind='dispatch')"
+      },
+      "verification_state": "verified_offline"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "A component larger than 65,536 bytes must be rejected at G5 admission.",
+      "dimension": "component_bytes",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/admission.py"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "binary_size_limit",
+        "reject_stage": "g5_admission"
+      },
+      "id": "DECL-ABI-COMPONENT-BYTES-01",
+      "layer": "g5_admission",
+      "limit": {
+        "ceiling": 65536,
+        "comparison": ">",
+        "name": "component_bytes",
+        "observed": 65537,
+        "relation": "above_ceiling",
+        "unit": "bytes"
+      },
+      "notes": "Declarative boundary only: no component binary is stored in this corpus. The ceiling is shared by admission and the resolver.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "A component that imports any Host function must be rejected at G5 admission.",
+      "dimension": "host_import",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/admission.py"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "imports_mismatch",
+        "reject_stage": "g5_admission"
+      },
+      "id": "DECL-ABI-IMPORT-HOST-01",
+      "layer": "g5_admission",
+      "limit": {
+        "ceiling": 0,
+        "comparison": ">=1",
+        "name": "imports",
+        "observed": 1,
+        "relation": "present_forbidden",
+        "unit": "imports"
+      },
+      "notes": "Zero imports is a hard G5 requirement; the executor additionally classifies a residual import as import_refused.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "A component that imports WASI must be rejected at G5 admission; WASI stays off for G6.",
+      "dimension": "wasi_import",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/admission.py"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "imports_mismatch",
+        "reject_stage": "g5_admission"
+      },
+      "id": "DECL-ABI-IMPORT-WASI-01",
+      "layer": "g5_admission",
+      "limit": {
+        "ceiling": 0,
+        "comparison": ">=1",
+        "name": "wasi_imports",
+        "observed": 1,
+        "relation": "present_forbidden",
+        "unit": "imports"
+      },
+      "notes": "A WASI import is an import like any other: admission rejects it, and the executor never enables WASI.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "A component without the single step export must be rejected at G5 admission.",
+      "dimension": "step_export",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/admission.py"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "exports_mismatch",
+        "reject_stage": "g5_admission"
+      },
+      "id": "DECL-ABI-MISSING-STEP-EXPORT-01",
+      "layer": "g5_admission",
+      "limit": {
+        "ceiling": 1,
+        "comparison": "<1",
+        "name": "step_exports",
+        "observed": 0,
+        "relation": "below_required",
+        "unit": "exports"
+      },
+      "notes": "The declaration must export exactly step; the executor separately refuses an unknown export set as unknown_export.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "Guest linear memory above 16 MiB must be denied by the executor resource limiter.",
+      "dimension": "memory_bytes",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/src/firewall.rs"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "memory_exceeded",
+        "reject_stage": "g5_executor"
+      },
+      "id": "DECL-RES-MEMORY-01",
+      "layer": "g5_executor",
+      "limit": {
+        "ceiling": 16777216,
+        "comparison": ">",
+        "name": "memory_bytes",
+        "observed": 16777217,
+        "relation": "above_ceiling",
+        "unit": "bytes"
+      },
+      "notes": "A budget.memory_bytes above 16 MiB is clamped to the ceiling before execution, so the real rejection is a denied memory growth (memory_exceeded trap), not a budget-field refusal.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "A guest table above 1,024 elements must be denied by the executor resource limiter.",
+      "dimension": "table_elements",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/src/firewall.rs"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "table_exceeded",
+        "reject_stage": "g5_executor"
+      },
+      "id": "DECL-RES-TABLE-01",
+      "layer": "g5_executor",
+      "limit": {
+        "ceiling": 1024,
+        "comparison": ">",
+        "name": "table_elements",
+        "observed": 1025,
+        "relation": "above_ceiling",
+        "unit": "elements"
+      },
+      "notes": "Like memory, an oversized table_elements budget is clamped; the rejection is a denied table growth (table_exceeded trap).",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "Exhausting the 1,000,000,000 fuel ceiling must terminate the guest as fuel_exhausted.",
+      "dimension": "fuel_consumed",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/src/firewall.rs"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "fuel_exhausted",
+        "reject_stage": "g5_executor"
+      },
+      "id": "DECL-RES-FUEL-01",
+      "layer": "g5_executor",
+      "limit": {
+        "ceiling": 1000000000,
+        "comparison": ">",
+        "name": "fuel_consumed",
+        "observed": 1000000001,
+        "relation": "above_ceiling",
+        "unit": "fuel"
+      },
+      "notes": "Fuel above the ceiling is clamped; the observable rejection is running out of fuel, classified as fuel_exhausted.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "Guest input above 1 MiB must be refused before the guest runs.",
+      "dimension": "input_bytes",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/src/executor.rs",
+        "v29/wasm/pgagent_wasm/src/trust_chain.rs"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "input_too_large",
+        "reject_stage": "g5_executor"
+      },
+      "id": "DECL-RES-INPUT-01",
+      "layer": "g5_executor",
+      "limit": {
+        "ceiling": 1048576,
+        "comparison": ">",
+        "name": "input_bytes",
+        "observed": 1048577,
+        "relation": "above_ceiling",
+        "unit": "bytes"
+      },
+      "notes": "The L2 Host codec rejects an oversized request document even earlier; the G5 executor refuses the envelope input with input_too_large.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "Guest output above 1 MiB must be denied, never truncated.",
+      "dimension": "output_bytes",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/src/executor.rs"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "output_too_large",
+        "reject_stage": "g5_executor"
+      },
+      "id": "DECL-RES-OUTPUT-01",
+      "layer": "g5_executor",
+      "limit": {
+        "ceiling": 1048576,
+        "comparison": ">",
+        "name": "output_bytes",
+        "observed": 1048577,
+        "relation": "above_ceiling",
+        "unit": "bytes"
+      },
+      "notes": "The executor compares the guest output length with budget.output_bytes and the byte ceiling, then denies with output_too_large.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "A serialized envelope above 1 MiB must never reach the guest.",
+      "dimension": "serialization_bytes",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/src/executor.rs",
+        "v29/wasm/pgagent_wasm/src/trust_chain.rs"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "input_too_large",
+        "reject_stage": "g5_executor"
+      },
+      "id": "DECL-RES-SERIALIZATION-01",
+      "layer": "g5_executor",
+      "limit": {
+        "ceiling": 1048576,
+        "comparison": ">",
+        "name": "serialization_bytes",
+        "observed": 1048577,
+        "relation": "above_ceiling",
+        "unit": "bytes"
+      },
+      "notes": "Each layer checks its own 1 MiB serialization bound: the L2 Host codec rejects an oversized request/response document as document_too_large, and the G5 executor refuses an oversized envelope input as input_too_large. Both are declared, neither is executed here.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    },
+    {
+      "category": "abi_boundary",
+      "description": "A depth budget above 1 must be rejected; G6 does not widen the nesting budget.",
+      "dimension": "depth",
+      "evidence_refs": [
+        "v29/wasm/pgagent_wasm/src/executor.rs",
+        "v29/wasm/pgagent_wasm/src/trust_chain.rs"
+      ],
+      "expected": {
+        "outcome": "rejected",
+        "reject_class": "depth_exceeded",
+        "reject_stage": "g5_executor"
+      },
+      "id": "DECL-RES-DEPTH-01",
+      "layer": "g5_executor",
+      "limit": {
+        "ceiling": 1,
+        "comparison": ">",
+        "name": "depth",
+        "observed": 2,
+        "relation": "above_ceiling",
+        "unit": "depth"
+      },
+      "notes": "The L2 request schema rejects depth != 1 earlier as invalid_value, so a depth>1 envelope never reaches G5 through the L2 path; the G5 trust chain independently rejects depth>1 as depth_exceeded.",
+      "verification": {
+        "artifact_bytes_included": false,
+        "live_execution": false,
+        "method": "declaration_only"
+      },
+      "verification_state": "declared_not_live"
+    }
+  ],
+  "corpus_id": "v29-g6-vectors-v1",
+  "counts": {
+    "by_category": {
+      "abi_boundary": 11,
+      "guest": 4,
+      "host_request_codec": 4,
+      "host_request_schema": 6,
+      "host_response_codec": 1,
+      "host_response_schema": 8
+    },
+    "by_layer": {
+      "g5_admission": 4,
+      "g5_executor": 7,
+      "guest": 4,
+      "host_request_codec": 4,
+      "host_request_schema": 6,
+      "host_response_codec": 1,
+      "host_response_schema": 8
+    },
+    "by_verification_state": {
+      "declared_not_live": 15,
+      "verified_offline": 19
+    },
+    "cases": 34
+  },
+  "g5_reject_classes": [
+    "binary_size_limit",
+    "depth_exceeded",
+    "exports_mismatch",
+    "fuel_exhausted",
+    "imports_mismatch",
+    "input_too_large",
+    "memory_exceeded",
+    "output_too_large",
+    "table_exceeded"
+  ],
+  "layers": [
+    "host_request_codec",
+    "host_request_schema",
+    "guest",
+    "host_response_codec",
+    "host_response_schema",
+    "g5_admission",
+    "g5_executor"
+  ],
+  "limits": {
+    "component_bytes": 65536,
+    "depth": 1,
+    "document_bytes": 1048576,
+    "fuel": 1000000000,
+    "input_bytes": 1048576,
+    "memory_bytes": 16777216,
+    "output_bytes": 1048576,
+    "state_bytes": 65536,
+    "table_elements": 1024
+  },
+  "protocol": {
+    "canonical_json_module": "v29.contracts.envelope",
+    "cbor_decoder": "v29.runtime.harness_protocol.decode_cbor",
+    "cbor_encoder": "v29.runtime.harness_protocol.encode_cbor",
+    "cbor_profile_id": "v29-cbor-profile-v1",
+    "codec_module": "v29.runtime.harness_protocol",
+    "digest_domains": [
+      "binding",
+      "budget",
+      "input",
+      "output",
+      "request",
+      "response",
+      "snapshot-binding",
+      "state"
+    ],
+    "dispositions": [
+      "error",
+      "ok",
+      "refused",
+      "unknown"
+    ],
+    "envelope_version": 1,
+    "output_schema_version": 1,
+    "protocol_id": "v29-harness-envelope-v1",
+    "request_kinds": [
+      "dispatch",
+      "inverse",
+      "observe",
+      "teardown"
+    ],
+    "response_keys": [
+      "disposition",
+      "error",
+      "inverse_hint",
+      "output",
+      "state",
+      "usage",
+      "v"
+    ],
+    "response_required_keys": [
+      "disposition",
+      "v"
+    ],
+    "uint53_max": 9007199254740991
+  },
+  "required_boundary_dimensions": [
+    "component_bytes",
+    "host_import",
+    "wasi_import",
+    "step_export",
+    "memory_bytes",
+    "table_elements",
+    "fuel_consumed",
+    "input_bytes",
+    "output_bytes",
+    "serialization_bytes",
+    "depth"
+  ],
+  "required_layers": [
+    "host_request_codec",
+    "host_request_schema",
+    "guest",
+    "host_response_codec",
+    "host_response_schema",
+    "g5_admission",
+    "g5_executor"
+  ],
+  "schema": "v29-g6-vectors-abi-negative-v1",
+  "schema_version": 1
+}
