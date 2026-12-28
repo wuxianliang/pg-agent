@@ -10760,7 +10760,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=24 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=25 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -10818,7 +10818,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=24 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=25 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )

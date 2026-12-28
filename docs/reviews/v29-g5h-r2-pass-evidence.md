@@ -1,4 +1,4 @@
-# V29 G5H-R2 PASS evidence (2026-12-28, candidate `4ecb6088`)
+# V29 G5H-R2 PASS evidence (2026-12-28, candidate `2c565132`)
 
 This document records the full-R2 regression used for the final R2 PASS review. Production activation remains out of scope.
 
@@ -48,7 +48,7 @@ All 29 commands exit 0 after the R2 alignment fixes:
 
 - preflight 30, identity 29, decision 8, worker 24, composition 16
 - install binding 7 live, r2 prerequisites 12 live
-- smoke: default 23, ACK2 34, ACK3 30, trap 18, non-IDLE 25, nostream 18, denied 19, crash 49
+- smoke: default 23, ACK2 37, ACK3 30, trap 18, non-IDLE 25, nostream 18, denied 19, crash 49
 - F17 composed V25 + opt-in Harness recovery: 10 live
 
 ## Closure of the two full-R2 gaps
@@ -61,4 +61,4 @@ All 29 commands exit 0 after the R2 alignment fixes:
 
 - Production activation is not performed.
 - The `nostream` negative intentionally deletes a binding to exercise fail-closed behavior.
-- Oracle re-review: **ACCEPT R2 PASS** at `94764f82`.
+- Oracle re-review: **ACCEPT FULL R2 PASS at `2c565132`** (formal re-claim closure; zero blockers).

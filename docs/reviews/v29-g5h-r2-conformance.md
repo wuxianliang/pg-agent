@@ -1,6 +1,6 @@
 # V29 G5H-R2 conformance (2026-12-28)
 
-Verdict: **R2-A ACCEPTED at `fb9f01da`; R2 PASS withheld.** Independent Oracle review accepted R2-A after the no-unverified-replay, discard, input binding, revision and assertion fixes. Production path remains inactive. Formal session/run authority and V25 projection-only recovery (F17) remain open for full R2.
+Verdict: **R2 PASS ACCEPTED at `2c565132`.** Independent Oracle review accepted full R2 PASS after F08 formal re-claim (lease expiry, attempt/fence monotonic, stale rejected, one receipt), F17 composed V25+Harness recovery, formal session authority and verified terminal replay. Production activation remains out of scope; see `v29-g5h-r2-pass-evidence.md`.
 
 ## Delivered
 

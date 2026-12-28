@@ -9,7 +9,7 @@ Scope: Worker-level Harness wiring fault matrix. Status is machine evidence only
 | F03 | two real Workers | PASS | `26f81a2e`, 30 checks; `claim_busy` -> no work |
 | F04 | T1 commit ACK loss | PASS | `da499e5a`, 31 checks; prepared-only, claimed, 0 receipt |
 | F05 | T2 commit ACK loss | PASS | `d0a9931c`; committed once, retry stops with `stop_recovery`, no second receipt |
-| F08 | re-claim after T1 ACK loss | PASS | `fa04dbac`, 34 checks; one new execution, one receipt |
+| F08 | re-claim after T1 ACK loss | PASS | `2c565132`: formal `advance_v2` claim after lease expiry; attempt/fence 1→2, old token `stale_claim/stop_rejected`, new token executed, one receipt; ACK=2 37 checks |
 | F09 | stale/forged token | PASS | `3c4d2b14` negative; stop_rejected, no receipt |
 | F10 | guest unknown | PASS | `3bf7a93` lineage; 18 checks; unknown status, 3 events |
 | F11 | statement timeout | PASS | `76e38b93`; 57014 via `SET statement_timeout`; claimed, 0 receipt |
