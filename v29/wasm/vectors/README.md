@@ -16,11 +16,18 @@ G6 guest 合同（`docs/designs/v29-g6-guest-contract-2026-12-28.md` §4.6）冻
 | `build.py` | 确定性生成器；只写 `--out-dir`，默认本目录 |
 | `golden.json` | 9 个 dispatch 正例（8 个必需 N + 1 个重复调用）+ 4 个 closed disposition 响应样例 |
 | `abi-negative.json` | 34 个负例/声明：Host request codec+schema、guest、Host response codec+schema、G5 ABI/resource 边界 |
-| `manifest.json` | baseline、schema/protocol/ABI 标识、文件 SHA-256、分类计数、required case IDs、limits、非声明清单 |
+| `probes.json` | **revision 2**：3 个 formal-tree probe 定义（`g6.unknown` / `g6.trap` / `g6.denied`）及其 expected Host/effect 语义 |
+| `manifest.json` | baseline、schema/protocol/ABI 标识、文件 SHA-256、分类计数、required case IDs、limits、非声明清单、revision 2 probe baseline |
 
-`manifest.json` 只对 `golden.json` 与 `abi-negative.json` 计算 SHA-256；manifest
-自身不进入任何 digest（无自引用、无不可能的 digest）。`build.py` 的 SHA-256 记录在
-`manifest.generator.sha256`，corpus 因此与生成器版本绑定。
+`manifest.json` 对 `golden.json`、`abi-negative.json` 与 `probes.json` 计算 SHA-256；
+manifest 自身不进入任何 digest（无自引用、无不可能的 digest）。`build.py` 的 SHA-256
+记录在 `manifest.generator.sha256`，corpus 因此与生成器版本绑定。
+
+**Revision 2 说明（2026-12-28）：** `golden.json` 与 `abi-negative.json` 的 revision 1
+baseline 字节保持不变；`probes.json` 追加 formal-tree probe ops。`golden.json` 中
+`DISP-UNKNOWN-01` 的 `baseline_producible=false` 仍是 revision 1 历史事实；revision 2
+在 `probes.json` / contract §4.6.1 定义 `g6.unknown` 等 test-only probe ops，二者不互相
+覆盖。probe ops 仅用于 G6 测试语义，不是 production handler 操作。
 
 ## 2. 冻结语义（§4.6）
 
@@ -37,11 +44,21 @@ G6 guest 合同（`docs/designs/v29-g6-guest-contract-2026-12-28.md` §4.6）冻
 - 非法 `call.input` 长度/越界 N → guest `error/invalid_input`；不支持的 op →
   guest `refused/unsupported_operation`。Guest 只返回闭集错误码，不得返回 Host/
   authority 错误码。
+- **Revision 2 probe ops**（`probes.json`；contract §4.6.1）：`g6.unknown` 返回 canonical
+  envelope `unknown/outcome_unknown`；`g6.trap` 返回 canonical ABI trap；`g6.denied`
+  返回 canonical ABI `Err("guest step denied")`。完整请求校验仍先执行；Host/effect 期望
+  在 `probes.json` 中逐项记录。它们是 test-semantics only，不属于 production handler。
 
 golden 覆盖 N = 0、1、42、255、256、65535、4294967295、9007199254740991；重复调用
 case（N=7）`repeat_count=3`；8 字节二进制输入里显式包含 `0x00` 与 `0xff`
 （N=255/65535/4294967295/9007199254740991）。不同 N 必须产生不同 business output
 与不同 response digest。
+
+> **Baseline 字段说明：** 本目录 `golden.json`、`abi-negative.json`、`probes.json` 与
+> `manifest.json` 的 `baseline` 是 **revision-1 corpus baseline**（`g5h` 1–5,7–24、probe 25；
+> source head `b1f63b71…`、contract head `ffc4eb47…`），为保持原文件历史字节。revision-2 的
+> `probes.json` 与 `manifest.json` 另带 `revision2_baseline`：`g5h` 1–5,7–25、probe 26、
+> contract revision 2。当前 live 证据使用后者；不要用 `baseline` 误判 revision-2 的 profile。
 
 ## 3. JSON schema 摘要
 
@@ -65,11 +82,31 @@ case（N=7）`repeat_count=3`；8 字节二进制输入里显式包含 `0x00` �
 | `expected` | `layer=guest`、`disposition`、`response_keys`（闭集字段）、`usage=omitted`、`business_output`、`v25_label` |
 
 `disposition_examples` 覆盖全部 closed disposition `ok`/`error`/`refused`/`unknown`，
-每条带 `layer=guest`、`v25_label` 与 `baseline_producible`。`unknown` 是闭集编码样例
-（`baseline_producible=false`）：冻结的确定性 dispatch 语义没有 unknown 路径，所以它
-只锁定 canonical 编码与 V25 标签，不表示 baseline guest 会产出它。
+每条带 `layer=guest`、`v25_label` 与 `baseline_producible`。`unknown` 是 revision 1
+闭集编码样例（`baseline_producible=false`）：revision 1 的确定性 dispatch 语义没有
+unknown 路径，所以它只锁定 canonical 编码与 V25 标签；revision 2 的 `g6.unknown`
+probe 定义在 `probes.json`。
 
-### 3.2 `abi-negative.json`
+### 3.2 `probes.json`（revision 2）
+
+顶层含 `schema`、`revision=2`、`semantics_id`、`guest_languages`、`cases`、
+`required_case_ids` 与 `revision2_baseline`。三条 case：
+
+- `PROBE-GUEST-UNKNOWN-01`：`call.op="g6.unknown"`，expected guest response 为
+  canonical `unknown/outcome_unknown`；Host 期望 `send_uncertain`、withheld、
+  `stop_recovery`、effect `unknown`、terminal `harness.unknown`。
+- `PROBE-GUEST-TRAP-01`：`call.op="g6.trap"`，expected ABI trap；Host 期望
+  `responded_error/guest_trap`、withheld、`continue`、effect `failed`、terminal
+  `harness.settled`。
+- `PROBE-GUEST-DENIED-01`：`call.op="g6.denied"`，expected ABI Err
+  (`guest step denied`)；Host 期望 `responded_error/guest_denied`、withheld、
+  `continue`、effect `failed`、terminal `harness.settled`。
+
+每条还记录 `execute_calls=1`、`receipts_delta=1`、`t2_commits=1` 与 duplicate/replay
+期望。`verification_state=defined_not_live`；真实 live 结果由 `test_multilang_live.py`
+采集，不能把本文件当作 live 证据。
+
+### 3.3 `abi-negative.json`
 
 顶层：`schema`、`schema_version`、`corpus_id`、`baseline`、`protocol`、`abi`、
 `limits`、`layers`、`g5_reject_classes`、`required_layers`、
@@ -122,6 +159,7 @@ uv run --frozen python v29/tests/test_multilang.py
 ## 5. 明确不声明
 
 - 不声明 G6 PASS、G6-1 PASS 或任何 live gate 通过；
+- 不声明 `probes.json` 的 `defined_not_live` 记录是 live 证据；
 - 不声明 live G5 executor / Wasmtime 执行证据（`live_g5_execution=false`）；
 - 不声明 C17/Rust/MoonBit 语言树已存在或其 guest 行为已实测；
 - 不声明 production activation 或 shared prefix 写入；

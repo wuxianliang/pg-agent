@@ -128,8 +128,14 @@ impl Fault {
 enum Parsed {
     /// Accepted dispatch with a Uint53 value.
     Invoke(u64),
-    /// A known but unimplemented operation (non-dispatch `kind` or non-invoke
-    /// `call.op`) is refused by the baseline guest.
+    /// G6 revision 2 deterministic test probe: envelope `unknown` response.
+    Unknown,
+    /// G6 revision 2 deterministic test probe: canonical ABI trap.
+    Trap,
+    /// G6 revision 2 deterministic test probe: canonical ABI `err`.
+    Denied,
+    /// A known but unimplemented operation (non-dispatch `kind` or unsupported
+    /// `call.op`) is refused by the guest.
     Refused,
     /// The request is rejected with a guest error.
     Fault(Fault),
@@ -610,8 +616,17 @@ fn parse_envelope(input: &[u8]) -> Result<Parsed, Fault> {
     if !known_kind(kind) {
         return Err(Fault::Schema);
     }
-    // The baseline guest implements exactly one operation: dispatch/invoke.
-    if kind != b"dispatch" || call.op != b"invoke" {
+    // G6 baseline + revision 2 deterministic test probe operations.  These
+    // probe ops are test-semantics only; full request validation still runs
+    // before any trap/err/unknown observation.
+    if kind != b"dispatch" {
+        return Ok(Parsed::Refused);
+    }
+    let known_op = call.op == b"invoke"
+        || call.op == b"g6.unknown"
+        || call.op == b"g6.trap"
+        || call.op == b"g6.denied";
+    if !known_op {
         return Ok(Parsed::Refused);
     }
     if call.input.len() != 8 {
@@ -626,7 +641,13 @@ fn parse_envelope(input: &[u8]) -> Result<Parsed, Fault> {
     if value > UINT53_MAX {
         return Err(Fault::InputRange);
     }
-    Ok(Parsed::Invoke(value))
+    match call.op {
+        b"invoke" => Ok(Parsed::Invoke(value)),
+        b"g6.unknown" => Ok(Parsed::Unknown),
+        b"g6.trap" => Ok(Parsed::Trap),
+        b"g6.denied" => Ok(Parsed::Denied),
+        _ => unreachable!(),
+    }
 }
 
 fn parse_request(input: &[u8]) -> Parsed {
@@ -786,6 +807,17 @@ fn encode_response(parsed: Parsed, out: &mut [u8]) -> usize {
             writer.text(b"disposition");
             writer.text(b"ok");
         }
+        Parsed::Unknown => {
+            encode_error(
+                &mut writer,
+                b"outcome_unknown",
+                b"guest step outcome could not be determined",
+                b"unknown",
+            );
+        }
+        Parsed::Trap | Parsed::Denied => {
+            core::arch::wasm32::unreachable();
+        }
         Parsed::Refused => {
             encode_error(
                 &mut writer,
@@ -836,6 +868,20 @@ pub unsafe extern "C" fn cabi_realloc(
 /// Frozen guest entry point. Receives the complete canonical
 /// `v29-harness-envelope-v1` request and returns a pointer to the canonical-ABI
 /// result tuple `(discriminant, payload_ptr, payload_len)`.
+unsafe fn reply_err(message: &[u8]) -> u32 {
+    let out = cabi_realloc(core::ptr::null_mut(), 0, 1, message.len());
+    let mut index = 0;
+    while index < message.len() {
+        core::ptr::write_volatile(out.add(index), message[index]);
+        index += 1;
+    }
+    let result = core::ptr::addr_of_mut!(RESULT) as *mut u32;
+    core::ptr::write_volatile(result, 1);
+    core::ptr::write_volatile(result.add(1), out as u32);
+    core::ptr::write_volatile(result.add(2), message.len() as u32);
+    result as u32
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn step(in_ptr: u32, in_len: u32) -> u32 {
     let input: &[u8] = if in_len == 0 {
@@ -848,6 +894,11 @@ pub unsafe extern "C" fn step(in_ptr: u32, in_len: u32) -> u32 {
     // caller's buffer survives. Reclaiming the bump heap keeps a repeated call
     // on one instance inside a bounded footprint.
     core::ptr::write_volatile(core::ptr::addr_of_mut!(HEAP_USED), 0);
+    match parsed {
+        Parsed::Trap => core::arch::wasm32::unreachable(),
+        Parsed::Denied => return reply_err(b"guest step denied"),
+        _ => {}
+    }
     let mut buffer = [0u8; RESPONSE_CAP];
     let len = encode_response(parsed, &mut buffer);
     let out = cabi_realloc(core::ptr::null_mut(), 0, 1, len);

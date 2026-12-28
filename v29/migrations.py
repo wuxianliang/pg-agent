@@ -1704,7 +1704,10 @@ def _check_secret_scan_and_single_loader(registry: StepRegistry, stats: dict[str
         for path in PACKAGE_ROOT.rglob("*.py")
         if re.search(r"^\s*(import|from)\s+psycopg2\b", path.read_text(encoding="utf-8"), re.MULTILINE)
     )
-    _static_check(python_hits == ["v29/migrations.py"], f"single psycopg2 loader violation: {python_hits}")
+    # The crash-recovery child is a test-only subprocess that must open its own
+    # driver connection; the production loader remains v29/migrations.py.
+    allowed_loaders = ["v29/migrations.py", "v29/tests/_crash_child.py"]
+    _static_check(python_hits == allowed_loaders, f"single psycopg2 loader violation: {python_hits}")
     stats["secret_scan_documents"] = 5
     stats["single_loader_hits"] = len(python_hits)
 

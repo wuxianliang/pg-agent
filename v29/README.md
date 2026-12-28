@@ -1178,3 +1178,123 @@ mandated stage regression is green (`test_harness_lifecycle.py` 138 live and
 PASS after R1-FIX-02. Residuals (host-library provisioning,
 `run_stream_state` has no production writer, A5-P grant, global advisory lock
 throughput, no worker wiring) are listed in the closeout.
+
+## G6 multi-language Harness envelope (G6-1..G6-3 PASS + R2 requalified; G6-4 PASS — G6-S1 PASS under B; original A unmet; D-G6-01 OPEN)
+
+G6 builds the envelope-v1 (`pgagent:fiber-core@1.0.0`) guest trees behind the
+G5H Harness dispatch path. Current coordinates are Wasmtime **52.0.1**,
+parser-v2 `wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0`
+(migration 25 `0025_wasm_parser_v2`), and `g5h` = `1–5,7–25` (version 6
+deferred) with unknown probe **26**. Earlier `g5h` passages in this README
+(`1..5,7..21`, probe 22) are historical.
+
+| Stage | Status | Commit |
+|---|---|---|
+| G6-1 entry gate | **PASS** (entry closure) + **R2 requalified** (`G6-1-R2`) | `3b4b0783` |
+| G6-2 stage gate | **PASS** + **R2 requalified** (`G6-2-R2`) | `30b3c0ed` |
+| G6-3 stage gate | **PASS** + **R2 requalified** (`G6-3-R2`) | `ba2ec452` |
+| G6-4 live matrix / closeout | **PASS** (revision-2 / G6-S1) — 17/17 conjuncts | working tree (uncommitted) |
+| G6-S1 (overall) | **PASS under recorded B scope** (C17 + Rust + MoonBit); original A (C17 + Rust + JS/TS) unmet; D-G6-01 OPEN | — |
+
+Revision 2 is the user-directed repair of the rejected G6-4 candidate: G6-1 was
+reopened, deep plan §7.2's requirement for formal-tree `unknown` and
+formal-tree-own trap/denied ABI was preserved, and the requirement was
+implemented as formal probes instead of being waived. Contract §4.6.1 defines
+the test-semantics probe operations, deep plan §11 defines ownership, the
+`G6GuestDispositionMatrix_PASS` predicate and the R2 requalification formulas,
+and `v29/wasm/vectors/probes.json` defines the three deterministic probe
+vectors (`PROBE-GUEST-UNKNOWN-01`/`g6.unknown`, `PROBE-GUEST-TRAP-01`/`g6.trap`,
+`PROBE-GUEST-DENIED-01`/`g6.denied`). The three formal trees implement them and
+G6-4 records the live results. The 17 G6-4 conjuncts are **17 PASS**:
+`G6DocsComplete` and `IndependentReview_ACCEPT` became PASS with the fresh
+revision-2 review, and `G6LiveMatrix_PASS` / `G6GuestDispositionMatrix_PASS`
+are satisfied by the formal probe ops.
+
+The revision-2 independent review
+[v29-g6-final-review-r2.md](../docs/reviews/v29-g6-final-review-r2.md)
+(sha256
+`938a298bf1f7b60c47ae4e43a4b8490e32bcbee10bae4d53cf8fa7d333358723`)
+**ACCEPTs** the revision-2 candidate for G6-4 and, under the recorded B scope,
+for G6-S1. The revision-1 review `docs/reviews/v29-g6-final-review.md` (sha256
+`0351033c7f203c454e1e0948a32d187000ff7736e571f5793440e577b8d2a0a7`) remains
+**REJECT** as historical revision-1 evidence; the revision-1 14/17, `BLOCKED`
+and the pre-ACCEPT `CANDIDATE-R2` / 15-of-17 readings are historical too and no
+longer describe the current status. G6-4 is
+**PASS（revision-2 / G6-S1，2026-12-28）**. Scope is B = C17 + Rust + MoonBit;
+the original A minimum set
+(C17 + Rust + JS/TS) is **not met**. The JS/TS S1 verdict is **NO-GO**
+(S3/deferred INCONCLUSIVE); no JS tree, no C/C++ substitution and no Wasmtime
+52 JS result exists. **D-G6-01 remains OPEN** and does not block the B branch;
+D-G6-07 and D-G6-09 remain RESOLVED (ledger: 8 RESOLVED / 1 OPEN).
+
+Trees and evidence (revision 2 current):
+
+- C17 declared 12,498 B (`2e519f29…`; core 11,971 B), Rust declared 10,057 B
+  (`2e476d43…`; core 9,503 B), MoonBit declared 26,532 B (`9315856a…`; core
+  25,967 B); all have 0 imports, one outer `step` export, the frozen `fiber`
+  target, and are ≤65,536 B. Two-round builds are byte-identical. The MoonBit
+  H5c original 13 files are byte-unchanged and the H5b C1/C2 markers are
+  retained; the envelope and probe guest live in the isolated `harness/**`
+  tree. Revision-1 declared values (11,453 / 9,131 / 25,776 B) are historical.
+- `uv run --frozen python v29/tests/test_multilang.py` → 50 cases / 2108
+  checks, `two_round=identical`; each tree has golden 9 / guest-negative 4 /
+  probes 3, and the static gate probes each tree with the PATH-resolved
+  wasmtime CLI (51.0.0 at authoring; offline probe only; G5 live engine is
+  52.0.1) for the unknown response bytes, wasm trap and ABI `err`
+  `guest step denied`. `golden.json` (`1346d86b…`) and `abi-negative.json`
+  (`f49a971b…`) are unchanged from revision 1; `probes.json` is `95a6fbc4…`,
+  `manifest.json` is `6f0b6c29…` and `build.py` is `e3746ddd…`.
+- `uv run --frozen python v29/tests/test_multilang_live.py` → 3 languages /
+  456 checks on a real disposable PostgreSQL 18.4 with G5, `g5h`,
+  `RuntimeWorker(harness_opt_in=True)` and T1/T2. Normal N=42 response
+  `8633c226…` (78 B) / output `84ec1b15…`, failure 2^53 `b67bf277…`, refused
+  unsupported op `e431e7d7…`, unknown probe `64408145…` (103 B); all three
+  languages are identical. `g6.trap` produces a canonical ABI trap and
+  `g6.denied` a canonical ABI `err` (`guest step denied`), both without a
+  response document, with host `responded_error` + `guest_trap`/`guest_denied`,
+  effect `failed` and terminal `harness.settled`. Every probe attempt has
+  exactly one `execute_step`, one receipt and one T2 commit; duplicate/replay
+  adds no execution; `harness_opt_in=False` writes zero Harness events. The
+  evidence run is `v29/.scratch/g6-live/run-20261228T100249Z-57806` (private
+  scratch, not committed).
+- R2/G5 regression is green: 47 commands exit 0 (28 R2 core/stage harness
+  tests + 8 R2 runtime + 11 G5; the older "core 16 + stage 13" grouping
+  includes the separately run `accept --profile g5h` command and is not this
+  sweep), including `test_harness_dispatch_live.py` 18/18,
+  `test_harness_dispatch_fixtures.py` 246 and `test_harness_lifecycle.py` 138
+  live; the 11 smoke variants are also exit 0. `g5h` accept passed twice with
+  the exact applied set, `probe=26 cleanup=pass` at
+  `2026-12-28T10:05:33Z` / `10:05:44Z`. `test_contracts.py` exits 0
+  (`static_preflight=pass`, `migration_accept=pass_green exit_code=0
+  vectors_pass=5`); the single-loader check allows only the test-only
+  `v29/tests/_crash_child.py` alongside `v29/migrations.py`.
+- No frozen SQL/control/manifest change, no new migration, no production
+  activation. The revision-2 working-tree changes and the three G6 docs remain
+  uncommitted: this status update is documentation-only and does not commit or
+  push; both review files are untracked reviewer writes.
+
+Evidence boundaries: the three probe ops are **test-semantics only** and are
+not production handler operations; probe requests still satisfy the full
+envelope validation and G5 ceilings. `unknown`, `trap` and `denied` are now
+formal-tree live cases, closing the revision-1 blocking gap; `timeout` and
+`crash` remain R2 fixture-lane/smoke regression only and are not part of the
+deep plan §11.1 required inventory. The fixture lane still does not substitute
+for formal-tree live evidence. Probe-level duplicate/replay is `defined_not_live`
+in `probes.json`: the live gate does not replay a probe attempt, and that
+behaviour is delegated to the shared settlement/replay path (baseline replay and
+the R2 regression are live). For `g6.trap`/`g6.denied` the "no response document"
+boundary is the formal ABI `trap`/`err` plus the G5 public outcome
+`trap`/`denied`; the live gate does not separately assert the absence of an
+`output_b64` field. This README does not claim the original A minimum, an
+unlabelled overall G6 PASS, all-repository test green, or any Wasmtime 52 JS/TS
+execution result.
+
+Evidence paths: [G6 deep plan](../docs/plans/v29-g6-deep-plan-2026-12-28.md)
+(§11 revision 2), [guest contract](../docs/designs/v29-g6-guest-contract-2026-12-28.md)
+(§4.6.1 probe ops), [conformance matrix](../docs/reviews/v29-g6-conformance-matrix.md),
+[deviation ledger](../docs/reviews/v29-g6-deviation-ledger.md),
+[JS/TS verdict](../docs/reviews/v29-g6-js-ts-verdict.md), the
+[revision-2 independent final review](../docs/reviews/v29-g6-final-review-r2.md)
+(sha256 `938a298b…`, verdict ACCEPT), and the
+[revision-1 independent final review](../docs/reviews/v29-g6-final-review.md)
+(sha256 `0351033c…`, verdict REJECT, historical).

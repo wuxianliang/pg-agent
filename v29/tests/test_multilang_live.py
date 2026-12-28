@@ -247,6 +247,126 @@ def _vector_response(n: int) -> bytes:
     raise AssertionError(f"no golden vector for N={n}")
 
 
+def _vector_guest_negative(case_id: str) -> bytes:
+    abi = json.loads((VECTOR_ROOT / "abi-negative.json").read_text(encoding="utf-8"))
+    for case in abi["cases"]:
+        if case.get("id") == case_id:
+            return base64.b64decode(case["expected"]["response"]["data"], validate=True)
+    raise AssertionError(f"no guest negative vector {case_id}")
+
+
+def _probe_case(case_id: str) -> Mapping[str, Any]:
+    probes = json.loads((VECTOR_ROOT / "probes.json").read_text(encoding="utf-8"))
+    for case in probes["cases"]:
+        if case.get("id") == case_id:
+            return case
+    raise AssertionError(f"no formal probe vector {case_id}")
+
+
+def _assert_events_custom(connection: Any, effect_id: str, expected_kinds: list[str]) -> dict[str, Any]:
+    events = _event_rows(connection, effect_id)
+    kinds = [kind for _, kind in events]
+    seqs = [seq for seq, _ in events]
+    check(kinds == expected_kinds, f"event kinds {kinds} != {expected_kinds}")
+    check(seqs == list(range(1, len(expected_kinds) + 1)), f"event seqs {seqs}")
+    terminal_kind = expected_kinds[-1]
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT payload FROM v29_cordis.events "
+            "WHERE entity_type='harness_attempt' AND payload->>'effect_id'=%s "
+            "AND event_kind=%s ORDER BY entity_seq DESC LIMIT 1",
+            (effect_id, terminal_kind),
+        )
+        row = cursor.fetchone()
+    check(row is not None, f"terminal event present: {terminal_kind}")
+    payload = row[0]
+    if isinstance(payload, memoryview):
+        payload = payload.tobytes()
+    if isinstance(payload, (bytes, bytearray)):
+        payload = json.loads(payload.decode("utf-8"))
+    return {"event_kinds": kinds, "event_seqs": seqs, "terminal": payload}
+
+
+def _probe_run(world: Any, language: str, artifact: Mapping[str, Any], case_id: str) -> dict[str, Any]:
+    case = _probe_case(case_id)
+    expected = case["expected"]
+    op = case["op"]
+    tag = "probe-" + op.split(".", 1)[-1]
+    run_id, tool_effect = _prepare_run(
+        world, language, {"n": NORMAL_N, "op": op}, tag
+    )
+    worker_driver, tool_gateway, gateway, connection, state = _worker_components(
+        world, language, tag, artifact, run_id, tool_effect
+    )
+    before = len(r1.receipt_ids(world.bootstrap))
+    report = RuntimeWorker(worker_driver, gateway, max_steps=4, harness_opt_in=True).drive(run_id)
+    invokers = state["invokers"]
+    check(len(invokers) == 1, f"{language}/{tag}: one G5 invoker")
+    invoker = invokers[0]
+    check(len(invoker.documents) == 1, f"{language}/{tag}: one G5 public result")
+    document = invoker.documents[0]
+    check(invoker.execute_calls == 1, f"{language}/{tag}: execute_step count {invoker.execute_calls}")
+    check(
+        getattr(_transaction(tool_gateway), "commits", None) == 1,
+        f"{language}/{tag}: T2 commits {getattr(_transaction(tool_gateway), 'commits', None)}",
+    )
+    check(
+        len(r1.receipt_ids(world.bootstrap)) == before + expected["receipts_delta"],
+        f"{language}/{tag}: receipt delta",
+    )
+    effect = r1.effect_state(world.bootstrap, tool_effect)
+    check(effect["status"] == expected["effect_status"], f"{language}/{tag}: effect status {effect['status']}")
+    trails = [item for item in report["trail"] if item.get("kind") == "tool_call"]
+    check(len(trails) == 1, f"{language}/{tag}: worker trails {trails}")
+    check(trails[0]["disposition"] == expected["host_result"], f"{language}/{tag}: disposition {trails[0]}")
+    check(trails[0]["settlement"] == expected["settlement"], f"{language}/{tag}: settlement {trails[0]}")
+    check(trails[0]["driver_decision"] == expected["driver_decision"], f"{language}/{tag}: decision {trails[0]}")
+    if case_id == "PROBE-GUEST-UNKNOWN-01":
+        guest_response = _guest_response(invoker)
+        expected_response = base64.b64decode(expected["response"]["data"], validate=True)
+        check(guest_response == expected_response, f"{language}/{tag}: guest response equals vector")
+        check(document.get("disposition") == "ok", f"{language}/{tag}: G5 public disposition {document}")
+        events = _assert_events_custom(
+            world.bootstrap, tool_effect, ["harness.prepared", "harness.dispatched", "harness.unknown"]
+        )
+        check(
+            events["terminal"].get("reason_code") == expected["terminal_reason_code"],
+            f"{language}/{tag}: terminal reason {events['terminal']}",
+        )
+        check(
+            trails[0]["settlement"] == "withheld" and trails[0]["driver_decision"] == "stop_recovery",
+            f"{language}/{tag}: unknown withdrawal {trails[0]}",
+        )
+        connection.close()
+        return {
+            "language": language,
+            "run_id": run_id,
+            "effect_id": tool_effect,
+            "guest_response_sha256": hashlib.sha256(guest_response).hexdigest(),
+            "host_result": trails[0]["disposition"],
+            "effect_status": effect["status"],
+            "reviewed": "unknown",
+        }
+    check(document.get("disposition") == "refused", f"{language}/{tag}: G5 public disposition {document}")
+    outcome = "trap" if case_id == "PROBE-GUEST-TRAP-01" else "denied"
+    check(document.get("outcome") == outcome, f"{language}/{tag}: G5 outcome {document}")
+    events = _assert_events(world.bootstrap, tool_effect, "failed")
+    check(
+        events["terminal"].get("reason_code") == expected["terminal_reason_code"],
+        f"{language}/{tag}: terminal reason {events['terminal']}",
+    )
+    connection.close()
+    return {
+        "language": language,
+        "run_id": run_id,
+        "effect_id": tool_effect,
+        "host_result": trails[0]["disposition"],
+        "error_code": expected["error_code"],
+        "effect_status": effect["status"],
+        "reviewed": outcome,
+    }
+
+
 def _business_output(response: bytes) -> bytes:
     decoded = hp.decode_response(response, kind="dispatch", output_budget=r1.LANE_BUDGET["output_bytes"])
     check(decoded.get("disposition") == "ok", f"guest response disposition {decoded.get('disposition')}")
@@ -495,6 +615,9 @@ def _normal_run(world: Any, language: str, artifact: Mapping[str, Any]) -> dict[
     check(trails[0]["disposition"] == "responded_ok", f"{language}: tool disposition {trails[0]}")
     check(trails[0]["settlement"] == "withheld", f"{language}: worker settlement {trails[0]}")
     check(trails[0]["driver_decision"] == "continue", f"{language}: worker decision {trails[0]}")
+    check(report.get("terminal") is True, f"{language}: normal run is not terminal: {report}")
+    model_trails = [item for item in report["trail"] if item.get("kind") == "model_call"]
+    check(len(model_trails) >= 1, f"{language}: missing final model trail: {report['trail']}")
     # Duplicate after terminal settlement must replay with no new execution or
     # event/receipt; this is the G6 duplicate guard on the same real artifact.
     dup_owner = gateway.start(run_id, {}, {})
@@ -554,12 +677,7 @@ def _failure_run(world: Any, language: str, artifact: Mapping[str, Any]) -> dict
     check(len(invokers) == 1, f"{language}: one G5 invoker for failure run")
     invoker = invokers[0]
     guest_response = _guest_response(invoker)
-    abi = json.loads((VECTOR_ROOT / "abi-negative.json").read_text(encoding="utf-8"))
-    expected = next(
-        base64.b64decode(case["expected"]["response"]["data"], validate=True)
-        for case in abi["cases"]
-        if case.get("id") == "NEG-GUEST-INPUT-OVER-UINT53-01"
-    )
+    expected = _vector_guest_negative("NEG-GUEST-INPUT-OVER-UINT53-01")
     check(guest_response == expected, f"{language}: guest failure response equals frozen vector")
     check(invoker.execute_calls == 1, f"{language}: failure execute_step count {invoker.execute_calls}")
     transaction = _transaction(tool_gateway)
@@ -573,6 +691,8 @@ def _failure_run(world: Any, language: str, artifact: Mapping[str, Any]) -> dict
     trails = [item for item in report["trail"] if item.get("kind") == "tool_call"]
     check(len(trails) == 1, f"{language}: failure worker trails {trails}")
     check(trails[0]["disposition"] == "responded_error", f"{language}: failure disposition {trails[0]}")
+    check(trails[0]["settlement"] == "withheld", f"{language}: failure worker settlement {trails[0]}")
+    check(trails[0]["driver_decision"] == "continue", f"{language}: failure worker decision {trails[0]}")
     check(tool_gateway.last_result is not None and tool_gateway.last_result.error == {"code": "invalid_input"}, f"{language}: failure error {tool_gateway.last_result}")
     connection.close()
     return {
@@ -581,6 +701,50 @@ def _failure_run(world: Any, language: str, artifact: Mapping[str, Any]) -> dict
         "effect_id": tool_effect,
         "guest_response_sha256": hashlib.sha256(guest_response).hexdigest(),
         "reviewed": "failure",
+    }
+
+
+def _refused_run(world: Any, language: str, artifact: Mapping[str, Any]) -> dict[str, Any]:
+    run_id, tool_effect = _prepare_run(
+        world, language, {"n": NORMAL_N, "op": "g6.unsupported"}, "refused"
+    )
+    worker_driver, tool_gateway, gateway, connection, state = _worker_components(
+        world, language, "refused", artifact, run_id, tool_effect
+    )
+    before = len(r1.receipt_ids(world.bootstrap))
+    report = RuntimeWorker(worker_driver, gateway, max_steps=4, harness_opt_in=True).drive(run_id)
+    invokers = state["invokers"]
+    check(len(invokers) == 1, f"{language}: one G5 invoker for refused run")
+    invoker = invokers[0]
+    guest_response = _guest_response(invoker)
+    expected = _vector_guest_negative("NEG-GUEST-UNSUPPORTED-OP-01")
+    check(guest_response == expected, f"{language}: guest refused response equals frozen vector")
+    check(invoker.execute_calls == 1, f"{language}: refused execute_step count {invoker.execute_calls}")
+    transaction = _transaction(tool_gateway)
+    check(transaction is not None, f"{language}: refused T2 transaction is present")
+    check(getattr(transaction, "commits", None) == 1, f"{language}: refused T2 commits {getattr(transaction, 'commits', None)}")
+    events = _assert_events(world.bootstrap, tool_effect, "failed")
+    check(events["terminal"].get("outcome") == "failed", f"{language}: refused terminal {events['terminal']}")
+    effect = r1.effect_state(world.bootstrap, tool_effect)
+    check(effect["status"] == "failed", f"{language}: refused effect status {effect['status']}")
+    check(len(r1.receipt_ids(world.bootstrap)) == before + 1, f"{language}: refused receipt delta")
+    trails = [item for item in report["trail"] if item.get("kind") == "tool_call"]
+    check(len(trails) == 1, f"{language}: refused worker trails {trails}")
+    check(trails[0]["disposition"] == "responded_error", f"{language}: refused disposition {trails[0]}")
+    check(trails[0]["settlement"] == "withheld", f"{language}: refused worker settlement {trails[0]}")
+    check(trails[0]["driver_decision"] == "continue", f"{language}: refused worker decision {trails[0]}")
+    check(
+        tool_gateway.last_result is not None
+        and tool_gateway.last_result.error == {"code": "unsupported_operation"},
+        f"{language}: refused error {tool_gateway.last_result}",
+    )
+    connection.close()
+    return {
+        "language": language,
+        "run_id": run_id,
+        "effect_id": tool_effect,
+        "guest_response_sha256": hashlib.sha256(guest_response).hexdigest(),
+        "reviewed": "refused",
     }
 
 
@@ -634,6 +798,10 @@ def _run_language(language: str) -> dict[str, Any]:
         )
         normal = _normal_run(world, language, artifact)
         failure = _failure_run(world, language, artifact)
+        refused = _refused_run(world, language, artifact)
+        unknown = _probe_run(world, language, artifact, "PROBE-GUEST-UNKNOWN-01")
+        trap = _probe_run(world, language, artifact, "PROBE-GUEST-TRAP-01")
+        denied = _probe_run(world, language, artifact, "PROBE-GUEST-DENIED-01")
         legacy = _legacy_run(world)
         return {
             "language": language,
@@ -642,6 +810,10 @@ def _run_language(language: str) -> dict[str, Any]:
             "build": metadata,
             "normal": normal,
             "failure": failure,
+            "refused": refused,
+            "unknown": unknown,
+            "trap": trap,
+            "denied": denied,
             "legacy": legacy,
             "g5h_applied": world.provisioning.get("applied_versions"),
         }
@@ -673,6 +845,18 @@ def main() -> int:
                 by_language[language]["normal"]["output_digest"] == expected_output_digest,
                 f"{language}: normal output digest equals canonical JSON",
             )
+            check(
+                by_language[language]["refused"]["guest_response_sha256"]
+                == hashlib.sha256(_vector_guest_negative("NEG-GUEST-UNSUPPORTED-OP-01")).hexdigest(),
+                f"{language}: refused response digest equals vector",
+            )
+            expected_unknown = _probe_case("PROBE-GUEST-UNKNOWN-01")
+            expected_unknown_bytes = base64.b64decode(expected_unknown["expected"]["response"]["data"], validate=True)
+            check(
+                by_language[language]["unknown"]["guest_response_sha256"]
+                == hashlib.sha256(expected_unknown_bytes).hexdigest(),
+                f"{language}: unknown response digest equals vector",
+            )
         check(
             len({by_language[language]["normal"]["guest_response_sha256"] for language in LANGUAGES}) == 1,
             "C17/Rust/MoonBit normal response digest parity",
@@ -681,8 +865,24 @@ def main() -> int:
             len({by_language[language]["normal"]["output_digest"] for language in LANGUAGES}) == 1,
             "C17/Rust/MoonBit normal output digest parity",
         )
+        check(
+            len({
+                by_language[language]["unknown"]["guest_response_sha256"]
+                for language in LANGUAGES
+            }) == 1,
+            "C17/Rust/MoonBit unknown response digest parity",
+        )
+        for probe_name in ("unknown", "trap", "denied"):
+            check(
+                len({
+                    (by_language[language][probe_name]["host_result"],
+                     by_language[language][probe_name]["effect_status"])
+                    for language in LANGUAGES
+                }) == 1,
+                f"C17/Rust/MoonBit {probe_name} host classification parity",
+            )
         document = {
-            "schema": "v29-g6-live-evidence-v2",
+            "schema": "v29-g6-live-evidence-v3",
             "languages": results,
             "normal_response_digest": expected_digest,
             "checks": CASES,

@@ -1094,6 +1094,9 @@ fn parse_map(r : Reader, spec : Int, ctx : Ctx) -> Result[Unit, Detail] {
 ///| Outcome of a structurally valid envelope.
 enum Parsed {
   Invoke(UInt64)
+  Unknown
+  Trap
+  Denied
   Refused
 }
 
@@ -1157,7 +1160,11 @@ fn parse_envelope(input : Array[Byte]) -> Result[Parsed, Detail] {
   if !is_dispatch {
     return Ok(Refused)
   }
-  if !(ctx.op_len == 6 && text_eq(input, ctx.op_off, ctx.op_len, "invoke")) {
+  let is_invoke = ctx.op_len == 6 && text_eq(input, ctx.op_off, ctx.op_len, "invoke")
+  let is_unknown = ctx.op_len == 10 && text_eq(input, ctx.op_off, ctx.op_len, "g6.unknown")
+  let is_trap = ctx.op_len == 7 && text_eq(input, ctx.op_off, ctx.op_len, "g6.trap")
+  let is_denied = ctx.op_len == 9 && text_eq(input, ctx.op_off, ctx.op_len, "g6.denied")
+  if !(is_invoke || is_unknown || is_trap || is_denied) {
     return Ok(Refused)
   }
   if ctx.in_len != 8 {
@@ -1169,6 +1176,15 @@ fn parse_envelope(input : Array[Byte]) -> Result[Parsed, Detail] {
   }
   if value > UINT53_MAX {
     return Err(InputOverUint53)
+  }
+  if is_unknown {
+    return Ok(Unknown)
+  }
+  if is_trap {
+    return Ok(Trap)
+  }
+  if is_denied {
+    return Ok(Denied)
   }
   Ok(Invoke(value))
 }
@@ -1292,6 +1308,23 @@ fn encode_error(code : String, detail : String, refused : Bool) -> Array[Byte] {
   out
 }
 
+///| `{v:1, error:{code:"outcome_unknown",detail:...}, disposition:"unknown"}`.
+fn encode_unknown() -> Array[Byte] {
+  let out : Array[Byte] = Array::new(capacity=160)
+  push_byte(out, 0xa3)
+  push_text(out, "v")
+  push_byte(out, 0x01)
+  push_text(out, "error")
+  push_byte(out, 0xa2)
+  push_text(out, "code")
+  push_text(out, "outcome_unknown")
+  push_text(out, "detail")
+  push_text(out, "guest step outcome could not be determined")
+  push_text(out, "disposition")
+  push_text(out, "unknown")
+  out
+}
+
 // ---------------------------------------------------------------------------
 // Frozen guest entry points
 // ---------------------------------------------------------------------------
@@ -1303,6 +1336,9 @@ pub fn step(input : Array[Byte]) -> Result[Array[Byte], String] {
   let parsed = parse_envelope(input)
   match parsed {
     Ok(Invoke(n)) => Ok(encode_ok(n))
+    Ok(Unknown) => Ok(encode_unknown())
+    Ok(Trap) => abort("g6 trap probe")
+    Ok(Denied) => Err("guest step denied")
     Ok(Refused) =>
       Ok(
         encode_error(

@@ -81,6 +81,7 @@ static u32 g_detail;
 static const char S1_ABI[] = "pgagent:fiber-core@1.0.0#fiber";
 static const char CODE_INVALID_INPUT[] = "invalid_input";
 static const char CODE_UNSUPPORTED_OP[] = "unsupported_operation";
+static const char CODE_OUTCOME_UNKNOWN[] = "outcome_unknown";
 
 /* ------------------------------------------------------------------------- */
 /* Guest error detail strings (public-safe, stable, no host/authority codes) */
@@ -123,6 +124,7 @@ enum {
     D_BAD_INPUT_LEN,
     D_INPUT_OVER_UINT53,
     D_UNSUPPORTED_OP,
+    D_OUTCOME_UNKNOWN,
     D_INTERNAL
 };
 
@@ -200,6 +202,8 @@ static const char *detail_text(u32 code) {
             return "call.input exceeds Uint53";
         case D_UNSUPPORTED_OP:
             return "operation is not supported by the G6 baseline guest";
+        case D_OUTCOME_UNKNOWN:
+            return "guest step outcome could not be determined";
         default:
             return "guest could not process the request";
     }
@@ -248,6 +252,15 @@ static u32 reply(const u8 *doc, u32 len) {
  * so that an internal encoder failure still fails closed as ABI `err`. */
 static u32 reply_internal(void) {
     static const u8 msg[] = "guest could not encode a response";
+    u32 len = (u32)(sizeof(msg) - 1u);
+    result_area[0] = 1u;
+    result_area[1] = copy_out(msg, len);
+    result_area[2] = len;
+    return (u32)(unsigned long)result_area;
+}
+
+static u32 reply_denied(void) {
+    static const u8 msg[] = "guest step denied";
     u32 len = (u32)(sizeof(msg) - 1u);
     result_area[0] = 1u;
     result_area[1] = copy_out(msg, len);
@@ -378,6 +391,26 @@ static u32 fail_response(u32 detail) {
 
 static u32 refused_response(u32 detail) {
     return err_response(CODE_UNSUPPORTED_OP, (u32)(sizeof("unsupported_operation") - 1u), detail, 1u);
+}
+
+static u32 unknown_response(void) {
+    const char *dt = detail_text(D_OUTCOME_UNKNOWN);
+    u32 dl = slen(dt);
+    resp_len = 0u;
+    w8(0xa3u);
+    w8(0x61u); w8('v');
+    w8(0x01u);
+    w8(0x65u); w_lit("error", 5u);
+    w8(0xa2u);
+    w8(0x64u); w_lit("code", 4u);
+    w_text_head((u32)(sizeof(CODE_OUTCOME_UNKNOWN) - 1u));
+    w_lit(CODE_OUTCOME_UNKNOWN, (u32)(sizeof(CODE_OUTCOME_UNKNOWN) - 1u));
+    w8(0x66u); w_lit("detail", 6u);
+    w_text_head(dl);
+    w_lit(dt, dl);
+    w8(0x6bu); w_lit("disposition", 11u);
+    w8(0x67u); w_lit("unknown", 7u);
+    return reply(resp, resp_len);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -858,13 +891,21 @@ u32 step(u32 in_ptr, u32 in_len) {
     if (ctx.fence > ctx.attempt) return fail_response(D_BAD_FENCE);
     if ((u64)in_len > ctx.input_bytes) return fail_response(D_DOC_OVER_BUDGET);
 
-    /* Frozen G6 baseline operation set: dispatch/invoke only. */
-    if (!(ctx.op_len == 6u && eq_bytes(in + ctx.op_off, "invoke", 6u))) {
+    /* G6 baseline + revision 2 test probe ops. Probe ops are test-semantics
+     * only; the request (including call.input) is fully validated first. */
+    u32 op_invoke = (ctx.op_len == 6u && eq_bytes(in + ctx.op_off, "invoke", 6u));
+    u32 op_unknown = (ctx.op_len == 10u && eq_bytes(in + ctx.op_off, "g6.unknown", 10u));
+    u32 op_trap = (ctx.op_len == 7u && eq_bytes(in + ctx.op_off, "g6.trap", 7u));
+    u32 op_denied = (ctx.op_len == 9u && eq_bytes(in + ctx.op_off, "g6.denied", 9u));
+    if (!(op_invoke || op_unknown || op_trap || op_denied)) {
         return refused_response(D_UNSUPPORTED_OP);
     }
     if (ctx.in_len != 8u) return fail_response(D_BAD_INPUT_LEN);
     u64 n = 0ull;
     for (u32 i = 0u; i < 8u; i++) n = (n << 8) | (u64)in[ctx.in_off + i];
     if (n > UINT53_MAX) return fail_response(D_INPUT_OVER_UINT53);
+    if (op_unknown) return unknown_response();
+    if (op_trap) trap();
+    if (op_denied) return reply_denied();
     return ok_response(n);
 }

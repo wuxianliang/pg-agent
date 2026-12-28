@@ -53,9 +53,27 @@ import v29.runtime.harness_protocol as hp  # noqa: E402
 SCHEMA_GOLDEN = "v29-g6-vectors-golden-v1"
 SCHEMA_ABI_NEGATIVE = "v29-g6-vectors-abi-negative-v1"
 SCHEMA_MANIFEST = "v29-g6-vectors-manifest-v1"
+SCHEMA_PROBES = "v29-g6-vectors-probes-v1"
 SCHEMA_VERSION = 1
+REVISION = 2
 CORPUS_ID = "v29-g6-vectors-v1"
 TASK_ID = "G6-1-04"
+PROBE_SEMANTICS_ID = "g6-formal-probe-ops-v1"
+PROBE_GUEST_LANGUAGES = ("c17", "rust", "moonbit")
+PROBE_UNKNOWN_OP = "g6.unknown"
+PROBE_TRAP_OP = "g6.trap"
+PROBE_DENIED_OP = "g6.denied"
+PROBE_UNKNOWN_DETAIL = "guest step outcome could not be determined"
+PROBE_DENIED_DETAIL = "guest step denied"
+REVISION2_BASELINE = {
+    "contract_revision": 2,
+    "engine": {"name": "wasmtime", "version": "52.0.1"},
+    "g5_profile": {
+        "name": "g5h",
+        "versions": [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+        "unknown_probe": 26,
+    },
+}
 
 SOURCE_HEAD = "b1f63b71109324407304b884832416cab2990860"
 CONTRACT_FREEZE_HEAD = "ffc4eb47a9e9c855b8b24ab9cb4bf595d03c08a1"
@@ -1170,6 +1188,156 @@ def build_abi_negative() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# Revision 2 formal-tree probe definitions
+# ---------------------------------------------------------------------------
+
+
+def _probe_case(
+    case_id: str,
+    *,
+    op: str,
+    expected_abi: str,
+    host_result: str,
+    effect_status: str,
+    terminal_event: str,
+    terminal_reason_code: str,
+    driver_decision: str,
+    error_code: str | None,
+    duplicate: Mapping[str, Any],
+    disposition: str | None = None,
+    response_bytes: bytes | None = None,
+    detail: str | None = None,
+) -> dict[str, Any]:
+    _doc, request_bytes = _encode_request(case_id, (42).to_bytes(8, "big"), op=op)
+    expected: dict[str, Any] = {
+        "abi": expected_abi,
+        "driver_decision": driver_decision,
+        "duplicate": dict(duplicate),
+        "effect_status": effect_status,
+        "execute_calls": 1,
+        "host_result": host_result,
+        "receipts_delta": 1,
+        "settlement": "withheld",
+        "terminal_event": terminal_event,
+        "terminal_reason_code": terminal_reason_code,
+        "t2_commits": 1,
+        "layer": "guest",
+        "guest_languages": list(PROBE_GUEST_LANGUAGES),
+    }
+    if disposition is not None:
+        expected["disposition"] = disposition
+        expected["error_code"] = error_code
+        expected["v25_label"] = hp.DISPOSITION_TO_V25[disposition]
+    elif error_code is not None:
+        expected["error_code"] = error_code
+    if detail is not None:
+        expected["error_text"] = detail
+    if response_bytes is not None:
+        response_doc = hp.decode_response(response_bytes, kind="dispatch")
+        expected["response"] = _blob(response_bytes)
+        expected["response_keys"] = sorted(response_doc)
+    return {
+        "category": "guest_probe",
+        "digests": {"request": hp.request_digest(request_bytes)},
+        "expected": expected,
+        "id": case_id,
+        "layer": "guest",
+        "notes": {
+            PROBE_UNKNOWN_OP: "Deterministic envelope unknown response from the formal guest; Host maps to send_uncertain / harness.unknown / effect unknown.",
+            PROBE_TRAP_OP: "Formal guest traps at the canonical ABI boundary; G5 reports trap and Host maps to responded_error / guest_trap.",
+            PROBE_DENIED_OP: "Formal guest returns canonical ABI Err; G5 reports denied and Host maps to responded_error / guest_denied.",
+        }[op],
+        "op": op,
+        "request": _blob(request_bytes),
+        "semantics": PROBE_SEMANTICS_ID,
+        "verification_state": "defined_not_live",
+    }
+
+
+def _probe_duplicate(decision: str, disposition: str, error_code: str | None = None,
+                     debt_reason: str | None = None, replayed: bool = False) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "decision": decision,
+        "disposition": disposition,
+        "execute_calls": 0,
+        "replayed": replayed,
+    }
+    if error_code is not None:
+        result["error_code"] = error_code
+    if debt_reason is not None:
+        result["debt_reason"] = debt_reason
+    return result
+
+
+def build_probes() -> dict[str, Any]:
+    _unknown_doc, unknown_response = _encode_guest_response(
+        "unknown", "outcome_unknown", PROBE_UNKNOWN_DETAIL
+    )
+    cases = [
+        _probe_case(
+            "PROBE-GUEST-UNKNOWN-01",
+            op=PROBE_UNKNOWN_OP,
+            expected_abi="ok",
+            host_result="send_uncertain",
+            effect_status="unknown",
+            terminal_event="harness.unknown",
+            terminal_reason_code="execution_uncertain",
+            driver_decision="stop_recovery",
+            error_code="outcome_unknown",
+            disposition="unknown",
+            response_bytes=unknown_response,
+            duplicate=_probe_duplicate(
+                "unknown", "send_uncertain", debt_reason="attempt_unknown", replayed=False
+            ),
+        ),
+        _probe_case(
+            "PROBE-GUEST-TRAP-01",
+            op=PROBE_TRAP_OP,
+            expected_abi="trap",
+            host_result="responded_error",
+            effect_status="failed",
+            terminal_event="harness.settled",
+            terminal_reason_code="guest_trap",
+            driver_decision="continue",
+            error_code="guest_trap",
+            duplicate=_probe_duplicate(
+                "replay", "responded_error", error_code="guest_trap", replayed=True
+            ),
+        ),
+        _probe_case(
+            "PROBE-GUEST-DENIED-01",
+            op=PROBE_DENIED_OP,
+            expected_abi="err",
+            host_result="responded_error",
+            effect_status="failed",
+            terminal_event="harness.settled",
+            terminal_reason_code="guest_denied",
+            driver_decision="continue",
+            error_code="guest_denied",
+            detail=PROBE_DENIED_DETAIL,
+            duplicate=_probe_duplicate(
+                "replay", "responded_error", error_code="guest_denied", replayed=True
+            ),
+        ),
+    ]
+    return {
+        "baseline": BASELINE,
+        "cases": cases,
+        "contract_reference": CONTRACT_DOC + " section 4.6.1",
+        "corpus_id": CORPUS_ID,
+        "counts": {"cases": len(cases)},
+        "guest_languages": list(PROBE_GUEST_LANGUAGES),
+        "revision": REVISION,
+        "required_case_ids": sorted(case["id"] for case in cases),
+        "revision2_baseline": REVISION2_BASELINE,
+        "schema": SCHEMA_PROBES,
+        "schema_version": SCHEMA_VERSION,
+        "semantics_id": PROBE_SEMANTICS_ID,
+        "statement": "Revision 2 adds deterministic formal-tree probe definitions. The original golden DISP-UNKNOWN-01 baseline_producible=false remains historical; these probe ops are test-semantics only and are not production handler operations.",
+    }
+
+
+# ---------------------------------------------------------------------------
 # Manifest
 # ---------------------------------------------------------------------------
 
@@ -1181,12 +1349,15 @@ def _collect_case_ids(payload: Mapping[str, Any]) -> list[str]:
 def build_manifest(
     golden: Mapping[str, Any],
     abi_negative: Mapping[str, Any],
+    probes: Mapping[str, Any],
     golden_bytes: bytes,
     abi_negative_bytes: bytes,
+    probes_bytes: bytes,
 ) -> dict[str, Any]:
     golden_ids = _collect_case_ids(golden)
     example_ids = sorted(item["id"] for item in golden["disposition_examples"])
     abi_ids = _collect_case_ids(abi_negative)
+    probe_ids = _collect_case_ids(probes)
     return {
         "abi": ABI,
         "baseline": BASELINE,
@@ -1203,8 +1374,10 @@ def build_manifest(
                 "disposition_examples": len(example_ids),
                 "tags": golden["counts"]["tags"],
             },
-            "total_vectors": len(golden_ids) + len(example_ids) + len(abi_ids),
+            "probes": {"cases": len(probe_ids)},
+            "total_vectors": len(golden_ids) + len(example_ids) + len(abi_ids) + len(probe_ids),
         },
+        "contract_revision": REVISION,
         "files": [
             {
                 "case_count": len(abi_ids),
@@ -1219,6 +1392,12 @@ def build_manifest(
                 "path": "golden.json",
                 "sha256": _sha256(golden_bytes),
             },
+            {
+                "case_count": len(probe_ids),
+                "length": len(probes_bytes),
+                "path": "probes.json",
+                "sha256": _sha256(probes_bytes),
+            },
         ],
         "generator": {
             "path": "build.py",
@@ -1226,17 +1405,21 @@ def build_manifest(
         },
         "limits": LIMITS,
         "not_claimed": list(NOT_CLAIMED),
+        "probe_semantics_id": PROBE_SEMANTICS_ID,
         "protocol": PROTOCOL,
+        "revision2_baseline": REVISION2_BASELINE,
         "required_boundary_dimensions": list(REQUIRED_BOUNDARY_DIMENSIONS),
         "required_case_ids": {
             "abi_negative": abi_ids,
             "disposition_examples": example_ids,
             "golden": golden_ids,
+            "probes": probe_ids,
         },
         "required_dispositions": sorted(hp.DISPOSITIONS),
         "required_golden_n": list(REQUIRED_N),
         "required_golden_tags": list(GOLDEN_REQUIRED_TAGS),
         "required_negative_layers": list(REQUIRED_NEGATIVE_LAYERS),
+        "revision": REVISION,
         "schema": SCHEMA_MANIFEST,
         "schema_version": SCHEMA_VERSION,
         "semantics": FROZEN_SEMANTICS,
@@ -1244,7 +1427,7 @@ def build_manifest(
         "task": TASK_ID,
         "verification": {
             "determinism": "two independent generation rounds must be byte identical",
-            "generated_files": ["abi-negative.json", "golden.json", "manifest.json"],
+            "generated_files": ["abi-negative.json", "golden.json", "manifest.json", "probes.json"],
             "live_engine_invoked": False,
             "live_g5_execution": False,
             "manifest_self_digest": "absent by design (no self-referential digest)",
@@ -1313,24 +1496,29 @@ def _self_check(golden: Mapping[str, Any], abi_negative: Mapping[str, Any]) -> N
 # Entry point
 # ---------------------------------------------------------------------------
 
-GENERATED_FILES = ("abi-negative.json", "golden.json", "manifest.json")
+GENERATED_FILES = ("abi-negative.json", "golden.json", "manifest.json", "probes.json")
 
 
-def generate(out_dir: Path) -> tuple[bytes, bytes, bytes]:
+def generate(out_dir: Path) -> tuple[bytes, bytes, bytes, bytes]:
     golden = build_golden()
     abi_negative = build_abi_negative()
+    probes = build_probes()
     _self_check(golden, abi_negative)
 
     golden_bytes = _json_bytes(golden)
     abi_negative_bytes = _json_bytes(abi_negative)
-    manifest = build_manifest(golden, abi_negative, golden_bytes, abi_negative_bytes)
+    probes_bytes = _json_bytes(probes)
+    manifest = build_manifest(
+        golden, abi_negative, probes, golden_bytes, abi_negative_bytes, probes_bytes
+    )
     manifest_bytes = _json_bytes(manifest)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "golden.json").write_bytes(golden_bytes)
     (out_dir / "abi-negative.json").write_bytes(abi_negative_bytes)
+    (out_dir / "probes.json").write_bytes(probes_bytes)
     (out_dir / "manifest.json").write_bytes(manifest_bytes)
-    return golden_bytes, abi_negative_bytes, manifest_bytes
+    return golden_bytes, abi_negative_bytes, probes_bytes, manifest_bytes
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1344,22 +1532,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     out_dir = Path(args.out_dir).expanduser().resolve()
-    golden_bytes, abi_negative_bytes, manifest_bytes = generate(out_dir)
+    golden_bytes, abi_negative_bytes, probes_bytes, manifest_bytes = generate(out_dir)
     golden = json.loads(golden_bytes.decode("utf-8"))
     abi_negative = json.loads(abi_negative_bytes.decode("utf-8"))
+    probes = json.loads(probes_bytes.decode("utf-8"))
     print(
         "[built] v29 g6 vectors; golden_cases={gc}; disposition_examples={dc}; "
-        "abi_negative={nc}; out_dir={out}".format(
+        "abi_negative={nc}; probes={pc}; out_dir={out}".format(
             gc=len(golden["cases"]),
             dc=len(golden["disposition_examples"]),
             nc=len(abi_negative["cases"]),
+            pc=len(probes["cases"]),
             out=out_dir,
         )
     )
     print(
-        "[built] sha256 golden.json={g} abi-negative.json={a} manifest.json={m}".format(
+        "[built] sha256 golden.json={g} abi-negative.json={a} probes.json={p} manifest.json={m}".format(
             g=_sha256(golden_bytes),
             a=_sha256(abi_negative_bytes),
+            p=_sha256(probes_bytes),
             m=_sha256(manifest_bytes),
         )
     )

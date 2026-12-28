@@ -1,0 +1,245 @@
+{
+  "baseline": {
+    "contract_freeze_head": "ffc4eb47a9e9c855b8b24ab9cb4bf595d03c08a1",
+    "engine": {
+      "coordinate_source": "docs/reviews/v29-g6-baseline-audit.md",
+      "name": "wasmtime",
+      "version": "52.0.1"
+    },
+    "g5_profile": {
+      "name": "g5h",
+      "unknown_probe": 25,
+      "versions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    "source_head": "b1f63b71109324407304b884832416cab2990860"
+  },
+  "cases": [
+    {
+      "category": "guest_probe",
+      "digests": {
+        "request": "bde29a0cce44f459b3627d0d13f8ca730a6b6d9d273ffcabe866951b4f26b91d"
+      },
+      "expected": {
+        "abi": "ok",
+        "disposition": "unknown",
+        "driver_decision": "stop_recovery",
+        "duplicate": {
+          "debt_reason": "attempt_unknown",
+          "decision": "unknown",
+          "disposition": "send_uncertain",
+          "execute_calls": 0,
+          "replayed": false
+        },
+        "effect_status": "unknown",
+        "error_code": "outcome_unknown",
+        "execute_calls": 1,
+        "guest_languages": [
+          "c17",
+          "rust",
+          "moonbit"
+        ],
+        "host_result": "send_uncertain",
+        "layer": "guest",
+        "receipts_delta": 1,
+        "response": {
+          "data": "o2F2AWVlcnJvcqJkY29kZW9vdXRjb21lX3Vua25vd25mZGV0YWlseCpndWVzdCBzdGVwIG91dGNvbWUgY291bGQgbm90IGJlIGRldGVybWluZWRrZGlzcG9zaXRpb25ndW5rbm93bg==",
+          "encoding": "base64",
+          "length": 103,
+          "sha256": "64408145a00085cf360c90b540a6ff7995908992a874679fcb7912ad40dfc531"
+        },
+        "response_keys": [
+          "disposition",
+          "error",
+          "v"
+        ],
+        "settlement": "withheld",
+        "t2_commits": 1,
+        "terminal_event": "harness.unknown",
+        "terminal_reason_code": "execution_uncertain",
+        "v25_label": "send_uncertain"
+      },
+      "id": "PROBE-GUEST-UNKNOWN-01",
+      "layer": "guest",
+      "notes": "Deterministic envelope unknown response from the formal guest; Host maps to send_uncertain / harness.unknown / effect unknown.",
+      "op": "g6.unknown",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGpnNi51bmtub3duY2tleW9zbG90OnRvb2xzOm1haW5laW5wdXRIAAAAAAAAACpmYnVkZ2V0pmRmdWVsGgCYloBlZGVwdGgBa2lucHV0X2J5dGVzGgAQAABsbWVtb3J5X2J5dGVzGgEAAABsb3V0cHV0X2J5dGVzGgAQAABudGFibGVfZWxlbWVudHMZBABka2luZGhkaXNwYXRjaGVhc3NvY6ZlZmVuY2UBZ2F0dGVtcHQBaGZpYmVyX2lkeCQ2N2ZhNzhmMi0wYmJiLTU4MjktYWQwNC0xNWI4YmJhZjA5MjhpZWZmZWN0X2lkeCRmM2M4ZGJmYS00ZWJiLTUyMTktOTNkZS0xNWZlYmNlNDhkZDhqZXBpc29kZV9pZHgkMmM2OWRkMWEtYWU4Mi01ODZkLWJiZmEtNmFhZjZmMTE4OTQ3cmhhcm5lc3NfYXR0ZW1wdF9pZHgkYjU2Y2MyODctYjFjYS01YTgzLWI2Y2YtM2RkOWI4NTFmZWFhZmV4cGVjdKF1b3V0cHV0X3NjaGVtYV92ZXJzaW9uAWdoYXJuZXNzo2hidWlsZF9pZHgkOWIyZTRjMTEtN2EzZC01ZjY4LThjMDItMWQ0ZTZmODA5MTMya2FiaV92ZXJzaW9ueB5wZ2FnZW50OmZpYmVyLWNvcmVAMS4wLjAjZmliZXJzbG9naWNhbF9hcnRpZmFjdF9pZHgkNmYxZDBmNmUtM2MyYi01YTRhLTlhMWUtMmI3YzlkMGU0ZjEw",
+        "encoding": "base64",
+        "length": 582,
+        "sha256": "aa7a216cb38d7ec3769aca60311e340f283f18a7c92a6dc386bd287fc4395979"
+      },
+      "semantics": "g6-formal-probe-ops-v1",
+      "verification_state": "defined_not_live"
+    },
+    {
+      "category": "guest_probe",
+      "digests": {
+        "request": "53a117179ecd3327e085d234b0378860954a7e8a28b60fbfb0553dd198c23801"
+      },
+      "expected": {
+        "abi": "trap",
+        "driver_decision": "continue",
+        "duplicate": {
+          "decision": "replay",
+          "disposition": "responded_error",
+          "error_code": "guest_trap",
+          "execute_calls": 0,
+          "replayed": true
+        },
+        "effect_status": "failed",
+        "error_code": "guest_trap",
+        "execute_calls": 1,
+        "guest_languages": [
+          "c17",
+          "rust",
+          "moonbit"
+        ],
+        "host_result": "responded_error",
+        "layer": "guest",
+        "receipts_delta": 1,
+        "settlement": "withheld",
+        "t2_commits": 1,
+        "terminal_event": "harness.settled",
+        "terminal_reason_code": "guest_trap"
+      },
+      "id": "PROBE-GUEST-TRAP-01",
+      "layer": "guest",
+      "notes": "Formal guest traps at the canonical ABI boundary; G5 reports trap and Host maps to responded_error / guest_trap.",
+      "op": "g6.trap",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGdnNi50cmFwY2tleW9zbG90OnRvb2xzOm1haW5laW5wdXRIAAAAAAAAACpmYnVkZ2V0pmRmdWVsGgCYloBlZGVwdGgBa2lucHV0X2J5dGVzGgAQAABsbWVtb3J5X2J5dGVzGgEAAABsb3V0cHV0X2J5dGVzGgAQAABudGFibGVfZWxlbWVudHMZBABka2luZGhkaXNwYXRjaGVhc3NvY6ZlZmVuY2UBZ2F0dGVtcHQBaGZpYmVyX2lkeCRlNGQ3ZjMzZC1kYjdlLTViNDctYmI1Zi1jNzA3MDYzMDczMjFpZWZmZWN0X2lkeCQ2NjE3YWRlMi02M2VmLTVhYzAtYTJhZi0yOGI5ZGQ3YTIwN2NqZXBpc29kZV9pZHgkNTlkOTc0OGYtMzVjMC01NGMwLWIxMDgtNjlkYmI4YzIxNmY4cmhhcm5lc3NfYXR0ZW1wdF9pZHgkZGM5MWFmNDQtNDMzMy01ZTM0LWI2NzItMGZkNGQwMjM3NDQ1ZmV4cGVjdKF1b3V0cHV0X3NjaGVtYV92ZXJzaW9uAWdoYXJuZXNzo2hidWlsZF9pZHgkOWIyZTRjMTEtN2EzZC01ZjY4LThjMDItMWQ0ZTZmODA5MTMya2FiaV92ZXJzaW9ueB5wZ2FnZW50OmZpYmVyLWNvcmVAMS4wLjAjZmliZXJzbG9naWNhbF9hcnRpZmFjdF9pZHgkNmYxZDBmNmUtM2MyYi01YTRhLTlhMWUtMmI3YzlkMGU0ZjEw",
+        "encoding": "base64",
+        "length": 579,
+        "sha256": "12c01c98fccc6e3bf34d007369de6a0d58e701b3b0a1001f3075cbe5d66810ea"
+      },
+      "semantics": "g6-formal-probe-ops-v1",
+      "verification_state": "defined_not_live"
+    },
+    {
+      "category": "guest_probe",
+      "digests": {
+        "request": "2de34e529fedb7aae9f093e81248a124916022b17d6b0f6d2f37ac6b00ab96c7"
+      },
+      "expected": {
+        "abi": "err",
+        "driver_decision": "continue",
+        "duplicate": {
+          "decision": "replay",
+          "disposition": "responded_error",
+          "error_code": "guest_denied",
+          "execute_calls": 0,
+          "replayed": true
+        },
+        "effect_status": "failed",
+        "error_code": "guest_denied",
+        "error_text": "guest step denied",
+        "execute_calls": 1,
+        "guest_languages": [
+          "c17",
+          "rust",
+          "moonbit"
+        ],
+        "host_result": "responded_error",
+        "layer": "guest",
+        "receipts_delta": 1,
+        "settlement": "withheld",
+        "t2_commits": 1,
+        "terminal_event": "harness.settled",
+        "terminal_reason_code": "guest_denied"
+      },
+      "id": "PROBE-GUEST-DENIED-01",
+      "layer": "guest",
+      "notes": "Formal guest returns canonical ABI Err; G5 reports denied and Host maps to responded_error / guest_denied.",
+      "op": "g6.denied",
+      "request": {
+        "data": "pmF2AWRjYWxspGJvcGlnNi5kZW5pZWRja2V5b3Nsb3Q6dG9vbHM6bWFpbmVpbnB1dEgAAAAAAAAAKmZidWRnZXSmZGZ1ZWwaAJiWgGVkZXB0aAFraW5wdXRfYnl0ZXMaABAAAGxtZW1vcnlfYnl0ZXMaAQAAAGxvdXRwdXRfYnl0ZXMaABAAAG50YWJsZV9lbGVtZW50cxkEAGRraW5kaGRpc3BhdGNoZWFzc29jpmVmZW5jZQFnYXR0ZW1wdAFoZmliZXJfaWR4JDg5NTEyYzFmLTY2M2MtNTY5YS1iYzdiLTBmZTllNDQxMmViN2llZmZlY3RfaWR4JDRiNmQxOWE3LWE5MjEtNWQzMC1hZjg4LTYyNGQ3ZjUxMDQyZWplcGlzb2RlX2lkeCRkYTJlZTQzZC03ZDNkLTU4MDItOTk4ZS0wNDcwMjUwMjBkM2RyaGFybmVzc19hdHRlbXB0X2lkeCQ1YjZlZmY0Ni1jMTAxLTVmNjAtOWJmNS1iZmI5MzU5NDA4NDZmZXhwZWN0oXVvdXRwdXRfc2NoZW1hX3ZlcnNpb24BZ2hhcm5lc3OjaGJ1aWxkX2lkeCQ5YjJlNGMxMS03YTNkLTVmNjgtOGMwMi0xZDRlNmY4MDkxMzJrYWJpX3ZlcnNpb254HnBnYWdlbnQ6ZmliZXItY29yZUAxLjAuMCNmaWJlcnNsb2dpY2FsX2FydGlmYWN0X2lkeCQ2ZjFkMGY2ZS0zYzJiLTVhNGEtOWExZS0yYjdjOWQwZTRmMTA=",
+        "encoding": "base64",
+        "length": 581,
+        "sha256": "b9e8b01b4d94ff20fa7306680bd278af3af251f2a2d5f1fbe1c765c3c60ef2f3"
+      },
+      "semantics": "g6-formal-probe-ops-v1",
+      "verification_state": "defined_not_live"
+    }
+  ],
+  "contract_reference": "docs/designs/v29-g6-guest-contract-2026-12-28.md section 4.6.1",
+  "corpus_id": "v29-g6-vectors-v1",
+  "counts": {
+    "cases": 3
+  },
+  "guest_languages": [
+    "c17",
+    "rust",
+    "moonbit"
+  ],
+  "required_case_ids": [
+    "PROBE-GUEST-DENIED-01",
+    "PROBE-GUEST-TRAP-01",
+    "PROBE-GUEST-UNKNOWN-01"
+  ],
+  "revision": 2,
+  "revision2_baseline": {
+    "contract_revision": 2,
+    "engine": {
+      "name": "wasmtime",
+      "version": "52.0.1"
+    },
+    "g5_profile": {
+      "name": "g5h",
+      "unknown_probe": 26,
+      "versions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    }
+  },
+  "schema": "v29-g6-vectors-probes-v1",
+  "schema_version": 1,
+  "semantics_id": "g6-formal-probe-ops-v1",
+  "statement": "Revision 2 adds deterministic formal-tree probe definitions. The original golden DISP-UNKNOWN-01 baseline_producible=false remains historical; these probe ops are test-semantics only and are not production handler operations."
+}

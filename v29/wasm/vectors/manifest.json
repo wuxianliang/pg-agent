@@ -47,6 +47,7 @@
     },
     "source_head": "b1f63b71109324407304b884832416cab2990860"
   },
+  "contract_revision": 2,
   "corpus_id": "v29-g6-vectors-v1",
   "counts": {
     "abi_negative": {
@@ -89,7 +90,10 @@
         "zero": 1
       }
     },
-    "total_vectors": 47
+    "probes": {
+      "cases": 3
+    },
+    "total_vectors": 50
   },
   "files": [
     {
@@ -104,11 +108,17 @@
       "length": 38955,
       "path": "golden.json",
       "sha256": "1346d86b1526aaf72df3c6ed87dd3a7eb972bcd34c6ad942074ea454229469b8"
+    },
+    {
+      "case_count": 3,
+      "length": 8994,
+      "path": "probes.json",
+      "sha256": "95a6fbc416d5b42081f00bd1949d3d56088d9058300807ff7e6b99154e50637a"
     }
   ],
   "generator": {
     "path": "build.py",
-    "sha256": "994df8ec57a5c36768749aed673a91616d01c35999f1844373ceeb68c79435fb"
+    "sha256": "e3746ddd9ca69df2c6a7228724cba5d9250059bd7dbd3a1cc8d891f36bbc2bf1"
   },
   "limits": {
     "component_bytes": 65536,
@@ -128,6 +138,7 @@
     "live_language_guest_semantics",
     "production_activation"
   ],
+  "probe_semantics_id": "g6-formal-probe-ops-v1",
   "protocol": {
     "canonical_json_module": "v29.contracts.envelope",
     "cbor_decoder": "v29.runtime.harness_protocol.decode_cbor",
@@ -240,6 +251,11 @@
       "GOLD-DISPATCH-N-0000004294967295",
       "GOLD-DISPATCH-N-9007199254740991",
       "GOLD-REPEAT-N-0000000000000007"
+    ],
+    "probes": [
+      "PROBE-GUEST-DENIED-01",
+      "PROBE-GUEST-TRAP-01",
+      "PROBE-GUEST-UNKNOWN-01"
     ]
   },
   "required_dispositions": [
@@ -279,6 +295,44 @@
     "g5_admission",
     "g5_executor"
   ],
+  "revision": 2,
+  "revision2_baseline": {
+    "contract_revision": 2,
+    "engine": {
+      "name": "wasmtime",
+      "version": "52.0.1"
+    },
+    "g5_profile": {
+      "name": "g5h",
+      "unknown_probe": 26,
+      "versions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    }
+  },
   "schema": "v29-g6-vectors-manifest-v1",
   "schema_version": 1,
   "semantics": {
@@ -337,7 +391,8 @@
     "generated_files": [
       "abi-negative.json",
       "golden.json",
-      "manifest.json"
+      "manifest.json",
+      "probes.json"
     ],
     "live_engine_invoked": false,
     "live_g5_execution": false,

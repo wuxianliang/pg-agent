@@ -7,7 +7,7 @@ Run from the repository root (exit code 0 = PASS)::
 
 The gate loads ``v29/wasm/vectors/{manifest,golden,abi-negative}.json`` and
 validates the frozen corpus, then builds the formal C17 and Rust language trees
-offline and probes their components with the pinned wasmtime CLI. No database
+offline and probes their components with the PATH-resolved wasmtime CLI (51.0.0 at authoring; offline probe only, not the G5 live engine 52.0.1). No database
 or network is used:
 
 1. manifest/schema identity, baseline metadata, limits, counts, required ids;
@@ -66,17 +66,30 @@ VECTORS = ROOT / "v29" / "wasm" / "vectors"
 GENERATOR = VECTORS / "build.py"
 GOLDEN_PATH = VECTORS / "golden.json"
 ABI_NEGATIVE_PATH = VECTORS / "abi-negative.json"
+PROBES_PATH = VECTORS / "probes.json"
 MANIFEST_PATH = VECTORS / "manifest.json"
-GENERATED_FILES = ("abi-negative.json", "golden.json", "manifest.json")
+GENERATED_FILES = ("abi-negative.json", "golden.json", "manifest.json", "probes.json")
 
 SCHEMA_GOLDEN = "v29-g6-vectors-golden-v1"
 SCHEMA_ABI_NEGATIVE = "v29-g6-vectors-abi-negative-v1"
 SCHEMA_MANIFEST = "v29-g6-vectors-manifest-v1"
+SCHEMA_PROBES = "v29-g6-vectors-probes-v1"
 SCHEMA_VERSION = 1
 CORPUS_ID = "v29-g6-vectors-v1"
 TASK_ID = "G6-1-04"
 SEMANTICS_ID = "g6-dispatch-u53-v1"
 DISPOSITION_SEMANTICS_ID = "g6-response-disposition-example-v1"
+PROBE_SEMANTICS_ID = "g6-formal-probe-ops-v1"
+PROBE_CASE_IDS = (
+    "PROBE-GUEST-DENIED-01",
+    "PROBE-GUEST-TRAP-01",
+    "PROBE-GUEST-UNKNOWN-01",
+)
+PROBE_OPS = {
+    "PROBE-GUEST-UNKNOWN-01": "g6.unknown",
+    "PROBE-GUEST-TRAP-01": "g6.trap",
+    "PROBE-GUEST-DENIED-01": "g6.denied",
+}
 
 REQUIRED_N = (0, 1, 42, 255, 256, 65_535, 4_294_967_295, hp.UINT53_MAX)
 REQUIRED_TAGS = (
@@ -268,6 +281,7 @@ def check_manifest(
     manifest: Mapping[str, Any],
     golden: Mapping[str, Any],
     abi_negative: Mapping[str, Any],
+    probes: Mapping[str, Any],
     raw_documents: Mapping[str, bytes],
 ) -> None:
     check_equal(manifest.get("schema"), SCHEMA_MANIFEST, "manifest: schema")
@@ -321,7 +335,10 @@ def check_manifest(
     files = manifest.get("files", [])
     check(isinstance(files, list), "manifest: files is a list")
     paths = sorted(item.get("path") for item in files if isinstance(item, Mapping))
-    check_equal(paths, ["abi-negative.json", "golden.json"], "manifest: digested file set")
+    check_equal(
+        paths, ["abi-negative.json", "golden.json", "probes.json"],
+        "manifest: digested file set",
+    )
     check("manifest.json" not in paths, "manifest: no self-referential digest")
     for item in files:
         if not isinstance(item, Mapping):
@@ -342,9 +359,17 @@ def check_manifest(
     golden_ids = sorted(case["id"] for case in golden["cases"])
     example_ids = sorted(item["id"] for item in golden["disposition_examples"])
     abi_ids = sorted(case["id"] for case in abi_negative["cases"])
+    probe_ids = sorted(case["id"] for case in probes["cases"])
+    check_equal(manifest.get("revision"), 2, "manifest: revision")
+    check_equal(manifest.get("contract_revision"), 2, "manifest: contract revision")
+    check_equal(
+        manifest.get("probe_semantics_id"), PROBE_SEMANTICS_ID,
+        "manifest: probe semantics id",
+    )
     check_equal(required.get("golden"), golden_ids, "manifest: required golden ids")
     check_equal(required.get("disposition_examples"), example_ids, "manifest: required example ids")
     check_equal(required.get("abi_negative"), abi_ids, "manifest: required abi ids")
+    check_equal(required.get("probes"), probe_ids, "manifest: required probe ids")
     check_equal(manifest.get("required_golden_n"), list(REQUIRED_N), "manifest: required N")
     check_equal(
         manifest.get("required_golden_tags"), list(REQUIRED_TAGS), "manifest: required tags"
@@ -373,8 +398,13 @@ def check_manifest(
     )
     check_equal(abi_counts.get("cases"), len(abi_ids), "manifest: abi case count")
     check_equal(
-        counts.get("total_vectors"), len(golden_ids) + len(example_ids) + len(abi_ids),
+        counts.get("total_vectors"),
+        len(golden_ids) + len(example_ids) + len(abi_ids) + len(probe_ids),
         "manifest: total vectors",
+    )
+    check_equal(
+        counts.get("probes", {}).get("cases"), len(probe_ids),
+        "manifest: probe case count",
     )
     by_layer: dict[str, int] = {}
     by_category: dict[str, int] = {}
@@ -709,6 +739,96 @@ def check_dispositions(golden: Mapping[str, Any]) -> None:
     check_equal(sorted(seen), sorted(hp.DISPOSITIONS), "dispositions: closed set coverage")
     check_equal(producible, {"ok": True, "error": True, "refused": True, "unknown": False},
                 "dispositions: baseline producibility")
+
+
+# ---------------------------------------------------------------------------
+# Revision 2 formal-tree probe definitions
+# ---------------------------------------------------------------------------
+
+
+def check_probes(probes: Mapping[str, Any], raw_text: str) -> None:
+    check_equal(probes.get("schema"), SCHEMA_PROBES, "probes: schema")
+    check_equal(probes.get("schema_version"), SCHEMA_VERSION, "probes: schema_version")
+    check_equal(probes.get("revision"), 2, "probes: revision")
+    check_equal(probes.get("corpus_id"), CORPUS_ID, "probes: corpus_id")
+    check_equal(probes.get("semantics_id"), PROBE_SEMANTICS_ID, "probes: semantics id")
+    check_equal(
+        probes.get("guest_languages"), ["c17", "rust", "moonbit"],
+        "probes: required guest languages",
+    )
+    for forbidden in FORBIDDEN_CORPUS_TEXT:
+        check(forbidden not in raw_text, "probes: forbidden text %r" % forbidden)
+    cases = probes.get("cases", [])
+    check(isinstance(cases, list), "probes: cases list")
+    ids = sorted(str(case.get("id")) for case in cases)
+    check_equal(ids, list(PROBE_CASE_IDS), "probes: required ids")
+    check_equal(probes.get("required_case_ids"), list(PROBE_CASE_IDS), "probes: required ids")
+    check_equal(probes.get("counts", {}).get("cases"), len(cases), "probes: case count")
+    for case in cases:
+        case_id = case.get("id")
+        label = "probe[%s]" % case_id
+        op = PROBE_OPS.get(str(case_id))
+        check(op is not None, label + ": known case")
+        check_equal(case.get("category"), "guest_probe", label + ": category")
+        check_equal(case.get("layer"), "guest", label + ": layer")
+        check_equal(case.get("op"), op, label + ": op")
+        check_equal(case.get("semantics"), PROBE_SEMANTICS_ID, label + ": semantics")
+        check_equal(case.get("verification_state"), "defined_not_live", label + ": state")
+        request_bytes = decode_blob(case.get("request", {}), label + " request")
+        request_doc = hp.decode_request(request_bytes)
+        check_equal(hp.encode_request(request_doc), request_bytes, label + ": request round-trip")
+        check_equal(request_doc.get("call", {}).get("op"), op, label + ": request op")
+        check_equal(request_doc.get("call", {}).get("input"), (42).to_bytes(8, "big"), label + ": input")
+        expected = case.get("expected", {})
+        check_equal(expected.get("layer"), "guest", label + ": expected layer")
+        check_equal(
+            expected.get("guest_languages"), ["c17", "rust", "moonbit"],
+            label + ": expected guests",
+        )
+        check_equal(expected.get("settlement"), "withheld", label + ": settlement")
+        check_equal(expected.get("execute_calls"), 1, label + ": execute_calls")
+        check_equal(expected.get("receipts_delta"), 1, label + ": receipts_delta")
+        check_equal(expected.get("t2_commits"), 1, label + ": t2_commits")
+        abi = expected.get("abi")
+        check(abi in {"ok", "trap", "err"}, label + ": abi kind")
+        if case_id == "PROBE-GUEST-UNKNOWN-01":
+            check_equal(abi, "ok", label + ": abi")
+            check_equal(expected.get("host_result"), "send_uncertain", label + ": host result")
+            check_equal(expected.get("disposition"), "unknown", label + ": disposition")
+            check_equal(expected.get("error_code"), "outcome_unknown", label + ": error code")
+            check_equal(expected.get("effect_status"), "unknown", label + ": effect")
+            check_equal(expected.get("terminal_event"), "harness.unknown", label + ": terminal")
+            check_equal(expected.get("driver_decision"), "stop_recovery", label + ": decision")
+            response_bytes = decode_blob(expected.get("response", {}), label + " response")
+            response_doc = hp.decode_response(response_bytes, kind="dispatch")
+            check_equal(
+                hp.encode_response(response_doc, kind="dispatch"), response_bytes,
+                label + ": response round-trip",
+            )
+            check_equal(response_doc.get("disposition"), "unknown", label + ": response disposition")
+            check_equal(
+                response_doc.get("error", {}).get("code"), "outcome_unknown",
+                label + ": response code",
+            )
+        else:
+            check("response" not in expected, label + ": no guest response")
+            check_equal(
+                expected.get("host_result"), "responded_error", label + ": host result",
+            )
+            check_equal(expected.get("effect_status"), "failed", label + ": effect")
+            check_equal(expected.get("terminal_event"), "harness.settled", label + ": terminal")
+            check_equal(expected.get("driver_decision"), "continue", label + ": decision")
+            check_equal(
+                expected.get("terminal_reason_code"), expected.get("error_code"),
+                label + ": terminal reason",
+            )
+            expected_abi = "trap" if case_id == "PROBE-GUEST-TRAP-01" else "err"
+            expected_code = "guest_trap" if case_id == "PROBE-GUEST-TRAP-01" else "guest_denied"
+            check_equal(abi, expected_abi, label + ": abi")
+            check_equal(expected.get("error_code"), expected_code, label + ": error code")
+        duplicate = expected.get("duplicate", {})
+        check_equal(duplicate.get("execute_calls"), 0, label + ": duplicate no execute")
+    check_equal(len(set(ids)), len(ids), "probes: unique ids")
 
 
 # ---------------------------------------------------------------------------
@@ -1096,15 +1216,19 @@ def _formal_tool(argv: list[Any], label: str) -> str | None:
     return completed.stdout
 
 
-def _invoke_guest(wasmtime: str, component: Path, request: bytes) -> bytes | None:
+def _wasmtime_step(wasmtime: str, component: Path, request: bytes) -> subprocess.CompletedProcess[str]:
     invoke = "step([{}])".format(",".join(str(byte) for byte in request))
-    completed = subprocess.run(
+    return subprocess.run(
         [wasmtime, "run", "--invoke", invoke, str(component)],
         cwd=ROOT,
         capture_output=True,
         text=True,
         timeout=180,
     )
+
+
+def _invoke_guest(wasmtime: str, component: Path, request: bytes) -> bytes | None:
+    completed = _wasmtime_step(wasmtime, component, request)
     if completed.returncode != 0:
         check(
             False,
@@ -1148,6 +1272,7 @@ def check_formal_tree(
     language: str,
     golden: Mapping[str, Any],
     abi_negative: Mapping[str, Any],
+    probes: Mapping[str, Any],
 ) -> dict[str, Any]:
     tree = FORMAL_TREE_ROOT / language
     result: dict[str, Any] = {"language": language, "golden": 0, "guest_negative": 0}
@@ -1244,6 +1369,28 @@ def check_formal_tree(
             if actual is not None:
                 check_equal(actual, expected, f"{language}: guest negative {case['id']}")
             result["guest_negative"] += 1
+        for case in probes["cases"]:
+            request = base64.b64decode(case["request"]["data"], validate=True)
+            if case["id"] == "PROBE-GUEST-UNKNOWN-01":
+                expected = base64.b64decode(case["expected"]["response"]["data"], validate=True)
+                actual = _invoke_guest(wasmtime, declared, request)
+                if actual is not None:
+                    check_equal(actual, expected, f"{language}: probe {case['id']}")
+            elif case["id"] == "PROBE-GUEST-TRAP-01":
+                completed = _wasmtime_step(wasmtime, declared, request)
+                check_equal(completed.returncode != 0, True, f"{language}: probe trap rc")
+                check(
+                    "wasm trap" in (completed.stderr or ""),
+                    f"{language}: probe trap diagnostic: {(completed.stderr or '')[-400:]}",
+                )
+            elif case["id"] == "PROBE-GUEST-DENIED-01":
+                completed = _wasmtime_step(wasmtime, declared, request)
+                check_equal(completed.returncode, 0, f"{language}: probe denied rc")
+                check_equal(
+                    (completed.stdout or "").strip(), 'err("guest step denied")',
+                    f"{language}: probe denied ABI result",
+                )
+            result["probes"] = result.get("probes", 0) + 1
     return result
 
 
@@ -1255,23 +1402,30 @@ def check_formal_tree(
 def run() -> dict[str, Any]:
     golden, golden_raw, golden_text = load_document(GOLDEN_PATH, "golden.json")
     abi_negative, abi_raw, abi_text = load_document(ABI_NEGATIVE_PATH, "abi-negative.json")
+    probes, probes_raw, probes_text = load_document(PROBES_PATH, "probes.json")
     manifest, manifest_raw, _manifest_text = load_document(MANIFEST_PATH, "manifest.json")
 
-    raw_documents = {"golden.json": golden_raw, "abi-negative.json": abi_raw}
+    raw_documents = {
+        "golden.json": golden_raw,
+        "abi-negative.json": abi_raw,
+        "probes.json": probes_raw,
+    }
     committed = {
         "golden.json": golden_raw,
         "abi-negative.json": abi_raw,
         "manifest.json": manifest_raw,
+        "probes.json": probes_raw,
     }
 
-    check_manifest(manifest, golden, abi_negative, raw_documents)
+    check_manifest(manifest, golden, abi_negative, probes, raw_documents)
     check_golden(golden, golden_text)
     check_dispositions(golden)
+    check_probes(probes, probes_text)
     check_abi_negative(abi_negative, abi_text)
     check_two_round_generation(committed)
     check_moonbit_h5c_preserved()
     formal = {
-        language: check_formal_tree(language, golden, abi_negative)
+        language: check_formal_tree(language, golden, abi_negative, probes)
         for language in FORMAL_LANGUAGES
     }
 
@@ -1279,6 +1433,7 @@ def run() -> dict[str, Any]:
         "total": manifest["counts"]["total_vectors"],
         "golden": len(golden["cases"]),
         "dispositions": len(golden["disposition_examples"]),
+        "probes": len(probes["cases"]),
         "abi_negative": len(abi_negative["cases"]),
         "negative_layers": len(manifest["required_negative_layers"]),
         "declared": abi_negative["counts"]["by_verification_state"].get("declared_not_live", 0),
@@ -1304,7 +1459,7 @@ def main() -> int:
 
     print(
         "[passed] v29 g6 vectors; cases={total}; golden={golden}; dispositions={dispositions}; "
-        "abi_negative={abi_negative}; negative_layers={negative_layers}; "
+        "abi_negative={abi_negative}; probes={probes}; negative_layers={negative_layers}; "
         "not_live={declared}; checks={checks}; two_round=identical".format(
             checks=CHECKS, **summary
         )
@@ -1314,7 +1469,7 @@ def main() -> int:
         print(
             "[passed] v29 g6 formal trees; "
             + "; ".join(
-                f"{language}=golden/{item['golden']}/guest-negative/{item['guest_negative']}"
+                f"{language}=golden/{item['golden']}/guest-negative/{item['guest_negative']}/probes/{item.get('probes', 0)}"
                 for language, item in sorted(formal.items())
             )
             + f"; checks={CHECKS}"

@@ -10,6 +10,8 @@
 
 > 本文件冻结 G6 的 scope 与 `v29-harness-envelope-v1` guest 合同，并记录 G6-1-01 的写域和 gate 状态。它不实现语言树、不生成 vectors、不修改 migration，也不把任何历史 GO/PASS 改写成 G6 结论。G6-1-05 的入口闭合记录只追加在 §9，不重写 §0–§8 的合同语义。
 
+**G6-1 revision 2（2026-12-28，Oracle 修复计划）：** 本文件在用户指令下重新打开 G6-1 的测试语义修订；§4.6 保留为 revision 1 baseline，§4.6.1 追加 revision 2 的 formal-tree probe ops。该修订不改变 canonical envelope 编码、G5 ceilings、冻结 SQL 或历史证据；当前 G6-1/2/3/4 的 gate 状态与 requalification 证据记录在 [G6 conformance matrix](../reviews/v29-g6-conformance-matrix.md) 与 [G6 deviation ledger](../reviews/v29-g6-deviation-ledger.md)。历史冻结哈希仍只用于 revision 1 证据，不得用于校验本 revision 2 文件。
+
 ---
 
 ## 0. 结论摘要
@@ -234,6 +236,22 @@ direct `execute_step` 只能作为组件探针/负例诊断，**永远不是 G6 
 - 该语义是 **G6 baseline 测试语义建议**，不是生产 handler 合同；生产 handler 仍按冻结 contribution descriptor 选择 op/schema。
 - 不把 `preflight-step-v1` 的 `input || ":g6"` 当作 G6 正式语义；也不把 `harness_dispatch` fixture 的固定 `{"output":{"value":1},...}` 响应当作 G6 证据。
 - 实际实现、构建与 live 验证由 G6-2（C17/Rust）与 G6-3（MoonBit）完成；vectors 由 G6-1-04 锁定。若需改变本语义，必须显式修订本文件并重跑受影响证据，不得静默漂移。
+
+### 4.6.1 G6 revision 2 — formal-tree probe ops（test semantics only）
+
+Revision 2 adds three deterministic probe operations for the formal C17/Rust/MoonBit test guests. They are **test-semantics probes only** and must not be exposed as production handler operations. A request using one of these ops must still satisfy all §4.1/§4.2 validation (including `kind=dispatch`, closed schema, canonical CBOR, G5 budget ceilings, `call.input` exactly 8 bytes, and `N <= Uint53`); validation failures still return guest `error/invalid_input` before any probe observation.
+
+| `call.op` | Guest ABI / response | Required observation | Host / effect classification |
+|---|---|---|---|
+| `invoke` | ABI `ok`; canonical envelope response `ok` (baseline §4.6) | same as baseline | `responded_ok` / `succeeded` |
+| `g6.unknown` | ABI `ok`; canonical envelope response `{v:1, error:{code:"outcome_unknown", detail:"guest step outcome could not be determined"}, disposition:"unknown"}` | response CBOR bytes equal the locked probe vector | Host `send_uncertain`; `settlement=withheld`; `driver_decision=stop_recovery`; effect `unknown`; terminal event `harness.unknown` (reason `execution_uncertain`); exactly one `execute_step`, one receipt, one T2 commit |
+| `g6.trap` | canonical ABI `trap` before a response document exists | G5 public result `trap`; no guest response document | Host `responded_error` / `guest_trap`; `settlement=withheld`; `driver_decision=continue`; effect `failed`; terminal `harness.settled`; exactly one `execute_step`, one receipt, one T2 commit |
+| `g6.denied` | canonical ABI `err` with UTF-8 text `guest step denied` | G5 public result `denied`; no guest response document | Host `responded_error` / `guest_denied`; `settlement=withheld`; `driver_decision=continue`; effect `failed`; terminal `harness.settled`; exactly one `execute_step`, one receipt, one T2 commit |
+| any other op | ABI `ok`; envelope `refused/unsupported_operation` | baseline negative response | Host `responded_error` / `unsupported_operation` |
+
+The expected duplicate/replay semantics follow the existing stream/settlement contract: terminal replay of `ok` returns the committed outcome; terminal replay of `trap`/`denied` returns the recorded `responded_error` without a second `execute_step`; `unknown` replay remains uncertain (`send_uncertain`, no new execution) and must never be converted into success or failure. The `probes.json` corpus in `v29/wasm/vectors/**` is the machine-readable definition of these three probe cases; it preserves the historical `golden.json` `DISP-UNKNOWN-01` (`baseline_producible=false`) as revision 1 evidence.
+
+The `G6GuestDispositionMatrix_PASS` predicate is defined in [G6 deep plan §11](../plans/v29-g6-deep-plan-2026-12-28.md#11-revision-2-2026-12-28--formal-probe-semantics-and-disposition-matrix). G6-1 owns these semantics/vector definitions; G6-2/G6-3 own the formal-tree implementations; G6-4 owns execution, verification, and evidence reconciliation. G6-4 may not waive a missing required probe or synthesize a substitute.
 
 ### 4.7 边界
 
