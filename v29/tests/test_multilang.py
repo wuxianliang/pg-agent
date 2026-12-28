@@ -1017,20 +1017,45 @@ def check_two_round_generation(committed: Mapping[str, bytes]) -> None:
 # G6-2 formal C17/Rust language trees
 # ---------------------------------------------------------------------------
 
-FORMAL_LANGUAGES = ("c17", "rust")
+FORMAL_LANGUAGES = ("c17", "rust", "moonbit")
 FORMAL_TREE_ROOT = ROOT / "v29" / "wasm" / "languages"
+FORMAL_BUILD_SCRIPTS = {
+    "c17": "build.sh",
+    "rust": "build.sh",
+    "moonbit": "build_harness.sh",
+}
+FORMAL_LOCK_PATHS = {
+    "c17": "toolchain.lock",
+    "rust": "toolchain.lock",
+    "moonbit": "harness/toolchain.lock",
+}
 G5_CONTRACT_WIT = (
     ROOT / "v29" / "wasm" / "pgagent_wasm" / "contracts"
     / "pgagent-fiber-core-1.0.0-fiber" / "expected.wit"
 )
 FORMAL_COMPONENT_LIMIT = 65536
+MOONBIT_H5C_SHA256 = {
+    "guest/moon.mod": "f14e5d222f669d6b2e21e1d2e25878764d8edcbcb1a09f2b2c9667de194fd926",
+    "guest/impl/impl.mbt": "56b1492d89f6b41ad53f1067bac8cce1fd42373120672dfd0d9b5efbd9c7d145",
+    "guest/impl/bindings.mbt": "3327fad1bcd5f440b4cad312e322a63a1c9d6da90a6b1b622beedddfee31b576",
+    "guest/impl/moon.pkg": "eeec1c5d76938e4aa1c8a36e449262225c14fdabe35387d22120a2623b329fd0",
+    "guest/gen/cabi/cabi.mbt": "274ff31c3c001dde42ecd4feb8ca77c506166db6293fb9cf0b235fb846b5adf4",
+    "guest/gen/cabi/moon.pkg": "df846f78d1152b2296c4031db57f30dbab86c14cd1a4d514611c10e4be423a1b",
+    "patches/0001-cabi-allocator.patch": "3a4dabcbb3ba70ef0455143c6ebd89db9db3c9371bd39d5318369e1bcf745700",
+    "patches/0002-cabi-post-step.patch": "7304a71e433560b2cc502ea9605108f2ad89b3a7418feeba63999dc6b1c423db",
+    "build.sh": "c741260faf21374e7d68bf592742a80c596f64457b36acf8e99181ea71686c3b",
+    "toolchain.lock": "759c2922c09c4d09f871ec45cab7adc907e556bcdf8761fb52e4b8fe72cdc2f5",
+    "README.md": "1c354ba2a497fa0a718e0311a279274723062df1a7b121feafa46f7621015f06",
+    "recheck.sh": "f21350282c59e5d2733fcacab58dda69a3b84ad918d45417d96ba9eba63708cb",
+    "wit/expected.wit": "03ee295b1c3d593e064eae1180acf58c052cee21f6a311bc47b1aef989cfde90",
+}
 
 
 def _formal_build(language: str, out_dir: Path) -> Path | None:
     tree = FORMAL_TREE_ROOT / language
-    script = tree / "build.sh"
+    script = tree / FORMAL_BUILD_SCRIPTS[language]
     check(script.is_file() and os.access(script, os.X_OK), f"{language}: build.sh is executable")
-    check((tree / "toolchain.lock").is_file(), f"{language}: toolchain.lock exists")
+    check((tree / FORMAL_LOCK_PATHS[language]).is_file(), f"{language}: toolchain lock exists")
     check(not any(tree.rglob("*.wasm")), f"{language}: no generated wasm committed in the tree")
     env = os.environ.copy()
     env["OUT_DIR"] = str(out_dir)
@@ -1101,6 +1126,22 @@ def _invoke_guest(wasmtime: str, component: Path, request: bytes) -> bytes | Non
     except ValueError:
         check(False, f"wasmtime step returned unparsable bytes: {text[:200]!r}")
         return None
+
+
+def check_moonbit_h5c_preserved() -> None:
+    tree = FORMAL_TREE_ROOT / "moonbit"
+    for relative, expected in MOONBIT_H5C_SHA256.items():
+        path = tree / relative
+        check(path.is_file(), f"moonbit H5c file exists: {relative}")
+        if path.is_file():
+            check_equal(sha256(path.read_bytes()), expected, f"moonbit H5c bytes unchanged: {relative}")
+    cabi = (tree / "harness/guest/gen/cabi/cabi.mbt").read_text(encoding="utf-8")
+    impl = (tree / "harness/guest/impl/impl.mbt").read_text(encoding="utf-8")
+    check("i32.const 8 i32.add call $moonbit.gc.malloc" in cabi, "moonbit C1 allocator marker 1")
+    check("local.get 0 call $moonbit.init_array8" in cabi, "moonbit C1 allocator marker 2")
+    check('#export_name("cabi_post_step")' in impl, "moonbit C2 post-return marker 1")
+    check("pub fn cabi_post_step" in impl, "moonbit C2 post-return marker 2")
+    check("@cabi.cabi_reset()" in impl, "moonbit C2 post-return marker 3")
 
 
 def check_formal_tree(
@@ -1176,6 +1217,11 @@ def check_formal_tree(
                 "export step: func(input: list<u8>) -> result<list<u8>, string>;" in wit,
                 f"{language}: component exports exact step signature",
             )
+            if language == "moonbit" and printed is not None:
+                check(
+                    "(post-return $cabi_post_step)" in printed,
+                    "moonbit: component wires cabi_post_step post-return",
+                )
         wasmtime = shutil.which("wasmtime")
         check(wasmtime is not None, f"{language}: wasmtime CLI is available")
         if wasmtime is None:
@@ -1223,6 +1269,7 @@ def run() -> dict[str, Any]:
     check_dispositions(golden)
     check_abi_negative(abi_negative, abi_text)
     check_two_round_generation(committed)
+    check_moonbit_h5c_preserved()
     formal = {
         language: check_formal_tree(language, golden, abi_negative)
         for language in FORMAL_LANGUAGES

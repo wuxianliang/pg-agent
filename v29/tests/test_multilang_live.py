@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""V29 G6-2 live gate: formal C17/Rust envelope-v1 guests through RuntimeWorker.
+"""V29 G6 live gate: formal C17/Rust/MoonBit envelope-v1 guests through RuntimeWorker.
 
 Run from the repository root (exit code 0 = PASS)::
 
     uv run --frozen python v29/tests/test_multilang_live.py
 
-The gate builds the committed C17 and Rust formal language trees, admits the
+The gate builds the committed C17, Rust, and MoonBit formal language trees, admits the
 declared components into a disposable PostgreSQL 18.4 + G5 + ``g5h`` world,
 and drives one real ``RuntimeWorker(harness_opt_in=True)`` attempt per language.
 The tool dispatch goes through the real Cordis driver claim, T1/T2 harness
@@ -15,10 +15,10 @@ that turns the G6 business argument ``n`` into the frozen 8-byte big-endian
 
 The gate proves:
 
-* C17 and Rust components execute real envelope-v1 requests and consume
+* C17, Rust, and MoonBit components execute real envelope-v1 requests and consume
   ``call.input`` (different N values would produce different business output);
 * the L2 response bytes for N=42 match the locked G6 vector response, across
-  both languages (response and output digests parity);
+  all three languages (response and output digest parity);
 * T1 prepared + T2 dispatched/settled events, exactly one execute_step and one
   new step receipt for the normal attempt, with duplicate/replay adding none;
 * one deterministic guest failure (N = 2^53) settles as a failed effect with
@@ -26,7 +26,7 @@ The gate proves:
 * the same world's ``harness_opt_in=False`` path writes zero Harness events.
 
 No production activation, no frozen SQL changes, no direct-execute_step gate.
-Scratch evidence is written under ``v29/.scratch/g6-2-live/<run-id>/``.
+Scratch evidence is written under ``v29/.scratch/g6-live/<run-id>/``.
 """
 from __future__ import annotations
 
@@ -71,12 +71,17 @@ from v29.runtime.harness_runtime_identity import RuntimeIdentityError  # noqa: E
 from v29.runtime.harness_writer import HarnessWriter  # noqa: E402
 from v29.runtime.worker import RuntimeWorker, settlement_envelope  # noqa: E402
 
-LANGUAGES = ("c17", "rust")
+LANGUAGES = ("c17", "rust", "moonbit")
+BUILD_SCRIPTS = {
+    "c17": "build.sh",
+    "rust": "build.sh",
+    "moonbit": "build_harness.sh",
+}
 NORMAL_N = 42
 OVER_UINT53_N = 9_007_199_254_740_992
 TREE_ROOT = ROOT / "v29" / "wasm" / "languages"
 VECTOR_ROOT = ROOT / "v29" / "wasm" / "vectors"
-LIVE_ROOT = ROOT / "v29" / ".scratch" / "g6-2-live"
+LIVE_ROOT = ROOT / "v29" / ".scratch" / "g6-live"
 TOOL_KIND = "tool_call"
 CASES = 0
 LAST: dict[str, Any] = {}
@@ -111,7 +116,7 @@ def call(connection: Any, sql: str, payload: Mapping[str, Any]) -> dict[str, Any
 
 def build_formal_component(language: str) -> tuple[bytes, dict[str, Any]]:
     tree = TREE_ROOT / language
-    script = tree / "build.sh"
+    script = tree / BUILD_SCRIPTS[language]
     check(script.is_file() and os.access(script, os.X_OK), f"{language}: build.sh executable")
     with tempfile.TemporaryDirectory(prefix=f"g6-live-{language}-") as folder:
         env = os.environ.copy()
@@ -255,7 +260,7 @@ def _transaction(gateway: Any) -> Any:
 
 
 def _build_world(language: str) -> Any:
-    r1.FIXTURE_RUN_ID = f"g6-2-{language}-{uuid.uuid4().hex[:8]}"
+    r1.FIXTURE_RUN_ID = f"g6-{language}-{uuid.uuid4().hex[:8]}"
     original = r1.build_lane_fixtures
     r1.build_lane_fixtures = lambda world, run_id: {}
     try:
@@ -312,7 +317,7 @@ def _bind_artifact(world: Any, connection: Any, artifact: Mapping[str, Any], eff
 
 def _prepare_run(world: Any, language: str, args: Mapping[str, Any], tag: str) -> tuple[str, str]:
     bootstrap = world.bootstrap
-    run_id = r1.start_run(world, f"g6-2-{language}-{tag}")
+    run_id = r1.start_run(world, f"g6-{language}-{tag}")
     driver = CordisSqlDriver(world.runtime, world.runtime, lease_ms=300_000, claim_owner=f"g6-{language}-{tag}-model")
     model = driver.step(run_id)
     check(model is not None and model.kind == "model_call", f"{language}/{tag}: model claim")
@@ -321,7 +326,7 @@ def _prepare_run(world: Any, language: str, args: Mapping[str, Any], tag: str) -
             "text": "use tool",
             "tool_calls": [
                 {
-                    "call_id": f"g6-2-{language}-{tag}-call",
+                    "call_id": f"g6-{language}-{tag}-call",
                     "key": r1.TOOL_KEY,
                     "args": dict(args),
                 }
@@ -655,22 +660,29 @@ def main() -> int:
             print(f"[world] formal language={language}", flush=True)
             results.append(_run_language(language))
         by_language = {item["language"]: item for item in results}
-        check(by_language["c17"]["normal"]["guest_response_sha256"] == by_language["rust"]["normal"]["guest_response_sha256"],
-              "C17/Rust normal response digest parity")
         expected_digest = hashlib.sha256(_vector_response(NORMAL_N)).hexdigest()
-        check(by_language["c17"]["normal"]["guest_response_sha256"] == expected_digest,
-              "C17 normal response digest equals vector")
-        check(by_language["rust"]["normal"]["guest_response_sha256"] == expected_digest,
-              "Rust normal response digest equals vector")
         expected_output_digest = hp.output_digest(
             canonical_json_bytes({"output": {"value": NORMAL_N}, "status": "ok", "usage": None})
         )
-        check(by_language["c17"]["normal"]["output_digest"] == by_language["rust"]["normal"]["output_digest"],
-              "C17/Rust normal output digest parity")
-        check(by_language["c17"]["normal"]["output_digest"] == expected_output_digest,
-              "C17 normal output digest equals canonical JSON")
+        for language in LANGUAGES:
+            check(
+                by_language[language]["normal"]["guest_response_sha256"] == expected_digest,
+                f"{language}: normal response digest equals vector",
+            )
+            check(
+                by_language[language]["normal"]["output_digest"] == expected_output_digest,
+                f"{language}: normal output digest equals canonical JSON",
+            )
+        check(
+            len({by_language[language]["normal"]["guest_response_sha256"] for language in LANGUAGES}) == 1,
+            "C17/Rust/MoonBit normal response digest parity",
+        )
+        check(
+            len({by_language[language]["normal"]["output_digest"] for language in LANGUAGES}) == 1,
+            "C17/Rust/MoonBit normal output digest parity",
+        )
         document = {
-            "schema": "v29-g6-2-live-evidence-v1",
+            "schema": "v29-g6-live-evidence-v2",
             "languages": results,
             "normal_response_digest": expected_digest,
             "checks": CASES,
@@ -678,11 +690,11 @@ def main() -> int:
         (evidence_root / "evidence.json").write_text(
             json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
-        print(f"[passed] v29 g6-2 live; languages={len(results)}; checks={CASES}; evidence={evidence_root}")
+        print(f"[passed] v29 g6 live; languages={len(results)}; checks={CASES}; evidence={evidence_root}")
         return 0
     except Exception as exc:  # noqa: BLE001
         traceback.print_exc()
-        print(f"[failed] v29 g6-2 live; cases={CASES}; error={exc}", file=sys.stderr)
+        print(f"[failed] v29 g6 live; cases={CASES}; error={exc}", file=sys.stderr)
         return 1
 
 

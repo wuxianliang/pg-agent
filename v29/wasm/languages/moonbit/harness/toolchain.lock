@@ -1,0 +1,47 @@
+# V29 G6-3 MoonBit envelope-v1 harness toolchain lock (2026-12-28).
+#
+# Locks the isolated `harness/**` envelope guest only.  The H5c raw preflight
+# tree keeps its own `toolchain.lock` byte-identically; this file must never be
+# used to rewrite that lock or the H5c guest bytes.
+#
+# `build_harness.sh` fails closed on any version or binary SHA-256 drift.
+# Every value below is a public coordinate: no secrets, no private paths.
+schema = "v29-moonbit-g6-harness-toolchain-lock-v1"
+
+# --- MoonBit compiler (copied from the H5c lock values) ---------------------
+# MOON_HOME defaults to the repo-relative H5c toolchain home:
+moon_home_default = "v29/.scratch/h5-moonbit/toolchain/moon-home"
+moon_version = "0.1.20261218"
+moon_commit = "6ec65ea"
+moon_version_full = "moon 0.1.20261218 (6ec65ea 2026-12-18)"
+moon_sha256 = "b9c71abae789c31d9695b2ae7ccf6bf8e0e1a2469ac5edbe889b18268d4f654f"
+
+moonc_version = "v1.0.0-rc3+59b6157b9"
+moonc_version_full = "moonc v1.0.0-rc3+59b6157b9 (2026-12-22)"
+moonc_sha256 = "153a10bf6f8c45f17b539d3ae830e2dcd487c429d787854280e3c31fbcf08bf3"
+
+# Generated canonical ABI template source (H5b allocator + post-return fixes).
+moon_component = "mizchi/moon_component 0.5.7"
+
+# --- component tooling ------------------------------------------------------
+wasm_tools_path = "/opt/homebrew/bin/wasm-tools"
+wasm_tools_version = "wasm-tools 1.264.0"
+wasm_tools_sha256 = "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518"
+
+# --- offline probe runner (NOT invoked by build_harness.sh) -----------------
+# Used only by the offline vector/mutation probe described in
+# `harness/README.md`:
+#   wasmtime run --invoke 'step([...])' declared.wasm
+# This 51.0.0 CLI is a probe runner only.  The G5 live engine stays
+# wasmtime 52.0.1 (`v29/wasm/pgagent_wasm/runtime_manifest.json`); 51.0.0 is
+# NOT the G5 live engine and must never be reported as one.
+probe_wasmtime_path = "/opt/homebrew/bin/wasmtime"
+probe_wasmtime_version = "wasmtime 51.0.0"
+probe_wasmtime_sha256 = "eb3dfa564000cfea3cf6829b6c0834f2cc4bc3d90c240303ccfff0ab0868d896"
+
+# --- frozen contract coordinates -------------------------------------------
+guest_abi = "pgagent:fiber-core@1.0.0#fiber"
+guest_world = "fiber"
+component_size_limit = "65536"
+declaration_size = "236"
+declaration_sha256 = "f5b67b6a363bc4d5b79244082c084c28526eb042b5cb3d8dfb24c71096c1974c"
