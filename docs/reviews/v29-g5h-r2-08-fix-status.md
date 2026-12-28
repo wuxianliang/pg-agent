@@ -8,7 +8,7 @@ Oracle review: REQUEST CHANGES. R2 PASS remains withheld. Production path inacti
 | B replay via R1 reader | DONE | `45b7a65f`; canonical result digest; smoke 23/34/30/18; R1 core 18/18 |
 | C full claim token | DONE | `6b3afde8`; owner/run required, stale rejected |
 | D discard propagation | DONE | `251f3d99`, `5922aaee`; fresh-connection ACK recovery |
-| E formal authority | ACCEPTED-FOR-R2A | Oracle accepts test-only fixture DML if disclosed; not counted as formal session/run authority or real re-claim |
+| E formal authority | DONE | smoke now starts runs through R1 `SessionAPI` -> `v29_cordis.session_start(bytea)` (request + run + session_binding in one authority transaction); remaining DML is only the intentional `nostream` negative that deletes the binding |
 | F06/F07 recovery | DONE | `6f72950d`; one prepared event, no settled, fresh-connection pending retry |
 | F17 projection-only | OPEN / NOT VERIFIED | Composed `g5h` fixture absent; see `docs/investigations/v29-g5h-r2-f17-recovery-gap-2026-12-28.md` |
 | G ledger / metrics / re-review | DONE | F18 p50=160.4ms, p95=273.7ms; Oracle ACCEPT R2-A at `fb9f01da`; final zero-blocker confirmation at `dd731397` |
