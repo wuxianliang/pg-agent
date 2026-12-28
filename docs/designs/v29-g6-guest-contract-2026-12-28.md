@@ -1,5 +1,7 @@
 # V29 G6 guest 合同冻结（2026-12-28）
 
+> **Post-decision note (2026-12-28):** 用户已明确选择 B 口径（C17+Rust+MoonBit），D-G6-01 已关闭（R-10，[scope decision](../reviews/v29-g6-scope-decision-2026-12-28.md)）。本文件正文中的 `D-G6-01 OPEN` 等状态保留为冻结合同/G6-1 时点历史；原始 A 口径仍未满足。
+
 **状态：** G6-1-01 设计与文档冻结（合同语义未改）；**G6-1-05 关闭附录（§9）**追加记录 **G6-1 entry gate = PASS（G6-1 entry closure，2026-12-28）**。该 PASS 只闭合 G6-1 入口，**不是 G6-S1 PASS**，**不是 G6 PASS**，不是 production activation，也不是冻结 SQL 修改；G6-2/G6-3/G6-4 仍 **DEFERRED**。
 **实际基线：** `b1f63b71109324407304b884832416cab2990860`（`main` / `origin/main`）
 **R2 接受候选：** `2c56513238eede2561b0c08015cf149c56fcdf2e`

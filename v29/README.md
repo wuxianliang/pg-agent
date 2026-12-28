@@ -1179,7 +1179,7 @@ PASS after R1-FIX-02. Residuals (host-library provisioning,
 `run_stream_state` has no production writer, A5-P grant, global advisory lock
 throughput, no worker wiring) are listed in the closeout.
 
-## G6 multi-language Harness envelope (G6-1..G6-3 PASS + R2 requalified; G6-4 PASS — G6-S1 PASS under B; original A unmet; D-G6-01 OPEN)
+## G6 multi-language Harness envelope (G6-1..G6-3 PASS + R2 requalified; G6-4 PASS — G6-S1 PASS under B; original A unmet; D-G6-01 RESOLVED by user B choice)
 
 G6 builds the envelope-v1 (`pgagent:fiber-core@1.0.0`) guest trees behind the
 G5H Harness dispatch path. Current coordinates are Wasmtime **52.0.1**,
@@ -1193,8 +1193,8 @@ deferred) with unknown probe **26**. Earlier `g5h` passages in this README
 | G6-1 entry gate | **PASS** (entry closure) + **R2 requalified** (`G6-1-R2`) | `3b4b0783` |
 | G6-2 stage gate | **PASS** + **R2 requalified** (`G6-2-R2`) | `30b3c0ed` |
 | G6-3 stage gate | **PASS** + **R2 requalified** (`G6-3-R2`) | `ba2ec452` |
-| G6-4 live matrix / closeout | **PASS** (revision-2 / G6-S1) — 17/17 conjuncts | working tree (uncommitted) |
-| G6-S1 (overall) | **PASS under recorded B scope** (C17 + Rust + MoonBit); original A (C17 + Rust + JS/TS) unmet; D-G6-01 OPEN | — |
+| G6-4 live matrix / closeout | **PASS** (revision-2 / G6-S1) — 17/17 conjuncts | `04e1d6b9` |
+| G6-S1 (overall) | **PASS under recorded B scope** (C17 + Rust + MoonBit); original A (C17 + Rust + JS/TS) unmet; D-G6-01 RESOLVED by user B choice | — |
 
 Revision 2 is the user-directed repair of the rejected G6-4 candidate: G6-1 was
 reopened, deep plan §7.2's requirement for formal-tree `unknown` and
@@ -1224,8 +1224,9 @@ longer describe the current status. G6-4 is
 the original A minimum set
 (C17 + Rust + JS/TS) is **not met**. The JS/TS S1 verdict is **NO-GO**
 (S3/deferred INCONCLUSIVE); no JS tree, no C/C++ substitution and no Wasmtime
-52 JS result exists. **D-G6-01 remains OPEN** and does not block the B branch;
-D-G6-07 and D-G6-09 remain RESOLVED (ledger: 8 RESOLVED / 1 OPEN).
+52 JS result exists. **D-G6-01 is RESOLVED by the user’s explicit B-scope choice**
+(2026-12-28; [scope decision](../docs/reviews/v29-g6-scope-decision-2026-12-28.md)), with
+original A still unmet; D-G6-07 and D-G6-09 remain RESOLVED (ledger: 9 RESOLVED / 0 OPEN).
 
 Trees and evidence (revision 2 current):
 
@@ -1269,9 +1270,11 @@ Trees and evidence (revision 2 current):
   vectors_pass=5`); the single-loader check allows only the test-only
   `v29/tests/_crash_child.py` alongside `v29/migrations.py`.
 - No frozen SQL/control/manifest change, no new migration, no production
-  activation. The revision-2 working-tree changes and the three G6 docs remain
-  uncommitted: this status update is documentation-only and does not commit or
-  push; both review files are untracked reviewer writes.
+  activation. The revision-2 G6-4 implementation, evidence, three G6 closeout
+  docs, and both review files were committed and pushed as `04e1d6b9`
+  (`v29: close G6 with formal disposition probes and G6-S1`). The scope-decision
+  record and this current-status correction are a follow-up documentation
+  commit; no G6 code changed in that follow-up.
 
 Evidence boundaries: the three probe ops are **test-semantics only** and are
 not production handler operations; probe requests still satisfy the full
