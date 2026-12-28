@@ -1735,10 +1735,7 @@ class HarnessGateway:
             return self._error(STALE_CLAIM)
 
         if claim["pre_boundary_not_sent"]:
-            result = ExecutionResult(
-                "known_not_sent", cleanup="complete", settlement="withheld",
-                driver_decision="stop_rejected",
-            )
+            result = ExecutionResult("known_not_sent", cleanup="complete")
             self._record_status(owner, dispatch.effect_id, "known_not_sent")
             return result
 
@@ -1776,10 +1773,7 @@ class HarnessGateway:
             getattr(admission_result, "pre_boundary_not_sent", False) is True
             or reason == PRE_BOUNDARY_NOT_SENT
         ):
-            result = ExecutionResult(
-                "known_not_sent", cleanup="complete", settlement="withheld",
-                driver_decision="stop_rejected",
-            )
+            result = ExecutionResult("known_not_sent", cleanup="complete")
             self._record_status(owner, dispatch.effect_id, "known_not_sent")
             return result
         if decision == "fresh":

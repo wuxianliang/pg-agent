@@ -506,8 +506,8 @@ def test_t2_single_commit_success() -> None:
     check(terminal["event_kind"] == "harness.settled", "terminal event kind")
     check(terminal["expected_entity_seq"] == 2, "terminal expected seq 2")
     check(terminal["payload"]["outcome"] == "succeeded", "terminal outcome")
-    check(terminal["payload"]["output_digest"] == hp.output_digest(OK_OUTPUT),
-          "terminal output digest")
+    check(terminal["payload"]["output_digest"] == hp.output_digest(canonical_json_bytes(json.loads(OK_OUTPUT))),
+          "terminal output digest over canonical result bytes")
     check(terminal["payload"]["step_execution_id"] == STEP_ID,
           "F2 terminal carries step_execution_id")
     check(terminal["payload"]["receipt_digest"] == OUTCOME_DIGEST,

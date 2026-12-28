@@ -2160,8 +2160,9 @@ def test_import_discipline() -> None:
     ):
         check("harness_composition" not in text,
               f"{label} was not modified to import the composition module")
-    check("input=dict(step.input), context=dict(step.context)" in worker_source,
-          "worker still copies DriverStep input/context unchanged")
+    check("dispatch_context = dict(step.context)" in worker_source
+          and "dispatch_context[name] = token[name]" in worker_source,
+          "worker copies step context and adds the claim token")
     check("class GatewayDispatch" in gateway_source, "gateway dispatch type unchanged")
     check("class HarnessGateway" in harness_gateway_source, "harness gateway unchanged")
     check("harness_event_append" in harness_gateway_source,
