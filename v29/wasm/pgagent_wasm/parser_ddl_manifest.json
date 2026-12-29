@@ -182,7 +182,7 @@
     },
     {
       "path": "v29/wasm/pgagent_wasm/executor_ddl_manifest.json",
-      "sha256": "8de72dc446255a8e18e808f6def2d76802fd5490e5599fb17c7096701d731e4a",
+      "sha256": "d0ba724905159f796d9053d408df9f1229c6029b8a9160dde4434fe81c6e0732",
       "bytes": 4265
     }
   ],

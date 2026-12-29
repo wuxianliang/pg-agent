@@ -24,6 +24,12 @@ wasmtime = { version = "=52.0.1", default-features = false, features = ["runtime
 wasmparser = { version = "=0.264.0", features = ["component-model", "validate", "simd", "features"] }
 wit-parser = { version = "=0.264.0", features = ["decoding", "serde"] }
 
+[build-dependencies]
+# Compiles the PostgreSQL C guard shim (`src/pg_guard.c`). Already in the
+# lockfile through pgrx-pg-sys, so the engine and parser pins do not move.
+cc = "=1.15.0"
+sha2 = "=0.10.9"
+
 [profile.dev]
 panic = "unwind"
 lto = false

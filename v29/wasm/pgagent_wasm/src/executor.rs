@@ -1,8 +1,15 @@
-//! Guest `step` for world `fiber` of package `pgagent:fiber-core@1.0.0`.
+//! Guest `step` for world `fiber`.
 //!
-//! Called only after the trust chain returns a prepared cwasm. Each call uses
-//! a new store and a new instance. Both are dropped before a receipt is written.
-//! The linker import set is empty. There is no catalog replay short circuit.
+//! Two worlds share this loop and differ only in the linker:
+//!
+//! * `pgagent:fiber-core@1.0.0` — the empty import set. Any import is refused
+//!   before instantiation (`import_refused`).
+//! * `pgagent:fiber-host@1.1.0` — exactly `invoke` and `query` are linked, and
+//!   the surface must be exactly those two imports plus `step`.
+//!
+//! Called only after the matching trust chain returns a prepared cwasm. Each
+//! call uses a new store and a new instance. Store and Instance are dropped
+//! before any receipt is written. There is no catalog replay short circuit.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
@@ -16,14 +23,16 @@ use wasmtime::{Engine, Store, UpdateDeadline};
 
 use crate::budget::{GuestLimiter, BYTE_CEILING, DEPTH_CEILING};
 use crate::firewall::{self, Committed, Interrupt};
+use crate::reentry::{HostState, Tree};
 use crate::runtime::{self, RuntimeError};
 use crate::trust_chain::Prepared;
 
 static GUEST_ENTRIES: AtomicU64 = AtomicU64::new(0);
 
-struct HostState {
-    limiter: GuestLimiter,
-    interrupt: Interrupt,
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum World {
+    Core,
+    Host,
 }
 
 struct EpochTicker {
@@ -69,6 +78,7 @@ pub fn guest_entries() -> u64 {
     GUEST_ENTRIES.load(Ordering::SeqCst)
 }
 
+/// Core entry. Unchanged: the empty linker and its import refusal stay.
 pub fn execute(prepared: Prepared) -> Vec<u8> {
     if prepared.budget.depth > DEPTH_CEILING {
         return firewall::refusal("depth_exceeded", 0);
@@ -77,39 +87,142 @@ pub fn execute(prepared: Prepared) -> Vec<u8> {
         return firewall::refusal("input_too_large", 0);
     }
     firewall::host_spi_before_guest();
-    let (step_id, backend_pid) = host_identity();
-    let engine = match runtime::engine() {
-        Ok(engine) => engine,
-        Err(_) => return firewall::refusal("engine_unavailable", 0),
+    let (step_id, backend_pid) = match host_identity() {
+        Ok(pair) => pair,
+        Err(_) => return firewall::refusal("host_identity_unavailable", 0),
     };
-    let component = match runtime::load_component(&prepared.cwasm_digest, &prepared.cwasm) {
-        Ok(component) => component,
-        Err(RuntimeError::Invalid) => return firewall::refusal("cwasm_invalid", 0),
-        Err(RuntimeError::Engine) => return firewall::refusal("engine_unavailable", 0),
-    };
-    if has_import(engine, &component) {
-        return firewall::refusal("import_refused", 0);
+    let guest_input = prepared.input.clone();
+    let result = run(prepared, guest_input, step_id, backend_pid, World::Core, None);
+    if result.interrupt != Interrupt::None {
+        firewall::raise_interrupt(result.interrupt);
     }
-    if !export_is_step(engine, &component) {
-        return firewall::refusal("unknown_export", 0);
-    }
-    let ticker = EpochTicker::start();
-    let ended = invoke(engine, &component, &prepared, step_id, backend_pid);
-    drop(ticker);
-    // Store and Instance are dropped before any receipt.
-    match ended {
-        CallEnd::Interrupt(kind) => firewall::raise_interrupt(kind),
-        CallEnd::Ready(committed) => match committed.reason_code {
+    match result.committed {
+        Some(committed) => match committed.reason_code {
             "ok" => firewall::commit_ok(&committed),
             "output_too_large" | "guest_error" => firewall::commit_denied(&committed),
             "unknown_export" => firewall::refusal("unknown_export", committed.entered),
             _ => firewall::commit_trap(&committed),
+        },
+        None => result.document,
+    }
+}
+
+/// Host entry. The tree is built before the guest is entered, and every child
+/// target it can reach was resolved at that point.
+pub(crate) fn execute_host(
+    prepared: Prepared,
+    tree: Box<Tree>,
+    guest_input: Vec<u8>,
+    step_id: String,
+    backend_pid: u64,
+) -> HostRun {
+    if prepared.budget.depth > DEPTH_CEILING {
+        return HostRun {
+            document: firewall::refusal("depth_exceeded", 0),
+            committed: None,
+            interrupt: Interrupt::None,
+            entered: 0,
+        };
+    }
+    if guest_input.len() as u64 > prepared.budget.input_bytes || guest_input.len() as u64 > BYTE_CEILING {
+        return HostRun {
+            document: firewall::refusal("input_too_large", 0),
+            committed: None,
+            interrupt: Interrupt::None,
+            entered: 0,
+        };
+    }
+    let result = run(prepared, guest_input, step_id, backend_pid, World::Host, Some(tree));
+    HostRun {
+        document: result.document,
+        committed: result.committed,
+        interrupt: result.interrupt,
+        entered: 1,
+    }
+}
+
+pub(crate) struct HostRun {
+    pub document: Vec<u8>,
+    pub committed: Option<Committed>,
+    pub interrupt: Interrupt,
+    pub entered: u8,
+}
+
+struct RunResult {
+    document: Vec<u8>,
+    committed: Option<Committed>,
+    interrupt: Interrupt,
+}
+
+impl RunResult {
+    fn early(document: Vec<u8>) -> Self {
+        Self { document, committed: None, interrupt: Interrupt::None }
+    }
+}
+
+fn run(
+    prepared: Prepared,
+    guest_input: Vec<u8>,
+    step_id: String,
+    backend_pid: u64,
+    world: World,
+    tree: Option<Box<Tree>>,
+) -> RunResult {
+    let engine = match runtime::engine() {
+        Ok(engine) => engine,
+        Err(_) => return RunResult::early(firewall::refusal("engine_unavailable", 0)),
+    };
+    let component = match runtime::load_component(&prepared.cwasm_digest, &prepared.cwasm) {
+        Ok(component) => component,
+        Err(RuntimeError::Invalid) => return RunResult::early(firewall::refusal("cwasm_invalid", 0)),
+        Err(RuntimeError::Engine) => return RunResult::early(firewall::refusal("engine_unavailable", 0)),
+    };
+    match world {
+        World::Core => {
+            if has_import(engine, &component) {
+                return RunResult::early(firewall::refusal("import_refused", 0));
+            }
+            if !export_is_step(engine, &component) {
+                return RunResult::early(firewall::refusal("unknown_export", 0));
+            }
+        }
+        World::Host => {
+            if !host_surface(engine, &component) {
+                return RunResult::early(firewall::refusal("host_surface_mismatch", 0));
+            }
+        }
+    }
+    let ticker = EpochTicker::start();
+    let ended = invoke(engine, &component, &prepared, guest_input, step_id, backend_pid, world, tree);
+    drop(ticker);
+    // Store and Instance are dropped before any receipt.
+    match ended {
+        CallEnd::Interrupt(kind) => RunResult {
+            document: Vec::new(),
+            committed: None,
+            interrupt: kind,
+        },
+        CallEnd::Ready(committed) => RunResult {
+            document: Vec::new(),
+            committed: Some(committed),
+            interrupt: Interrupt::None,
         },
     }
 }
 
 fn has_import(engine: &Engine, component: &Component) -> bool {
     component.component_type().imports(engine).next().is_some()
+}
+
+/// The host world must resolve to exactly `invoke` and `query`, and to `step`.
+fn host_surface(engine: &Engine, component: &Component) -> bool {
+    let ty = component.component_type();
+    let mut imports: Vec<&str> = ty.imports(engine).map(|(name, _)| name).collect();
+    imports.sort_unstable();
+    if imports != ["invoke", "query"] {
+        return false;
+    }
+    export_is_step(engine, component)
 }
 
 fn export_is_step(engine: &Engine, component: &Component) -> bool {
@@ -148,17 +261,30 @@ fn is_u8_list(ty: &Type) -> bool {
     }
 }
 
-fn invoke(engine: &Engine, component: &Component, prepared: &Prepared, step_id: String, backend_pid: u64) -> CallEnd {
+#[allow(clippy::too_many_arguments)]
+fn invoke(
+    engine: &Engine,
+    component: &Component,
+    prepared: &Prepared,
+    guest_input: Vec<u8>,
+    step_id: String,
+    backend_pid: u64,
+    world: World,
+    tree: Option<Box<Tree>>,
+) -> CallEnd {
     let mut committed = firewall::from_prepared(prepared, step_id, backend_pid, 0);
     let mut entered = 0u8;
     let mut interrupt = Interrupt::None;
     let mut call_result = None;
+    let mut tree_pending = Interrupt::None;
+    let mut tree_finish: Option<&'static str> = None;
     {
         let mut store = Store::new(
             engine,
             HostState {
                 limiter: GuestLimiter::new(prepared.budget.memory_bytes, prepared.budget.table_elements),
                 interrupt: Interrupt::None,
+                tree,
             },
         );
         if store.set_fuel(prepared.budget.fuel).is_err() {
@@ -176,7 +302,14 @@ fn invoke(engine: &Engine, component: &Component, prepared: &Prepared, step_id: 
             Ok(UpdateDeadline::Continue(1))
         });
         store.set_epoch_deadline(1);
-        let linker = Linker::<HostState>::new(engine);
+        let mut linker = Linker::<HostState>::new(engine);
+        if world == World::Host {
+            if crate::host_import::link_host(&mut linker).is_err() {
+                committed.reason_code = "trap";
+                committed.entered = 0;
+                return CallEnd::Ready(committed);
+            }
+        }
         let instance = match linker.instantiate(&mut store, component) {
             Ok(instance) => instance,
             Err(err) => {
@@ -201,15 +334,30 @@ fn invoke(engine: &Engine, component: &Component, prepared: &Prepared, step_id: 
         };
         GUEST_ENTRIES.fetch_add(1, Ordering::SeqCst);
         entered = 1;
-        let called = func.call(&mut store, (prepared.input.clone(),));
+        let called = func.call(&mut store, (guest_input,));
         #[allow(deprecated)]
         let _ = func.post_return(&mut store);
         interrupt = store.data().interrupt;
+        if let Some(tree) = store.data().tree.as_ref() {
+            tree_pending = tree.pending;
+            if tree.must_finish {
+                tree_finish = Some(tree.finish_reason);
+            }
+        }
         committed.fuel_consumed = fuel_used(prepared.budget.fuel, store.get_fuel().ok());
         call_result = Some(called);
     }
+    if interrupt == Interrupt::None {
+        interrupt = tree_pending;
+    }
     if interrupt != Interrupt::None {
         return CallEnd::Interrupt(interrupt);
+    }
+    if let Some(reason) = tree_finish {
+        committed.reason_code = reason;
+        committed.entered = entered;
+        committed.output.clear();
+        return CallEnd::Ready(committed);
     }
     let Some(called) = call_result else {
         committed.entered = entered;
@@ -252,7 +400,7 @@ fn fuel_used(limit: u64, remaining: Option<u64>) -> u64 {
     }
 }
 
-fn host_identity() -> (String, u64) {
+fn host_identity() -> Result<(String, u64), String> {
     let found = Spi::connect_mut(|client| {
         let table = client.update(
             "SELECT pg_catalog.gen_random_uuid()::text, pg_catalog.pg_backend_pid()::text",
@@ -279,7 +427,7 @@ fn host_identity() -> (String, u64) {
         pair.ok_or(pgrx::spi::SpiError::NoTupleTable)
     });
     match found {
-        Ok(pair) => pair,
+        Ok(pair) => Ok(pair),
         Err(err) => {
             pgrx::error!("host SPI failed before guest: {err}");
         }

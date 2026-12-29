@@ -39,7 +39,7 @@ AS 'MODULE_PATHNAME', '_execute_step_native_wrapper';
 /* <begin connected objects> */
 -- src/host_import.rs
 -- pgagent_wasm::_execute_host_step_native
-CREATE  FUNCTION "_execute_host_step_native"(
+CREATE  FUNCTION pgagent_wasm."_execute_host_step_native"(
 	"_payload" bytea /* Vec < u8 > */
 ) RETURNS bytea /* Vec < u8 > */
 STRICT

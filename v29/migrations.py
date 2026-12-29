@@ -225,6 +225,9 @@ MIGRATION_CATALOG_ENTRIES = (
     # (25).  It edits no earlier step byte, installs no native symbol, inserts
     # no enable policy row, and changes no core `execute_step` path.
     MigrationCatalogEntry(26, "0026_wasm_host_import", "wasm", "registrar_file", ("sql/schema_v5_host_import.sql",), (15, 22, 23, 24, 25), True, False, False),
+    # G7-2 host admission/approval successor. It adds only the exact host
+    # profile/contract pair and leaves the accepted step 14/25/26 bytes unchanged.
+    MigrationCatalogEntry(27, "0027_wasm_host_admission", "wasm", "registrar_file", ("sql/schema_v6_host_admission.sql",), (26,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -267,7 +270,7 @@ G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 2
 # G7 adds the additive synchronous host import catalog (26) on top of the
 # complete G5H chain.  Versions 1..25 and the permanent version-6 hole are
 # unchanged; g1..g5h keep their exact historical sets.
-G7_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {26}))
+G7_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {26, 27}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -957,7 +960,7 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
         if present_holes:
             raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
-        required = {7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26}
+        required = {7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27}
         missing = sorted(required - set(steps))
         if missing:
             raise MigrationConfigurationError(f"G7 profile requires versions {sorted(required)}; missing {missing}")
@@ -1874,6 +1877,21 @@ def _parser_v2_excluded_object_functions(version: int) -> frozenset[str]:
     return frozenset()
 
 
+HOST_ADMISSION_REPLACEMENT_FUNCTIONS = frozenset({
+    "pgagent_wasm.classify_declaration",
+    "pgagent_wasm.record_rejection",
+    "pgagent_wasm.artifact_admit",
+    "pgagent_wasm.admission_binding",
+})
+
+
+def _host_admission_excluded_object_functions(version: int) -> frozenset[str]:
+    """Step 27 replaces existing step 14/25 functions; only host helpers are new."""
+    if version == 27:
+        return HOST_ADMISSION_REPLACEMENT_FUNCTIONS
+    return frozenset()
+
+
 def _object_names(step: ExecutableStep, exclude_functions: frozenset[str] = frozenset()) -> dict[str, tuple[str, ...]]:
     schemas: list[str] = []
     roles: list[str] = []
@@ -2139,7 +2157,8 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                     _declared_stub_names()
                     | _g4r_excluded_object_functions(version)
                     | _harness_excluded_object_functions(version)
-                    | _parser_v2_excluded_object_functions(version),
+                    | _parser_v2_excluded_object_functions(version)
+                    | _host_admission_excluded_object_functions(version),
                 ),
                 loose_function_signature=version > 5,
             )
@@ -2162,7 +2181,8 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                     _declared_stub_names()
                     | _g4r_excluded_object_functions(version)
                     | _harness_excluded_object_functions(version)
-                    | _parser_v2_excluded_object_functions(version),
+                    | _parser_v2_excluded_object_functions(version)
+                    | _host_admission_excluded_object_functions(version),
                 ),
                 loose_function_signature=version > 5,
             ):
@@ -2339,6 +2359,9 @@ def _apply_one_step(
                     # catalog. It is guarded unconditionally against its own
                     # manifest, which re-verifies every predecessor byte.
                     _validate_host_import_guarded_step(step)
+                elif step.version == 27:
+                    # Step 27 is the additive host admission/approval successor.
+                    _validate_host_admission_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -5649,13 +5672,13 @@ def _validate_g5_guarded_step(step: ExecutableStep) -> None:
 G5_EXECUTOR_STEP_VERSION = 15
 G5_EXECUTOR_STEP_NAME = "0015_wasm_executor"
 G5_EXECUTOR_INSTALL_SQL_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "sql" / "pgagent_wasm--1.0.0.sql"
-G5_EXECUTOR_PACKAGE_DIR = SCRATCH_ROOT / "g5-executor-wp1" / "package"
+G5_EXECUTOR_PACKAGE_DIR = SCRATCH_ROOT / "g7-2" / "package"
 # Pinned to the committed `cargo pgrx schema` output. WP1 rejects drift here
 # instead of recording the digest in the step 14 ddl manifest.
 G5_EXECUTOR_INSTALL_SQL_SHA256 = "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b"
 G5_EXECUTOR_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "executor_ddl_manifest.json"
 G5_EXECUTOR_CONTROL_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "pgagent_wasm.control"
-G5_EXECUTOR_CONTROL_SHA256 = "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5"
+G5_EXECUTOR_CONTROL_SHA256 = "c54dd46414f43c40d24650aa80eb522ae4fb29967e16f9dc7128abd723dc35eb"
 G5_EXECUTOR_MANIFEST_SCHEMA = "v29-g5-executor-ddl-manifest-v1"
 # The canonical 1.0.0 package is the pinned SQL/control plus a library built from
 # the current source tree. `cargo pgrx package`-generated SQL is not canonical:
@@ -5939,6 +5962,17 @@ def _stage_g5_executor_extension(install_dir: Path, package_dir: Path | None = N
         if not destination.resolve().is_relative_to(install_root):
             raise MigrationApplyError("extension_package_absent", "scratch extension path escapes the disposable prefix")
     for source, destination in destinations:
+        shutil.copy2(source, destination)
+        os.chmod(destination, 0o600)
+    # G7-2: when a package includes the additive 1.1.0 scripts, stage them too.
+    # Older G5 packages have no such files, so their layout and behavior are unchanged.
+    for relative in HOST_IMPORT_SUCCESSOR_SCRIPTS:
+        source = package / Path(relative).name
+        if not source.is_file():
+            continue
+        destination = ext_dir / source.name
+        if destination.resolve().is_relative_to(shared_root) or not destination.resolve().is_relative_to(install_root):
+            raise MigrationApplyError("extension_package_absent", "scratch extension path escapes the disposable prefix")
         shutil.copy2(source, destination)
         os.chmod(destination, 0o600)
 
@@ -8556,7 +8590,7 @@ PARSER_V2_FROZEN_SURFACE = (
     ("v29/wasm/pgagent_wasm/sql/schema_v2_executor.sql", "d7598320ff5c7b1a5cca16bb34b63999a814a16e4a3150ead60dd946b2ed5574", 27291),
     ("v29/wasm/pgagent_wasm/sql/schema_v3_association_reads.sql", "be8d50589955f569814c75e2a54f84c6ed9cabdb8d5bd6102e223096078e1bcb", 807),
     ("v29/wasm/pgagent_wasm/ddl_manifest.json", "b55e079e17e1a0ea7c9efef594c16c329ec630373f8ef9558dcd78acbdce9c50", 3687),
-    ("v29/wasm/pgagent_wasm/executor_ddl_manifest.json", "8de72dc446255a8e18e808f6def2d76802fd5490e5599fb17c7096701d731e4a", 4265),
+    ("v29/wasm/pgagent_wasm/executor_ddl_manifest.json", "d0ba724905159f796d9053d408df9f1229c6029b8a9160dde4434fe81c6e0732", 4265),
 )
 PARSER_V2_CONSTRAINTS = (
     ("pgagent_wasm.expected_wit_contracts", "expected_wit_contracts_parser"),
@@ -8733,12 +8767,12 @@ HOST_IMPORT_FROZEN_SURFACE = (
     ("v29/wasm/pgagent_wasm/sql/schema_v3_association_reads.sql", "be8d50589955f569814c75e2a54f84c6ed9cabdb8d5bd6102e223096078e1bcb", 807),
     ("v29/wasm/pgagent_wasm/sql/schema_v4_parser.sql", "8250b23ee089de58aec1e03f50ee3a1c060ae7301bb5a256feb08219cee047e1", 26224),
     ("v29/wasm/pgagent_wasm/ddl_manifest.json", "b55e079e17e1a0ea7c9efef594c16c329ec630373f8ef9558dcd78acbdce9c50", 3687),
-    ("v29/wasm/pgagent_wasm/executor_ddl_manifest.json", "8de72dc446255a8e18e808f6def2d76802fd5490e5599fb17c7096701d731e4a", 4265),
-    ("v29/wasm/pgagent_wasm/parser_ddl_manifest.json", "5971d391641f4f444164fcb322fcffabb37fc80589242a939996d6bcf2229a11", 7171),
-    ("v29/wasm/pgagent_wasm/pgagent_wasm.control", "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5", 215),
+    ("v29/wasm/pgagent_wasm/executor_ddl_manifest.json", "d0ba724905159f796d9053d408df9f1229c6029b8a9160dde4434fe81c6e0732", 4265),
+    ("v29/wasm/pgagent_wasm/parser_ddl_manifest.json", "0f4a3a67f2b0b88373fa47a6acbdcfe3084acb07ef16bc496338d8c41f08274c", 7171),
+    ("v29/wasm/pgagent_wasm/pgagent_wasm.control", "c54dd46414f43c40d24650aa80eb522ae4fb29967e16f9dc7128abd723dc35eb", 241),
     ("v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0.sql", "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b", 758),
-    ("v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.1.0.sql", "96090c544186d3e70f5f912fa1c5b6d990b2c73dd1115f56098b8fffc2149055", 1895),
-    ("v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0--1.1.0.sql", "7fd53982b8c2c6283a00509b6560a79cd01d6d71a3ca6672444fd8fb81d78cc2", 1048),
+    ("v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.1.0.sql", "7d96934e5587f3d1d1b27a3af63ada7a89bbfdb370bd67136f26e865795fca96", 1908),
+    ("v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0--1.1.0.sql", "d92ee0013f61c90b4d6299bc33ee1fd43b981f92a396ce0bdaf9e8b8c449ec4e", 1061),
 )
 HOST_IMPORT_REQUIRED_TOKENS = (
     "CREATE TABLE pgagent_wasm.host_import_policy",
@@ -8815,7 +8849,7 @@ HOST_IMPORT_SUCCESSOR_SCRIPTS = (
 
 def _host_import_successor_script_acl_ok(text: str, relative: str) -> None:
     """The declared 1.1.0 native member must be owner-owned and PUBLIC-revoked."""
-    declarations = text.count(f'CREATE  FUNCTION "{HOST_IMPORT_NATIVE_MEMBER}"')
+    declarations = text.count(f'CREATE  FUNCTION pgagent_wasm."{HOST_IMPORT_NATIVE_MEMBER}"')
     if declarations != 1:
         raise MigrationApplyError(
             "guard_artifact_invalid",
@@ -8915,6 +8949,31 @@ def _host_import_manifest_witness() -> dict[str, Any]:
     if tuple(manifest["forbidden_sql_tokens"]) != HOST_IMPORT_FORBIDDEN_TOKENS:
         raise MigrationConfigurationError("host import DDL manifest forbidden token policy is unsupported")
     return manifest
+
+
+def _validate_host_admission_guarded_step(step: Any) -> None:
+    """Guard the additive step-27 host admission/approval successor."""
+    if step.version != 27 or step.name != "0027_wasm_host_admission":
+        raise MigrationApplyError("guard_artifact_invalid", "unexpected host admission guarded step identity")
+    text = step.buffer
+    required = (
+        "v29-wasm-host-admission-profile-v1",
+        "pgagent:fiber-host@1.1.0#fiber",
+        "host_admission_context_digest",
+        "host_section_digest",
+        "CREATE OR REPLACE FUNCTION pgagent_wasm.artifact_admit",
+        "CREATE OR REPLACE FUNCTION pgagent_wasm.admission_binding",
+        "wasm_artifact_approvals_context",
+        "REVOKE ALL ON FUNCTION pgagent_wasm.host_admission_context_digest",
+        "REVOKE ALL ON FUNCTION pgagent_wasm.host_section_digest",
+    )
+    for token in required:
+        if token not in text:
+            raise MigrationApplyError("guard_artifact_invalid", f"host admission token missing: {token}")
+    for token in ("CREATE EXTENSION", "ALTER EXTENSION", "DROP TABLE", "GRANT ALL", "TO PUBLIC"):
+        if token in text:
+            raise MigrationApplyError("guard_artifact_invalid", f"host admission forbidden token: {token}")
+    _host_import_frozen_surface_ok()
 
 
 def _validate_host_import_guarded_step(step: Any) -> None:
@@ -10595,8 +10654,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-26 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
+                # Versions 10-27 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -11864,7 +11923,7 @@ def _accept_g7_registry() -> int:
                 _assert_host_import_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -11887,7 +11946,7 @@ def _accept_g7_registry() -> int:
         print(f"g7_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g7_accept=pass applied={applied} probe=27 cleanup=pass started={started}".format(
+        "g7_accept=pass applied={applied} probe=28 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -12002,7 +12061,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -12024,7 +12083,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=27 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=28 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -12060,7 +12119,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -12082,7 +12141,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=27 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=28 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )

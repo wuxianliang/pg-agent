@@ -174,18 +174,18 @@
     },
     {
       "path": "v29/wasm/pgagent_wasm/executor_ddl_manifest.json",
-      "sha256": "8de72dc446255a8e18e808f6def2d76802fd5490e5599fb17c7096701d731e4a",
+      "sha256": "d0ba724905159f796d9053d408df9f1229c6029b8a9160dde4434fe81c6e0732",
       "bytes": 4265
     },
     {
       "path": "v29/wasm/pgagent_wasm/parser_ddl_manifest.json",
-      "sha256": "5971d391641f4f444164fcb322fcffabb37fc80589242a939996d6bcf2229a11",
+      "sha256": "0f4a3a67f2b0b88373fa47a6acbdcfe3084acb07ef16bc496338d8c41f08274c",
       "bytes": 7171
     },
     {
       "path": "v29/wasm/pgagent_wasm/pgagent_wasm.control",
-      "sha256": "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5",
-      "bytes": 215
+      "sha256": "c54dd46414f43c40d24650aa80eb522ae4fb29967e16f9dc7128abd723dc35eb",
+      "bytes": 241
     },
     {
       "path": "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0.sql",
@@ -194,13 +194,13 @@
     },
     {
       "path": "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.1.0.sql",
-      "sha256": "96090c544186d3e70f5f912fa1c5b6d990b2c73dd1115f56098b8fffc2149055",
-      "bytes": 1895
+      "sha256": "7d96934e5587f3d1d1b27a3af63ada7a89bbfdb370bd67136f26e865795fca96",
+      "bytes": 1908
     },
     {
       "path": "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0--1.1.0.sql",
-      "sha256": "7fd53982b8c2c6283a00509b6560a79cd01d6d71a3ca6672444fd8fb81d78cc2",
-      "bytes": 1048
+      "sha256": "d92ee0013f61c90b4d6299bc33ee1fd43b981f92a396ce0bdaf9e8b8c449ec4e",
+      "bytes": 1061
     }
   ],
   "required_sql_tokens": [
@@ -263,9 +263,9 @@
   ],
   "activation": {
     "migration_inserts_policy_row": false,
-    "installs_native_symbol": false,
-    "extension_script_1_1_0_installed": false,
-    "control_default_version": "1.0.0",
+    "installs_native_symbol": true,
+    "extension_script_1_1_0_installed": true,
+    "control_default_version": "1.1.0",
     "default_state": "closed"
   },
   "notes": [

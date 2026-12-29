@@ -415,10 +415,12 @@ def test_default_closed() -> None:
         "lib.rs": (PACKAGE / "src/lib.rs").read_text(encoding="utf-8"),
         "executor.rs": (PACKAGE / "src/executor.rs").read_text(encoding="utf-8"),
         "trust_chain.rs": (PACKAGE / "src/trust_chain.rs").read_text(encoding="utf-8"),
+        "host_import.rs": (PACKAGE / "src/host_import.rs").read_text(encoding="utf-8"),
     }
-    check("execute_host_step" not in sources["lib.rs"], "no native host entry point is wired")
-    check("host_import" not in sources["executor.rs"], "executor has no host linker branch")
-    check("HOST" not in sources["trust_chain.rs"], "trust chain has no host admission path")
+    check("_execute_host_step_native" in sources["host_import.rs"],
+          "G7-2 wires the native host entry point")
+    check("host_import" in sources["executor.rs"], "executor has a host linker branch")
+    check("prepare_host" in sources["trust_chain.rs"], "trust chain has a host admission path")
 
     runtime = load(HOST_RUNTIME)
     check(runtime["policy"]["default"] == "closed", "host policy defaults to closed")
@@ -427,22 +429,22 @@ def test_default_closed() -> None:
 
     # The shared registry line owns SQL; its migration installs no enable row.
     host_sql = list(PACKAGE.glob("sql/*host*"))
-    check(host_sql == [PACKAGE / "sql/schema_v5_host_import.sql"],
-          "shared registry line owns exactly the step-26 host SQL")
+    check(host_sql == [PACKAGE / "sql/schema_v5_host_import.sql", PACKAGE / "sql/schema_v6_host_admission.sql"],
+          "shared registry line owns exactly the step-26/27 host SQL")
     sql_text = (PACKAGE / "sql/schema_v5_host_import.sql").read_text(encoding="utf-8")
     check("host_import_disabled" in sql_text and "production_activation_unavailable" in sql_text,
           "shared SQL keeps host import and production activation closed")
     check("raction" in sql_text and "environment" in sql_text,
           "policy actions are parameterized, not an install-time enable row")
-    check(not (PACKAGE / "src/host_import.rs").exists(),
-          "no host linker module exists before G7-2")
+    check((PACKAGE / "src/host_import.rs").is_file(),
+          "G7-2 provides the host linker module")
 
 
 def test_vector_manifest() -> None:
     vectors = load(ROOT / "v29/wasm/vectors/g7-host-world.json")
     manifest = load(ROOT / "v29/wasm/vectors/g7-manifest.json")
     check(manifest["abi"] == vectors["abi"], "vector manifest abi matches host world")
-    check(set(manifest["required_case_ids"]) == {"G01", "M01", "W01", "W02", "W03", "W04"},
+    check(set(manifest["required_case_ids"]) == {"G01", "M01", "W01", "W02", "W03", "W04", "R01", "R02", "R03", "R04", "R05", "R06", "B01"},
           "vector manifest keeps all G7-1 required IDs")
     contract = load(HOST_DIR / "contract.json")
     check(manifest["expected_surface_digest"] == contract["expected_surface_digest"],

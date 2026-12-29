@@ -36,6 +36,63 @@ const EXPECTED_WIT_BYTES: &[u8] = include_bytes!("../contracts/pgagent-fiber-cor
 const EXPECTED_MANIFEST: &str = include_str!("../expected_contract_manifest.json");
 const RUNTIME_MANIFEST: &str = include_str!("../runtime_manifest.json");
 
+const HOST_EXPECTED_WIT_BYTES: &[u8] =
+    include_bytes!("../contracts/pgagent-fiber-host-1.1.0-fiber/expected.wit");
+const HOST_EXPECTED_MANIFEST: &str = include_str!("../host_expected_contract_manifest.json");
+const HOST_RUNTIME_MANIFEST: &str = include_str!("../host_runtime_manifest.json");
+const HOST_ABI: &str = "pgagent:fiber-host@1.1.0#fiber";
+const HOST_RESOLVER_DIGEST: &str = "223f43658652b372a9e584701659704eb6bbd2aaa3da29ae6a5c33154c05aecb";
+const HOST_SURFACE_DOMAIN: &str = "v29-wasm-host-admission-profile-v1/surface";
+const HOST_WIT_DOMAIN: &str = "v29-wasm-host-admission-profile-v1/expected-wit";
+const HOST_SCHEMA: &str = "v29-g7-host-runtime-manifest-v1";
+
+/// Which approved world an admission is verified against. The core profile is
+/// frozen; the host profile is a different package, resolver identity, surface
+/// domain and expected-wit file. Neither profile can be reached from the other
+/// entry point.
+struct Profile {
+    abi: &'static str,
+    resolver_digest: &'static str,
+    expected_manifest: &'static str,
+    wit_bytes: &'static [u8],
+    surface_domain: &'static str,
+    wit_domain: &'static str,
+    /// Present only for the host world: its own runtime identity manifest.
+    identity_manifest: Option<&'static str>,
+    identity_schema: &'static str,
+}
+
+const CORE: Profile = Profile {
+    abi: ABI,
+    resolver_digest: RESOLVER_DIGEST,
+    expected_manifest: EXPECTED_MANIFEST,
+    wit_bytes: EXPECTED_WIT_BYTES,
+    surface_domain: SURFACE_DOMAIN,
+    wit_domain: WIT_DOMAIN,
+    identity_manifest: None,
+    identity_schema: "v29-g5-runtime-manifest-v1",
+};
+
+const HOST: Profile = Profile {
+    abi: HOST_ABI,
+    resolver_digest: HOST_RESOLVER_DIGEST,
+    expected_manifest: HOST_EXPECTED_MANIFEST,
+    wit_bytes: HOST_EXPECTED_WIT_BYTES,
+    surface_domain: HOST_SURFACE_DOMAIN,
+    wit_domain: HOST_WIT_DOMAIN,
+    identity_manifest: Some(HOST_RUNTIME_MANIFEST),
+    identity_schema: HOST_SCHEMA,
+};
+
+/// A host root request parsed by `host_import` from the closed JSON envelope.
+pub struct HostRequest {
+    pub admission_id: String,
+    pub logical_artifact_id: String,
+    pub build_id: String,
+    pub input: Vec<u8>,
+    pub budget: Budget,
+}
+
 const REQUIRED_KEYS: &[&str] = &[
     "admission_id",
     "budget",
@@ -147,9 +204,83 @@ pub fn prepare(payload: &[u8]) -> Result<Prepared, Vec<u8>> {
     }
 }
 
+/// Host root admission. Takes the already parsed closed envelope instead of
+/// CBOR bytes because the step-26 SQL gate passes JSON, and verifies the same
+/// chain against the host world: different ABI, resolver identity, expected WIT
+/// bytes, surface domain and identity manifest. The core profile is not
+/// reachable from here and this profile is not reachable from `prepare`.
+pub fn prepare_host(request: &HostRequest) -> Result<Prepared, Vec<u8>> {
+    let envelope = Envelope {
+        admission_id: request.admission_id.clone(),
+        logical_artifact_id: request.logical_artifact_id.clone(),
+        build_id: request.build_id.clone(),
+        input: request.input.clone(),
+        budget: request.budget,
+        effect_id: None,
+        run_id: None,
+        external_execution_id: None,
+    };
+    match run_envelope(&envelope, &HOST) {
+        Ok(prepared) => Ok(prepared),
+        Err(err) => Err(denial(&err.code)),
+    }
+}
+
+/// Resolve one registered callback target to an admitted core child body.
+///
+/// Called before the host guest runs, so no guest frame is live. A missing
+/// binding means the registration names something that is not a library
+/// internal wasm body, which the caller reports as an external target.
+pub fn prepare_child(approval_id: &str, _policy_id: &str) -> Result<Prepared, String> {
+    if !is_uuid(approval_id) {
+        return Err("external_target".to_string());
+    }
+    let binding_sql = format!(
+        "SELECT logical_artifact_id::text, admission_id::text FROM v29_cordis.wasm_build_bindings WHERE approval_id = '{approval_id}'::uuid"
+    );
+    let binding = match sql_rows(&binding_sql, 2) {
+        Ok(rows) => rows,
+        Err(_) => return Err("external_target".to_string()),
+    };
+    let Some(row) = binding.first() else {
+        return Err("external_target".to_string());
+    };
+    let logical_artifact_id = row[0].clone();
+    let admission_id = row[1].clone();
+    let build_sql = format!(
+        "SELECT build_id::text FROM pgagent_wasm.artifact_build WHERE logical_artifact_id = '{logical_artifact_id}'::uuid ORDER BY build_id LIMIT 1"
+    );
+    let builds = sql_rows(&build_sql, 1).map_err(|_| "external_target".to_string())?;
+    let Some(build) = builds.first() else {
+        return Err("external_target".to_string());
+    };
+    let envelope = Envelope {
+        admission_id,
+        logical_artifact_id,
+        build_id: build[0].clone(),
+        input: Vec::new(),
+        budget: Budget {
+            fuel: FUEL_CEILING,
+            memory_bytes: MEMORY_CEILING,
+            table_elements: TABLE_CEILING,
+            input_bytes: BYTE_CEILING,
+            output_bytes: BYTE_CEILING,
+            depth: DEPTH_CEILING,
+        },
+        effect_id: None,
+        run_id: None,
+        external_execution_id: None,
+    };
+    run_envelope(&envelope, &CORE).map_err(|err| err.code)
+}
+
 fn run(payload: &[u8]) -> Result<Prepared, ChainError> {
     let envelope = decode_envelope(payload)?;
     check_associations(&envelope)?;
+    run_envelope(&envelope, &CORE)
+}
+
+fn run_envelope(envelope: &Envelope, profile: &Profile) -> Result<Prepared, ChainError> {
     let root = cas_root()?;
     let artifact = load_artifact(&envelope.logical_artifact_id)?;
     let component_len = cas_len(&root, &artifact.cas_digest, "cas_miss")?;
@@ -167,21 +298,28 @@ fn run(payload: &[u8]) -> Result<Prepared, ChainError> {
     if artifact.admission_id != envelope.admission_id {
         return Err(ChainError::new("catalog_conflict"));
     }
-    if admission.resolver_digest != RESOLVER_DIGEST {
+    if admission.resolver_digest != profile.resolver_digest {
         return Err(ChainError::new("resolver_digest_mismatch"));
     }
     if admission.parser_coordinate != PARSER {
         return Err(ChainError::new("catalog_conflict"));
     }
-    let expected = expected_contract()?;
+    let expected = expected_contract(profile)?;
     if admission.contract_id != expected.contract_id
         || admission.wit_digest != expected.wit_digest
-        || admission.abi != ABI
+        || admission.abi != profile.abi
     {
         return Err(ChainError::new("expected_wit_digest_mismatch"));
     }
-    let surface = resolver::canonical_payload(&component).map_err(|err| ChainError::new(&err.code))?;
-    let surface_digest = framed(SURFACE_DOMAIN, &surface);
+    if profile.identity_manifest.is_some() {
+        host_identity_pins(profile, &admission)?;
+    }
+    let surface = if profile.abi == HOST_ABI {
+        resolver::canonical_payload_host(&component).map_err(|err| ChainError::new(&err.code))?
+    } else {
+        resolver::canonical_payload(&component).map_err(|err| ChainError::new(&err.code))?
+    };
+    let surface_digest = framed(profile.surface_domain, &surface);
     if surface_digest != expected.surface_digest || surface_digest != admission.surface_digest {
         return Err(ChainError::new("expected_contract_mismatch"));
     }
@@ -220,17 +358,53 @@ fn run(payload: &[u8]) -> Result<Prepared, ChainError> {
         "cwasm_digest_mismatch",
         "cwasm_digest_mismatch",
     )?;
-    lock_and_require(&envelope, &artifact, &admission, &build, &binding, &artifact_digest, &surface_digest)?;
+    lock_and_require(envelope, &artifact, &admission, &build, &binding, &artifact_digest, &surface_digest)?;
     Ok(Prepared {
         cwasm,
         cwasm_digest: build.cwasm_digest,
-        input: envelope.input,
+        input: envelope.input.clone(),
         budget: envelope.budget,
-        build_id: envelope.build_id,
+        build_id: envelope.build_id.clone(),
         attestation_id: build.attestation_id,
         approval_id: build.approval_id,
         abi_coordinate: admission.abi,
     })
+}
+
+/// Verify the host world's own identity manifest. The engine pins stay the
+/// frozen core ones: the backend runs a single Wasmtime engine, so a host
+/// artifact that claims a different engine cannot be executed here either.
+fn host_identity_pins(profile: &Profile, admission: &AdmissionRow) -> Result<(), ChainError> {
+    let Some(text) = profile.identity_manifest else {
+        return Ok(());
+    };
+    let doc: Json = serde_json::from_str(text).map_err(|_| ChainError::new("manifest_digest_mismatch"))?;
+    if json_str(&doc, "schema")? != profile.identity_schema
+        || json_str(&doc, "abi")? != profile.abi
+        || json_str(&doc, "transaction_isolation")? != "repeatable read"
+        || json_str(&doc, "declaration_profile")? != "v29-wasm-host-admission-profile-v1"
+    {
+        return Err(ChainError::new("manifest_digest_mismatch"));
+    }
+    let origin = doc.get("origin").ok_or_else(|| ChainError::new("manifest_digest_mismatch"))?;
+    let resolver = doc
+        .get("resolver_identity")
+        .ok_or_else(|| ChainError::new("manifest_digest_mismatch"))?;
+    if json_str(resolver, "binary_sha256")? != profile.resolver_digest
+        || json_str(resolver, "profile_id")? != "v29-wasm-host-admission-profile-v1"
+    {
+        return Err(ChainError::new("resolver_digest_mismatch"));
+    }
+    let expected = expected_contract(profile)?;
+    if json_str(origin, "expected_surface_digest")? != expected.surface_digest
+        || json_str(origin, "expected_wit_source_digest")? != expected.wit_digest
+    {
+        return Err(ChainError::new("expected_contract_mismatch"));
+    }
+    if admission.contract_id != profile.abi {
+        return Err(ChainError::new("expected_wit_digest_mismatch"));
+    }
+    Ok(())
 }
 
 fn decode_envelope(payload: &[u8]) -> Result<Envelope, ChainError> {
@@ -386,8 +560,8 @@ fn read_cas(
     Ok(bytes)
 }
 
-fn expected_contract() -> Result<ExpectedContract, ChainError> {
-    let doc: Json = serde_json::from_str(EXPECTED_MANIFEST).map_err(|_| ChainError::new("expected_wit_digest_mismatch"))?;
+fn expected_contract(profile: &Profile) -> Result<ExpectedContract, ChainError> {
+    let doc: Json = serde_json::from_str(profile.expected_manifest).map_err(|_| ChainError::new("expected_wit_digest_mismatch"))?;
     let parser = json_str(&doc, "parser_coordinate")?;
     if parser != PARSER {
         return Err(ChainError::new("expected_wit_digest_mismatch"));
@@ -402,11 +576,14 @@ fn expected_contract() -> Result<ExpectedContract, ChainError> {
         .and_then(|files| files.get("expected.wit"))
         .and_then(Json::as_str)
         .ok_or_else(|| ChainError::new("expected_wit_digest_mismatch"))?;
-    if sha256_hex(EXPECTED_WIT_BYTES) != file_hash {
+    if sha256_hex(profile.wit_bytes) != file_hash {
         return Err(ChainError::new("expected_wit_digest_mismatch"));
     }
-    let wit_digest = framed(WIT_DOMAIN, EXPECTED_WIT_BYTES);
+    let wit_digest = framed(profile.wit_domain, profile.wit_bytes);
     if json_str(contract, "expected_wit_source_digest")? != wit_digest {
+        return Err(ChainError::new("expected_wit_digest_mismatch"));
+    }
+    if json_str(contract, "contract_id")? != profile.abi {
         return Err(ChainError::new("expected_wit_digest_mismatch"));
     }
     Ok(ExpectedContract {

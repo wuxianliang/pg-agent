@@ -6,9 +6,9 @@
       "clean_builds": 2,
       "declared": "v29/.scratch/g71-c17-host/build/declared.wasm",
       "digests": {
-        "component": "4a520141f52069e03981879f29773d20d9e2ca3934c784494958af7f9ef60cd8",
-        "core": "ac0aec38126d6b03a1a742c230f6855dd2149d6288d8394f528eb2225fc5a59b",
-        "declared": "b2d1bdb4d00b30ab41c74da8b1c0bca30e778830fb73ee32235189324e2ea600"
+        "component": "abe41250839dd5bf00c8e15ca79b5891f66fde5cfad3efa84ee8267616401229",
+        "core": "2a289bdae857dcbd0aa07e1bb5c74296922f28dc37e965d2703859c3a2fb9199",
+        "declared": "811cdf085147236a396b7287117748b84520bd2347c292304e1fb2392993ede2"
       }
     },
     "rust_host": {
@@ -16,16 +16,16 @@
       "clean_builds": 2,
       "declared": "v29/.scratch/g71-rust-host/build/declared.wasm",
       "digests": {
-        "component": "b73f54ca4230b9fa477355edc410d0256468a06a02b9c4731026393a02a1a0d2",
-        "core": "7728b1ed041f1384acd038017c409ad9d6606b7adf4016dbbe4ffcd9e116fbe8",
-        "declared": "95e1bf0a4fcd2644286872031c737650393cbb4651edd03544f5b81c985cc0fc"
+        "component": "96122a300b0c4ecc5634ebef916a07d4756349e6b642e1f9e2eca3ea2c1022e9",
+        "core": "5ba59c1306db99a675c9e8139fa8e9ea17df73d72386bca1e90f42ff520a57cd",
+        "declared": "b5bb9c984cd2c0802a44afbfb9faeb72ade6930e663dc132e57d594f3eebb67d"
       }
     }
   },
   "candidate": {
-    "base_commit": "3dc73d2ff32dc094b2a374f36220184cec8170f7",
+    "base_commit": "e94586c2",
     "note": "digests bind the working tree; they must be recomputed after commit",
-    "working_tree": "uncommitted G7-1 slice (not a frozen candidate)"
+    "working_tree": "uncommitted G7-2 candidate (not a frozen commit)"
   },
   "case_count": 20,
   "expected_surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384",
@@ -48,12 +48,20 @@
       "sha256": "43609ff711cfb8a4ec09736e0f74fda88026e6466f78530063cc633c5a78561c"
     },
     {
+      "path": "v29/tests/test_g7_host_admission.py",
+      "sha256": "367000e75d9ce4abd04abc26fd2c97bba8085d6305a09f6a4c0136bc511ce69f"
+    },
+    {
       "path": "v29/tests/test_g7_registry.py",
-      "sha256": "06c7476cb8b7dd79b2e10b1fd9a71a9fd940d61119eeaf4170d88999be164417"
+      "sha256": "6be1aa7fb6302fbb7771c7d8b03a4714c2c84a00b4e14dc6f90c0aa0edcea81a"
     },
     {
       "path": "v29/tests/test_host_import.py",
-      "sha256": "effe5efad0d92101d03ff47c35b77e3791293c4a50a229433cef3508d873eb6c"
+      "sha256": "093ace295f2907ebf8c4147dca155ca351333fb075c0bbaeb647133a08240b3c"
+    },
+    {
+      "path": "v29/tests/test_reentry.py",
+      "sha256": "38daf1bbef16d345951bf10d5d892dacb10621d8290ed58ecdbe8544be6b03da"
     },
     {
       "path": "v29/wasm/languages/c17/host/build.sh",
@@ -61,7 +69,7 @@
     },
     {
       "path": "v29/wasm/languages/c17/host/src/guest.c",
-      "sha256": "2f0e4d7018a0e5e00ddd13b0c443098515aaea9499267120b90395f4a4a603ed"
+      "sha256": "154e0a8118def581ed4590db1bede77acb971fbe5370f7b821ea3d2db3c8e762"
     },
     {
       "path": "v29/wasm/languages/c17/host/toolchain.lock",
@@ -81,7 +89,7 @@
     },
     {
       "path": "v29/wasm/languages/rust/host/src/lib.rs",
-      "sha256": "8651fd01efde055a1c40ff052e890c4ff68336b9eae10c6c5a4226e1b317c035"
+      "sha256": "4144a539be15e8c0ce69e795397c1f2abcf2b8c93b188862853e9f1744fd543f"
     },
     {
       "path": "v29/wasm/languages/rust/host/toolchain.lock",
@@ -116,20 +124,27 @@
       "sha256": "5a5a709ab2cafb46441f27ad6eec136bb99bf6491aadf6369766cef52798170a"
     },
     {
+      "path": "v29/wasm/pgagent_wasm/sql/schema_v6_host_admission.sql",
+      "sha256": "2e7e4fb79e21ecdc073593cada956a464f19b00c8b15034bba15538ae3c7e6c5"
+    },
+    {
       "path": "v29/wasm/vectors/g7-host-world.json",
-      "sha256": "9603273940a03338fba5d1daf8d5acfbb40636d6144825d442287da2c59a0e8e"
+      "sha256": "d2f0b42e6567c90c4155d34f9366cd2300f4c234dc8e971edcf43d3ef22c48b4"
+    },
+    {
+      "path": "v29/wasm/vectors/g7-reentry.json",
+      "sha256": "5ad8e9fc8e77f8184b23a62155157cb09aff3d11dfbd165ec9afa00037e22e2e"
     }
   ],
   "not_claimed": [
-    "reentry (G7-2)",
     "capability handles and budgets (G7-3)",
     "query/RLS/RR (G7-4)",
+    "external target dispatch, obligation, claim or continuation (G7-X)",
     "production activation",
-    "G7-X external continuation",
+    "final G7-5 integrated acceptance",
     "MoonBit/JS/TS host worlds"
   ],
   "not_run": [
-    "G6 live multilang regression (not touched in this slice)",
     "independent clean native re-qualification (A3/G7-5)"
   ],
   "profile": "v29-wasm-host-admission-profile-v1",
@@ -139,7 +154,14 @@
     "W01",
     "W02",
     "W03",
-    "W04"
+    "W04",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "B01"
   ],
   "resolver": {
     "core_binary": "v29-dig-surface-resolver",
@@ -156,9 +178,22 @@
   },
   "schema": "v29-g7-vectors-manifest-v1",
   "schema_version": 1,
-  "slice": "host world / native admission (sync G7)",
-  "task": "G7-1",
+  "slice": "native reentry / firewall (sync G7)",
+  "task": "G7-2",
   "vector_files": [
-    "v29/wasm/vectors/g7-host-world.json"
-  ]
+    "v29/wasm/vectors/g7-host-world.json",
+    "v29/wasm/vectors/g7-reentry.json"
+  ],
+  "execution": {
+    "reentry": {
+      "status": "executed",
+      "checks": 169,
+      "not_run": 0
+    },
+    "multilang": {
+      "status": "passed",
+      "checks": 2108,
+      "live_checks": 456
+    }
+  }
 }

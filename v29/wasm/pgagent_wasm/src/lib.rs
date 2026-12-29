@@ -8,7 +8,10 @@ mod budget;
 mod cbor;
 mod executor;
 mod firewall;
+mod host_import;
+mod pg_guard;
 mod receipt;
+mod reentry;
 mod resolver;
 mod runtime;
 mod trust_chain;
@@ -86,5 +89,7 @@ pub unsafe extern "C" fn pgagent_wasm_surface_payload(
 /// Guest-entry counter. The trust-chain half stays at zero.
 #[unsafe(no_mangle)]
 pub extern "C" fn pgagent_wasm_guest_entries() -> u64 {
-    executor::guest_entries().saturating_add(trust_chain::guest_entries())
+    executor::guest_entries()
+        .saturating_add(trust_chain::guest_entries())
+        .saturating_add(reentry::child_entries())
 }

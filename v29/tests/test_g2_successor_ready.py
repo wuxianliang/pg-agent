@@ -355,7 +355,7 @@ def _static_contract() -> None:
     static_check(18 in migrations.MIGRATION_CATALOG, "harness_version_18")
     static_check(19 in migrations.MIGRATION_CATALOG, "episode_snapshots_version_19")
     static_check(20 in migrations.MIGRATION_CATALOG, "cleanup_debt_version_20")
-    static_check(27 not in migrations.MIGRATION_CATALOG, "unknown_probe_27")
+    static_check(28 not in migrations.MIGRATION_CATALOG, "unknown_probe_28")
 
     # manifest shape, fixed pin, guarded step validator
     step13 = g4r.steps[13]

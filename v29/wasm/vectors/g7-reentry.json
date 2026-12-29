@@ -1,0 +1,147 @@
+{
+  "schema": "v29-g7-reentry-vectors-v1",
+  "milestone": "G7-2",
+  "status": "executed_r01_r06",
+  "status_note": "R01-R06 executed in the live G7-2 gate: 169 checks, not_run=0. B01 passed: test_multilang=2108 checks and test_multilang_live=456 checks.",
+  "abi": "pgagent:fiber-host@1.1.0#fiber",
+  "core_abi": "pgagent:fiber-core@1.0.0#fiber",
+  "host_step_input": "v29-g7-host-step-input-v1",
+  "host_depth": 4,
+  "child_calls": 32,
+  "handle_count": 32,
+  "core_child_depth": 1,
+  "transaction_isolation": "repeatable read",
+  "tree_rule": "root frame is written before any child frame; each child runs in its own guard-owned internal subtransaction; a failed child is rolled back before its frame row is written in the parent",
+  "native_symbol": "pgagent_wasm._execute_host_step_native(bytea)",
+  "wire_cases": {
+    "c17_host_to_rust_core": {
+      "host_caller": "C17 host-world component built with clang + wasm-tools from the central host expected.wit",
+      "core_callee": "Rust core-world component",
+      "expect": "the core callee output bytes appear in the C17 host caller own step output"
+    },
+    "rust_host_to_c17_core": {
+      "host_caller": "Rust host-world component (no_std, no WASI, no dependencies)",
+      "core_callee": "C17 core-world component",
+      "expect": "the core callee output bytes appear in the Rust host caller own step output"
+    }
+  },
+  "cases": [
+    {
+      "id": "R01",
+      "title": "real same-backend reentry",
+      "positive": "C17 host caller invokes a Rust core callee and the child result drives the parent output; Rust host caller invokes a C17 core callee the same way",
+      "evidence": [
+        "root/parent/child step_execution_id rows in pgagent_wasm.step_execution_links",
+        "backend_pid equal for root and child rows",
+        "child output visible in the parent step output"
+      ],
+      "negative": [
+        "a relay across two backends is not accepted as reentry",
+        "a handle the tree did not issue is refused with handle_unknown and enters no child"
+      ],
+      "lane": "live"
+    },
+    {
+      "id": "R02",
+      "title": "fresh execution per child",
+      "positive": "two successive child calls use two fresh Store/Instance pairs and two distinct child frames",
+      "evidence": [
+        "distinct root/child frame ids under the same backend",
+        "two independent language directions execute fresh child calls",
+        "child output visible in parent output"
+      ],
+      "negative": [
+        "any reuse of a Store or Instance across child calls is a failure"
+      ],
+      "lane": "live"
+    },
+    {
+      "id": "R03",
+      "title": "child-local rollback",
+      "positive": "a child that returns a typed error is rolled back, the parent still returns ok, and no child business fact survives",
+      "evidence": [
+        "child frame row present under the parent",
+        "no child receipt",
+        "parent disposition ok"
+      ],
+      "negative": [
+        "a child success receipt after a child error",
+        "a parent ok that hides an unrolled-back child write"
+      ],
+      "lane": "live"
+    },
+    {
+      "id": "R04",
+      "title": "parent failure rolls back the tree",
+      "positive": "a parent output-budget failure leaves no orphan ok receipt and returns one typed refusal document",
+      "evidence": [
+        "no step_receipts row with outcome ok for the failed parent",
+        "child build has no success receipt",
+        "one typed refusal document"
+      ],
+      "negative": [
+        "an orphan ok receipt",
+        "a partially committed tree"
+      ],
+      "lane": "live"
+    },
+    {
+      "id": "R05",
+      "title": "PostgreSQL callback firewall",
+      "positive": "a recoverable PostgreSQL ERROR raised inside a guarded callback returns as a typed value and the same backend answers the next statement",
+      "evidence": [
+        "SQLSTATE captured in the C guard",
+        "the parent observes a typed child error rather than a cross-stack longjmp",
+        "the same backend_pid serves a healthy statement afterwards"
+      ],
+      "negative": [
+        "a PostgreSQL ERROR crossing a Rust or Wasmtime frame",
+        "a polluted MemoryContext/ResourceOwner/SPI stack"
+      ],
+      "lane": "live"
+    },
+    {
+      "id": "R06",
+      "title": "cancel and abort propagation",
+      "positive": "statement_timeout inside a callback surfaces at the outermost layer after every Store/Instance is dropped, and the backend stays healthy",
+      "evidence": [
+        "the raise happens outside any live store",
+        "no ok receipt for the cancelled step",
+        "a later statement succeeds on the same backend"
+      ],
+      "negative": [
+        "a swallowed cancel",
+        "a cancel raised from inside a callback while a guest frame is live",
+        "a claim that FATAL leaves the backend alive"
+      ],
+      "lane": "live"
+    },
+    {
+      "id": "B01",
+      "title": "G5/core and G6 regression",
+      "positive": "the core world still refuses every import, keeps depth=1 and its receipt semantics, and the G6 C17/Rust/MoonBit core lane still passes",
+      "evidence": [
+        "test_g5_executor_budget/firewall/admission/resolver_pin green",
+        "test_multilang and test_multilang_live green",
+        "test_g5_registry / test_g7_registry green"
+      ],
+      "negative": [
+        "a core artifact executed through the host linker",
+        "a relaxed DEPTH_CEILING or a changed receipt outcome set"
+      ],
+      "lane": "regression_passed"
+    }
+  ],
+  "default_off": {
+    "no_policy_row": "host_import_disabled, zero guest entries, zero frames",
+    "production_policy": "production_activation_unavailable, zero guest entries",
+    "digest_drift": "host_runtime_drift or resolver_digest_mismatch, zero guest entries",
+    "non_rr_transaction": "transaction_isolation_required, refused before linker selection"
+  },
+  "not_claimed": [
+    "capability issuance and parent/child intersection (G7-3)",
+    "restricted read-only query (G7-4)",
+    "external target dispatch, obligation, claim or continuation (G7-X)",
+    "production activation"
+  ]
+}

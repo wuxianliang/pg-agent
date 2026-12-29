@@ -1,5 +1,5 @@
-comment = 'pgagent_wasm: V29 G5 in-database WebAssembly executor (toolchain closure skeleton)'
-default_version = '1.0.0'
+comment = 'pgagent_wasm: V29 G5/G7 in-database WebAssembly executor (core world 1.0.0, host world 1.1.0 native reentry)'
+default_version = '1.1.0'
 module_pathname = '$libdir/pgagent_wasm'
 relocatable = false
 superuser = true

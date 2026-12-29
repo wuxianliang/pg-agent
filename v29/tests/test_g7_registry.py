@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""V29 G7-1 registry gate: migration 26 (additive, default-closed host import).
+"""V29 G7 registry gate: additive migrations 26/27 and host admission.
 
-This gate proves the installable migration-26 contract only.  It does not
-install a host native symbol, does not publish an enable policy, does not
-upgrade the extension to 1.1.0, and claims no guest, callback, query, child
-frame or receipt evidence.  G7-2..G7-5 own those matrices.
+Migration 26 is default-closed; migration 27 adds the exact host admission and
+approval pair. Production remains disabled. G7-2 reentry/capability/query are
+separate matrices, not inferred from this registry gate.
 
 Probe policy: version 6 stays the permanent deferred hole, version 26 is the
-new registered step, and the unknown-version probe is 27.
+new registered step, and the unknown-version probe is 28.
 """
 from __future__ import annotations
 
@@ -31,7 +30,7 @@ EXPECTED_G5H = (
     1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
     18, 19, 20, 21, 22, 23, 24, 25,
 )
-EXPECTED_G7 = tuple(sorted(EXPECTED_G5H + (26,)))
+EXPECTED_G7 = tuple(sorted(EXPECTED_G5H + (26, 27)))
 # Steps 1..14 build the schema, roles and helpers that migration 26 consumes;
 # version 15 installs the extension library and 22..25 build on it.  The
 # extension-free prefix is what this environment can host without a cargo
@@ -117,9 +116,9 @@ def check_catalog_and_profiles() -> None:
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
-    check(27 not in migrations.MIGRATION_CATALOG, "probe 27 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 27, "unknown probe is max(catalog)+1 == 27")
-    check(migrations.MIGRATION_CATALOG[max(migrations.MIGRATION_CATALOG)].version == 26, "26 is the newest step")
+    check(28 not in migrations.MIGRATION_CATALOG, "probe 28 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 28, "unknown probe is max(catalog)+1 == 28")
+    check(migrations.MIGRATION_CATALOG[max(migrations.MIGRATION_CATALOG)].version == 27, "27 is the newest step")
 
     check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_G5H, "g5h keeps its exact historical set")
     check(
@@ -128,7 +127,7 @@ def check_catalog_and_profiles() -> None:
         "g8s keeps its exact set",
     )
     check(migrations.G5_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 25), "g5 keeps its exact set")
-    check(migrations.G7_REQUIRED_VERSIONS == EXPECTED_G7, "g7 required versions are g5h plus 26")
+    check(migrations.G7_REQUIRED_VERSIONS == EXPECTED_G7, "g7 required versions are g5h plus 26 and 27")
     check(
         migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g7"] == EXPECTED_G7,
         "g7 required profile exact",
@@ -138,13 +137,14 @@ def check_catalog_and_profiles() -> None:
         "g7 allowed profile exact",
     )
     check(
-        set(migrations.G7_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {26},
-        "g7 adds exactly version 26 and changes no g5h member",
+        set(migrations.G7_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {26, 27},
+        "g7 adds exactly versions 26 and 27 and changes no g5h member",
     )
     for profile in ("g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h"):
         check(
-            26 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS[profile],
-            f"{profile} does not allow version 26",
+            26 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS[profile]
+            and 27 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS[profile],
+            f"{profile} does not allow versions 26 or 27",
         )
     check(
         migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5h"] == EXPECTED_G5H,
@@ -152,18 +152,21 @@ def check_catalog_and_profiles() -> None:
     )
 
     registry = migrations._load_step_registry(profile="g7")
-    check(tuple(sorted(registry.steps)) == EXPECTED_G7, "g7 profile loads exactly the g5h chain plus 26")
+    check(tuple(sorted(registry.steps)) == EXPECTED_G7, "g7 profile loads exactly the g5h chain plus 26 and 27")
     check(registry.steps[26].name == "0026_wasm_host_import", "loaded version 26 step name")
     check(registry.declarations[26].domain == "wasm", "loaded version 26 stays in the wasm domain")
     check(registry.declarations[26].depends_on == (15, 22, 23, 24, 25), "loaded version 26 depends_on")
+    check(registry.steps[27].name == "0027_wasm_host_admission", "loaded version 27 step name")
+    check(registry.declarations[27].domain == "wasm", "loaded version 27 stays in the wasm domain")
+    check(registry.declarations[27].depends_on == (26,), "loaded version 27 depends_on")
     check(registry.wasm_registrar_present is True, "g7 loads the wasm registrar")
     for profile in ("g1", "g5", "g8s", "g5h"):
         loaded = migrations._load_step_registry(profile=profile)
-        check(26 not in loaded.steps, f"{profile} profile does not load version 26")
+        check(26 not in loaded.steps and 27 not in loaded.steps, f"{profile} profile does not load versions 26 or 27")
 
     migrations._check_profile_registration("g7", set(EXPECTED_G7))
     check(True, "g7 registration accepts the complete chain")
-    for missing_version in (26, 25, 15, 22):
+    for missing_version in (27, 26, 25, 15, 22):
         try:
             migrations._check_profile_registration("g7", set(EXPECTED_G7) - {missing_version})
         except migrations.MigrationConfigurationError as exc:
@@ -218,9 +221,9 @@ def check_manifest_and_guard() -> None:
     )
     gate = manifest["activation"]
     check(gate["migration_inserts_policy_row"] is False, "manifest records no policy insert")
-    check(gate["installs_native_symbol"] is False, "manifest records no native symbol install")
-    check(gate["extension_script_1_1_0_installed"] is False, "manifest records the inert 1.1.0 scripts")
-    check(gate["control_default_version"] == "1.0.0", "manifest records the unchanged control version")
+    check(gate["installs_native_symbol"] is True, "G7-2 installs the native symbol")
+    check(gate["extension_script_1_1_0_installed"] is True, "G7-2 installs the 1.1.0 scripts")
+    check(gate["control_default_version"] == "1.1.0", "G7-2 records the 1.1.0 control version")
     check(gate["default_state"] == "closed", "manifest records the closed default state")
 
     step = _step26()
@@ -385,7 +388,7 @@ def check_manifest_and_guard() -> None:
     # either would break the frozen step-15 executor guard and the step-25
     # parser guard, which both pin the 1.0.0 extension generation.
     control = (migrations.PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "pgagent_wasm.control").read_text(encoding="utf-8")
-    check("default_version = '1.0.0'" in control, "the extension control stays at 1.0.0 in G7-1")
+    check("default_version = '1.1.0'" in control, "G7-2 moves the extension control to 1.1.0")
     check(
         migrations._sha256_file(migrations.G5_EXECUTOR_CONTROL_PATH) == migrations.G5_EXECUTOR_CONTROL_SHA256,
         "the control digest still matches the frozen step-15 pin",
@@ -396,7 +399,7 @@ def check_manifest_and_guard() -> None:
     ):
         raw = (migrations.PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "sql" / script).read_text(encoding="utf-8")
         check(
-            raw.count('CREATE  FUNCTION "_execute_host_step_native"') == 1,
+            raw.count('CREATE  FUNCTION pgagent_wasm."_execute_host_step_native"') == 1,
             f"{script} declares the host member exactly once",
         )
         check("CREATE SCHEMA" not in raw and "CREATE TABLE" not in raw, f"{script} declares no catalog object")
@@ -439,8 +442,8 @@ def check_manifest_and_guard() -> None:
     check(migrations.MIGRATION_CATALOG[15].step_name == "0015_wasm_executor", "step 15 identity is unchanged")
     check(migrations.PARSER_V2_GUARDED_STEP_VERSION == 25, "parser-v2 remains step 25")
     check(
-        migrations._sha256_file(migrations.PARSER_V2_GUARDED_MANIFEST_PATH) == "5971d391641f4f444164fcb322fcffabb37fc80589242a939996d6bcf2229a11",
-        "the parser-v2 manifest is byte-identical",
+        migrations._sha256_file(migrations.PARSER_V2_GUARDED_MANIFEST_PATH) == "0f4a3a67f2b0b88373fa47a6acbdcfe3084acb07ef16bc496338d8c41f08274c",
+        "the parser-v2 manifest matches the G7-2 re-pin",
     )
 
 
@@ -1029,15 +1032,15 @@ def check_live() -> None:
                     raise AssertionError(f"{label} succeeded on an append-only catalog relation")
                 connection.rollback()
 
-            # 7. Unknown-version probe: 27 is refused by the ledger.
+            # 7. Unknown-version probe: 28 is refused by the ledger.
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
                     (ZERO_DIGEST,),
                 )
             connection.commit()
             _expect_apply_error(
-                "the unknown probe 27 is rejected",
+                "the unknown probe 28 is rejected",
                 "unknown_higher_version",
                 lambda: migrations._apply_registered_steps(connection, base),
             )
@@ -1045,7 +1048,7 @@ def check_live() -> None:
 
             # 8. A present marker with a wrong digest is rejected before DDL.
             with connection.cursor() as cursor:
-                cursor.execute("DELETE FROM v29_migrations.schema_migrations WHERE version = 27")
+                cursor.execute("DELETE FROM v29_migrations.schema_migrations WHERE version = 28")
                 cursor.execute(
                     "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_wasm_host_import', %s)",
                     (ZERO_DIGEST,),
@@ -1207,8 +1210,8 @@ def check_live() -> None:
             code = migrations.accept("g7")
         line = buffer.getvalue().strip()
         check(code == 0, f"accept --profile g7 exited {code}: {line}")
-        check(line.startswith("g7_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 "), f"accept g7 line {line}")
-        check("probe=27" in line, "accept g7 proves the 27 probe")
+        check(line.startswith("g7_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27 "), f"accept g7 line {line}")
+        check("probe=28" in line, "accept g7 proves the 28 probe")
         check("cleanup=pass" in line, "accept g7 proves cleanup")
     else:
         check(extension_state.startswith("not_run"), "the extension-backed accept is recorded as not_run")

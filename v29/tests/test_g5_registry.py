@@ -2,7 +2,7 @@
 """V29 G5 registry closeout: versions 14 and 15, the g5 profile, and two clean accepts.
 
 Version 13 stays the G4R runtime successor. Version 6 stays the deferred hole.
-The current unknown-version probe is 27 after host import registers version 26.
+The current unknown-version probe is 28 after host import registers version 26.
 Historical admission closeout evidence stopped at version 14 and is left in
 place. These accepts land under the executor scratch.
 """
@@ -103,7 +103,7 @@ def check_catalog_and_profiles() -> None:
     check(host_step.deferred is False, "version 26 is executable")
     check(host_step.g1_required is False, "version 26 is not a G1 requirement")
     check(host_step.sparse is True, "version 26 is a sparse later-gate step")
-    check(27 not in migrations.MIGRATION_CATALOG, "probe 27 is not a registered version")
+    check(28 not in migrations.MIGRATION_CATALOG, "probe 28 is not a registered version")
     check(max(migrations.MIGRATION_CATALOG) + 1 == 27, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
