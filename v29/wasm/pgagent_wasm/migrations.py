@@ -50,6 +50,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="wasm",
         depends_on=(14,),
     ),
+    # G7-1 synchronous host import: additive, default-closed catalog. It depends
+    # on the complete G5 executor chain (15), the R2 prerequisites (22, 23), the
+    # claim-owner successor (24) and parser-v2 (25). It declares no native
+    # symbol and enables nothing.
+    MigrationStep(
+        version=26,
+        step_name="0026_wasm_host_import",
+        schema_filename="sql/schema_v5_host_import.sql",
+        domain="wasm",
+        depends_on=(15, 22, 23, 24, 25),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

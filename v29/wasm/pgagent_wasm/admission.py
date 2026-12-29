@@ -19,6 +19,22 @@ CONTRACT_ID = "pgagent:fiber-core@1.0.0#fiber"
 SECTION_DOMAIN = b"v29-wasm-admission-profile-v1/section"
 CONTEXT_DOMAIN = b"v29-wasm-admission-profile-v1/admission-context"
 WIT_DOMAIN = b"v29-wasm-admission-profile-v1/expected-wit"
+
+# --- G7 host world (sync Host Import admission) -----------------------------
+# A host artifact is a separate world with its own profile, digest domain and
+# declaration shape. It is never admitted as a relaxed core artifact: core
+# approvals, digests and contexts do not transfer.
+HOST_PROFILE_ID = "v29-wasm-host-admission-profile-v1"
+HOST_CONTRACT_ID = "pgagent:fiber-host@1.1.0#fiber"
+HOST_SECTION_DOMAIN = b"v29-wasm-host-admission-profile-v1/section"
+HOST_CONTEXT_DOMAIN = b"v29-wasm-host-admission-profile-v1/admission-context"
+HOST_WIT_DOMAIN = b"v29-wasm-host-admission-profile-v1/expected-wit"
+HOST_PACKAGE = "pgagent:fiber-host"
+HOST_VERSION = "1.1.0"
+HOST_WORLD = "fiber"
+HOST_IMPORTS = ("invoke", "query")
+HOST_EXPORTS = ("step",)
+HOST_CAPABILITIES = ("invoke", "query")
 BINARY_LIMIT = 65536
 DECLARATION_LIMIT = 4096
 COUNT_LIMIT = 64
@@ -96,6 +112,49 @@ def admission_context_digest(
 
 def expected_wit_source_digest(raw: bytes) -> str:
     return framed(WIT_DOMAIN, raw)
+
+
+def host_expected_wit_source_digest(raw: bytes) -> str:
+    return framed(HOST_WIT_DOMAIN, raw)
+
+
+def host_admission_context_digest(
+    profile_id: str = HOST_PROFILE_ID,
+    schema_id: str = SCHEMA_ID,
+    schema_version: int = 1,
+    parser_coordinate: str = PARSER,
+    surface_model_version: int = 1,
+) -> str:
+    parts = [HOST_CONTEXT_DOMAIN, b"\x00"]
+    for text in (profile_id, schema_id):
+        raw = text.encode()
+        parts.append(_u64(len(raw)))
+        parts.append(raw)
+    parts.append(_u32(schema_version))
+    parser = parser_coordinate.encode()
+    parts.append(_u64(len(parser)))
+    parts.append(parser)
+    parts.append(_u32(surface_model_version))
+    return sha256(b"".join(parts))
+
+
+def host_section_digest(key: str, records: list[bytes]) -> str:
+    key_raw = key.encode()
+    payload = [_u64(len(key_raw)), key_raw, _u32(len(records))]
+    for record in records:
+        payload.append(_u64(len(record)))
+        payload.append(record)
+    return framed(HOST_SECTION_DOMAIN, b"".join(payload))
+
+
+def host_admission_id(context: str, artifact: str, contract_id: str = HOST_CONTRACT_ID) -> uuid.UUID:
+    return uuid5_url(f"v29-wasm-admission:{context}:{artifact}:{contract_id}")
+
+
+def host_rejection_id(
+    context: str, artifact: str, reason: str, contract_id: str = HOST_CONTRACT_ID
+) -> uuid.UUID:
+    return uuid5_url(f"v29-wasm-rejection:{context}:{artifact}:{contract_id}:{reason}")
 
 
 def section_digest(key: str, records: list[bytes]) -> str:
@@ -224,6 +283,18 @@ def _array_span(text: str, key: str) -> bytes:
 
 
 def parse_declaration(payload: bytes) -> tuple[dict[str, Any], str]:
+    """Core declaration: profile `v29-wasm-admission-profile-v1`."""
+    return parse_declaration_for(payload, PROFILE_ID, "core")
+
+
+def parse_host_declaration(payload: bytes) -> tuple[dict[str, Any], str]:
+    """Host declaration: profile `v29-wasm-host-admission-profile-v1`."""
+    return parse_declaration_for(payload, HOST_PROFILE_ID, "host")
+
+
+def parse_declaration_for(
+    payload: bytes, profile_id: str, contract: str
+) -> tuple[dict[str, Any], str]:
     if len(payload) > DECLARATION_LIMIT:
         raise AdmissionReject("declaration_size_limit")
     if payload.startswith(b"\xef\xbb\xbf"):
@@ -254,7 +325,7 @@ def parse_declaration(payload: bytes) -> tuple[dict[str, Any], str]:
         raise AdmissionReject("schema_mismatch")
     if document["schema_version"] != 1:
         raise AdmissionReject("schema_version_unsupported")
-    if document["profile"] != PROFILE_ID:
+    if document["profile"] != profile_id:
         raise AdmissionReject("unsupported_profile")
     component = document["component"]
     if not isinstance(component, dict) or tuple(component) != COMPONENT_KEYS:
@@ -290,6 +361,16 @@ def parse_declaration(payload: bytes) -> tuple[dict[str, Any], str]:
             raise AdmissionReject("noncanonical_array_order")
         if len(seen) != len(set(seen)):
             raise AdmissionReject("duplicate_entry")
+    if contract == "host":
+        if package != HOST_PACKAGE or version != HOST_VERSION or world != HOST_WORLD:
+            raise AdmissionReject("invalid_component_identity")
+        if document["imports"] != list(HOST_IMPORTS):
+            raise AdmissionReject("imports_mismatch")
+        if document["exports"] != list(HOST_EXPORTS):
+            raise AdmissionReject("exports_mismatch")
+        if document["capabilities"] != list(HOST_CAPABILITIES):
+            raise AdmissionReject("capabilities_mismatch")
+        return document, text
     if document["capabilities"]:
         raise AdmissionReject("capabilities_not_empty")
     if package != "pgagent:fiber-core" or version != "1.0.0" or world != "fiber":
@@ -319,6 +400,75 @@ def section_digests(component: bytes, declaration_text: str) -> dict[str, str]:
         "imports": section_digest("imports", imports),
         "pgagent_component": section_digest("pgagent_component", declarations),
     }
+
+
+def host_section_digests(component: bytes, declaration_text: str) -> dict[str, str]:
+    _json, declarations, imports, exports = component_facts(component)
+    return {
+        "capabilities": host_section_digest(
+            "capabilities", [_array_span(declaration_text, "capabilities")]
+        ),
+        "exports": host_section_digest("exports", exports),
+        "imports": host_section_digest("imports", imports),
+        "pgagent_component": host_section_digest("pgagent_component", declarations),
+    }
+
+
+def inspect_host(component: bytes) -> dict[str, Any]:
+    """Host artifact facts. Rejects core declarations and core shapes."""
+    if len(component) > BINARY_LIMIT:
+        raise AdmissionReject("binary_size_limit")
+    declaration_json, _records, _imports, _exports = component_facts(component)
+    document, text = parse_host_declaration(declaration_json)
+    return {
+        "declaration": document,
+        "text": text,
+        "section_digests": host_section_digests(component, text),
+        "artifact_digest": sha256(component),
+        "abi_coordinate": (
+            document["component"]["package"]
+            + "@"
+            + document["component"]["version"]
+            + "#"
+            + document["component"]["world"]
+        ),
+        "imports": list(HOST_IMPORTS),
+        "exports": list(HOST_EXPORTS),
+        "capabilities": list(HOST_CAPABILITIES),
+    }
+
+
+def build_host_envelope(
+    component: bytes,
+    *,
+    artifact_digest: str | None = None,
+    surface_digest: str,
+    resolver_digest: str,
+    parser_coordinate: str = PARSER,
+    resolver_coordinate: str = PARSER,
+    expected_contract_id: str = HOST_CONTRACT_ID,
+) -> bytes:
+    """Canonical admission envelope for a host artifact.
+
+    The envelope key set is identical to the core envelope; only the profile
+    and the expected contract identity differ. A host artifact can therefore
+    never be submitted through the core expectation, and vice versa.
+    """
+    document = {
+        "artifact_b64": base64.b64encode(component).decode("ascii"),
+        "artifact_digest": artifact_digest if artifact_digest is not None else sha256(component),
+        "expected_contract_id": expected_contract_id,
+        "parser_coordinate": parser_coordinate,
+        "profile_id": HOST_PROFILE_ID,
+        "resolver_coordinate": resolver_coordinate,
+        "resolver_digest": resolver_digest,
+        "schema_id": SCHEMA_ID,
+        "schema_version": 1,
+        "surface_digest": surface_digest,
+        "surface_model_version": 1,
+        "v": 1,
+    }
+    return canonical_envelope(document)
 
 
 def inspect(component: bytes) -> dict[str, Any]:

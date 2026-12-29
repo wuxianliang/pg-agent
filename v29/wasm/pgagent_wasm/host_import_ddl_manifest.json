@@ -1,0 +1,299 @@
+{
+  "schema": "v29-g7-host-import-ddl-manifest-v1",
+  "version": 26,
+  "step_name": "0026_wasm_host_import",
+  "depends_on": [
+    15,
+    22,
+    23,
+    24,
+    25
+  ],
+  "step_sha256": "d36ce7363bde09f31f3cf419bea23276ced5c38b06cdd365d6e88d4582dade2e",
+  "step_bytes": 47960,
+  "owner": "v29_wasm_extension_owner",
+  "search_path": "pgagent_wasm, pg_catalog",
+  "tables": [
+    "pgagent_wasm.host_callback_registrations",
+    "pgagent_wasm.host_import_policy",
+    "pgagent_wasm.query_registrations",
+    "pgagent_wasm.step_execution_links",
+    "pgagent_wasm.step_query_logs"
+  ],
+  "functions": [
+    {
+      "name": "pgagent_wasm.execute_host_step",
+      "arguments": "bytea",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "v",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_wasm_executor"
+      ]
+    },
+    {
+      "name": "pgagent_wasm.host_callback_binding_digest",
+      "arguments": "(uuid,integer,text,text,text,text,text,timestamp with time zone)",
+      "returns": "text",
+      "language": "sql",
+      "volatility": "i",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": []
+    },
+    {
+      "name": "pgagent_wasm.host_callback_register",
+      "arguments": "bytea",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "v",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ]
+    },
+    {
+      "name": "pgagent_wasm.host_callback_revoke",
+      "arguments": "bytea",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "v",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ]
+    },
+    {
+      "name": "pgagent_wasm.host_digest_text",
+      "arguments": "text",
+      "returns": "text",
+      "language": "sql",
+      "volatility": "i",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": []
+    },
+    {
+      "name": "pgagent_wasm.host_envelope_document",
+      "arguments": "(bytea,text[])",
+      "returns": "jsonb",
+      "language": "plpgsql",
+      "volatility": "i",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": []
+    },
+    {
+      "name": "pgagent_wasm.host_import_decision",
+      "arguments": "uuid",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "s",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": []
+    },
+    {
+      "name": "pgagent_wasm.host_import_policy_publish",
+      "arguments": "bytea",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "v",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ]
+    },
+    {
+      "name": "pgagent_wasm.host_import_policy_revoke",
+      "arguments": "bytea",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "v",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ]
+    },
+    {
+      "name": "pgagent_wasm.host_query_register",
+      "arguments": "bytea",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "v",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ]
+    },
+    {
+      "name": "pgagent_wasm.host_query_revoke",
+      "arguments": "bytea",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "v",
+      "security_definer": true,
+      "search_path": "pgagent_wasm, pg_catalog",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ]
+    }
+  ],
+  "frozen_surface": [
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/schema.sql",
+      "sha256": "c0dc9bf8e696b52dda8413eee704b554cb56a9163b522c5447fc4e50e99bada6",
+      "bytes": 91671
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/schema_v2_executor.sql",
+      "sha256": "d7598320ff5c7b1a5cca16bb34b63999a814a16e4a3150ead60dd946b2ed5574",
+      "bytes": 27291
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/schema_v3_association_reads.sql",
+      "sha256": "be8d50589955f569814c75e2a54f84c6ed9cabdb8d5bd6102e223096078e1bcb",
+      "bytes": 807
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/schema_v4_parser.sql",
+      "sha256": "8250b23ee089de58aec1e03f50ee3a1c060ae7301bb5a256feb08219cee047e1",
+      "bytes": 26224
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/ddl_manifest.json",
+      "sha256": "b55e079e17e1a0ea7c9efef594c16c329ec630373f8ef9558dcd78acbdce9c50",
+      "bytes": 3687
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/executor_ddl_manifest.json",
+      "sha256": "8de72dc446255a8e18e808f6def2d76802fd5490e5599fb17c7096701d731e4a",
+      "bytes": 4265
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/parser_ddl_manifest.json",
+      "sha256": "5971d391641f4f444164fcb322fcffabb37fc80589242a939996d6bcf2229a11",
+      "bytes": 7171
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/pgagent_wasm.control",
+      "sha256": "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5",
+      "bytes": 215
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0.sql",
+      "sha256": "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b",
+      "bytes": 758
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.1.0.sql",
+      "sha256": "96090c544186d3e70f5f912fa1c5b6d990b2c73dd1115f56098b8fffc2149055",
+      "bytes": 1895
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0--1.1.0.sql",
+      "sha256": "7fd53982b8c2c6283a00509b6560a79cd01d6d71a3ca6672444fd8fb81d78cc2",
+      "bytes": 1048
+    }
+  ],
+  "required_sql_tokens": [
+    "CREATE TABLE pgagent_wasm.host_import_policy",
+    "CREATE TABLE pgagent_wasm.host_callback_registrations",
+    "CREATE TABLE pgagent_wasm.query_registrations",
+    "CREATE TABLE pgagent_wasm.step_execution_links",
+    "CREATE TABLE pgagent_wasm.step_query_logs",
+    "CREATE FUNCTION pgagent_wasm.execute_host_step(payload bytea)",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.execute_host_step(bytea) TO v29_wasm_executor",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_import_policy_publish(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_import_policy_revoke(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_callback_register(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_callback_revoke(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_query_register(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_query_revoke(bytea) TO v29_loader_admin",
+    "GRANT SELECT ON TABLE pgagent_wasm.host_import_policy TO v29_readonly",
+    "GRANT SELECT ON TABLE pgagent_wasm.host_callback_registrations TO v29_readonly",
+    "GRANT SELECT ON TABLE pgagent_wasm.query_registrations TO v29_readonly",
+    "GRANT SELECT ON TABLE pgagent_wasm.step_execution_links TO v29_readonly",
+    "GRANT SELECT ON TABLE pgagent_wasm.step_query_logs TO v29_readonly",
+    "CREATE FUNCTION pgagent_wasm.host_import_decision(policy_id uuid)",
+    "pg_advisory_xact_lock(829051026, hashtext('host_import_policy'))",
+    "WHERE p.policy_id = host_import_decision.policy_id",
+    "WHERE p.policy_id = wanted_policy",
+    "reason_code', 'host_import_disabled'",
+    "reason_code', 'production_activation_unavailable'",
+    "reason_code', 'qualification_binding_incomplete'",
+    "reason_code', 'host_native_unwired'",
+    "to_regprocedure('pgagent_wasm._execute_host_step_native(bytea)')",
+    "reason_code', 'query_caps_out_of_range'",
+    "reason_code', 'invalid_host_contract'",
+    "WHEN check_violation THEN"
+  ],
+  "forbidden_sql_tokens": [
+    "CREATE SCHEMA",
+    "CREATE ROLE",
+    "DROP TABLE",
+    "DROP FUNCTION",
+    "DROP SCHEMA",
+    "DROP ROLE",
+    "TRUNCATE TABLE",
+    "TRUNCATE pgagent_wasm",
+    "BEGIN;",
+    "COMMIT;",
+    "CREATE EXTENSION",
+    "ALTER EXTENSION",
+    "SET ROLE",
+    "LANGUAGE c",
+    "CREATE FUNCTION pgagent_wasm._execute_host_step_native",
+    "INSERT INTO pgagent_wasm.host_import_policy SELECT",
+    "GRANT INSERT",
+    "GRANT UPDATE",
+    "GRANT DELETE",
+    "GRANT ALL",
+    "GRANT v29_",
+    "ALTER DEFAULT PRIVILEGES",
+    "TO PUBLIC",
+    "hashtext('host_import_policy:'"
+  ],
+  "activation": {
+    "migration_inserts_policy_row": false,
+    "installs_native_symbol": false,
+    "extension_script_1_1_0_installed": false,
+    "control_default_version": "1.0.0",
+    "default_state": "closed"
+  },
+  "notes": [
+    "Migration 26 is additive: it creates five catalog relations, eleven functions and their ACLs, and inserts no policy row.",
+    "The public entry pgagent_wasm.execute_host_step(bytea) refuses with host_import_disabled while no enable policy exists and with host_native_unwired when a policy exists but extension script 1.1.0 is not installed.",
+    "pgagent_wasm--1.1.0.sql and pgagent_wasm--1.0.0--1.1.0.sql declare the private native member only. They are inert in G7-1: the control file keeps default_version 1.0.0 and no step runs CREATE/ALTER EXTENSION for 1.1.0.",
+    "The frozen surface pins every predecessor step, guard manifest, control file and install script so migration 26 cannot be applied over a drifted G5 chain."
+  ],
+  "resolution": {
+    "synchronous_g7_environment": "qualification",
+    "production_activation": "unavailable",
+    "production_refusal_reason": "production_activation_unavailable",
+    "decision_scope": "per_policy_id_latest_version"
+  },
+  "successor_scripts": {
+    "paths": [
+      "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.1.0.sql",
+      "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0--1.1.0.sql"
+    ],
+    "native_member": "_execute_host_step_native",
+    "owner": "v29_wasm_extension_owner",
+    "revoke_public": true,
+    "granted_roles": [],
+    "installed_by_migration_26": false
+  },
+  "writers": {
+    "step_execution_links": "not_in_g7_1",
+    "step_query_logs": "not_in_g7_1",
+    "note": "The catalog relations are read-only here; native frame/query writers arrive with G7-2 and G7-4."
+  }
+}

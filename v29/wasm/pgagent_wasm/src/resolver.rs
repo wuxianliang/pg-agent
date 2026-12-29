@@ -874,12 +874,60 @@ use wit_parser::{
 };
 
 const PROFILE_VERSION: &str = "v29-wasm-admission-profile-v1";
+const HOST_PROFILE_VERSION: &str = "v29-wasm-host-admission-profile-v1";
 const MODEL_VERSION: u16 = 1;
-const DIGEST_DOMAIN: &[u8] = b"v29-wasm-admission-profile-v1/surface";
 const MODEL_MAGIC: &[u8] = b"V29SURF";
 const CORE_PACKAGE: &str = "pgagent:fiber-core";
 const CORE_VERSION: &str = "1.0.0";
 const CORE_WORLD: &str = "fiber";
+const HOST_PACKAGE: &str = "pgagent:fiber-host";
+const HOST_VERSION: &str = "1.1.0";
+const HOST_WORLD: &str = "fiber";
+
+/// One closed admission contract. The surface algorithm is shared; only the
+/// identity, declaration shape and digest domain are parameterized. A host
+/// contract is never a relaxed core contract: package, version, profile and
+/// required imports differ.
+struct Contract {
+    profile: &'static str,
+    package: &'static str,
+    version: &'static str,
+    world: &'static str,
+    imports: &'static [&'static str],
+    exports: &'static [&'static str],
+    capabilities: &'static [&'static str],
+}
+
+const CORE_CONTRACT: Contract = Contract {
+    profile: PROFILE_VERSION,
+    package: CORE_PACKAGE,
+    version: CORE_VERSION,
+    world: CORE_WORLD,
+    imports: &[],
+    exports: &["step"],
+    capabilities: &[],
+};
+
+/// G7 host world: one export `step`, two imports `invoke`/`query`, and a
+/// declaration that names both capabilities in canonical order.
+const HOST_CONTRACT: Contract = Contract {
+    profile: HOST_PROFILE_VERSION,
+    package: HOST_PACKAGE,
+    version: HOST_VERSION,
+    world: HOST_WORLD,
+    imports: &["invoke", "query"],
+    exports: &["step"],
+    capabilities: &["invoke", "query"],
+};
+
+impl Contract {
+    fn digest_domain(&self) -> Vec<u8> {
+        format!("{}/surface", self.profile).into_bytes()
+    }
+    fn abi(&self) -> String {
+        format!("{}@{}#{}", self.package, self.version, self.world)
+    }
+}
 // Mirrors the resolver build-script pin and resolver_manifest.json parser coordinate.
 // Cargo.toml keeps wasmparser/wit-parser on the same generation, so this cannot drift
 // without the dependency pin changing first.
@@ -2906,9 +2954,9 @@ fn sha256_hex(bytes: &[u8]) -> String {
     s
 }
 
-fn surface_digest(payload: &[u8]) -> String {
+fn surface_digest(payload: &[u8], contract: &Contract) -> String {
     let mut h = Sha256::new();
-    h.update(DIGEST_DOMAIN);
+    h.update(contract.digest_domain());
     h.update([0u8]);
     h.update(payload);
     let out = h.finalize();
@@ -2930,6 +2978,7 @@ fn build_surface(
     binding: &Binding,
     caps: &Caps,
     raw: Option<&RawSurface>,
+    profile: &str,
 ) -> R<Surface> {
     let world_ref = resolve.worlds.get(world).ok_or_else(|| {
         Reject::new("unresolved_type_reference", "world index is out of range")
@@ -2963,6 +3012,7 @@ fn build_surface(
     )?;
 
     let mut surface = builder.finish()?;
+    surface.profile_version = profile.to_string();
     surface.binding = binding.clone();
     surface.imports = imports;
     surface.exports = exports;
@@ -3349,7 +3399,7 @@ fn base_result(input_sha: Option<String>, cli: &Cli) -> Value {
         "status": "ok",
         "profile_version": cli.profile,
         "surface_model_version": cli.model_version,
-        "digest_domain": String::from_utf8_lossy(DIGEST_DOMAIN),
+        "digest_domain": format!("{}/surface", cli.profile),
         "input_sha256": input_sha,
         "mode": cli.mode,
         "parser_coordinate_id": cli.parser_coordinate_id,
@@ -3418,12 +3468,14 @@ fn run_resolve(cli: &Cli) -> R<()> {
         .ok_or_else(|| Reject::new("usage", "--input is required"))?;
     let bytes = read_input_bounded(input, cli.caps.max_input_bytes)?;
     let input_sha = sha256_hex(&bytes);
-    if cli.mode != "surface" && cli.mode != "admit-core" {
+    if cli.mode != "surface" && cli.mode != "admit-core" && cli.mode != "admit-host" {
         return Err(Reject::new(
             "usage",
             format!("unsupported --mode `{}`", cli.mode),
         ));
     }
+    let is_host = cli.mode == "admit-host";
+    let contract: &Contract = if is_host { &HOST_CONTRACT } else { &CORE_CONTRACT };
     if cli.embedded != "auto" && cli.embedded != "require" && cli.embedded != "ignore" {
         return Err(Reject::new(
             "usage",
@@ -3439,7 +3491,7 @@ fn run_resolve(cli: &Cli) -> R<()> {
             ),
         ));
     }
-    if cli.profile != PROFILE_VERSION {
+    if cli.profile != contract.profile {
         return Err(Reject::new(
             "unsupported_profile",
             format!("profile `{}` is not supported", cli.profile),
@@ -3559,22 +3611,23 @@ fn run_resolve(cli: &Cli) -> R<()> {
             ))
         }
     };
-    if cli.mode == "admit-core" && binding.package.version.is_none() {
+    let admits = cli.mode == "admit-core" || is_host;
+    if admits && binding.package.version.is_none() {
         return Err(Reject::new(
             "package_version_missing",
-            "admit-core requires a bound package version",
+            format!("{} requires a bound package version", cli.mode),
         ));
     }
-    if cli.mode == "admit-core"
-        && (binding.package.name != CORE_PACKAGE
-            || binding.package.version.as_deref() != Some(CORE_VERSION)
-            || binding.world != CORE_WORLD)
+    if admits
+        && (binding.package.name != contract.package
+            || binding.package.version.as_deref() != Some(contract.version)
+            || binding.world != contract.world)
     {
         return Err(Reject::new(
             "component_identity_mismatch",
             format!(
-                "admit-core requires {}@{}#{}",
-                CORE_PACKAGE, CORE_VERSION, CORE_WORLD
+                "{} requires {}@{}#{}",
+                cli.mode, contract.package, contract.version, contract.world
             ),
         ));
     }
@@ -3602,10 +3655,10 @@ fn run_resolve(cli: &Cli) -> R<()> {
         }
     }
 
-    let surface = build_surface(&resolve, world, &binding, &cli.caps, Some(&raw))?;
+    let surface = build_surface(&resolve, world, &binding, &cli.caps, Some(&raw), contract.profile)?;
     let payload = encode_surface(&surface, &cli.caps)?;
     let payload_sha = sha256_hex(&payload);
-    let digest = surface_digest(&payload);
+    let digest = surface_digest(&payload, contract);
 
     let mut embedded_json = json!({
         "present": !raw.embedded_sections.is_empty(),
@@ -3662,7 +3715,7 @@ fn run_resolve(cli: &Cli) -> R<()> {
             world: x_world_name.clone(),
             source: "expected".to_string(),
         };
-        let x_surface = build_surface(x_resolve, *x_world, &x_binding, &cli.caps, None)?;
+        let x_surface = build_surface(x_resolve, *x_world, &x_binding, &cli.caps, None, contract.profile)?;
         let x_payload = encode_surface(&x_surface, &cli.caps)?;
         let matched = x_payload == payload;
         expected_match = Some(matched);
@@ -3672,12 +3725,15 @@ fn run_resolve(cli: &Cli) -> R<()> {
             "package_version": x_pkg.version,
             "world": x_world_name,
             "surface_match": matched,
-            "surface_digest": surface_digest(&x_payload),
+            "surface_digest": surface_digest(&x_payload, contract),
         });
-    } else if cli.mode == "admit-core" {
+    } else if admits {
         return Err(Reject::new(
             "expected_contract_required",
-            "admit-core mode requires an independently frozen expected WIT contract",
+            format!(
+                "{} mode requires an independently frozen expected WIT contract",
+                cli.mode
+            ),
         ));
     }
 
@@ -3689,6 +3745,12 @@ fn run_resolve(cli: &Cli) -> R<()> {
     };
     let binding_sufficient_for_admission =
         embedded.is_some() && expected.is_some() && coordinates_agree;
+    if admits && is_host && embedded.is_none() {
+        return Err(Reject::new(
+            "missing_component_declaration",
+            "admit-host requires a canonical pgagent:component declaration",
+        ));
+    }
     if cli.mode == "admit-core" && embedded.is_none() {
         return Err(Reject::new(
             "missing_component_declaration",
@@ -3714,6 +3776,56 @@ fn run_resolve(cli: &Cli) -> R<()> {
                 surface.imports.len()
             ),
         ));
+    }
+    if is_host {
+        let declaration = embedded.as_ref().expect("host admission requires a declaration");
+        let required_imports: Vec<String> =
+            contract.imports.iter().map(|name| (*name).to_string()).collect();
+        let required_exports: Vec<String> =
+            contract.exports.iter().map(|name| (*name).to_string()).collect();
+        let required_capabilities: Vec<String> = contract
+            .capabilities
+            .iter()
+            .map(|name| (*name).to_string())
+            .collect();
+        if declaration.imports != required_imports {
+            return Err(Reject::new(
+                "imports_mismatch",
+                format!(
+                    "host declaration imports {:?} do not equal the contract imports {:?}",
+                    declaration.imports, required_imports
+                ),
+            ));
+        }
+        if declaration.exports != required_exports {
+            return Err(Reject::new(
+                "exports_mismatch",
+                format!(
+                    "host declaration exports {:?} do not equal the contract exports {:?}",
+                    declaration.exports, required_exports
+                ),
+            ));
+        }
+        if declaration.capabilities != required_capabilities {
+            return Err(Reject::new(
+                "capabilities_mismatch",
+                format!(
+                    "host declaration capabilities {:?} do not equal the contract capabilities {:?}",
+                    declaration.capabilities, required_capabilities
+                ),
+            ));
+        }
+        let actual_imports: Vec<String> =
+            surface.imports.iter().map(|item| item.name.clone()).collect();
+        if actual_imports != required_imports {
+            return Err(Reject::new(
+                "host_import_shape_mismatch",
+                format!(
+                    "host world imports {:?} do not equal the contract imports {:?}",
+                    actual_imports, required_imports
+                ),
+            ));
+        }
     }
     if embedded.is_some() && expected_match == Some(false) {
         return Err(Reject::new(
@@ -3791,9 +3903,23 @@ pub(super) struct SurfacePair {
     pub expected: Vec<u8>,
 }
 
-/// Same decision path as the pinned `resolve` CLI for admit-core with the frozen WIT.
-/// Filesystem reads and `process::exit` are not used.
+/// Same decision path as the pinned `resolve` CLI for `admit-core` with the
+/// frozen core contract. Filesystem reads and `process::exit` are not used.
 pub(super) fn resolve_pair(bytes: &[u8], expected_wit: &str) -> R<SurfacePair> {
+    resolve_pair_for_contract(bytes, expected_wit, &CORE_CONTRACT)
+}
+
+/// Same decision path as the pinned `resolve` CLI for `admit-host` with the
+/// frozen host contract. Used by the differential host oracle hook only.
+pub(super) fn resolve_pair_host(bytes: &[u8], expected_wit: &str) -> R<SurfacePair> {
+    resolve_pair_for_contract(bytes, expected_wit, &HOST_CONTRACT)
+}
+
+pub(super) fn resolve_pair_for_contract(
+    bytes: &[u8],
+    expected_wit: &str,
+    contract: &Contract,
+) -> R<SurfacePair> {
     let caps = Caps::default();
     if bytes.len() > caps.max_input_bytes {
         return Err(Reject::new(
@@ -3823,7 +3949,7 @@ pub(super) fn resolve_pair(bytes: &[u8], expected_wit: &str) -> R<SurfacePair> {
         0 => {}
         1 => {
             embedded = Some(
-                parse_declaration(&raw.embedded_sections[0], PROFILE_VERSION)
+                parse_declaration(&raw.embedded_sections[0], contract.profile)
                     .map_err(|e| Reject::new(e.code, e.detail))?,
             );
         }
@@ -3836,7 +3962,7 @@ pub(super) fn resolve_pair(bytes: &[u8], expected_wit: &str) -> R<SurfacePair> {
     }
 
     let (x_resolve, x_world, x_pkg, x_world_name) =
-        parse_expected_wit_text(expected_wit, Some(CORE_WORLD))?;
+        parse_expected_wit_text(expected_wit, Some(contract.world))?;
     let binding = match &embedded {
         Some(declaration) => {
             let e_pkg = declaration_package_coord(declaration);
@@ -3865,20 +3991,20 @@ pub(super) fn resolve_pair(bytes: &[u8], expected_wit: &str) -> R<SurfacePair> {
             source: "expected".to_string(),
         },
     };
-    if binding.package.name != CORE_PACKAGE
-        || binding.package.version.as_deref() != Some(CORE_VERSION)
-        || binding.world != CORE_WORLD
+    if binding.package.name != contract.package
+        || binding.package.version.as_deref() != Some(contract.version)
+        || binding.world != contract.world
     {
         return Err(Reject::new(
             "component_identity_mismatch",
             format!(
-                "core surface requires {}@{}#{}",
-                CORE_PACKAGE, CORE_VERSION, CORE_WORLD
+                "surface requires {}@{}#{}",
+                contract.package, contract.version, contract.world
             ),
         ));
     }
 
-    let surface = build_surface(&resolve, world, &binding, &caps, Some(&raw))?;
+    let surface = build_surface(&resolve, world, &binding, &caps, Some(&raw), contract.profile)?;
     let payload = encode_surface(&surface, &caps)?;
     if let Some(declaration) = &embedded {
         let actual_imports: Vec<String> = surface.imports.iter().map(|item| item.name.clone()).collect();
@@ -3895,21 +4021,54 @@ pub(super) fn resolve_pair(bytes: &[u8], expected_wit: &str) -> R<SurfacePair> {
                 "declaration exports do not equal the sorted actual resolved export names",
             ));
         }
-        if !declaration.capabilities.is_empty() {
-            return Err(Reject::new(
-                "capabilities_not_empty",
-                "core admission requires an empty capabilities declaration",
-            ));
+        if contract.imports.is_empty() {
+            if !declaration.capabilities.is_empty() {
+                return Err(Reject::new(
+                    "capabilities_not_empty",
+                    "core admission requires an empty capabilities declaration",
+                ));
+            }
+        } else {
+            let required_capabilities: Vec<String> = contract
+                .capabilities
+                .iter()
+                .map(|name| (*name).to_string())
+                .collect();
+            if declaration.capabilities != required_capabilities {
+                return Err(Reject::new(
+                    "capabilities_mismatch",
+                    format!(
+                        "host declaration capabilities {:?} do not equal the contract capabilities {:?}",
+                        declaration.capabilities, required_capabilities
+                    ),
+                ));
+            }
         }
     }
-    if !surface.imports.is_empty() {
-        return Err(Reject::new(
-            "core_host_import_forbidden",
-            format!(
-                "core admission forbids host imports; found {} import(s)",
-                surface.imports.len()
-            ),
-        ));
+    if contract.imports.is_empty() {
+        if !surface.imports.is_empty() {
+            return Err(Reject::new(
+                "core_host_import_forbidden",
+                format!(
+                    "core admission forbids host imports; found {} import(s)",
+                    surface.imports.len()
+                ),
+            ));
+        }
+    } else {
+        let required_imports: Vec<String> =
+            contract.imports.iter().map(|name| (*name).to_string()).collect();
+        let actual_imports: Vec<String> =
+            surface.imports.iter().map(|item| item.name.clone()).collect();
+        if actual_imports != required_imports {
+            return Err(Reject::new(
+                "host_import_shape_mismatch",
+                format!(
+                    "host world imports {:?} do not equal the contract imports {:?}",
+                    actual_imports, required_imports
+                ),
+            ));
+        }
     }
 
     let x_binding = Binding {
@@ -3917,15 +4076,15 @@ pub(super) fn resolve_pair(bytes: &[u8], expected_wit: &str) -> R<SurfacePair> {
         world: x_world_name,
         source: "expected".to_string(),
     };
-    let x_surface = build_surface(&x_resolve, x_world, &x_binding, &caps, None)?;
+    let x_surface = build_surface(&x_resolve, x_world, &x_binding, &caps, None, contract.profile)?;
     let x_payload = encode_surface(&x_surface, &caps)?;
     if x_payload != payload {
         return Err(Reject::new(
             "expected_contract_mismatch",
             format!(
                 "actual surface {} does not match expected contract surface {}",
-                surface_digest(&payload),
-                surface_digest(&x_payload)
+                surface_digest(&payload, contract),
+                surface_digest(&x_payload, contract)
             ),
         ));
     }
@@ -3943,11 +4102,23 @@ pub struct SurfaceError {
 }
 
 const EXPECTED_WIT: &str = include_str!("../contracts/pgagent-fiber-core-1.0.0-fiber/expected.wit");
+const EXPECTED_WIT_HOST: &str = include_str!("../contracts/pgagent-fiber-host-1.1.0-fiber/expected.wit");
 
 /// Canonical V29SURF payload for `bytes`, using the included expected WIT.
 /// The backend does not spawn the pinned resolver.
 pub fn canonical_payload(bytes: &[u8]) -> Result<Vec<u8>, SurfaceError> {
     surface::resolve_pair(bytes, EXPECTED_WIT)
+        .map(|pair| pair.actual)
+        .map_err(|err| SurfaceError {
+            code: err.code,
+            detail: err.detail,
+        })
+}
+
+/// Canonical V29SURF payload for a host-world component, using the included
+/// host expected WIT. Kept separate so the core path stays byte-identical.
+pub fn canonical_payload_host(bytes: &[u8]) -> Result<Vec<u8>, SurfaceError> {
+    surface::resolve_pair_host(bytes, EXPECTED_WIT_HOST)
         .map(|pair| pair.actual)
         .map_err(|err| SurfaceError {
             code: err.code,

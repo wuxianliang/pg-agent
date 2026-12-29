@@ -90,7 +90,17 @@ FROZEN_REPIN_SHA256 = {
     "v29/wasm/pgagent_wasm/resolver/src/pgagent_component.rs":
         "0e8498eb540f257ca545c527c5a7146b98ac679630ffcef3edbd33dcb6885e12",
     "v29/wasm/pgagent_wasm/src/resolver.rs":
-        "76619f521db3990eaa7339cf5e95c4923d3200aef0eff101d1836f6dfe565846",
+        "d248d100110819ae25a81442094cf08ae42aad9d71f559df86ae0811e499deb5",
+    # G7-1: additive host world and independent host resolver binary. Core
+    # resolver bytes/digests and all previous frozen entries stay unchanged.
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/contract.json":
+        "0187eaf461505022b082194add0174a2271294a78bd6e65852c3b0bf21d67f48",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/expected.wit":
+        "8729f53b0fe657cfc93f653d069d34b52d88bdb77ea05e0c37c30ab1b6ef7775",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/provenance.md":
+        "94a8d1ffd8db165fbb161b83a692906299cc1b3035300540de752e681eb13f36",
+    "v29/wasm/pgagent_wasm/resolver/src/bin/pgagent_wasm_resolver.rs":
+        "c191915f70efdc39d87b3924aa74e230e895d2b546b4bcc587a15eb28a14ccb1",
 }
 FROZEN_UNCHANGED_SHA256 = {
     "v29/wasm/pgagent_wasm/sql/schema.sql":

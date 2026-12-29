@@ -1,0 +1,183 @@
+{
+  "abi": "pgagent:fiber-host@1.1.0#fiber",
+  "cases": [
+    {
+      "evidence": {
+        "core_contract_files": [
+          "expected.wit",
+          "contract.json",
+          "provenance.md"
+        ],
+        "core_manifest": "v29/wasm/pgagent_wasm/expected_contract_manifest.json",
+        "core_surface_digest": "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334"
+      },
+      "expect": "accepted",
+      "id": "W01-core-contract-bytes",
+      "layer": "static"
+    },
+    {
+      "construction": "zero-import core-world C module -> core WIT component -> host declaration",
+      "expect": "rejected",
+      "id": "W01-core-shape-as-host",
+      "layer": "artifact",
+      "reason_class": [
+        "imports_mismatch",
+        "host_import_shape_mismatch",
+        "component_identity_mismatch",
+        "binding_conflict",
+        "expected_contract_mismatch"
+      ]
+    },
+    {
+      "artifact": "v29/wasm/languages/c17/host (declared.wasm, built by build.sh)",
+      "artifact_sha256": "b2d1bdb4d00b30ab41c74da8b1c0bca30e778830fb73ee32235189324e2ea600",
+      "expect": "accepted",
+      "id": "W02-host-admit-c17",
+      "layer": "artifact",
+      "surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384"
+    },
+    {
+      "artifact": "v29/wasm/languages/rust/host (declared.wasm, built by build.sh)",
+      "artifact_sha256": "95e1bf0a4fcd2644286872031c737650393cbb4651edd03544f5b81c985cc0fc",
+      "expect": "accepted",
+      "id": "W02-host-admit-rust",
+      "layer": "artifact",
+      "surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384"
+    },
+    {
+      "detail": "admit-host without --profile v29-wasm-host-admission-profile-v1",
+      "expect": "rejected",
+      "id": "W02-host-profile-required",
+      "layer": "artifact",
+      "reason": "unsupported_profile"
+    },
+    {
+      "detail": "a host artifact submitted through admit-core",
+      "expect": "rejected",
+      "id": "W02-host-vs-core-admission",
+      "layer": "artifact",
+      "reason_class": [
+        "unsupported_profile",
+        "component_identity_mismatch",
+        "core_host_import_forbidden",
+        "binding_conflict",
+        "expected_contract_mismatch",
+        "imports_mismatch"
+      ]
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-wrong-profile",
+      "layer": "declaration",
+      "reason": "unsupported_profile"
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-missing-import",
+      "layer": "declaration",
+      "reason": "imports_mismatch"
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-extra-import",
+      "layer": "declaration",
+      "reason": "imports_mismatch"
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-extra-export",
+      "layer": "declaration",
+      "reason": "exports_mismatch"
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-missing-capability",
+      "layer": "declaration",
+      "reason": "capabilities_mismatch"
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-unsorted-imports",
+      "layer": "declaration",
+      "reason": "noncanonical_array_order"
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-wrong-version",
+      "layer": "declaration",
+      "reason": "invalid_component_identity"
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-wrong-world",
+      "layer": "declaration",
+      "reason": "invalid_component_identity"
+    },
+    {
+      "expect": "rejected",
+      "id": "W02-decl-noncanonical",
+      "layer": "declaration",
+      "reason": "noncanonical_encoding"
+    },
+    {
+      "detail": "host and core admission contexts and id namespaces differ",
+      "expect": "accepted",
+      "id": "W03-context-separation",
+      "layer": "static"
+    },
+    {
+      "detail": "host envelope keeps the closed core key set with host profile/contract id",
+      "expect": "accepted",
+      "id": "W03-envelope-closed-keys",
+      "layer": "static"
+    },
+    {
+      "detail": "G7-1 adds no SQL/ACL/registry object; migration 26 is the shared line",
+      "expect": "accepted",
+      "id": "W04-no-registration-artifact",
+      "layer": "static"
+    },
+    {
+      "detail": "no execute_host_step, no host linker branch, no host trust-chain path",
+      "expect": "accepted",
+      "id": "G01-default-closed",
+      "layer": "static"
+    },
+    {
+      "detail": "migration 26 / probe 27 acceptance is owned by the shared registry line",
+      "expect": "not_run",
+      "id": "M01-registry",
+      "layer": "not_run"
+    }
+  ],
+  "dispositions": [
+    "accepted",
+    "rejected"
+  ],
+  "expected_surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384",
+  "expected_wit_source_digest": "3944c68c6c4a0436ab2cab1d5d4f89eeac8f50fed52d983da3f96ede6f4d4f3b",
+  "not_claimed": [
+    "reentry (G7-2)",
+    "capability handles and budgets (G7-3)",
+    "query/RLS/RR (G7-4)",
+    "production activation",
+    "G7-X external continuation",
+    "MoonBit/JS/TS host worlds"
+  ],
+  "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+  "profile": "v29-wasm-host-admission-profile-v1",
+  "required_case_ids": {
+    "G01": "default closed: no native host entry point, no policy row",
+    "M01": "registry/migration 26 is owned by the shared line; not covered here",
+    "W01": "core world untouched; a core-shaped artifact is rejected as host",
+    "W02": "host identity/version/profile/import/export/capability exactness",
+    "W03": "host and core approval identity never cross",
+    "W04": "no loader/admin registration artifact is added by G7-1"
+  },
+  "runtime_manifest_digest": "57c8d32364b375bf7b0625a273547c4be897bf4a85b16e08f378a837e478182b",
+  "schema": "v29-g7-host-world-vectors-v1",
+  "schema_version": 1,
+  "scope": "host world, host admission and default-closed behaviour; no reentry, no capability, no query",
+  "surface_model_version": 1,
+  "task": "G7-1"
+}

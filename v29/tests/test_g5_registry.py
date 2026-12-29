@@ -2,7 +2,7 @@
 """V29 G5 registry closeout: versions 14 and 15, the g5 profile, and two clean accepts.
 
 Version 13 stays the G4R runtime successor. Version 6 stays the deferred hole.
-The current unknown-version probe is 26 after parser-v2 registers version 25.
+The current unknown-version probe is 27 after host import registers version 26.
 Historical admission closeout evidence stopped at version 14 and is left in
 place. These accepts land under the executor scratch.
 """
@@ -94,8 +94,17 @@ def check_catalog_and_profiles() -> None:
     check(parser_step.deferred is False, "version 25 is executable")
     check(parser_step.g1_required is False, "version 25 is not a G1 requirement")
     check(parser_step.sparse is True, "version 25 is a sparse later-gate step")
-    check(26 not in migrations.MIGRATION_CATALOG, "probe 26 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 26, "unknown probe is max(catalog)+1")
+    check(26 in migrations.MIGRATION_CATALOG, "version 26 is registered by the G7 host import line")
+    host_step = migrations.MIGRATION_CATALOG[26]
+    check(host_step.step_name == "0026_wasm_host_import", "version 26 step name")
+    check(host_step.domain == "wasm", "version 26 domain is wasm")
+    check(host_step.depends_on == (15, 22, 23, 24, 25), "version 26 depends on 15, 22, 23, 24 and 25")
+    check(host_step.schema_filenames == ("sql/schema_v5_host_import.sql",), "version 26 schema filename")
+    check(host_step.deferred is False, "version 26 is executable")
+    check(host_step.g1_required is False, "version 26 is not a G1 requirement")
+    check(host_step.sparse is True, "version 26 is a sparse later-gate step")
+    check(27 not in migrations.MIGRATION_CATALOG, "probe 27 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 27, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
@@ -114,6 +123,22 @@ def check_catalog_and_profiles() -> None:
     check(migrations.G5H_REQUIRED_VERSIONS == expected_g5h, "g5h required versions are g8s plus 18-24")
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g5h"] == expected_g5h, "g5h required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"] == frozenset(expected_g5h), "g5h allowed profile exact")
+    check(26 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 26")
+    check(26 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow version 26")
+    check(26 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"], "g5h does not allow version 26")
+    expected_g7 = tuple(sorted(expected_g5h + (26,)))
+    check(migrations.G7_REQUIRED_VERSIONS == expected_g7, "g7 required versions are g5h plus 26")
+    check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g7"] == expected_g7, "g7 required profile exact")
+    check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g7"] == frozenset(expected_g7), "g7 allowed profile exact")
+    check(
+        set(migrations.G5H_REQUIRED_VERSIONS).issubset(migrations.G7_REQUIRED_VERSIONS),
+        "g7 keeps the complete g5h chain",
+    )
+    check(6 not in migrations.G7_REQUIRED_VERSIONS, "g7 leaves version 6 unregistered")
+    check(
+        set(migrations.G7_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {26},
+        "g7 adds exactly version 26 to the g5h set",
+    )
     check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 18")
     check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow version 18")
     check(19 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 19")
@@ -150,6 +175,21 @@ def check_catalog_and_profiles() -> None:
     check(g5h.declarations[20].domain == "cordis", "loaded version 20 stays in the cordis domain")
     check(g5h.declarations[20].depends_on == (7, 13, 19), "loaded version 20 depends_on")
 
+    migrations._check_profile_registration("g7", set(expected_g7))
+    check(True, "g7 registration accepts the complete chain")
+    for missing_version in (26, 25, 15):
+        try:
+            migrations._check_profile_registration("g7", set(expected_g7) - {missing_version})
+        except migrations.MigrationConfigurationError as exc:
+            check(str(missing_version) in str(exc), f"g7 registration rejects a chain missing version {missing_version}")
+        else:
+            raise AssertionError(f"g7 registration accepted a chain missing version {missing_version}")
+    try:
+        migrations._check_profile_registration("g7", set(expected_g7) | {6})
+    except migrations.MigrationConfigurationError as exc:
+        check("reserved-hole" in str(exc), "g7 registration rejects version 6")
+    else:
+        raise AssertionError("g7 registration accepted version 6")
     migrations._check_profile_registration("g5", set(expected))
     check(True, "g5 registration accepts the complete chain")
     try:

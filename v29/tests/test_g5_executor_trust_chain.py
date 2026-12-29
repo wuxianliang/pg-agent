@@ -93,8 +93,22 @@ PROTECTED_REPIN_SHA256 = {
         "de94bc54f50bc023fcafc094ac4ded6d2e06cf0f80c5ef39b610217fabaa8a9f",
     "v29/wasm/pgagent_wasm/resolver/src/main.rs":
         "cf231c19c6bcd20466177b33b46d769d981d0c10b2ee4abefebaa2c786cc72ea",
+    # G7-1 host contract package (Create per design §13.4 G7 row). The host
+    # world ships its own resolver binary (`resolver/src/bin/`), so the core
+    # resolver source, binary digest and runtime manifest stay frozen.
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/contract.json":
+        "0187eaf461505022b082194add0174a2271294a78bd6e65852c3b0bf21d67f48",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/expected.wit":
+        "8729f53b0fe657cfc93f653d069d34b52d88bdb77ea05e0c37c30ab1b6ef7775",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/provenance.md":
+        "94a8d1ffd8db165fbb161b83a692906299cc1b3035300540de752e681eb13f36",
     "v29/wasm/pgagent_wasm/resolver/src/pgagent_component.rs":
         "0e8498eb540f257ca545c527c5a7146b98ac679630ffcef3edbd33dcb6885e12",
+    # G7-1 host resolver binary: a second bin in the same crate, sharing the
+    # reviewed declaration/JSON modules. Core `main.rs` bytes and the core
+    # resolver digest are unchanged.
+    "v29/wasm/pgagent_wasm/resolver/src/bin/pgagent_wasm_resolver.rs":
+        "c191915f70efdc39d87b3924aa74e230e895d2b546b4bcc587a15eb28a14ccb1",
 }
 PROTECTED_FROZEN_SHA256 = {
     "v29/wasm/pgagent_wasm/sql/schema.sql":

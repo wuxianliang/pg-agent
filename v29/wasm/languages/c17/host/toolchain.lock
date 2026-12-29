@@ -1,0 +1,37 @@
+# V29 G7-1 C17 host-world toolchain lock (2026-12-29)
+#
+# Exact toolchain for the host-world `pgagent:fiber-host@1.1.0#fiber` probe
+# tree. build.sh fails closed on any version or binary SHA-256 drift; update
+# this file and rerun the two clean rounds when a tool changes.
+#
+# Every value below is a public coordinate: no secrets, no private paths.
+
+schema = "v29-c17-host-toolchain-lock-v1"
+
+# --- C17 compiler (LLVM clang, wasm32 freestanding) -------------------------
+clang_path = "/opt/homebrew/opt/llvm/bin/clang"
+clang_version = "Homebrew clang version 23.1.6"
+clang_sha256 = "868307cf1f26e59a9c18a278a71fb43d4704fc157b982f30345958baa4a43f78"
+
+# --- component tooling ------------------------------------------------------
+wasm_tools_path = "/opt/homebrew/bin/wasm-tools"
+wasm_tools_version = "wasm-tools 1.264.0"
+wasm_tools_sha256 = "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518"
+
+# --- offline self-test probe runner (NOT invoked by build.sh) ---------------
+# Used only by the offline validation described in README.md:
+#   wasmtime run --invoke 'step([...])' declared.wasm
+wasmtime_selftest_path = "/opt/homebrew/bin/wasmtime"
+wasmtime_selftest_version = "wasmtime 51.0.0"
+wasmtime_selftest_sha256 = "eb3dfa564000cfea3cf6829b6c0834f2cc4bc3d90c240303ccfff0ab0868d896"
+
+# --- frozen contract coordinates -------------------------------------------
+guest_abi = "pgagent:fiber-host@1.1.0#fiber"
+guest_profile = "v29-wasm-host-admission-profile-v1"
+guest_world = "fiber"
+guest_imports = "invoke query"
+guest_exports = "step"
+guest_capabilities = "invoke query"
+component_size_limit = "65536"
+declaration_size = "273"
+declaration_sha256 = "ea3cd13518c2e07800d3997e87efc8227955a8b5d7e6ad633f748626c3877e33"

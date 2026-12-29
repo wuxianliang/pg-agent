@@ -1,0 +1,72 @@
+{
+  "abi": "pgagent:fiber-host@1.1.0#fiber",
+  "capabilities": [
+    "invoke",
+    "query"
+  ],
+  "ceilings": {
+    "component_bytes": 65536,
+    "core_child_depth": 1,
+    "handle_count": 32,
+    "host_depth": 4,
+    "host_step_child_calls": 32,
+    "input_bytes": 1048576,
+    "memory_bytes": 16777216,
+    "output_bytes": 1048576,
+    "query_bytes": 1048576,
+    "query_rows": 4096,
+    "query_time_ms": 5000,
+    "serialization_bytes": 1048576,
+    "table_elements": 1024,
+    "total_fuel": 1000000000
+  },
+  "compiler": {
+    "name": "cranelift"
+  },
+  "declaration_profile": "v29-wasm-host-admission-profile-v1",
+  "engine": {
+    "epoch": "1s",
+    "epoch_basis": "coarse",
+    "epoch_interruption": "on",
+    "fuel": "on",
+    "name": "wasmtime",
+    "version": "52.0.1",
+    "wasi": "off"
+  },
+  "execution_lane": "g7",
+  "host_exec_envelope": "v29-wasm-host-exec-envelope-v1",
+  "host_step_input": "v29-g7-host-step-input-v1",
+  "imports": [
+    "invoke",
+    "query"
+  ],
+  "manifest_digest": "a1648a79488ea015db9291bab4c9c14e92089dd9b912c034f538ef9e9b11f105",
+  "origin": {
+    "contract": "contracts/pgagent-fiber-host-1.1.0-fiber",
+    "expected_contract_manifest": "host_expected_contract_manifest.json",
+    "expected_surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384",
+    "expected_wit_source_digest": "3944c68c6c4a0436ab2cab1d5d4f89eeac8f50fed52d983da3f96ede6f4d4f3b"
+  },
+  "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+  "policy": {
+    "default": "closed",
+    "enable_requires": "loader/admin host_import_policy publish with a bound candidate digest",
+    "qualification_environment": "disposable private cluster only"
+  },
+  "resolver_identity": {
+    "binary": "pgagent_wasm_resolver",
+    "binary_sha256": "223f43658652b372a9e584701659704eb6bbd2aaa3da29ae6a5c33154c05aecb",
+    "binary_size_bytes": 3611680,
+    "core_binary": "v29-dig-surface-resolver",
+    "core_binary_sha256": "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507",
+    "crate": "v29/wasm/pgagent_wasm/resolver",
+    "mode": "admit-host",
+    "note": "second bin in the same reviewed crate; core main.rs, core binary digest and core runtime manifest are unchanged",
+    "profile_id": "v29-wasm-host-admission-profile-v1",
+    "source": "resolver/src/bin/pgagent_wasm_resolver.rs",
+    "source_sha256": "c191915f70efdc39d87b3924aa74e230e895d2b546b4bcc587a15eb28a14ccb1"
+  },
+  "schema": "v29-g7-host-runtime-manifest-v1",
+  "surface_model_version": 1,
+  "transaction_isolation": "repeatable read"
+}

@@ -1504,16 +1504,16 @@ def check_sparse_migration_registry_policy() -> None:
                 profile=profile,
             )
 
-        # Versions 13 through 25 are real steps; the probe uses a version no catalog names.
+        # Versions 13 through 26 are real steps; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 26 rejected in current profile",
-            "unknown version 26",
-            lambda: load_with((step7._replace(version=26),) + base_cordis[1:]),
+            "unknown registrar version 27 rejected in current profile",
+            "unknown version 27",
+            lambda: load_with((step7._replace(version=27),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 26 rejected in frozen G1 profile",
-            "unknown version 26",
-            lambda: load_with((step7._replace(version=26),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 27 rejected in frozen G1 profile",
+            "unknown version 27",
+            lambda: load_with((step7._replace(version=27),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1563,13 +1563,13 @@ def check_sparse_migration_registry_policy() -> None:
         )
 
         unknown_version = max(migrations.MIGRATION_CATALOG) + 1
-        check(unknown_version == 26, "unknown version is max(catalog)+1 == 26")
+        check(unknown_version == 27, "unknown version is max(catalog)+1 == 27")
 
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(26, "0026_unknown", "0" * 64)]
+        unknown_probe.rows = [(27, "0027_unknown", "0" * 64)]
         expect_apply_rejection(
-            "ledger version 26 remains unknown and rejected",
+            "ledger version 27 remains unknown and rejected",
             "unknown_higher_version",
             lambda: migrations._validate_ledger(unknown_probe.cursor(), registry),
         )
@@ -1639,7 +1639,40 @@ def check_g4r_successor_ready_policy() -> None:
     g4 = migrations._load_step_registry(profile="g4")
     check(13 not in g4.steps and 12 not in g4.steps, "legal version 13 is filtered out of the g4 profile")
     current = migrations._load_step_registry()
-    if 19 in current.steps:
+    if 26 in current.steps:
+        check(
+            13 in current.steps
+            and 14 in current.steps
+            and 15 in current.steps
+            and 16 in current.steps
+            and 17 in current.steps
+            and 18 in current.steps
+            and 19 in current.steps
+            and 20 in current.steps
+            and 21 in current.steps
+            and 22 in current.steps
+            and 23 in current.steps
+            and 24 in current.steps
+            and 25 in current.steps
+            and tuple(sorted(current.steps)) == migrations.G7_REQUIRED_VERSIONS
+            and current.declarations[14].domain == "wasm"
+            and current.declarations[15].domain == "wasm"
+            and current.declarations[15].depends_on == (14,)
+            and current.declarations[17].domain == "cordis"
+            and current.declarations[17].depends_on == (7, 9, 13)
+            and current.declarations[18].domain == "cordis"
+            and current.declarations[18].depends_on == (7, 12, 13, 16, 17)
+            and current.declarations[19].domain == "cordis"
+            and current.declarations[19].depends_on == (7, 13, 18)
+            and current.declarations[20].domain == "cordis"
+            and current.declarations[20].depends_on == (7, 13, 19)
+            and current.declarations[25].domain == "wasm"
+            and current.declarations[25].depends_on == (14,)
+            and current.declarations[26].domain == "wasm"
+            and current.declarations[26].depends_on == (15, 22, 23, 24, 25),
+            "current profile discovers version 13 through the G7 host import step 26",
+        )
+    elif 19 in current.steps:
         check(
             13 in current.steps
             and 14 in current.steps

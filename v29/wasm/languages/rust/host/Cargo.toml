@@ -1,0 +1,21 @@
+[package]
+name = "v29-g7-rust-host-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "V29 G7-1 Rust host-world admission probe (zero dependencies, no_std)"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+# No dependencies on purpose: the host probe must build offline with no vendor
+# tree, no registry access and no WASI. The executor crate is NOT a dependency.
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

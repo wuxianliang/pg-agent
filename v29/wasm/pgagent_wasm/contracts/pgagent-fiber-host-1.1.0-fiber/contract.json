@@ -1,0 +1,25 @@
+{
+  "abi_coordinate": "pgagent:fiber-host@1.1.0#fiber",
+  "capabilities": [
+    "invoke",
+    "query"
+  ],
+  "contract_id": "pgagent:fiber-host@1.1.0#fiber",
+  "declaration_schema": "v29-wasm-admission-declaration-v1",
+  "expected_surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384",
+  "expected_wit_source_digest": "3944c68c6c4a0436ab2cab1d5d4f89eeac8f50fed52d983da3f96ede6f4d4f3b",
+  "exports": [
+    "step"
+  ],
+  "imports": [
+    "invoke",
+    "query"
+  ],
+  "limits_profile_digest": "64caeed6600d237afb298d411434683550df55d6a476b1387630fc377359b592",
+  "package": "pgagent:fiber-host",
+  "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+  "profile_id": "v29-wasm-host-admission-profile-v1",
+  "surface_model_version": 1,
+  "version": "1.1.0",
+  "world": "fiber"
+}

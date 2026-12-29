@@ -1,0 +1,164 @@
+{
+  "abi": "pgagent:fiber-host@1.1.0#fiber",
+  "artifacts": {
+    "c17_host": {
+      "builder": "v29/wasm/languages/c17/host/build.sh",
+      "clean_builds": 2,
+      "declared": "v29/.scratch/g71-c17-host/build/declared.wasm",
+      "digests": {
+        "component": "4a520141f52069e03981879f29773d20d9e2ca3934c784494958af7f9ef60cd8",
+        "core": "ac0aec38126d6b03a1a742c230f6855dd2149d6288d8394f528eb2225fc5a59b",
+        "declared": "b2d1bdb4d00b30ab41c74da8b1c0bca30e778830fb73ee32235189324e2ea600"
+      }
+    },
+    "rust_host": {
+      "builder": "v29/wasm/languages/rust/host/build.sh",
+      "clean_builds": 2,
+      "declared": "v29/.scratch/g71-rust-host/build/declared.wasm",
+      "digests": {
+        "component": "b73f54ca4230b9fa477355edc410d0256468a06a02b9c4731026393a02a1a0d2",
+        "core": "7728b1ed041f1384acd038017c409ad9d6606b7adf4016dbbe4ffcd9e116fbe8",
+        "declared": "95e1bf0a4fcd2644286872031c737650393cbb4651edd03544f5b81c985cc0fc"
+      }
+    }
+  },
+  "candidate": {
+    "base_commit": "3dc73d2ff32dc094b2a374f36220184cec8170f7",
+    "note": "digests bind the working tree; they must be recomputed after commit",
+    "working_tree": "uncommitted G7-1 slice (not a frozen candidate)"
+  },
+  "case_count": 20,
+  "expected_surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384",
+  "expected_wit_source_digest": "3944c68c6c4a0436ab2cab1d5d4f89eeac8f50fed52d983da3f96ede6f4d4f3b",
+  "files": [
+    {
+      "path": "docs/reviews/v29-g7-1-native-admission-delivery-2026-12-29.md",
+      "sha256": "7973d80bf6697fbb12c5c26c8f18850a36eaac76611ee702e293729d18f42131"
+    },
+    {
+      "path": "v29/tests/test_g5_executor_budget.py",
+      "sha256": "f89183ac6d53f3103bf0328de32748427c9421537c12a26cc86351b563c55a93"
+    },
+    {
+      "path": "v29/tests/test_g5_executor_trust_chain.py",
+      "sha256": "addaabda5311b3f55ee33ae8f7afbdcd0c521bfbeca61a108d55215f1001637b"
+    },
+    {
+      "path": "v29/tests/test_g7_core_host_differential.py",
+      "sha256": "43609ff711cfb8a4ec09736e0f74fda88026e6466f78530063cc633c5a78561c"
+    },
+    {
+      "path": "v29/tests/test_g7_registry.py",
+      "sha256": "06c7476cb8b7dd79b2e10b1fd9a71a9fd940d61119eeaf4170d88999be164417"
+    },
+    {
+      "path": "v29/tests/test_host_import.py",
+      "sha256": "effe5efad0d92101d03ff47c35b77e3791293c4a50a229433cef3508d873eb6c"
+    },
+    {
+      "path": "v29/wasm/languages/c17/host/build.sh",
+      "sha256": "4b6bd10f96f0cc9c9cc67ba3512af38d6b1daa4bc0cadb52d94948822d4ab100"
+    },
+    {
+      "path": "v29/wasm/languages/c17/host/src/guest.c",
+      "sha256": "2f0e4d7018a0e5e00ddd13b0c443098515aaea9499267120b90395f4a4a603ed"
+    },
+    {
+      "path": "v29/wasm/languages/c17/host/toolchain.lock",
+      "sha256": "556816a04c3cd9493397c8dca8e4d95b3922587c9d1c9ad493b6bf2f5b2dc0d9"
+    },
+    {
+      "path": "v29/wasm/languages/rust/host/Cargo.lock",
+      "sha256": "b3f33ec59a94852624393d9a4d846e8b81b1c20bbc0f72712f4ddcaf15bae454"
+    },
+    {
+      "path": "v29/wasm/languages/rust/host/Cargo.toml",
+      "sha256": "5c263acd2778561bdc94ffc0b5c4d8d98035ca52a0342eee1077da007395317e"
+    },
+    {
+      "path": "v29/wasm/languages/rust/host/build.sh",
+      "sha256": "8a32d16b4ea104e9f09097c0882bfe3f52535f02a39011d424091f0dce8fab10"
+    },
+    {
+      "path": "v29/wasm/languages/rust/host/src/lib.rs",
+      "sha256": "8651fd01efde055a1c40ff052e890c4ff68336b9eae10c6c5a4226e1b317c035"
+    },
+    {
+      "path": "v29/wasm/languages/rust/host/toolchain.lock",
+      "sha256": "44df5dbd3415e5560d657f4e856bdbc08745944235c2feaf45f919c6ae4c1e40"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/contract.json",
+      "sha256": "0187eaf461505022b082194add0174a2271294a78bd6e65852c3b0bf21d67f48"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/expected.wit",
+      "sha256": "8729f53b0fe657cfc93f653d069d34b52d88bdb77ea05e0c37c30ab1b6ef7775"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/provenance.md",
+      "sha256": "94a8d1ffd8db165fbb161b83a692906299cc1b3035300540de752e681eb13f36"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/host_expected_contract_manifest.json",
+      "sha256": "769a24aa42110367a8f1bf78b2f6970cd75ba28e6ab0a9a70d2129159d4ace08"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/host_runtime_manifest.json",
+      "sha256": "b47044b14565002e0663ffd05cb0c70bd713401f1f0f169ee95f2ca71d7f85f2"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/resolver/src/bin/pgagent_wasm_resolver.rs",
+      "sha256": "c191915f70efdc39d87b3924aa74e230e895d2b546b4bcc587a15eb28a14ccb1"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/resolver_manifest.json",
+      "sha256": "5a5a709ab2cafb46441f27ad6eec136bb99bf6491aadf6369766cef52798170a"
+    },
+    {
+      "path": "v29/wasm/vectors/g7-host-world.json",
+      "sha256": "9603273940a03338fba5d1daf8d5acfbb40636d6144825d442287da2c59a0e8e"
+    }
+  ],
+  "not_claimed": [
+    "reentry (G7-2)",
+    "capability handles and budgets (G7-3)",
+    "query/RLS/RR (G7-4)",
+    "production activation",
+    "G7-X external continuation",
+    "MoonBit/JS/TS host worlds"
+  ],
+  "not_run": [
+    "G6 live multilang regression (not touched in this slice)",
+    "independent clean native re-qualification (A3/G7-5)"
+  ],
+  "profile": "v29-wasm-host-admission-profile-v1",
+  "required_case_ids": [
+    "G01",
+    "M01",
+    "W01",
+    "W02",
+    "W03",
+    "W04"
+  ],
+  "resolver": {
+    "core_binary": "v29-dig-surface-resolver",
+    "core_binary_sha256": "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507",
+    "core_manifest": "v29/wasm/pgagent_wasm/resolver_manifest.json",
+    "core_manifest_unchanged": true,
+    "differential_core_modes": {
+      "compared": 290,
+      "differences": 0
+    },
+    "host_binary": "pgagent_wasm_resolver",
+    "host_binary_sha256": "223f43658652b372a9e584701659704eb6bbd2aaa3da29ae6a5c33154c05aecb",
+    "host_source": "v29/wasm/pgagent_wasm/resolver/src/bin/pgagent_wasm_resolver.rs"
+  },
+  "schema": "v29-g7-vectors-manifest-v1",
+  "schema_version": 1,
+  "slice": "host world / native admission (sync G7)",
+  "task": "G7-1",
+  "vector_files": [
+    "v29/wasm/vectors/g7-host-world.json"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "contracts": [
+    {
+      "capabilities": [
+        "invoke",
+        "query"
+      ],
+      "contract_id": "pgagent:fiber-host@1.1.0#fiber",
+      "directory": "contracts/pgagent-fiber-host-1.1.0-fiber",
+      "expected_surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384",
+      "expected_wit_source_digest": "3944c68c6c4a0436ab2cab1d5d4f89eeac8f50fed52d983da3f96ede6f4d4f3b",
+      "exports": [
+        "step"
+      ],
+      "files": {
+        "contract.json": "0187eaf461505022b082194add0174a2271294a78bd6e65852c3b0bf21d67f48",
+        "expected.wit": "8729f53b0fe657cfc93f653d069d34b52d88bdb77ea05e0c37c30ab1b6ef7775",
+        "provenance.md": "94a8d1ffd8db165fbb161b83a692906299cc1b3035300540de752e681eb13f36"
+      },
+      "imports": [
+        "invoke",
+        "query"
+      ],
+      "package": "pgagent:fiber-host",
+      "profile_id": "v29-wasm-host-admission-profile-v1",
+      "version": "1.1.0",
+      "world": "fiber"
+    }
+  ],
+  "core_manifest_unchanged": "expected_contract_manifest.json",
+  "declaration_schema": "v29-wasm-admission-declaration-v1",
+  "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+  "schema": "v29-g7-host-expected-contract-manifest-v1",
+  "surface_model_version": 1
+}

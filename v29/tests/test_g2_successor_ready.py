@@ -347,14 +347,15 @@ def _static_contract() -> None:
     current = migrations._load_step_registry()
     static_check(13 in current.steps, "current_missing_13")
     # G5 registered 14, 15, 16 and the parser-v2 successor 25; G8-S registered 17;
-    # G5H registered 18 through 24. The unknown probe is the next free number.
+    # G5H registered 18 through 24 and G7 registered 26. The unknown probe is
+    # the next free number, 27.
     static_check(15 in migrations.MIGRATION_CATALOG, "executor_version_15")
     static_check(16 in migrations.MIGRATION_CATALOG, "association_reads_version_16")
     static_check(17 in migrations.MIGRATION_CATALOG, "streams_version_17")
     static_check(18 in migrations.MIGRATION_CATALOG, "harness_version_18")
     static_check(19 in migrations.MIGRATION_CATALOG, "episode_snapshots_version_19")
     static_check(20 in migrations.MIGRATION_CATALOG, "cleanup_debt_version_20")
-    static_check(26 not in migrations.MIGRATION_CATALOG, "unknown_probe_26")
+    static_check(27 not in migrations.MIGRATION_CATALOG, "unknown_probe_27")
 
     # manifest shape, fixed pin, guarded step validator
     step13 = g4r.steps[13]

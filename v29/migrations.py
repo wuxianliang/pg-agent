@@ -219,6 +219,12 @@ MIGRATION_CATALOG_ENTRIES = (
     # widens the table CHECK constraints so legacy rows stay valid. It edits no
     # step 14/15/16 byte and owns no table.
     MigrationCatalogEntry(25, "0025_wasm_parser_v2", "wasm", "registrar_file", ("sql/schema_v4_parser.sql",), (14,), True, False, False),
+    # G7-1 synchronous host import: additive, default-closed host admission
+    # catalog.  Version 26 depends on the complete G5 executor chain (15), the
+    # R2 prerequisites (22, 23), the claim-owner successor (24) and parser-v2
+    # (25).  It edits no earlier step byte, installs no native symbol, inserts
+    # no enable policy row, and changes no core `execute_step` path.
+    MigrationCatalogEntry(26, "0026_wasm_host_import", "wasm", "registrar_file", ("sql/schema_v5_host_import.sql",), (15, 22, 23, 24, 25), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -258,6 +264,10 @@ G8S_REQUIRED_VERSIONS = tuple(sorted(set(G5_REQUIRED_VERSIONS) | {17}))
 # storage/CAS step (19), and the narrow cleanup debt writer (20) on top of the
 # complete G8-S chain.  Legacy profiles (g1..g5) and g8s keep their exact sets.
 G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 21, 22, 23, 24}))
+# G7 adds the additive synchronous host import catalog (26) on top of the
+# complete G5H chain.  Versions 1..25 and the permanent version-6 hole are
+# unchanged; g1..g5h keep their exact historical sets.
+G7_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {26}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -270,6 +280,7 @@ REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g5": G5_REQUIRED_VERSIONS,
     "g8s": G8S_REQUIRED_VERSIONS,
     "g5h": G5H_REQUIRED_VERSIONS,
+    "g7": G7_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
@@ -282,6 +293,7 @@ REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g5": frozenset(G5_REQUIRED_VERSIONS),
     "g8s": frozenset(G8S_REQUIRED_VERSIONS),
     "g5h": frozenset(G5H_REQUIRED_VERSIONS),
+    "g7": frozenset(G7_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -941,13 +953,22 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         if missing:
             raise MigrationConfigurationError(f"G5H profile requires versions {sorted(required)}; missing {missing}")
         return
+    if profile == "g7":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        required = {7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26}
+        missing = sorted(required - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G7 profile requires versions {sorted(required)}; missing {missing}")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h"}:
+    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h", "g7"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -2181,6 +2202,14 @@ def _validate_cross_schema_dependency(cursor, version: int) -> None:
         cursor.execute("SELECT to_regclass('v29_cordis.episodes')")
         if cursor.fetchone()[0] is None:
             raise MigrationApplyError("missing_dependency", "step 19 requires the v29_cordis.episodes table")
+    if version == 26:
+        for role_name in ("v29_wasm_extension_owner", "v29_wasm_executor", "v29_loader_admin", "v29_readonly"):
+            cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
+            if not cursor.fetchone()[0]:
+                raise MigrationApplyError("missing_dependency", f"step {version} requires role {role_name}")
+        cursor.execute("SELECT to_regprocedure('pgagent_wasm.execute_step(bytea)')")
+        if cursor.fetchone()[0] is None:
+            raise MigrationApplyError("missing_dependency", "step 26 requires the core execute_step entry")
     if version == 20:
         for role_name in ("v29_cordis_executor", "v29_runtime", "v29_readonly"):
             cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role_name,))
@@ -2305,6 +2334,11 @@ def _apply_one_step(
                     # re-verifies that the step 14/15/16 frozen surface is
                     # byte-identical before it runs.
                     _validate_parser_v2_guarded_step(step)
+                elif step.version == 26:
+                    # Step 26 is the additive, default-closed G7 host import
+                    # catalog. It is guarded unconditionally against its own
+                    # manifest, which re-verifies every predecessor byte.
+                    _validate_host_import_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -2329,6 +2363,8 @@ def _apply_one_step(
                     _validate_cleanup_debt_marked_catalog(cursor, step)
                 if step.version == 25:
                     _validate_parser_v2_marked_catalog(cursor, step)
+                if step.version == 26:
+                    _validate_host_import_marked_catalog(cursor, step)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
                 cursor.execute(
@@ -8662,6 +8698,398 @@ def _validate_parser_v2_marked_catalog(cursor: Any, step: Any) -> None:
         raise MigrationApplyError("guard_artifact_invalid", "marked step 25 artifact_admission_rules reports a non-current parser")
 
 
+HOST_IMPORT_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "host_import_ddl_manifest.json"
+HOST_IMPORT_GUARDED_SCHEMA_ID = "v29-g7-host-import-ddl-manifest-v1"
+HOST_IMPORT_GUARDED_STEP_VERSION = 26
+HOST_IMPORT_GUARDED_STEP_NAME = "0026_wasm_host_import"
+HOST_IMPORT_GUARDED_DEPENDS_ON = (15, 22, 23, 24, 25)
+HOST_IMPORT_GUARDED_STEP_SHA256 = "d36ce7363bde09f31f3cf419bea23276ced5c38b06cdd365d6e88d4582dade2e"
+HOST_IMPORT_GUARDED_STEP_BYTES = 47960
+HOST_IMPORT_GUARDED_OWNER = "v29_wasm_extension_owner"
+HOST_IMPORT_GUARDED_SEARCH_PATH = "pgagent_wasm, pg_catalog"
+HOST_IMPORT_TABLES = (
+    "pgagent_wasm.host_callback_registrations",
+    "pgagent_wasm.host_import_policy",
+    "pgagent_wasm.query_registrations",
+    "pgagent_wasm.step_execution_links",
+    "pgagent_wasm.step_query_logs",
+)
+HOST_IMPORT_FUNCTIONS = (
+    ("pgagent_wasm.execute_host_step", "bytea", "bytea", "plpgsql", "v", True, "pgagent_wasm, pg_catalog", ("v29_wasm_executor",)),
+    ("pgagent_wasm.host_callback_binding_digest", "(uuid,integer,text,text,text,text,text,timestamp with time zone)", "text", "sql", "i", True, "pgagent_wasm, pg_catalog", ()),
+    ("pgagent_wasm.host_callback_register", "bytea", "bytea", "plpgsql", "v", True, "pgagent_wasm, pg_catalog", ("v29_loader_admin",)),
+    ("pgagent_wasm.host_callback_revoke", "bytea", "bytea", "plpgsql", "v", True, "pgagent_wasm, pg_catalog", ("v29_loader_admin",)),
+    ("pgagent_wasm.host_digest_text", "text", "text", "sql", "i", True, "pgagent_wasm, pg_catalog", ()),
+    ("pgagent_wasm.host_envelope_document", "(bytea,text[])", "jsonb", "plpgsql", "i", True, "pgagent_wasm, pg_catalog", ()),
+    ("pgagent_wasm.host_import_decision", "uuid", "bytea", "plpgsql", "s", True, "pgagent_wasm, pg_catalog", ()),
+    ("pgagent_wasm.host_import_policy_publish", "bytea", "bytea", "plpgsql", "v", True, "pgagent_wasm, pg_catalog", ("v29_loader_admin",)),
+    ("pgagent_wasm.host_import_policy_revoke", "bytea", "bytea", "plpgsql", "v", True, "pgagent_wasm, pg_catalog", ("v29_loader_admin",)),
+    ("pgagent_wasm.host_query_register", "bytea", "bytea", "plpgsql", "v", True, "pgagent_wasm, pg_catalog", ("v29_loader_admin",)),
+    ("pgagent_wasm.host_query_revoke", "bytea", "bytea", "plpgsql", "v", True, "pgagent_wasm, pg_catalog", ("v29_loader_admin",)),
+)
+HOST_IMPORT_FROZEN_SURFACE = (
+    ("v29/wasm/pgagent_wasm/sql/schema.sql", "c0dc9bf8e696b52dda8413eee704b554cb56a9163b522c5447fc4e50e99bada6", 91671),
+    ("v29/wasm/pgagent_wasm/sql/schema_v2_executor.sql", "d7598320ff5c7b1a5cca16bb34b63999a814a16e4a3150ead60dd946b2ed5574", 27291),
+    ("v29/wasm/pgagent_wasm/sql/schema_v3_association_reads.sql", "be8d50589955f569814c75e2a54f84c6ed9cabdb8d5bd6102e223096078e1bcb", 807),
+    ("v29/wasm/pgagent_wasm/sql/schema_v4_parser.sql", "8250b23ee089de58aec1e03f50ee3a1c060ae7301bb5a256feb08219cee047e1", 26224),
+    ("v29/wasm/pgagent_wasm/ddl_manifest.json", "b55e079e17e1a0ea7c9efef594c16c329ec630373f8ef9558dcd78acbdce9c50", 3687),
+    ("v29/wasm/pgagent_wasm/executor_ddl_manifest.json", "8de72dc446255a8e18e808f6def2d76802fd5490e5599fb17c7096701d731e4a", 4265),
+    ("v29/wasm/pgagent_wasm/parser_ddl_manifest.json", "5971d391641f4f444164fcb322fcffabb37fc80589242a939996d6bcf2229a11", 7171),
+    ("v29/wasm/pgagent_wasm/pgagent_wasm.control", "32acf216f8754b4295b7c85126ab799d44ddf0f82b23aef27e72b4ba9a3cc0c5", 215),
+    ("v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0.sql", "9373352b5163d6536c8fbd1721929e708fe2965d93ce34aec29689ace7f4c21b", 758),
+    ("v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.1.0.sql", "96090c544186d3e70f5f912fa1c5b6d990b2c73dd1115f56098b8fffc2149055", 1895),
+    ("v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0--1.1.0.sql", "7fd53982b8c2c6283a00509b6560a79cd01d6d71a3ca6672444fd8fb81d78cc2", 1048),
+)
+HOST_IMPORT_REQUIRED_TOKENS = (
+    "CREATE TABLE pgagent_wasm.host_import_policy",
+    "CREATE TABLE pgagent_wasm.host_callback_registrations",
+    "CREATE TABLE pgagent_wasm.query_registrations",
+    "CREATE TABLE pgagent_wasm.step_execution_links",
+    "CREATE TABLE pgagent_wasm.step_query_logs",
+    "CREATE FUNCTION pgagent_wasm.execute_host_step(payload bytea)",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.execute_host_step(bytea) TO v29_wasm_executor",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_import_policy_publish(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_import_policy_revoke(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_callback_register(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_callback_revoke(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_query_register(bytea) TO v29_loader_admin",
+    "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_query_revoke(bytea) TO v29_loader_admin",
+    "GRANT SELECT ON TABLE pgagent_wasm.host_import_policy TO v29_readonly",
+    "GRANT SELECT ON TABLE pgagent_wasm.host_callback_registrations TO v29_readonly",
+    "GRANT SELECT ON TABLE pgagent_wasm.query_registrations TO v29_readonly",
+    "GRANT SELECT ON TABLE pgagent_wasm.step_execution_links TO v29_readonly",
+    "GRANT SELECT ON TABLE pgagent_wasm.step_query_logs TO v29_readonly",
+    "CREATE FUNCTION pgagent_wasm.host_import_decision(policy_id uuid)",
+    "pg_advisory_xact_lock(829051026, hashtext('host_import_policy'))",
+    "WHERE p.policy_id = host_import_decision.policy_id",
+    "WHERE p.policy_id = wanted_policy",
+    "reason_code', 'host_import_disabled'",
+    "reason_code', 'production_activation_unavailable'",
+    "reason_code', 'qualification_binding_incomplete'",
+    "reason_code', 'host_native_unwired'",
+    "to_regprocedure('pgagent_wasm._execute_host_step_native(bytea)')",
+    "reason_code', 'query_caps_out_of_range'",
+    "reason_code', 'invalid_host_contract'",
+    "WHEN check_violation THEN",
+)
+HOST_IMPORT_FORBIDDEN_TOKENS = (
+    "CREATE SCHEMA",
+    "CREATE ROLE",
+    "DROP TABLE",
+    "DROP FUNCTION",
+    "DROP SCHEMA",
+    "DROP ROLE",
+    "TRUNCATE TABLE",
+    "TRUNCATE pgagent_wasm",
+    "BEGIN;",
+    "COMMIT;",
+    "CREATE EXTENSION",
+    "ALTER EXTENSION",
+    "SET ROLE",
+    "LANGUAGE c",
+    "CREATE FUNCTION pgagent_wasm._execute_host_step_native",
+    "INSERT INTO pgagent_wasm.host_import_policy SELECT",
+    "GRANT INSERT",
+    "GRANT UPDATE",
+    "GRANT DELETE",
+    "GRANT ALL",
+    "GRANT v29_",
+    "ALTER DEFAULT PRIVILEGES",
+    "TO PUBLIC",
+    "hashtext('host_import_policy:'",
+)
+
+
+HOST_IMPORT_NATIVE_MEMBER = '_execute_host_step_native'
+# A syntactically valid root envelope that names a policy id no row can match:
+# the entry must refuse with `host_import_disabled` before touching native.
+HOST_IMPORT_ABSENT_POLICY_ID = "00000000-0000-0000-0000-000000000000"
+HOST_IMPORT_CLOSED_PROBE = (
+    b'{"policy_id":"' + HOST_IMPORT_ABSENT_POLICY_ID.encode("ascii") + b'"}'
+)
+HOST_IMPORT_SUCCESSOR_SCRIPTS = (
+    "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.1.0.sql",
+    "v29/wasm/pgagent_wasm/sql/pgagent_wasm--1.0.0--1.1.0.sql",
+)
+
+
+def _host_import_successor_script_acl_ok(text: str, relative: str) -> None:
+    """The declared 1.1.0 native member must be owner-owned and PUBLIC-revoked."""
+    declarations = text.count(f'CREATE  FUNCTION "{HOST_IMPORT_NATIVE_MEMBER}"')
+    if declarations != 1:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"{relative} declares the host native member {declarations} times",
+        )
+    owner = f"ALTER FUNCTION pgagent_wasm.{HOST_IMPORT_NATIVE_MEMBER}(bytea) OWNER TO {HOST_IMPORT_GUARDED_OWNER};"
+    revoke = f"REVOKE ALL ON FUNCTION pgagent_wasm.{HOST_IMPORT_NATIVE_MEMBER}(bytea) FROM PUBLIC;"
+    if owner not in text:
+        raise MigrationApplyError("guard_artifact_invalid", f"{relative} does not pin the host member owner")
+    if revoke not in text:
+        raise MigrationApplyError("guard_artifact_invalid", f"{relative} does not revoke PUBLIC on the host member")
+    if re.search(r"(?i)\bGRANT\b", text):
+        raise MigrationApplyError("guard_artifact_invalid", f"{relative} grants a privilege")
+    # `ALTER ... OWNER TO <role>` is ownership, not a grant; anything else that
+    # names a grantee is a privilege widening and is rejected.
+    grantees = [
+        match.group(1)
+        for match in re.finditer(r"(?im)^\s*(?:GRANT[^;]*?)\bTO\s+([a-z0-9_]+)", text)
+    ]
+    if grantees:
+        raise MigrationApplyError("guard_artifact_invalid", f"{relative} names a grantee {grantees}")
+    for forbidden in ("CREATE SCHEMA", "CREATE TABLE", "CREATE ROLE", "ALTER DEFAULT PRIVILEGES"):
+        if forbidden in text:
+            raise MigrationApplyError("guard_artifact_invalid", f"{relative} contains forbidden {forbidden}")
+
+
+def _host_import_frozen_surface_ok() -> None:
+    """Re-verify that no predecessor step byte, guard manifest or control moved."""
+    for relative, expected_digest, expected_bytes in HOST_IMPORT_FROZEN_SURFACE:
+        path = PACKAGE_ROOT.parent / relative
+        if not path.is_file() or path.is_symlink():
+            raise MigrationConfigurationError(f"host import frozen surface is absent: {relative}")
+        raw = path.read_bytes()
+        if len(raw) != expected_bytes or hashlib.sha256(raw).hexdigest() != expected_digest:
+            raise MigrationApplyError("guard_artifact_invalid", f"host import frozen surface changed: {relative}")
+    for relative in HOST_IMPORT_SUCCESSOR_SCRIPTS:
+        path = PACKAGE_ROOT.parent / relative
+        if not path.is_file() or path.is_symlink():
+            raise MigrationConfigurationError(f"host import successor script is absent: {relative}")
+        _host_import_successor_script_acl_ok(path.read_text(encoding="utf-8"), relative)
+
+
+def _host_import_manifest_witness() -> dict[str, Any]:
+    path = HOST_IMPORT_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("host import DDL manifest is absent")
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise MigrationConfigurationError("host import DDL manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != HOST_IMPORT_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("host import DDL manifest schema is unsupported")
+    if manifest.get("version") != HOST_IMPORT_GUARDED_STEP_VERSION or manifest.get("step_name") != HOST_IMPORT_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("host import DDL manifest identity is unsupported")
+    if tuple(manifest.get("depends_on") or ()) != HOST_IMPORT_GUARDED_DEPENDS_ON:
+        raise MigrationConfigurationError("host import DDL manifest depends_on is unsupported")
+    if manifest.get("step_sha256") != HOST_IMPORT_GUARDED_STEP_SHA256 or manifest.get("step_bytes") != HOST_IMPORT_GUARDED_STEP_BYTES:
+        raise MigrationConfigurationError("host import DDL manifest digest is unsupported")
+    if manifest.get("owner") != HOST_IMPORT_GUARDED_OWNER or manifest.get("search_path") != HOST_IMPORT_GUARDED_SEARCH_PATH:
+        raise MigrationConfigurationError("host import DDL manifest owner or search_path is unsupported")
+    tables = manifest.get("tables")
+    if not isinstance(tables, list) or tuple(tables) != HOST_IMPORT_TABLES:
+        raise MigrationConfigurationError("host import DDL manifest table inventory is unsupported")
+    functions = manifest.get("functions")
+    if not isinstance(functions, list):
+        raise MigrationConfigurationError("host import DDL manifest function inventory is absent")
+    recorded = []
+    for entry in functions:
+        if not isinstance(entry, dict):
+            raise MigrationConfigurationError("host import DDL manifest function entry is malformed")
+        recorded.append((
+            entry.get("name"),
+            entry.get("arguments"),
+            entry.get("returns"),
+            entry.get("language"),
+            entry.get("volatility"),
+            entry.get("security_definer"),
+            entry.get("search_path"),
+            tuple(entry.get("execute_grantees") or ()),
+        ))
+    if tuple(recorded) != HOST_IMPORT_FUNCTIONS:
+        raise MigrationConfigurationError("host import DDL manifest function inventory is unsupported")
+    frozen = manifest.get("frozen_surface")
+    if not isinstance(frozen, list):
+        raise MigrationConfigurationError("host import DDL manifest frozen surface is absent")
+    recorded_frozen = tuple(
+        (entry.get("path"), entry.get("sha256"), entry.get("bytes")) for entry in frozen if isinstance(entry, dict)
+    )
+    if recorded_frozen != HOST_IMPORT_FROZEN_SURFACE:
+        raise MigrationConfigurationError("host import DDL manifest frozen surface is unsupported")
+    for key in ("required_sql_tokens", "forbidden_sql_tokens"):
+        value = manifest.get(key)
+        if not isinstance(value, list) or not value:
+            raise MigrationConfigurationError(f"host import DDL manifest {key} policy is absent")
+    if tuple(manifest["required_sql_tokens"]) != HOST_IMPORT_REQUIRED_TOKENS:
+        raise MigrationConfigurationError("host import DDL manifest required token policy is unsupported")
+    if tuple(manifest["forbidden_sql_tokens"]) != HOST_IMPORT_FORBIDDEN_TOKENS:
+        raise MigrationConfigurationError("host import DDL manifest forbidden token policy is unsupported")
+    return manifest
+
+
+def _validate_host_import_guarded_step(step: Any) -> None:
+    """Closed guard for migration 26 (additive, default-closed host import catalog)."""
+    manifest = _host_import_manifest_witness()
+    raw = step.buffer.encode("utf-8") if isinstance(step.buffer, str) else step.buffer
+    if len(raw) != HOST_IMPORT_GUARDED_STEP_BYTES:
+        raise MigrationApplyError("guard_artifact_invalid", "step 26 byte count differs from the manifest")
+    if hashlib.sha256(raw).hexdigest() != HOST_IMPORT_GUARDED_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "step 26 digest differs from the manifest")
+    sql = raw.decode("utf-8")
+    normalized = _normalize_sql(sql)
+    if len(re.findall(r"(?i)\bCREATE\s+TABLE\b", normalized)) != len(HOST_IMPORT_TABLES):
+        raise MigrationApplyError("guard_artifact_invalid", "step 26 table count differs from the manifest")
+    observed_tables = tuple(sorted(
+        match.group(1).lower() for match in re.finditer(r"(?i)\bCREATE\s+TABLE\s+((?:pgagent_wasm|v29_cordis)\.[a-z_][a-z0-9_]*)", sql)
+    ))
+    if observed_tables != HOST_IMPORT_TABLES:
+        raise MigrationApplyError("guard_artifact_invalid", f"step 26 tables were {observed_tables}")
+    if len(re.findall(r"(?i)\bCREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\b", normalized)) != len(HOST_IMPORT_FUNCTIONS):
+        raise MigrationApplyError("guard_artifact_invalid", "step 26 function count differs from the manifest")
+    for name, _arguments, _returns, _language, _volatility, _secdef, _path, _grantees in HOST_IMPORT_FUNCTIONS:
+        header = f"CREATE FUNCTION {name}("
+        if header not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 26 lacks {header}")
+        if f"ALTER FUNCTION {name}(" not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 26 does not restate owner for {name}")
+        if f"REVOKE ALL ON FUNCTION {name}(" not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 26 does not revoke PUBLIC on {name}")
+    for token in HOST_IMPORT_REQUIRED_TOKENS:
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 26 lacks {token}")
+    for token in HOST_IMPORT_FORBIDDEN_TOKENS:
+        if token in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 26 contains forbidden {token}")
+    if "public.digest(" not in sql:
+        raise MigrationApplyError("guard_artifact_invalid", "step 26 does not use the pinned digest helper")
+    if "ALTER DEFAULT PRIVILEGES" in sql:
+        raise MigrationApplyError("guard_artifact_invalid", "step 26 repeats a global default-privilege edit")
+    shared_lock = "pg_advisory_xact_lock(829051026, hashtext('host_import_policy'))"
+    lock_sites = sql.count(shared_lock)
+    if lock_sites != 3:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"step 26 must serialize entry, publish and revoke on one shared advisory key, saw {lock_sites}",
+        )
+    if "hashtext('host_import_policy:'" in sql:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            "step 26 uses a policy-scoped advisory key that does not serialize against publish/revoke",
+        )
+    if sql.count("WHEN check_violation THEN") != len(HOST_IMPORT_FUNCTIONS) - 5:
+        raise MigrationApplyError("guard_artifact_invalid", "step 26 does not close every registrar CHECK violation")
+    _host_import_frozen_surface_ok()
+    return manifest
+
+
+def _validate_host_import_marked_catalog(cursor: Any, step: Any) -> None:
+    """Assert the applied step 26 catalog state: objects, ACL, owner, and default closure."""
+    del step
+    for table in HOST_IMPORT_TABLES:
+        cursor.execute("SELECT to_regclass(%s)", (table,))
+        if cursor.fetchone()[0] is None:
+            raise MigrationApplyError("object_missing", f"marked step 26 table {table} is absent")
+    cursor.execute(
+        "SELECT count(*) FROM pgagent_wasm.host_import_policy"
+    )
+    if cursor.fetchone()[0] != 0:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 26 inserted a host import policy row")
+    for name, arguments, returns, language, volatility, secdef, search_path, grantees in HOST_IMPORT_FUNCTIONS:
+        if isinstance(arguments, str) and arguments.startswith("("):
+            identity = f"{name}{arguments}"
+        elif arguments:
+            identity = f"{name}({arguments})"
+        else:
+            identity = f"{name}()"
+        cursor.execute(
+            """
+            SELECT pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile, l.lanname,
+                   pg_get_function_result(p.oid), array_to_string(p.proconfig, ',')
+            FROM pg_proc AS p JOIN pg_language AS l ON l.oid = p.prolang
+            WHERE p.oid = to_regprocedure(%s)
+            """,
+            (identity,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise MigrationApplyError("object_missing", f"marked step 26 function {identity} is absent")
+        owner, observed_secdef, observed_volatility, observed_language, observed_returns, config = row
+        if owner != HOST_IMPORT_GUARDED_OWNER:
+            raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 function {identity} owner is {owner}")
+        if bool(observed_secdef) is not secdef:
+            raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 function {identity} security definer drifted")
+        if observed_volatility != volatility or observed_language != language:
+            raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 function {identity} language or volatility drifted")
+        if observed_returns != returns:
+            raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 function {identity} return type drifted")
+        if search_path not in str(config):
+            raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 function {identity} search_path drifted")
+        cursor.execute(
+            """
+            SELECT count(*) FROM pg_proc AS p
+            CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl
+            WHERE p.oid = to_regprocedure(%s) AND acl.grantee = 0
+            """,
+            (identity,),
+        )
+        if cursor.fetchone()[0] != 0:
+            raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 function {identity} grants PUBLIC")
+        for grantee in grantees:
+            cursor.execute(
+                "SELECT has_function_privilege(%s, p.oid, 'EXECUTE') FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)",
+                (grantee, identity),
+            )
+            if cursor.fetchone()[0] is not True:
+                raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 function {identity} lacks {grantee} EXECUTE")
+        for role in ("v29_runtime", "v29_readonly", "v29_cordis_executor"):
+            if role in grantees:
+                continue
+            cursor.execute(
+                "SELECT has_function_privilege(%s, p.oid, 'EXECUTE') FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)",
+                (role, identity),
+            )
+            if cursor.fetchone()[0] is not False:
+                raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 function {identity} grants {role}")
+    for table in HOST_IMPORT_TABLES:
+        cursor.execute(
+            """
+            SELECT has_table_privilege('v29_readonly', %s, 'SELECT'),
+                   has_table_privilege('v29_wasm_executor', %s, 'INSERT'),
+                   has_table_privilege('v29_wasm_executor', %s, 'UPDATE'),
+                   has_table_privilege('v29_wasm_executor', %s, 'DELETE'),
+                   has_table_privilege('v29_wasm_executor', %s, 'TRUNCATE'),
+                   has_table_privilege('v29_loader_admin', %s, 'INSERT'),
+                   has_table_privilege('v29_loader_admin', %s, 'UPDATE'),
+                   has_table_privilege('v29_loader_admin', %s, 'TRUNCATE'),
+                   has_table_privilege('v29_runtime', %s, 'INSERT'),
+                   has_table_privilege('v29_runtime', %s, 'UPDATE'),
+                   has_table_privilege('v29_runtime', %s, 'DELETE'),
+                   has_table_privilege('v29_runtime', %s, 'TRUNCATE'),
+                   has_table_privilege('v29_cordis_executor', %s, 'INSERT'),
+                   has_table_privilege('v29_cordis_executor', %s, 'UPDATE'),
+                   has_table_privilege('v29_cordis_executor', %s, 'DELETE'),
+                   has_table_privilege('v29_cordis_executor', %s, 'TRUNCATE')
+            """,
+            (table,) * 16,
+        )
+        row = cursor.fetchone()
+        if row[0] is not True:
+            raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 table {table} lacks readonly SELECT")
+        if any(row[1:]):
+            granted = [name for name, value in zip(
+                ("executor INSERT", "executor UPDATE", "executor DELETE", "executor TRUNCATE",
+                 "loader INSERT", "loader UPDATE", "loader TRUNCATE",
+                 "runtime INSERT", "runtime UPDATE", "runtime DELETE", "runtime TRUNCATE",
+                 "cordis INSERT", "cordis UPDATE", "cordis DELETE", "cordis TRUNCATE"),
+                row[1:],
+            ) if value]
+            raise MigrationApplyError(
+                "guard_artifact_invalid",
+                f"marked step 26 table {table} grants table DML: {granted}",
+            )
+    cursor.execute("SELECT to_regprocedure('pgagent_wasm._execute_host_step_native(bytea)')")
+    if cursor.fetchone()[0] is not None:
+        raise MigrationApplyError("guard_artifact_invalid", "step 26 installed a host native symbol")
+    cursor.execute("SELECT convert_from(pgagent_wasm.execute_host_step(%s::bytea), 'UTF8')", (HOST_IMPORT_CLOSED_PROBE,))
+    response = json.loads(cursor.fetchone()[0])
+    if response.get("disposition") != "refused" or response.get("reason_code") != "host_import_disabled":
+        raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 host entry is not default closed: {response}")
+    cursor.execute("SELECT convert_from(pgagent_wasm.execute_host_step('\\x7b7d'::bytea), 'UTF8')")
+    malformed = json.loads(cursor.fetchone()[0])
+    if malformed.get("reason_code") != "malformed_envelope":
+        raise MigrationApplyError("guard_artifact_invalid", f"marked step 26 accepts a payload without policy_id: {malformed}")
+
+
 G5H_CLEANUP_DEBT_GUARDED_SCHEMA_ID = "v29-g5h-cleanup-debt-ddl-manifest-v1"
 G5H_CLEANUP_DEBT_GUARDED_STEP_VERSION = 20
 G5H_CLEANUP_DEBT_GUARDED_STEP_NAME = "0020_cordis_cleanup_debt"
@@ -10167,8 +10595,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-25 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_unknown', %s)",
+                # Versions 10-26 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -11406,8 +11834,151 @@ def _cleanup_debt_contract_probe_request() -> bytes:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+def _accept_g7_registry() -> int:
+    """Apply the g7 chain on a scratch cluster, check probe 27, and prove cleanup.
+
+    This path installs the default-closed host import catalog only.  It does not
+    install a host native symbol, does not publish an enable policy, and claims
+    no guest execution.
+    """
+    started_at = _utc_now()
+    run_id = str(uuid.uuid4())
+    try:
+        registry = _load_step_registry(profile="g7")
+    except MigrationConfigurationError as exc:
+        print(f"g7_accept=fail reason=registry:{exc}")
+        return 1
+    expected = list(G7_REQUIRED_VERSIONS)
+    try:
+        with ScratchCluster.create(run_id, "g7-registry") as cluster:
+            _stage_g5_executor_extension(cluster.install_dir)
+            connection = cluster.connect()
+            try:
+                _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != expected:
+                    raise MigrationApplyError("apply_incomplete", f"g7 applied versions were {applied}")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g7 replay applied versions")
+                _assert_g5_executor_extension_loaded(connection)
+                _assert_host_import_contract_loaded(connection, registry)
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
+                        ("0" * 64,),
+                    )
+                connection.commit()
+                try:
+                    _apply_registered_steps(connection, registry)
+                except MigrationApplyError as exc:
+                    if exc.reason != "unknown_higher_version":
+                        raise
+                else:
+                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 27 was accepted")
+                connection.rollback()
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g7 scratch cluster cleanup proof failed")
+    except PostgreSQLUnavailable as exc:
+        print(f"g7_accept=not_run reason={exc}")
+        return 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        print(f"g7_accept=fail {_failure_evidence(exc)}")
+        return 1
+    print(
+        "g7_accept=pass applied={applied} probe=27 cleanup=pass started={started}".format(
+            applied=",".join(str(version) for version in expected),
+            started=started_at,
+        )
+    )
+    return 0
+
+
+def _assert_host_import_contract_loaded(connection, registry: StepRegistry) -> None:
+    """Assert the installed step 26 catalog is present, closed, and DML-free."""
+    step = registry.steps.get(26)
+    if step is None:
+        raise MigrationApplyError("host_import_contract_invalid", "g7 registry lacks step 26")
+    manifest = _host_import_manifest_witness()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("host_import_contract_invalid", "host import step identity differs from the manifest")
+    with connection.cursor() as cursor:
+        for table in manifest["tables"]:
+            cursor.execute("SELECT to_regclass(%s)", (table,))
+            if cursor.fetchone()[0] is None:
+                raise MigrationApplyError("host_import_contract_invalid", f"host import table {table} is absent")
+        cursor.execute("SELECT count(*) FROM pgagent_wasm.host_import_policy")
+        if cursor.fetchone()[0] != 0:
+            raise MigrationApplyError("host_import_contract_invalid", "migration 26 published a host import policy")
+        for table in manifest["tables"]:
+            cursor.execute(
+                """
+                SELECT has_table_privilege('v29_readonly', %s, 'SELECT'),
+                       has_table_privilege('v29_wasm_executor', %s, 'INSERT'),
+                       has_table_privilege('v29_loader_admin', %s, 'INSERT')
+                """,
+                (table, table, table),
+            )
+            readonly_select, executor_insert, loader_insert = cursor.fetchone()
+            if readonly_select is not True:
+                raise MigrationApplyError("host_import_contract_invalid", f"{table} lacks readonly SELECT")
+            if executor_insert or loader_insert:
+                raise MigrationApplyError("host_import_contract_invalid", f"{table} grants direct DML")
+        for role in ("v29_loader_admin", "v29_wasm_executor", "v29_readonly"):
+            cursor.execute(
+                "SELECT has_function_privilege(%s, 'pgagent_wasm.host_import_policy_publish(bytea)', 'EXECUTE')",
+                (role,),
+            )
+            publish_execute = cursor.fetchone()[0]
+            if publish_execute is not (role == "v29_loader_admin"):
+                raise MigrationApplyError(
+                    "host_import_contract_invalid",
+                    f"host_import_policy_publish EXECUTE for {role} was {publish_execute}",
+                )
+        for role in ("v29_readonly", "v29_loader_admin", "v29_wasm_executor"):
+            cursor.execute(
+                "SELECT has_function_privilege(%s, 'pgagent_wasm.execute_host_step(bytea)', 'EXECUTE')",
+                (role,),
+            )
+            entry_execute = cursor.fetchone()[0]
+            if entry_execute is not (role == "v29_wasm_executor"):
+                raise MigrationApplyError(
+                    "host_import_contract_invalid",
+                    f"execute_host_step EXECUTE for {role} was {entry_execute}",
+                )
+        cursor.execute("SELECT to_regprocedure('pgagent_wasm._execute_host_step_native(bytea)')")
+        if cursor.fetchone()[0] is not None:
+            raise MigrationApplyError("host_import_contract_invalid", "step 26 installed a host native symbol")
+        # Default-closed proof: a well-formed root envelope naming a policy id
+        # with no row refuses with `host_import_disabled` before the native
+        # symbol is even resolved, and no host row, frame or receipt is written.
+        # A `{}` payload is NOT accepted as evidence here: it is refused earlier
+        # as `malformed_envelope`, which proves shape validation, not closure.
+        cursor.execute("SELECT convert_from(pgagent_wasm.execute_host_step(%s::bytea), 'UTF8')", (HOST_IMPORT_CLOSED_PROBE,))
+        response = json.loads(cursor.fetchone()[0])
+        if response.get("disposition") != "refused" or response.get("reason_code") != "host_import_disabled":
+            raise MigrationApplyError("host_import_contract_invalid", f"host entry is not default closed: {response}")
+        if response.get("policy_present") != "false":
+            raise MigrationApplyError("host_import_contract_invalid", f"host entry reports a policy for an absent id: {response}")
+        cursor.execute("SELECT convert_from(pgagent_wasm.execute_host_step('\x7b7d'::bytea), 'UTF8')")
+        shape_only = json.loads(cursor.fetchone()[0])
+        if shape_only.get("reason_code") != "malformed_envelope":
+            raise MigrationApplyError(
+                "host_import_contract_invalid",
+                f"a payload without policy_id must be malformed, saw {shape_only}",
+            )
+        for table in ("pgagent_wasm.step_execution_links", "pgagent_wasm.step_query_logs",
+                      "pgagent_wasm.host_callback_registrations", "pgagent_wasm.query_registrations",
+                      "pgagent_wasm.host_import_policy"):
+            cursor.execute(f"SELECT count(*) FROM {table}")
+            if cursor.fetchone()[0] != 0:
+                raise MigrationApplyError("host_import_contract_invalid", f"{table} is not empty after migration 26")
+    connection.rollback()
+
+
 def _accept_g8s_registry() -> int:
-    """Apply the g8s chain on a scratch cluster, check probe 21, and prove cleanup."""
+    """Apply the g8s chain on a scratch cluster, check probe 27, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -11431,7 +12002,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -11441,7 +12012,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 26 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 27 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -11453,7 +12024,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=26 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=27 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -11462,7 +12033,7 @@ def _accept_g8s_registry() -> int:
 
 
 def _accept_g5h_registry() -> int:
-    """Apply the g5h chain on a scratch cluster, check probe 21, and prove cleanup."""
+    """Apply the g5h chain on a scratch cluster, check probe 27, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -11489,7 +12060,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0027_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -11499,7 +12070,7 @@ def _accept_g5h_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 26 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 27 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -11511,7 +12082,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=26 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=27 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -11521,6 +12092,8 @@ def _accept_g5h_registry() -> int:
 
 def accept(profile: str = "g1") -> int:
     """Run the migration conformance acceptance path.  This is never invoked on import."""
+    if profile == "g7":
+        return _accept_g7_registry()
     if profile == "g5h":
         return _accept_g5h_registry()
     if profile == "g8s":
@@ -11530,7 +12103,7 @@ def accept(profile: str = "g1") -> int:
     if profile == "g2":
         return _accept_g2_registry()
     if profile not in {"g1", "g1-r"}:
-        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h]", file=sys.stderr)
+        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7]", file=sys.stderr)
         return 2
     started_at = _utc_now()
     try:
@@ -11728,7 +12301,9 @@ def main(argv: list[str] | None = None) -> int:
         return accept("g8s")
     if args == ["accept", "--profile", "g5h"] or args == ["accept", "--profile=g5h"]:
         return accept("g5h")
-    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h]", file=sys.stderr)
+    if args == ["accept", "--profile", "g7"] or args == ["accept", "--profile=g7"]:
+        return accept("g7")
+    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7]", file=sys.stderr)
     return 2
 
 
