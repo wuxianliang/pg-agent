@@ -22,12 +22,13 @@ Scope: Worker-level Harness wiring fault matrix. Status is machine evidence only
 | F07 | crash after execute, before T2 commit | PASS | `a159dee5`; child exits before commit after execution; claimed, 0 receipt, no outcome |
 | F18 | global advisory lock baseline | PASS | 8 workers x 5 runs: 148.3, 149.5, 262.9, 160.4, 273.7 ms; p50=160.4 ms, p95=273.7 ms, max=273.7 ms; one execution and one receipt per run |
 
-Residual (not PASS):
+Residual history (reclassified):
 
-| ID | Scenario | Why not |
-|---|---|---|
+> Renamed 2026-12-28 by the A4 reconciliation. The original heading `Residual (not PASS)` contradicted its own row (F17 was later composed and recorded PASS). The row below is kept as history with its reclassified status.
+
+| ID | Scenario | Status | Evidence |
+|---|---|---|---|
 | F17 | projection-only recovery | PASS | `test_harness_runtime_f17_live.py` (10 checks): real NativeOwnerExecute V25 settle + interrupt before projection + fresh opt-in Harness worker with SettlementProjectionWriter; zero Harness start/send, `projection_recovery`, effect succeeded, no second V25 settle, no respawn; positive control proves the Harness path is reachable without the projector. |
-| — | — | — |
 
 Known residual risks pending R2-08:
 - `_committed_replay` replay path is code-verified but only F01/F05/F08 exercise it.

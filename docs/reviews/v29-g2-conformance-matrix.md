@@ -352,3 +352,36 @@ rerun; M9 is NOT recomputed (historical 22 rows, v1/v2 scope, `9/2/4/7`, binding
 `819a94f1b3b91c40209aacb3db4bbfb2cd08c35c364f2c138f2ceed947f09f03`, manifest
 `a308fda92bd36e76d0d3a938cfe5fbfdd520a61da3b51e78bda760a911302791` unchanged; a separate
 M9 successor binding revision is required).
+
+## 8. M9 final-r16 successor binding（2026-12-29，non-normative appendix）
+
+本附录不修改 marked §3/§4/§4e.1 行、declared results 或 row-set digest
+`d127ba7a48119c7cfb0c88a85a981406712fe5d52b3e11d8f26d0944ad171487`；§6–§7 的历史结果保持原范围。
+
+正式主候选 final-r16 R+C run `3cfb931b-4a2c-46dc-a292-aefd2c34fef3`：base run
+`0a1c2e0e-0ed6-4097-8c09-58ff4cbbdddd`，base `2/2/11/7`，assessed **`11/0/4/7`**，
+Core `closed`，Integrated **`incomplete`**。R-only run `ca9da695-66ee-417f-b134-ae3dfd2e639d`
+assessed **`10/1/4/7`**，唯一 partial 是 `G2-PARK-SUCCESSOR-CREATION`。final-r14 仅保留为
+predecessor 历史。两个 successor 行
+分别由 `g4r` 的 32 和 7 个 typed lanes 提供 35 与 10 条 evidence refs；四个 deferred park
+仍为 `not_run`，七个 non-claim 仍为 `not_applicable`，不声称 `15/0/0/7`。
+
+| 坐标 | R+C | R-only |
+|---|---|---|
+| result document digest | `eaf3b998244b365a8a2a9119d4d8235eb2aa1beb33e584553fb69f417e50938f` | `f06ce480d6b4ab6d453827213b1d61a33e9d0a749bee9a186bb21f26c2509a52` |
+| raw result SHA-256 | `c1d795124ce7806d209edc119c3daa187373a441aed7f9fb80b854747a0e294c` | `81cb6bc19c15b788afa20a4563f7ce1eff367ff70d77e859f50f92bbf09ac6d2` |
+| scope manifest | `2eb68dea53440ca3ef8402c911dd0f6c9083d88011d4f2850ea4af39258d62e4` | 同左 |
+| source-bindings manifest | `3eed04c3fab030b397ca9b2cdecc05fefd3423b39a3e735e4aa8e9eb65ecf66a` | 同左 |
+| binding-set digest | `53f813a161471871638370fb6df5b25fadd4951a6c9f5e9754d65ad3958342af` | 同左 |
+| gate count | 18 | 17 |
+
+正式命令为 `PYTHONPATH=. .venv/bin/python -m v29.g2_cross_coverage_v2 --successor` 与
+`--successor --r-only`，均 exit 0；successor pure 为 209 cases，v2 pure 为 73 cases。
+M8-R 两 cluster、M8-C 一 cluster 均 cleanup=pass，所有 live gate 的 cleanup predicate 未放宽。
+完整公开证据见 `docs/reviews/v29-g2-closure-result-v3-2026-12-29.md`，raw private result
+保留在 ignored scratch。同步 G7、完整 G7、G7-X、G5H HM 与 H1–H4 均不由此派生通过。
+
+final-r16 明确 supersede `v29/README.md` Pre-G7 段的 final-r6 坐标，该段仅作
+predecessor 历史；README 保留旧坐标是因为它是 final-r16 的绑定输入，不得为修文案再改。
+`candidate.diff_sha256` 是 advisory/unverified 自记录，不作为当前 working diff 的强制校验；
+final-r16 为 pre-commit binding，提交后需按新 HEAD 重新绑定。

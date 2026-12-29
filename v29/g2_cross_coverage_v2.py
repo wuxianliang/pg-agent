@@ -32,6 +32,8 @@ TERMINAL_DOMAIN_V2 = b"v29-g2-cross-terminal-v2"
 EXPECTED_MATRIX_DIGEST = "d127ba7a48119c7cfb0c88a85a981406712fe5d52b3e11d8f26d0944ad171487"
 EXPECTED_SCOPE_DIGEST = "b360070a05ffe93a3e736ac6eace6f5a4d6f60f876f9ac2f1685e6676a0e0e4b"
 EXPECTED_SOURCE_BINDINGS_DIGEST = "93de3e301ef06dde585ee5a933b4f7a5d8c0fb718881909cc0e98d4abf5f922d"
+# Filled by the v3 scope bytes themselves; see docs/reviews/v29-g2-core-scope-v3.json.
+EXPECTED_SCOPE_V3_DIGEST = "2eb68dea53440ca3ef8402c911dd0f6c9083d88011d4f2850ea4af39258d62e4"
 BASE_CASE_COUNT = 2585
 CROSS_STORAGE_RELATIVE = "v29/.scratch/g2-cross-coverage-v2"
 PYTHON_INTERNAL = ".venv/bin/python"
@@ -121,6 +123,7 @@ class GateSpec:
     terminal: str
     cases: int
     live: bool = True
+    tracked_entry: bool = True
 
 GATE_SPECS = (
     GateSpec("role_audit", "live", "g2", "v29/tests/test_cordis_role_audit.py", "[passed] v29 g2 d-g2-16 authorization audit; cases=4565; parks=0 deviations=1", 4565, False),
@@ -142,6 +145,57 @@ GATE_SPECS = (
 )
 SPEC_BY_GATE = {s.gate: s for s in GATE_SPECS}
 GATE_ORDER = tuple(s.gate for s in GATE_SPECS)
+
+# The M9 successor revision reuses this module.  Its two gates are version
+# explicit: they exist only in the successor scope/plan, never in the frozen v2
+# gate order, so a v2 result can still not claim R or C evidence.
+M8R_GATE = "g2_successor_ready"
+M8C_GATE = "g2_m8c_successor_creation"
+TYPED_LANE_GATES = frozenset({"g2_driver_core_v2", "g2_upgrade_switch", "g2_lifecycle_recovery",
+                              "g2_core_matrices", M8R_GATE, M8C_GATE})
+
+
+@dataclass(frozen=True)
+class RunPlan:
+    """Everything that differs between the frozen v2 run and the M9 revision."""
+
+    label: str
+    scope_schema_id: str
+    document_schema_id: str
+    version: int
+    scope_path: str
+    scope_domain: bytes
+    document_domain: bytes
+    expected_scope_digest: str
+    expected_source_bindings_digest: str
+    gate_specs: tuple[GateSpec, ...]
+    allowed_gates_by_row: Mapping[str, frozenset[str]]
+    spec_by_gate: Mapping[str, GateSpec]
+    fixed_lanes: Mapping[str, tuple[str, ...]]
+    storage_relative: str
+    result_suffix: str
+    expected_drift: frozenset[str] | None
+    expected_candidate_source_digest: str | None
+    expected_assessed_summary: Mapping[str, int] | None
+    candidate_paths: tuple[str, ...]
+    candidate_digest_paths: tuple[str, ...]
+    terminal_prefix: str
+
+    @property
+    def gate_order(self) -> tuple[str, ...]:
+        return tuple(s.gate for s in self.gate_specs)
+
+
+V2_PLAN = RunPlan(
+    label="v2", scope_schema_id=SCHEMA_ID_SCOPE_V2, document_schema_id=SCHEMA_ID_CROSS_COVERAGE_V2,
+    version=2, scope_path=SCOPE_PATH, scope_domain=SCOPE_DOMAIN_V2, document_domain=CROSS_DOMAIN_V2,
+    expected_scope_digest=EXPECTED_SCOPE_DIGEST, expected_source_bindings_digest=EXPECTED_SOURCE_BINDINGS_DIGEST,
+    gate_specs=GATE_SPECS, allowed_gates_by_row=ALLOWED_GATES_BY_ROW, spec_by_gate=SPEC_BY_GATE,
+    fixed_lanes=FIXED_LANES, storage_relative=CROSS_STORAGE_RELATIVE, result_suffix="-cross-coverage-v2.json",
+    expected_drift=None, expected_candidate_source_digest=None, expected_assessed_summary=None,
+    candidate_paths=CANDIDATE_SOURCE_PATHS, candidate_digest_paths=(SCOPE_PATH,),
+    terminal_prefix="g2_cross_coverage_v2",
+)
 
 
 def fixed_argv(spec: GateSpec) -> tuple[str, ...]:
@@ -174,12 +228,12 @@ def _sha(value: Any, label: str) -> None:
         _fail(label + " must be lowercase sha256")
 
 
-def scope_digest(scope: Mapping[str, Any]) -> str:
-    return v1.domain_digest_value_g2(SCOPE_DOMAIN_V2, scope)
+def scope_digest(scope: Mapping[str, Any], domain: bytes = SCOPE_DOMAIN_V2) -> str:
+    return v1.domain_digest_value_g2(domain, scope)
 
 
-def document_digest(document: Mapping[str, Any]) -> str:
-    return v1.domain_digest_g2(CROSS_DOMAIN_V2, document, "document_digest")
+def document_digest(document: Mapping[str, Any], domain: bytes = CROSS_DOMAIN_V2) -> str:
+    return v1.domain_digest_g2(domain, document, "document_digest")
 
 
 def terminal_digest(gate: str, mode: str, profile: str, line: str) -> str:
@@ -194,9 +248,9 @@ def lanes_digest(lanes: Sequence[str]) -> str:
     return v1.domain_digest_value_g2(b"v29-g2-cross-lanes-v2", list(lanes))
 
 
-def validate_scope(scope: Any, matrix: MatrixRowSetG2) -> None:
+def validate_scope(scope: Any, matrix: MatrixRowSetG2, plan: RunPlan = V2_PLAN) -> None:
     _exact(scope, SCOPE_KEYS, "scope v2")
-    if scope["schema_id"] != SCHEMA_ID_SCOPE_V2 or type(scope["v"]) is not int or scope["v"] != 2:
+    if scope["schema_id"] != plan.scope_schema_id or type(scope["v"]) is not int or scope["v"] != plan.version:
         _fail("scope schema/version mismatch")
     if scope["matrix_row_set_digest"] != EXPECTED_MATRIX_DIGEST or matrix.digest != EXPECTED_MATRIX_DIGEST:
         _fail("matrix row digest mismatch")
@@ -254,13 +308,13 @@ def validate_scope(scope: Any, matrix: MatrixRowSetG2) -> None:
             _fail("bindings/conditions must be arrays")
         for binding in row["evidence_bindings"]:
             _exact(binding, BINDING_KEYS, "binding")
-            if binding["claim_id"] not in claim_ids or binding["gate"] not in ALLOWED_GATES_BY_ROW.get(row["row_id"], frozenset()):
+            if binding["claim_id"] not in claim_ids or binding["gate"] not in plan.allowed_gates_by_row.get(row["row_id"], frozenset()):
                 _fail("cross-row or unauthorized binding")
-            expected_mode = "base" if binding["gate"].startswith("base") else SPEC_BY_GATE[binding["gate"]].mode
+            expected_mode = "base" if binding["gate"].startswith("base") else plan.spec_by_gate[binding["gate"]].mode
             if binding["mode"] != expected_mode:
                 _fail("binding mode mismatch")
             _str(binding["lane"], "binding lane")
-            if FIXED_LANES.get(binding["gate"]) and binding["lane"] not in FIXED_LANES[binding["gate"]]:
+            if plan.fixed_lanes.get(binding["gate"]) and binding["lane"] not in plan.fixed_lanes[binding["gate"]]:
                 _fail("lane outside fixed implementation vocabulary")
             relation = (binding["claim_id"], binding["gate"], binding["lane"])
             if relation in binding_seen:
@@ -280,8 +334,8 @@ def validate_scope(scope: Any, matrix: MatrixRowSetG2) -> None:
     mapped_v1 = {m["v1_claim_id"] for m in mappings}
     if not {c for r in rows for c in [x["claim_id"] for x in r["claims"]]} <= mapped_v1 | {m["v2_claim_id"] for m in mappings}:
         _fail("unmapped v2 claim")
-    actual = scope_digest(scope)
-    if actual != EXPECTED_SCOPE_DIGEST:
+    actual = scope_digest(scope, plan.scope_domain)
+    if actual != plan.expected_scope_digest:
         _fail("scope content differs from reviewed pinned digest")
 
 
@@ -303,7 +357,7 @@ def classify_gate_output(spec: GateSpec, exit_code: int, output: str, lanes: Seq
     lane_lines = [line for line in lines if line.startswith("[lane] ")]
     if any(" INCOMPLETE" in line for line in lane_lines):
         _fail("incomplete lane")
-    if spec.gate in {"g2_driver_core_v2", "g2_upgrade_switch", "g2_lifecycle_recovery", "g2_core_matrices"}:
+    if spec.gate in TYPED_LANE_GATES:
         def parse_lanes(candidate_lines: list[str]) -> list[str]:
             observed: list[str] = []
             for line in candidate_lines:
@@ -379,6 +433,7 @@ class TrustedInput:
     source: Mapping[str, Any]
     base: BaseFact
     gates: Sequence[GateFact]
+    plan: RunPlan = V2_PLAN
 
 
 def _validate_base(base: BaseFact, matrix: MatrixRowSetG2) -> None:
@@ -397,7 +452,10 @@ def _validate_base(base: BaseFact, matrix: MatrixRowSetG2) -> None:
 def validate_trusted(trusted: TrustedInput) -> None:
     if type(trusted) is not TrustedInput or type(trusted.matrix) is not MatrixRowSetG2:
         _fail("trusted input type")
-    validate_scope(trusted.scope, trusted.matrix)
+    plan = trusted.plan
+    if type(plan) is not RunPlan:
+        _fail("trusted plan type")
+    validate_scope(trusted.scope, trusted.matrix, plan)
     v1._require_uuid(trusted.run_id, "run_id")
     v1._require_utc_time(trusted.started_at, "started_at")
     v1._require_utc_time(trusted.finished_at, "finished_at")
@@ -408,13 +466,21 @@ def validate_trusted(trusted: TrustedInput) -> None:
         _fail("source HEAD")
     for key in ("head_tree_digest", "tracked_source_digest", "binding_set_digest", "candidate_source_digest", "implementation_sha256"):
         _sha(trusted.source[key], key)
-    if trusted.source["working_tree_drift"] != []:
-        _fail("working tracked source drift")
+    drift = trusted.source["working_tree_drift"]
+    if type(drift) is not list:
+        _fail("working tree drift must be an array")
+    if plan.expected_drift is None:
+        if drift:
+            _fail("working tracked source drift")
+    elif tuple(drift) != tuple(sorted(plan.expected_drift)):
+        _fail("working tracked source drift differs from the bound candidate")
+    if plan.expected_candidate_source_digest is not None and trusted.source["candidate_source_digest"] != plan.expected_candidate_source_digest:
+        _fail("candidate source digest differs from the bound candidate")
     _validate_base(trusted.base, trusted.matrix)
-    if type(trusted.gates) not in {tuple, list} or [g.gate for g in trusted.gates] != list(GATE_ORDER):
+    if type(trusted.gates) not in {tuple, list} or [g.gate for g in trusted.gates] != list(plan.gate_order):
         _fail("gate order/count mismatch")
     for fact in trusted.gates:
-        spec = SPEC_BY_GATE[fact.gate]
+        spec = plan.spec_by_gate[fact.gate]
         if type(fact) is not GateFact or fact.mode != spec.mode or fact.profile != spec.profile or fact.cases != spec.cases or fact.exit_code != 0 or fact.terminal_line != spec.terminal or fact.entry_path != spec.entry_path:
             _fail("gate identity/count/terminal mismatch: " + fact.gate)
         _sha(fact.entry_sha256, "entry sha")
@@ -435,7 +501,9 @@ def derive_rows(trusted: TrustedInput) -> list[dict[str, Any]]:
         unmet: list[str] = []
         for claim in row["claims"]:
             bindings = [b for b in row["evidence_bindings"] if b["claim_id"] == claim["claim_id"]]
-            if bindings and all(binding["gate"].startswith("base") or binding["lane"] in gate_by_name[binding["gate"]].lanes for binding in bindings):
+            if bindings and all(binding["gate"].startswith("base")
+                                or (binding["gate"] in gate_by_name and binding["lane"] in gate_by_name[binding["gate"]].lanes)
+                                for binding in bindings):
                 satisfied.add(claim["claim_id"])
                 for binding in bindings:
                     witness = trusted.base.receipt_digest if binding["gate"].startswith("base") else gate_by_name[binding["gate"]].terminal_digest
@@ -472,19 +540,29 @@ def _verdict(rows: Sequence[Mapping[str, Any]]) -> str:
 
 def derive_document(trusted: TrustedInput) -> dict[str, Any]:
     rows = derive_rows(trusted)
+    plan = trusted.plan
     core = [r for r in rows if r["scope"] == "core" and r["requirement"] == "required"]
     integrated = [r for r in rows if r["scope"] in {"core", "integration"}]
-    doc = {"schema_id": SCHEMA_ID_CROSS_COVERAGE_V2, "v": 2, "run_id": trusted.run_id, "started_at": trusted.started_at,
-           "finished_at": trusted.finished_at, "source": dict(trusted.source), "scope_manifest_digest": scope_digest(trusted.scope),
-           "source_bindings_digest": EXPECTED_SOURCE_BINDINGS_DIGEST, "matrix_row_set_digest": EXPECTED_MATRIX_DIGEST,
+    doc = {"schema_id": plan.document_schema_id, "v": plan.version, "run_id": trusted.run_id,
+           "started_at": trusted.started_at, "finished_at": trusted.finished_at, "source": dict(trusted.source),
+           "scope_manifest_digest": scope_digest(trusted.scope, plan.scope_domain),
+           "source_bindings_digest": plan.expected_source_bindings_digest, "matrix_row_set_digest": EXPECTED_MATRIX_DIGEST,
            "base": trusted.base.entry(), "gates": [g.entry() for g in trusted.gates], "rows": rows,
            "base_summary": _summary(rows, "base_result"), "assessed_summary": _summary(rows, "assessed_result"),
            "core_verdict": _verdict(core), "integrated_verdict": _verdict(integrated), "document_digest": "0" * 64}
-    doc["document_digest"] = document_digest(doc)
+    if plan.expected_assessed_summary is not None:
+        if doc["assessed_summary"] != dict(plan.expected_assessed_summary):
+            _fail("assessed partition differs from the bound plan: "
+                  + "/".join(str(doc["assessed_summary"][k]) for k in ("pass", "partial", "not_run", "not_applicable")))
+        if doc["core_verdict"] != "closed" or doc["integrated_verdict"] != "incomplete":
+            _fail("verdicts differ from the bound plan")
+    doc["document_digest"] = document_digest(doc, plan.document_domain)
     return doc
 
 
 def validate_document(document: Any, trusted: TrustedInput) -> None:
+    if type(document) is not dict or document.get("schema_id") != trusted.plan.document_schema_id:
+        _fail("document schema id is not the plan's result schema")
     expected = derive_document(trusted)
     scan_forbidden_content_g2(document, "cross coverage v2")
     difference = v1._first_difference(expected, document)
@@ -498,15 +576,19 @@ def validate_document_bytes(data: bytes, trusted: TrustedInput) -> Mapping[str, 
     return document
 
 
-def format_success(document: Mapping[str, Any]) -> str:
-    partition = lambda key: "/".join(str(document["assessed_summary"][x]) for x in ("pass", "partial", "not_run", "not_applicable"))
-    base = "/".join(str(document["base_summary"][x]) for x in ("pass", "partial", "not_run", "not_applicable"))
-    return (f"g2_cross_coverage_v2=pass run_id={document['run_id']} base={base} assessed={partition('x')} "
+def _partition(summary: Mapping[str, int]) -> str:
+    return "/".join(str(summary[key]) for key in ("pass", "partial", "not_run", "not_applicable"))
+
+
+def format_success(document: Mapping[str, Any], plan: RunPlan = V2_PLAN) -> str:
+    partition = lambda key: _partition(document[key])  # noqa: E731 - key selects the summary block
+    base = partition("base_summary")
+    return (f"{plan.terminal_prefix}=pass run_id={document['run_id']} base={base} assessed={partition('assessed_summary')} "
             f"core_verdict={document['core_verdict']} integrated_verdict={document['integrated_verdict']} document_digest={document['document_digest']}")
 
 
-def public_failure(stage: str, reason: str, *, not_run: bool = False) -> str:
-    return f"g2_cross_coverage_v2={'not_run' if not_run else 'fail'} stage={stage} reason={reason}"
+def public_failure(stage: str, reason: str, *, not_run: bool = False, plan: RunPlan = V2_PLAN) -> str:
+    return f"{plan.terminal_prefix}={'not_run' if not_run else 'fail'} stage={stage} reason={reason}"
 
 
 def _failure(stage: str, reason: str) -> v1.G2CrossRunError:
@@ -526,7 +608,9 @@ def select_dependencies(tracked: Sequence[str]) -> tuple[str, ...]:
     selected = {p for p in tracked if p in SOURCE_EXACT or p == "docs/reviews/v29-g2-core-scope-v1.json"}
     for path in tracked:
         item = Path(path)
-        if path in CANDIDATE_SOURCE_PATHS or path in {MATRIX_PATH, SOURCE_BINDINGS_PATH, M8_PATH}:
+        if path in CANDIDATE_SOURCE_PATHS or path in SUCCESSOR_CANDIDATE_SOURCE_PATHS:
+            continue
+        if path in {MATRIX_PATH, SOURCE_BINDINGS_PATH, M8_PATH, SUCCESSOR_SCOPE_PATH, SUCCESSOR_BINDING_PATH}:
             continue
         if path.startswith(SOURCE_PREFIXES) and item.suffix in SOURCE_SUFFIXES:
             selected.add(path)
@@ -613,8 +697,9 @@ def _entry_sha(snapshot: SourceSnapshot, path: str) -> str:
     raise _failure("source", "source_missing")
 
 
-def _write_private(directory: Path, run_id: str, payload: bytes, validate: Callable[[bytes], None]) -> None:
-    final_name = run_id + "-cross-coverage-v2.json"
+def _write_private(directory: Path, run_id: str, payload: bytes, validate: Callable[[bytes], None],
+                   suffix: str = "-cross-coverage-v2.json") -> None:
+    final_name = run_id + suffix
     dir_fd = v1.open_private_cross_directory(directory, create=True)
     staging = final_name + ".staging"
     created: list[str] = []
@@ -663,20 +748,24 @@ def _write_private(directory: Path, run_id: str, payload: bytes, validate: Calla
 
 
 def execute(root: Path, matrix: MatrixRowSetG2, scope: Mapping[str, Any], source_bindings: Mapping[str, Any],
-            hooks: Mapping[str, Callable[..., Any]]) -> tuple[str, dict[str, Any]]:
+            hooks: Mapping[str, Callable[..., Any]], plan: RunPlan = V2_PLAN) -> tuple[str, dict[str, Any]]:
+    binding = source_bindings
     wall_start = time.monotonic()
     started = hooks["clock"]()
     run_id = hooks["uuid"]()
     v1._require_uuid(run_id, "generated run_id")
     initial = hooks["snapshot"]()
-    if initial.working_tree_drift:
+    if plan.expected_drift is None:
+        if initial.working_tree_drift:
+            raise _failure("source", "source_drift")
+    elif tuple(initial.working_tree_drift) != tuple(sorted(plan.expected_drift)):
         raise _failure("source", "source_drift")
     if not hooks["ignored"]():
         raise _failure("storage_prepare", "not_ignored")
-    storage = root / CROSS_STORAGE_RELATIVE
+    storage = root / plan.storage_relative
     storage_fd = v1.open_private_cross_directory(storage, create=True)
     try:
-        if run_id + "-cross-coverage-v2.json" in os.listdir(storage_fd):
+        if run_id + plan.result_suffix in os.listdir(storage_fd):
             raise _failure("storage_prepare", "duplicate_run_id")
     finally:
         os.close(storage_fd)
@@ -701,7 +790,8 @@ def execute(root: Path, matrix: MatrixRowSetG2, scope: Mapping[str, Any], source
         finally:
             os.close(directory_fd)
 
-    def run(argv: tuple[str, ...], stage: str, limit: int) -> str:
+    def run(argv: tuple[str, ...], stage: str, limit: int) -> tuple[str, int]:
+        """Return the captured output *and* the process exit code it came with."""
         remaining = TOTAL_WALL_BUDGET_SECONDS - (time.monotonic() - wall_start)
         if remaining <= 0:
             raise _failure(stage, "timeout")
@@ -710,10 +800,12 @@ def execute(root: Path, matrix: MatrixRowSetG2, scope: Mapping[str, Any], source
             raise _failure(stage, "output_contract")
         output = v1.decode_captured_output(result, stage)
         capture(stage, output)
-        return output
+        return output, result.exit_code
 
     base_started = hooks["clock"]()
-    base_output = run(BASE_ACCEPT_ARGV, "base", BASE_TIMEOUT_SECONDS)
+    base_output, base_exit = run(BASE_ACCEPT_ARGV, "base", BASE_TIMEOUT_SECONDS)
+    if base_exit != 0:
+        raise _failure("base", "output_contract")
     if "relocatable PostgreSQL 18 install is absent" in base_output:
         raise _failure("base", "postgresql_unavailable")
     observation = v1.parse_base_accept_output(base_output)
@@ -737,34 +829,71 @@ def execute(root: Path, matrix: MatrixRowSetG2, scope: Mapping[str, Any], source
         if tuple(hashlib.sha256(x).hexdigest() for x in current) != hashes:
             raise _failure("base", "base_mutated")
 
-    for spec in GATE_SPECS:
-        output = run(fixed_argv(spec), spec.gate, NEW_LIVE_TIMEOUT_SECONDS if spec.gate.startswith("g2_") else SUPPLEMENTAL_TIMEOUT_SECONDS)
+    for spec in plan.gate_specs:
+        output, exit_code = run(fixed_argv(spec), spec.gate,
+                                NEW_LIVE_TIMEOUT_SECONDS if spec.gate.startswith("g2_") or spec.gate in {M8R_GATE, M8C_GATE} else SUPPLEMENTAL_TIMEOUT_SECONDS)
         current = hooks["snapshot"]()
         assert_stable(initial, current)
+        assert_candidate_records(root, plan, binding, hooks["run"])
         lanes = expected_lanes_for_gate(scope, spec.gate)
         try:
-            cases, terminal = classify_gate_output(spec, 0, output, lanes)
+            cases, terminal = classify_gate_output(spec, exit_code, output, lanes)
         except v1.G2EvidenceError as exc:
             raise _failure(spec.gate, "output_contract") from exc
         if spec.gate == "g2_core_matrices" and len(lanes) != 3729:
             raise _failure(spec.gate, "output_contract")
         if spec.gate == "g2_lifecycle_recovery" and len(lanes) != 47:
             raise _failure(spec.gate, "output_contract")
-        gates.append(GateFact(spec.gate, spec.mode, spec.profile, cases, 0, terminal, lanes, spec.entry_path,
-                              _entry_sha(current, spec.entry_path), current.binding_set_digest))
+        if spec.gate == M8R_GATE and len(lanes) != 32:
+            raise _failure(spec.gate, "output_contract")
+        if spec.gate == M8C_GATE:
+            if len(lanes) != 7:
+                raise _failure(spec.gate, "output_contract")
+            try:
+                assert_m8c_evidence(output)
+            except v1.G2EvidenceError as exc:
+                raise _failure(spec.gate, "output_contract") from exc
+        gates.append(GateFact(spec.gate, spec.mode, spec.profile, cases, exit_code, terminal, lanes, spec.entry_path,
+                              _entry_sha(current, spec.entry_path) if spec.tracked_entry
+                              else v1._read_source_record(root, spec.entry_path, executable_input=True)["sha256"],
+                              current.binding_set_digest))
         verify_base()
     finished = hooks["clock"]()
-    trusted = TrustedInput(matrix, scope, run_id, started, finished, initial.facts(), base, tuple(gates))
+    facts = initial.facts()
+    if tuple(plan.candidate_paths) != tuple(CANDIDATE_SOURCE_PATHS):
+        records = _candidate_records(root, plan.candidate_paths)
+        facts["candidate_source_digest"] = v1.candidate_source_digest_from_records(
+            tuple(record for record in records if record["path"] in set(plan.candidate_digest_paths)))
+    trusted = TrustedInput(matrix, scope, run_id, started, finished, facts, base, tuple(gates), plan)
     document = derive_document(trusted)
     payload = canonical_json_bytes(document)
+
+    binding_digest = None
+    if tuple(plan.candidate_paths) == tuple(SUCCESSOR_CANDIDATE_SOURCE_PATHS):
+        binding_digest = hashlib.sha256((root / PUBLISHED_BINDING_PATH).read_bytes()).hexdigest()
+
+    def verify_binding_file() -> None:
+        """The published binding must not move while the run is deriving from it."""
+        if binding_digest is None:
+            return
+        current = (root / PUBLISHED_BINDING_PATH).read_bytes()
+        if hashlib.sha256(current).hexdigest() != binding_digest:
+            raise _failure("stability", "source_drift")
+        observed = v1.parse_strict_json_bytes(current, "source binding v3")
+        for key in ("predecessors", "comparison", "mode_audit", "dependencies",
+                    "candidate_self_records", "manifest_digest", "scope_manifest_digest"):
+            if observed[key] != binding[key]:
+                raise _failure("stability", "source_drift")
 
     def validate_stored(data: bytes) -> None:
         validate_document_bytes(data, trusted)
         assert_stable(initial, hooks["snapshot"]())
+        assert_candidate_records(root, plan, binding, hooks["run"])
+        verify_binding_file()
         verify_base()
 
-    _write_private(storage, run_id, payload, validate_stored)
-    return format_success(document), document
+    _write_private(storage, run_id, payload, validate_stored, plan.result_suffix)
+    return format_success(document, plan), document
 
 
 def load_pinned_inputs(root: Path) -> tuple[MatrixRowSetG2, Mapping[str, Any], Mapping[str, Any]]:
@@ -780,8 +909,1053 @@ def load_pinned_inputs(root: Path) -> tuple[MatrixRowSetG2, Mapping[str, Any], M
     return matrix, scope, bindings
 
 
+# ---------------------------------------------------------------------------
+# Successor source binding (M9 revision)
+#
+# The v2 pins above deliberately stay frozen: they bind the reviewed b9d0156
+# candidate, and on any other tree ``load_pinned_inputs``/``main`` must keep
+# refusing rather than silently re-pinning.  The functions below re-enumerate
+# the *same* selector over an arbitrary candidate tree and publish a
+# version-explicit successor binding, so a new candidate is bound by
+# enumeration instead of by editing the v2 constants.
+# ---------------------------------------------------------------------------
+
+SUCCESSOR_BINDING_SCHEMA_ID = "v29-g2-source-bindings-v3"
+SUCCESSOR_BINDING_VERSION = 3
+SUCCESSOR_CONTRACT_PATH = "docs/designs/v29-g2-successor-ready-v1.md"
+MODE_BASIS_FILESYSTEM = "filesystem-stat"
+BINDING_RECORD_KEYS = frozenset({"path", "type", "mode", "size", "sha256"})
+SUCCESSOR_CANDIDATE_KEYS = frozenset({
+    "kind", "base_commit", "head", "head_tree_digest", "diff_sha256", "diff_argv",
+    "worktree_drift_paths", "dependency_drift_paths", "untracked_relevant_paths",
+    "untracked_artifact_records", "mode_basis",
+})
+UNTRACKED_RECORD_KEYS = frozenset({"path", "type", "size", "sha256"})
+SUCCESSOR_KEYS = frozenset({
+    "schema_id", "v", "contract", "candidate", "selector", "scope_manifest_digest", "binding_set_digest",
+    "candidate_source_digest", "dependencies", "candidate_self_records", "mode_audit",
+    "predecessors", "comparison", "manifest_digest",
+})
+MODE_AUDIT_KEYS = frozenset({"mode_basis", "agree_count", "differ_count", "differing_paths", "note"})
+MODE_DIFF_KEYS = frozenset({"path", "observed_mode", "git_tree_mode"})
+COMPARISON_KEYS = frozenset({
+    "versus_c00581a3", "versus_b9d0156", "selector_added_paths", "selector_removed_paths",
+})
+COMPARISON_ENTRY_KEYS = frozenset({
+    "reference", "reference_dependency_count", "shared_count", "content_changed_paths",
+    "mode_only_paths", "added_paths", "removed_paths",
+})
+GIT_TREE_MODE_TO_OCT = {"100644": "0o644", "100755": "0o755", "120000": "0o777", "160000": "0o160000"}
+MODE_NOTE = (
+    "observed_mode is the filesystem mode the live runner hashes; git only tracks the "
+    "100644/100755 distinction, so a checkout whose umask or post-write chmod differs from "
+    "the evidence tree changes binding_set_digest for identical content. differ_count is the "
+    "number of records whose observed mode disagrees with the git tree mode."
+)
+
+
+def _git_capture(runner: Callable[[Sequence[str], int], Any], argv: Sequence[str], stage: str = "source") -> bytes:
+    result = runner(tuple(argv), LOCAL_PREFLIGHT_TIMEOUT_SECONDS)
+    v1.decode_captured_output(result, stage)
+    if result.exit_code != 0:
+        raise _failure(stage, "output_contract")
+    return result.output
+
+
+def git_tree_modes(runner: Callable[[Sequence[str], int], Any]) -> dict[str, str]:
+    """Map repository path to the mode implied by the HEAD git tree."""
+    raw = _git_capture(runner, ("git", "ls-tree", "-r", "-t", "-z", "HEAD"))
+    modes: dict[str, str] = {}
+    for entry in raw.split(b"\0"):
+        if not entry:
+            continue
+        meta, path_raw = entry.split(b"\t", 1)
+        mode = meta.decode("ascii").split()[0]
+        modes[path_raw.decode("utf-8")] = GIT_TREE_MODE_TO_OCT.get(mode, "0o" + mode[-4:])
+    return modes
+
+
+def _candidate_records(root: Path, paths: Sequence[str] | None = None) -> tuple[dict[str, Any], ...]:
+    """Read the candidate self records (mode normalised to the octal form)."""
+    if paths is None:
+        paths = CANDIDATE_SOURCE_PATHS
+    records: list[dict[str, Any]] = []
+    for path in paths:
+        record = dict(v1._read_source_record(root, path, executable_input=True))
+        if record["type"] == "file":
+            record["mode"] = oct(int(record["mode"], 8))
+        records.append(record)
+    return tuple(records)
+
+
+def enumerate_binding_records(root: Path, tracked: Sequence[str], candidate_paths: Sequence[str] | None = None) \
+        -> tuple[tuple[dict[str, Any], ...], tuple[dict[str, Any], ...]]:
+    """Re-enumerate the v2 selector and the candidate self records on this tree."""
+    if candidate_paths is None:
+        candidate_paths = CANDIDATE_SOURCE_PATHS
+    dependencies = select_dependencies(tracked)
+    records = tuple(v1._read_source_record(root, path, executable_input=True) for path in dependencies)
+    self_records: list[dict[str, Any]] = []
+    for path in candidate_paths:
+        record = dict(v1._read_source_record(root, path, executable_input=True))
+        if record["type"] == "file":
+            record["mode"] = oct(int(record["mode"], 8))
+        self_records.append(record)
+    return records, tuple(self_records)
+
+
+def _record_map(records: Sequence[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
+    return {record["path"]: record for record in records}
+
+
+def compare_record_sets(candidate: Sequence[Mapping[str, Any]], reference: Sequence[Mapping[str, Any]],
+                        label: str) -> dict[str, Any]:
+    """Per-path comparison of two record sets: content, mode-only, added, removed."""
+    have, want = _record_map(candidate), _record_map(reference)
+    shared = sorted(set(have) & set(want))
+    content = [p for p in shared if (have[p]["sha256"], have[p]["size"], have[p]["type"]) != (want[p]["sha256"], want[p]["size"], want[p]["type"])]
+    mode_only = [p for p in shared if p not in set(content) and have[p]["mode"] != want[p]["mode"]]
+    return {
+        "reference": label,
+        "reference_dependency_count": len(want),
+        "shared_count": len(shared),
+        "content_changed_paths": content,
+        "mode_only_paths": mode_only,
+        "added_paths": sorted(set(have) - set(want)),
+        "removed_paths": sorted(set(want) - set(have)),
+    }
+
+
+def build_mode_audit(records: Sequence[Mapping[str, Any]], git_modes: Mapping[str, str]) -> dict[str, Any]:
+    differing = [
+        {"path": record["path"], "observed_mode": record["mode"], "git_tree_mode": git_modes.get(record["path"], "absent")}
+        for record in records
+        if record["mode"] != git_modes.get(record["path"])
+    ]
+    return {
+        "mode_basis": MODE_BASIS_FILESYSTEM,
+        "agree_count": len(records) - len(differing),
+        "differ_count": len(differing),
+        "differing_paths": differing,
+        "note": MODE_NOTE,
+    }
+
+
+def build_successor_binding(*, candidate: Mapping[str, Any], dependencies: Sequence[Mapping[str, Any]],
+                            candidate_self_records: Sequence[Mapping[str, Any]], git_modes: Mapping[str, str],
+                            reference_c00581a3: Sequence[Mapping[str, Any]],
+                            reference_b9d0156: Sequence[Mapping[str, Any]],
+                            candidate_paths: Sequence[str] = CANDIDATE_SOURCE_PATHS,
+                            candidate_digest_paths: Sequence[str] = (SCOPE_PATH,)) -> dict[str, Any]:
+    binding_set = v1.binding_set_digest_from_records(dependencies)
+    candidate_source = v1.candidate_source_digest_from_records(
+        tuple(r for r in candidate_self_records if r["path"] in set(candidate_digest_paths)))
+    document = {
+        "schema_id": SUCCESSOR_BINDING_SCHEMA_ID,
+        "v": SUCCESSOR_BINDING_VERSION,
+        "contract": SUCCESSOR_CONTRACT_PATH,
+        "candidate": dict(candidate),
+        "selector": {
+            "exact": sorted(SOURCE_EXACT),
+            "prefixes": list(SOURCE_PREFIXES),
+            "suffixes": sorted(SOURCE_SUFFIXES),
+            "excluded": sorted({MATRIX_PATH, SOURCE_BINDINGS_PATH, M8_PATH} | set(candidate_paths)),
+            "untracked_prefixes": list(CANDIDATE_UNTRACKED_PREFIXES) + list(CANDIDATE_UNTRACKED_REVIEW_PREFIXES),
+        },
+        "scope_manifest_digest": scope_manifest_digest_for(_scope_schema_for(candidate_paths)),
+        "binding_set_digest": binding_set,
+        "candidate_source_digest": candidate_source,
+        "dependencies": list(dependencies),
+        "candidate_self_records": list(candidate_self_records),
+        "mode_audit": build_mode_audit(dependencies, git_modes),
+        "predecessors": {
+            "c00581a3": {
+                "commit": "c00581a3ac85077cd737e399dda4d7d023f59dfe",
+                "dependency_count": len(reference_c00581a3),
+                "binding_set_digest": v1.binding_set_digest_from_records(reference_c00581a3),
+                "manifest_source": "reconstructed by selector over git objects (git tree modes)",
+            },
+            "b9d0156": {
+                "commit": "b9d0156114f148bd38ab8068eebf2674315f18dc",
+                "dependency_count": len(reference_b9d0156),
+                "binding_set_digest": v1.binding_set_digest_from_records(reference_b9d0156),
+                "manifest_source": "committed docs/reviews/v29-g2-source-bindings-v2.json records (evidence-tree filesystem modes)",
+            },
+        },
+        "comparison": {
+            "versus_c00581a3": compare_record_sets(dependencies, reference_c00581a3, "c00581a3"),
+            "versus_b9d0156": compare_record_sets(dependencies, reference_b9d0156, "b9d0156"),
+            "selector_added_paths": sorted(set(_record_map(dependencies)) - set(_record_map(reference_b9d0156))),
+            "selector_removed_paths": sorted(set(_record_map(reference_b9d0156)) - set(_record_map(dependencies))),
+        },
+    }
+    document["manifest_digest"] = v1.domain_digest_value_g2(
+        SOURCE_BINDING_DOMAIN, {k: v for k, v in document.items() if k not in {"manifest_digest", "candidate_self_records"}})
+    return document
+
+
+def validate_successor_binding(document: Any) -> None:
+    _exact(document, SUCCESSOR_KEYS, "successor binding")
+    if document["schema_id"] != SUCCESSOR_BINDING_SCHEMA_ID or document["v"] != SUCCESSOR_BINDING_VERSION:
+        _fail("successor binding schema/version mismatch")
+    _str(document["contract"], "successor contract")
+    _exact(document["candidate"], SUCCESSOR_CANDIDATE_KEYS, "successor candidate")
+    for key in SUCCESSOR_CANDIDATE_KEYS - {"worktree_drift_paths", "dependency_drift_paths",
+                                           "untracked_relevant_paths", "untracked_artifact_records"}:
+        _str(document["candidate"][key], "candidate " + key)
+    if document["candidate"]["mode_basis"] != MODE_BASIS_FILESYSTEM:
+        _fail("candidate mode basis mismatch")
+    _sha(document["candidate"]["diff_sha256"], "candidate diff digest")
+    if v1.HEAD_RE.fullmatch(document["candidate"]["head"]) is None:
+        _fail("candidate head is not a commit id")
+    if not set(document["candidate"]["dependency_drift_paths"]) <= set(document["candidate"]["worktree_drift_paths"]):
+        _fail("dependency drift must be a subset of the recorded worktree drift")
+    records = document["candidate"]["untracked_artifact_records"]
+    if type(records) is not list:
+        _fail("untracked artifact records must be an array")
+    for record in records:
+        _exact(record, UNTRACKED_RECORD_KEYS, "untracked artifact record")
+        _str(record["path"], "untracked artifact path")
+        if record["type"] not in {"file", "symlink"}:
+            _fail("untracked artifact type outside closed set")
+        _int(record["size"], "untracked artifact size")
+        _sha(record["sha256"], "untracked artifact digest")
+    if sorted(r["path"] for r in records) != sorted(document["candidate"]["untracked_relevant_paths"]):
+        _fail("untracked artifact records must cover the untracked path list")
+    for key in ("worktree_drift_paths", "dependency_drift_paths", "untracked_relevant_paths"):
+        if type(document["candidate"][key]) is not list:
+            _fail("candidate path list must be an array")
+        for path in document["candidate"][key]:
+            _str(path, "candidate path")
+    selector = document["selector"]
+    if type(selector) is not dict or set(selector) != {"exact", "prefixes", "suffixes", "excluded",
+                                                       "untracked_prefixes"}:
+        _fail("selector echo has missing or unknown keys")
+    if sorted(selector["exact"]) != sorted(SOURCE_EXACT) or list(selector["prefixes"]) != list(SOURCE_PREFIXES):
+        _fail("selector echo differs from the implementation")
+    if sorted(selector["suffixes"]) != sorted(SOURCE_SUFFIXES):
+        _fail("selector suffix echo differs from the implementation")
+    if sorted(selector["untracked_prefixes"]) != sorted(
+            list(CANDIDATE_UNTRACKED_PREFIXES) + list(CANDIDATE_UNTRACKED_REVIEW_PREFIXES)):
+        _fail("selector untracked scope echo differs from the implementation")
+    dependencies = document["dependencies"]
+    if type(dependencies) is not list or not dependencies:
+        _fail("successor dependencies must be a non-empty array")
+    paths = []
+    for record in dependencies:
+        _exact(record, BINDING_RECORD_KEYS, "dependency record")
+        if record["type"] not in {"file", "symlink"}:
+            _fail("dependency record type outside closed set")
+        _str(record["mode"], "dependency mode")
+        _int(record["size"], "dependency size")
+        if record["size"] < 0:
+            _fail("dependency size is negative")
+        _sha(record["sha256"], "dependency digest")
+        paths.append(record["path"])
+    if paths != sorted(paths) or len(set(paths)) != len(paths):
+        _fail("dependency records must be unique and path-sorted")
+    expected_paths = select_dependencies(paths)
+    if list(expected_paths) != paths:
+        _fail("dependency set differs from a fresh selector pass")
+    if document["binding_set_digest"] != v1.binding_set_digest_from_records(dependencies):
+        _fail("binding set digest does not cover the enumerated dependencies")
+    candidate_paths, candidate_digest_paths = candidate_layout(document["schema_id"])
+    scope_spec = _scope_schema_for(candidate_paths)
+    if document["scope_manifest_digest"] != scope_manifest_digest_for(scope_spec):
+        _fail("binding scope manifest digest does not match the bound scope file")
+    if document["scope_manifest_digest"] != scope_spec[3]:
+        _fail("binding scope manifest digest differs from the pinned scope")
+    self_records = document["candidate_self_records"]
+    if type(self_records) is not list or [r.get("path") if type(r) is dict else None for r in self_records] != list(candidate_paths):
+        _fail("candidate self records must enumerate the candidate paths in order")
+    for record in self_records:
+        _exact(record, BINDING_RECORD_KEYS, "candidate self record")
+        _sha(record["sha256"], "candidate self digest")
+    if document["candidate_source_digest"] != v1.candidate_source_digest_from_records(
+            tuple(r for r in self_records if r["path"] in set(candidate_digest_paths))):
+        _fail("candidate source digest does not cover the self records")
+    _exact(document["mode_audit"], MODE_AUDIT_KEYS, "mode audit")
+    audit = document["mode_audit"]
+    if audit["mode_basis"] != MODE_BASIS_FILESYSTEM or type(audit["differing_paths"]) is not list:
+        _fail("mode audit basis/shape mismatch")
+    _int(audit["agree_count"], "mode audit agree count")
+    _int(audit["differ_count"], "mode audit differ count")
+    if audit["agree_count"] < 0 or audit["differ_count"] < 0:
+        _fail("mode audit counts are negative")
+    if audit["agree_count"] + audit["differ_count"] != len(dependencies):
+        _fail("mode audit counts do not cover the dependency set")
+    if audit["differ_count"] != len(audit["differing_paths"]):
+        _fail("mode audit differ count disagrees with its path list")
+    for item in audit["differing_paths"]:
+        _exact(item, MODE_DIFF_KEYS, "mode audit entry")
+        for key in MODE_DIFF_KEYS:
+            _str(item[key], "mode audit " + key)
+    _str(audit["note"], "mode audit note")
+    predecessors = document["predecessors"]
+    if type(predecessors) is not dict or set(predecessors) != {"c00581a3", "b9d0156"}:
+        _fail("predecessors must name exactly the two reference manifests")
+    comparison = document["comparison"]
+    _exact(comparison, COMPARISON_KEYS, "comparison")
+    for key in ("versus_c00581a3", "versus_b9d0156"):
+        entry = comparison[key]
+        _exact(entry, COMPARISON_ENTRY_KEYS, "comparison " + key)
+        _str(entry["reference"], "comparison reference")
+        _str(entry["reference"], "comparison reference")
+        for count_key in ("reference_dependency_count", "shared_count"):
+            _int(entry[count_key], "comparison " + count_key)
+        for list_key in ("content_changed_paths", "mode_only_paths", "added_paths", "removed_paths"):
+            if type(entry[list_key]) is not list:
+                _fail("comparison " + list_key + " must be an array")
+    digest = v1.domain_digest_value_g2(
+        SOURCE_BINDING_DOMAIN, {k: v for k, v in document.items() if k not in {"manifest_digest", "candidate_self_records"}})
+    if document["manifest_digest"] != digest:
+        _fail("successor manifest digest does not cover the document")
+
+
+C00581A3_COMMIT = "c00581a3ac85077cd737e399dda4d7d023f59dfe"
+B9D0156_COMMIT = "b9d0156114f148bd38ab8068eebf2674315f18dc"
+M9_BASE_COMMIT = "5fd13885defa162725f06c2e1886dae2591e70c9"
+
+
+def enumerate_git_revision_records(runner: Callable[[Sequence[str], int], Any], rev: str) -> tuple[dict[str, Any], ...]:
+    """Enumerate the v2 selector over a committed tree using git objects only."""
+    raw = _git_capture(runner, ("git", "ls-tree", "-r", "-z", rev))
+    tree: dict[str, str] = {}
+    for entry in raw.split(b"\0"):
+        if not entry:
+            continue
+        meta, path_raw = entry.split(b"\t", 1)
+        tree[path_raw.decode("utf-8")] = meta.decode("ascii").split()[0]
+    selected = select_dependencies(tuple(sorted(path for path, mode in tree.items() if mode != "160000")))
+    records = []
+    for path in selected:
+        blob = _git_capture(runner, ("git", "cat-file", "blob", rev + ":" + path))
+        records.append({
+            "path": path,
+            "type": "file",
+            "mode": GIT_TREE_MODE_TO_OCT.get(tree[path], "0o644"),
+            "size": len(blob),
+            "sha256": hashlib.sha256(blob).hexdigest(),
+        })
+    return tuple(records)
+
+
+def read_committed_binding_records(root: Path) -> tuple[dict[str, Any], ...]:
+    committed = v1.parse_strict_json_bytes((root / SOURCE_BINDINGS_PATH).read_bytes(), "source bindings v2")
+    if type(committed) is not dict or type(committed.get("dependencies")) is not list:
+        _fail("committed source binding has no dependency inventory")
+    return tuple(sorted((dict(record) for record in committed["dependencies"]), key=lambda record: record["path"]))
+
+
+# Only G2 candidate paths belong in the untracked inventory.  A worktree also
+# carries unrelated in-flight work (other milestones, spikes, notes); binding it
+# would make this candidate depend on files it never reads.
+CANDIDATE_UNTRACKED_PREFIXES = ("v29/tests/",)
+CANDIDATE_UNTRACKED_REVIEW_PREFIXES = ("docs/reviews/v29-g2-", "docs/reviews/v29-a1-", "docs/reviews/v29-a2-")
+
+
+def is_g2_binding_artifact(path: str) -> bool:
+    return path.startswith(("docs/reviews/v29-g2-source-bindings-v2", "docs/reviews/v29-g2-source-bindings-v3"))
+
+
+def candidate_worktree_drift_paths(paths: Sequence[str]) -> list[str]:
+    """Binding artifacts may migrate into the index without changing the candidate drift set."""
+    return sorted(path for path in paths if not is_g2_binding_artifact(path))
+
+
+def is_candidate_untracked(path: str) -> bool:
+    """True only for G2 source artifacts, never binding/evidence byproducts."""
+    if path.rsplit("/", 1)[-1] == ".DS_Store":
+        return False
+    if is_g2_binding_artifact(path):
+        return False
+    return path.startswith(CANDIDATE_UNTRACKED_PREFIXES) or path.startswith(CANDIDATE_UNTRACKED_REVIEW_PREFIXES)
+
+
+def candidate_untracked_paths(runner: Callable[[Sequence[str], int], Any]) -> list[str]:
+    """Untracked candidate paths: G2-scoped, minus artifacts that cannot bind themselves."""
+    paths = _git_paths(_git_capture(runner, ("git", "ls-files", "--others", "--exclude-standard", "-z")))
+    selected = sorted(path for path in paths
+                      if path not in CANDIDATE_ARTIFACT_EXCLUSIONS and is_candidate_untracked(path))
+    missing = sorted(CANDIDATE_REQUIRED_UNTRACKED - set(selected))
+    if missing:
+        raise _failure("source", "source_missing")
+    return selected
+
+
+def untracked_artifact_record(root: Path, relative: str) -> dict[str, Any]:
+    """Read one untracked artifact's type, size and digest (never a symlink target)."""
+    record = v1._read_source_record(root, relative, executable_input=True)
+    return {"path": relative, "type": record["type"], "size": record["size"], "sha256": record["sha256"]}
+
+
+def candidate_untracked_records(root: Path, runner: Callable[[Sequence[str], int], Any]) -> list[dict[str, Any]]:
+    """Untracked candidate artifacts with content identity, not just paths."""
+    return sorted((untracked_artifact_record(root, path) for path in candidate_untracked_paths(runner)),
+                  key=lambda record: record["path"])
+
+
+def assert_candidate_records(root: Path, plan: "RunPlan", binding: Mapping[str, Any],
+                             run: Callable[..., Any]) -> None:
+    """Re-read every candidate self record and untracked artifact and compare bytes.
+
+    Called before the run, after every gate, and again before publishing, so a
+    change to any candidate input between enumeration and publication fails the
+    run instead of being silently bound.
+    """
+    if tuple(plan.candidate_paths) != tuple(SUCCESSOR_CANDIDATE_SOURCE_PATHS):
+        return
+    records = _candidate_records(root, plan.candidate_paths)
+    if [dict(record) for record in records] != [dict(record) for record in binding["candidate_self_records"]]:
+        raise _failure("source", "source_drift")
+    digest = v1.candidate_source_digest_from_records(
+        tuple(record for record in records if record["path"] in set(plan.candidate_digest_paths)))
+    if digest != binding["candidate_source_digest"]:
+        raise _failure("source", "source_drift")
+    current = candidate_untracked_records(root, run)
+    if [dict(record) for record in current] != [dict(record) for record in binding["candidate"]["untracked_artifact_records"]]:
+        raise _failure("source", "source_drift")
+
+
+def enumerate_candidate_binding(root: Path, runner: Callable[[Sequence[str], int], Any], *,
+                                base_commit: str = M9_BASE_COMMIT,
+                                candidate_paths: Sequence[str] | None = None) -> dict[str, Any]:
+    """Re-enumerate the selector over the current candidate tree and build its binding."""
+    if candidate_paths is None:
+        candidate_paths = SUCCESSOR_CANDIDATE_SOURCE_PATHS
+    head = _git_capture(runner, ("git", "rev-parse", "HEAD")).decode("ascii").strip()
+    tree_raw = _git_capture(runner, ("git", "ls-tree", "-r", "-t", "-z", "HEAD"))
+    tracked = _git_paths(_git_capture(runner, ("git", "ls-files", "-z")))
+    drift = candidate_worktree_drift_paths(
+        _git_paths(_git_capture(runner, ("git", "diff", "--name-only", "-z", "HEAD", "--", "."))))
+    untracked = candidate_untracked_paths(runner)
+    diff_bytes = _git_capture(runner, ("git", "diff", "--", "."))
+    untracked_records = [untracked_artifact_record(root, path) for path in untracked]
+    dependencies, self_records = enumerate_binding_records(root, tracked, candidate_paths)
+    dependency_paths = {record["path"] for record in dependencies}
+    dependency_drift = [path for path in drift if path in dependency_paths]
+    return build_successor_binding(
+        candidate={
+            "kind": "working_tree",
+            "base_commit": base_commit,
+            "head": head,
+            "head_tree_digest": v1.head_tree_digest_from_raw(tree_raw),
+            "diff_sha256": hashlib.sha256(diff_bytes).hexdigest(),
+            "diff_argv": "git diff",
+            "worktree_drift_paths": drift,
+            "dependency_drift_paths": dependency_drift,
+            "untracked_relevant_paths": untracked,
+            "untracked_artifact_records": sorted(untracked_records, key=lambda record: record["path"]),
+            "mode_basis": MODE_BASIS_FILESYSTEM,
+        },
+        dependencies=dependencies,
+        candidate_self_records=self_records,
+        git_modes=git_tree_modes(runner),
+        reference_c00581a3=enumerate_git_revision_records(runner, C00581A3_COMMIT),
+        reference_b9d0156=read_committed_binding_records(root),
+        candidate_paths=candidate_paths, candidate_digest_paths=candidate_paths,
+    )
+
+
+def refresh_successor_binding(document: Mapping[str, Any], dependencies: Sequence[Mapping[str, Any]],
+                              self_records: Sequence[Mapping[str, Any]],
+                              git_modes: Mapping[str, str],
+                              reference_c00581a3: Sequence[Mapping[str, Any]],
+                              reference_b9d0156: Sequence[Mapping[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+    """Rebuild the binding from freshly read records and report every path that moved.
+
+    The predecessor manifests are inputs, not decoration: passing them keeps
+    ``predecessors`` and ``comparison`` identical, so an unchanged tree yields an
+    identical ``manifest_digest`` and any real change is attributable.
+    """
+    candidate_paths, candidate_digest_paths = candidate_layout(document["schema_id"])
+    recorded, observed = _record_map(document["dependencies"]), _record_map(dependencies)
+    drift = set(recorded) ^ set(observed)
+    drift |= {path for path in set(recorded) & set(observed)
+              if (recorded[path]["sha256"], recorded[path]["size"], recorded[path]["type"], recorded[path]["mode"])
+              != (observed[path]["sha256"], observed[path]["size"], observed[path]["type"], observed[path]["mode"])}
+    for recorded_self, observed_self in zip(document["candidate_self_records"], self_records):
+        if (recorded_self["path"], recorded_self["sha256"], recorded_self["size"]) != (
+                observed_self["path"], observed_self["sha256"], observed_self["size"]):
+            drift.add(observed_self["path"])
+    if len(document["candidate_self_records"]) != len(self_records):
+        drift.add("candidate_self_records")
+    rebuilt = build_successor_binding(
+        candidate=document["candidate"], dependencies=dependencies, candidate_self_records=self_records,
+        git_modes=git_modes, reference_c00581a3=reference_c00581a3,
+        reference_b9d0156=reference_b9d0156,
+        candidate_paths=candidate_paths, candidate_digest_paths=candidate_digest_paths)
+    return rebuilt, sorted(drift)
+
+
+def write_successor_binding(path: Path, document: Mapping[str, Any]) -> None:
+    """Publish a successor binding once, atomically, and never clobber.
+
+    Same discipline as the private result: write a staging file with O_EXCL,
+    fsync it, read it back, then link it into place and fsync the directory.  A
+    crash can therefore never leave a truncated file that a later run would
+    mistake for a published binding.
+    """
+    payload = canonical_json_bytes(document)
+    target = Path(os.path.abspath(os.fspath(path)))
+    directory_fd = v1.open_directory_nofollow(target.parent, stage="storage_publish")
+    staging = target.name + ".staging"
+    created: list[str] = []
+    fd = -1
+    identity: os.stat_result | None = None
+    try:
+        try:
+            os.stat(target.name, dir_fd=directory_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise _failure("storage_publish", "already_exists")
+        fd = os.open(staging, os.O_WRONLY | os.O_CREAT | os.O_EXCL | v1.FILE_NOFOLLOW_FLAGS, 0o600,
+                     dir_fd=directory_fd)
+        created.append(staging)
+        identity = os.fstat(fd)
+        if not stat.S_ISREG(identity.st_mode) or stat.S_IMODE(identity.st_mode) != 0o600:
+            raise _failure("storage_publish", "permission")
+        v1._write_all(fd, payload)
+        os.fsync(fd)
+        if v1._read_private_named(directory_fd, staging, "storage_verify") != payload:
+            raise _failure("storage_verify", "readback_mismatch")
+        os.link(staging, target.name, src_dir_fd=directory_fd, dst_dir_fd=directory_fd, follow_symlinks=False)
+        created.append(target.name)
+        os.unlink(staging, dir_fd=directory_fd)
+        created.remove(staging)
+        if v1._read_private_named(directory_fd, target.name, "storage_verify") != payload:
+            raise _failure("storage_verify", "readback_mismatch")
+        os.fsync(directory_fd)
+    except BaseException as exc:
+        for name in reversed(created):
+            try:
+                if identity is not None:
+                    v1.assert_named_inode(directory_fd, name, identity)
+                os.unlink(name, dir_fd=directory_fd)
+            except (OSError, v1.G2CrossRunError):
+                raise _failure("storage_publish", "rollback_failed") from exc
+        if isinstance(exc, OSError):
+            raise _failure("storage_publish", "io_error") from exc
+        raise
+    finally:
+        if fd >= 0:
+            os.close(fd)
+        os.close(directory_fd)
+
+
+M8R_LANE_IDS = tuple(
+    f"ready.{kind}.{state}"
+    for kind in ("delivery", "dispatch", "inverse", "compensation", "execution", "cleanup", "settlement")
+    for state in ("open", "reconciling", "resolved", "accepted_unknown")
+) + (
+    "debt_barrier.insert_before_barrier",
+    "debt_barrier.barrier_before_insert",
+    "debt_barrier.resolve_before_barrier",
+    "debt_barrier.barrier_before_resolve",
+)
+M8C_LANE_IDS = (
+    "dual_steer.same_key_same_bytes",
+    "dual_steer.same_key_different_bytes",
+    "dual_steer.different_keys",
+    "steer_order.steer_before_barrier",
+    "steer_order.barrier_before_steer",
+    "steer_order.steer_before_resolve",
+    "steer_order.resolve_before_steer",
+)
+M8C_ENTRY_PATH = "v29/tests/a2_m8c_successor_matrix.py"
+M8C_TERMINAL = "[passed] g2-m8c-successor-creation; live=yes; lanes=7; cleanup=pass"
+M8C_STATIC_TERMINAL = "[passed] g2-m8c-successor-creation; live=no; lanes=0; cleanup=not_applicable"
+M8C_PROFILE = "g4r"
+M8C_APPLIED = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13)
+M8C_CHECKS = 868
+M8C_STATIC_CASES = 56
+M8C_ATOMICITY_SUBTEST = 97
+M8C_CLUSTER_LABEL = "a2-m8c-fresh"
+M8C_SCRIPT_SHA256 = "1d4db9db4801bc2d169c85d04b7b0bd5386c2849f98ed386d7b7be7a38f40baf"
+# The live terminal is not enough: the gate must publish the totals that the
+# seven lanes were actually checked by, exactly once and in this order.
+M8C_EVIDENCE_LINE = ("[evidence] total checks=868 static_cases=56 lanes=7"
+                     " clusters_created=1 clusters_destroyed=1 cleanup=pass")
+# Statements the pinned script bytes must contain for the declaration to hold:
+# the fresh g4r chain, the single a2-m8c-fresh cluster and the 1,2,3,4,5,7..13 chain.
+M8C_SCRIPT_ASSERTIONS = (
+    'CLUSTER_LABEL = "a2-m8c-fresh"',
+    'migrations._load_step_registry(profile="g4r")',
+    'migrations.G4R_REQUIRED_VERSIONS',
+    '"g4r_fresh_applied"',
+)
+M8C_SOURCE_NOTE = (
+    "declared by the A2 delivery docs/reviews/v29-a2-g2-m8c-successor-matrix-delivery-2026-12-28.md "
+    "section 8 and merged byte-identically into this candidate by the coordinator's A2->A1 single-writer "
+    "step; the script is present in the working tree but still untracked, so it is bound as an untracked "
+    "candidate artifact and becomes a tracked selector dependency only at commit"
+)
+
+
+def assert_m8c_static_terminal(output: str) -> None:
+    """The static mode must publish exactly its declared terminal and no lane."""
+    lines = [line for line in output.split("\n") if line.strip()]
+    if not lines or lines[-1] != M8C_STATIC_TERMINAL:
+        _fail("M8-C static terminal mismatch")
+    if any(line.startswith("[lane] ") for line in lines):
+        _fail("M8-C static mode published live lane evidence")
+
+
+def assert_m8c_production_chain() -> None:
+    """Verify the M8-C profile chain and cluster label from production sources.
+
+    Read from ``v29.migrations`` and the pinned script text rather than from the
+    declaration constants, so this cannot agree with itself by construction.
+    """
+    from v29 import migrations as live_migrations
+
+    registry = live_migrations._load_step_registry(profile=M8C_PROFILE)
+    if tuple(sorted(registry.steps)) != M8C_APPLIED:
+        _fail("M8-C profile chain does not match the declared applied set")
+    if tuple(sorted(live_migrations._application_order(registry))) != M8C_APPLIED:
+        _fail("M8-C profile application order does not match the declared applied set")
+    if tuple(sorted(live_migrations.G4R_REQUIRED_VERSIONS)) != M8C_APPLIED:
+        _fail("M8-C g4r required versions do not match the declared applied set")
+    if M8C_PROFILE != "g4r":
+        _fail("M8-C profile id drifted")
+
+
+def assert_m8c_script_identity(raw: bytes) -> None:
+    """Cross-check the cluster label and gate label against the script text."""
+    text = raw.decode("utf-8")
+    if f'CLUSTER_LABEL = "{M8C_CLUSTER_LABEL}"' not in text:
+        _fail("M8-C cluster label is not the declared one")
+    if f'GATE_LABEL = "{M8C_GATE_LABEL}"' not in text:
+        _fail("M8-C gate label is not the declared one")
+    if f"live_check(tuple(applied) == migrations.G4R_REQUIRED_VERSIONS" not in text:
+        _fail("M8-C script no longer asserts its fresh g4r chain")
+
+
+def assert_m8c_evidence(output: str) -> None:
+    """Require the M8-C totals line, its lane evidence and its cleanup proof."""
+    if output.count(M8C_EVIDENCE_LINE) != 1:
+        _fail("M8-C gate did not publish its single totals evidence line")
+    if M8C_EVIDENCE_LINE not in output.split("\n"):
+        _fail("M8-C evidence line is not a whole line")
+    position = output.split("\n").index(M8C_EVIDENCE_LINE)
+    lanes_after = [line for line in output.split("\n")[position + 1:] if line.startswith("[lane] ")]
+    if lanes_after:
+        _fail("M8-C lane evidence must precede its totals line")
+
+
+def assert_m8c_script_bytes(raw: bytes) -> None:
+    """The declaration is only meaningful for the exact script that was reviewed."""
+    if hashlib.sha256(raw).hexdigest() != M8C_SCRIPT_SHA256:
+        _fail("M8-C script digest differs from the declared bytes")
+    text = raw.decode("utf-8")
+    for statement in M8C_SCRIPT_ASSERTIONS:
+        if statement not in text:
+            _fail("M8-C script lost a declared assertion: " + statement)
+    assert_m8c_script_identity(raw)
+
+
+def validate_lane_partition(m8r_lanes: Sequence[str], m8c_lanes: Sequence[str]) -> None:
+    """Reject a lane inventory that mixes, duplicates or re-partitions R and C.
+
+    The 39 historical cells split 32 (M8-R, g4r readiness/competition) + 7
+    (M8-C, successor creation).  A gate may report a subset of its own half and
+    nothing else; borrowing C lanes into R evidence (or the reverse) is the
+    failure this guard exists for.
+    """
+    r, c = tuple(m8r_lanes), tuple(m8c_lanes)
+    if r != M8R_LANE_IDS:
+        _fail("M8-R lane inventory differs from the fixed 32-cell order")
+    if c != M8C_LANE_IDS:
+        _fail("M8-C lane inventory differs from the fixed 7-cell order")
+    if len(set(r)) != len(r) or len(set(c)) != len(c):
+        _fail("lane inventory contains duplicates")
+    overlap = set(r) & set(c)
+    if overlap:
+        _fail("M8-R and M8-C lane ids overlap: " + ",".join(sorted(overlap)))
+    if len(r) + len(c) != 39:
+        _fail("R plus C must cover the historical 39 cells")
+    if len([x for x in c if x.startswith("dual_steer.")]) != 3 or len([x for x in c if x.startswith("steer_order.")]) != 4:
+        _fail("M8-C must keep its 3+4 split")
+    if any(x.startswith(("ready.", "debt_barrier.")) for x in c):
+        _fail("M8-C lane outside its namespace")
+    if any(x.startswith(("dual_steer.", "steer_order.")) for x in r):
+        _fail("M8-R lane outside its namespace")
+
+
+def validate_m8c_declaration(declared: Mapping[str, Any]) -> None:
+    """Validate the declared (not locally reproduced) M8-C binding metadata."""
+    required = {"entry_path", "argv", "terminal", "static_terminal", "profile", "applied",
+                "checks", "static_cases", "atomicity_subtest", "cluster_label", "script_sha256", "lanes"}
+    if set(declared) != required:
+        _fail("M8-C declaration has missing or unknown keys")
+    if declared["entry_path"] != M8C_ENTRY_PATH or declared["terminal"] != M8C_TERMINAL:
+        _fail("M8-C declaration entry/terminal mismatch")
+    if declared["static_terminal"] != M8C_STATIC_TERMINAL:
+        _fail("M8-C declaration static terminal mismatch")
+    if declared["profile"] != M8C_PROFILE or tuple(declared["applied"]) != M8C_APPLIED:
+        _fail("M8-C declaration profile/chain mismatch")
+    if declared["checks"] != M8C_CHECKS or declared["static_cases"] != M8C_STATIC_CASES:
+        _fail("M8-C declaration count mismatch")
+    if declared["atomicity_subtest"] != M8C_ATOMICITY_SUBTEST:
+        _fail("M8-C declaration atomicity subtest count mismatch")
+    if declared["cluster_label"] != M8C_CLUSTER_LABEL or declared["script_sha256"] != M8C_SCRIPT_SHA256:
+        _fail("M8-C declaration cluster/script identity mismatch")
+    if declared["argv"] != PYTHON_INTERNAL + " " + M8C_ENTRY_PATH + " --live":
+        _fail("M8-C declaration argv is not the fixed live invocation")
+    validate_lane_partition(M8R_LANE_IDS, tuple(declared["lanes"]))
+
+
+# ---------------------------------------------------------------------------
+# M9 successor revision: scope v3, the two successor gates, and the 22-row run
+#
+# The frozen v2 constants above keep binding the reviewed b9d0156 candidate.
+# This revision adds a second, version-explicit scope that binds the two
+# successor parks to their own gates, and a runner that consumes the same eight
+# base gates plus the supplemental set plus M8-R (32 typed lanes) and M8-C
+# (7 typed lanes).  Nothing here rewrites a v2 pin, result, or matrix.
+# ---------------------------------------------------------------------------
+
+SCOPE_V1_PATH = "docs/reviews/v29-g2-core-scope-v1.json"
+SCHEMA_ID_SCOPE_V3 = "v29-g2-core-scope-v3"
+SCHEMA_ID_CROSS_COVERAGE_V3 = "v29-g2-cross-coverage-v3"
+SCOPE_DOMAIN_V3 = b"v29-g2-core-scope-v3"
+CROSS_DOMAIN_V3 = b"v29-g2-cross-coverage-v3"
+SUCCESSOR_SCOPE_VERSION = 3
+SUCCESSOR_SCOPE_PATH = "docs/reviews/v29-g2-core-scope-v3.json"
+SUCCESSOR_BINDING_PATH = "docs/reviews/v29-g2-source-bindings-v3-final-r16.json"
+# Superseded predecessor of the line above; kept as history and never rewritten:
+SUPERSEDED_SUCCESSOR_BINDING_PATH = "docs/reviews/v29-g2-source-bindings-v3.json"
+A1_DELIVERY_RECORD_PATH = "docs/reviews/v29-a1-g2-m9-successor-binding-delivery-2026-12-28.md"
+G2_CLOSURE_RESULT_PATH = "docs/reviews/v29-g2-closure-result-v3-2026-12-29.md"
+CARGO_ENV_PACKAGING_PATH = ".cargo/config.toml"
+# Bindings, self-record paths, post-run public records and cargo packaging never
+# belong in the untracked candidate inventory. Self-records are pinned separately
+# and may migrate between tracked and untracked at commit. Other G2-scoped
+# untracked source artifacts are still recorded with type, size and digest.
+
+def successor_binding_exclusions(binding_path: str) -> frozenset[str]:
+    """Paths that can never appear in the candidate's own untracked inventory.
+
+    Kept as a function of the published binding path so re-pointing
+    ``SUCCESSOR_BINDING_PATH`` at a new revision cannot forget the exclusion and
+    trip a spurious source_drift.
+    """
+    return frozenset({SOURCE_BINDINGS_PATH, binding_path, A1_DELIVERY_RECORD_PATH,
+                      G2_CLOSURE_RESULT_PATH, CARGO_ENV_PACKAGING_PATH,
+                      SCOPE_PATH, SUCCESSOR_SCOPE_PATH, "v29/g2_cross_coverage_v2.py",
+                      "v29/tests/test_g2_successor_binding.py"})
+
+
+# Frozen at import: the exclusion set is built from the published path once, so a
+# later re-pointing (tests, dev loops) cannot desynchronise the two.
+PUBLISHED_BINDING_PATH = SUCCESSOR_BINDING_PATH
+CANDIDATE_ARTIFACT_EXCLUSIONS = successor_binding_exclusions(PUBLISHED_BINDING_PATH)
+# No path is required to remain untracked: scope v3 and the successor tests
+# migrate into the tracked set at commit, and are independently required by
+# SUCCESSOR_CANDIDATE_SOURCE_PATHS. Requiring them to stay untracked would make
+# every committed candidate fail with source_missing.
+CANDIDATE_REQUIRED_UNTRACKED = frozenset()
+SUCCESSOR_STORAGE_RELATIVE = "v29/.scratch/g2-cross-coverage-v3"
+SUCCESSOR_RESULT_SUFFIX = "-cross-coverage-v3.json"
+SUCCESSOR_R_ONLY_RESULT_SUFFIX = "-cross-coverage-v3-r-only.json"
+SUCCESSOR_CANDIDATE_SOURCE_PATHS = (
+    SCOPE_PATH, SUCCESSOR_SCOPE_PATH, "v29/g2_cross_coverage_v2.py", "v29/tests/test_g2_successor_binding.py",
+)
+M8R_ENTRY_PATH = "v29/tests/test_g2_successor_ready.py"
+M8R_TERMINAL = "[passed] g2-successor-ready; live=yes; lanes=32; cleanup=pass"
+M8R_STATIC_TERMINAL = "[passed] g2-successor-ready; live=no; lanes=0; cleanup=not_applicable"
+M8R_PROFILE = "g4r"
+M8R_LANE_COUNT = 32
+M8R_ENTRY_SHA256 = "9c08960d8fa3bc12ce421e4e207f6635794894d8ad537697ae449ffec53badb0"
+M8C_LANE_COUNT = 7
+M8C_GATE_LABEL = "g2-m8c-successor-creation"
+# M8-R and M8-C terminals publish typed lane denominators, not case counts; the
+# runner therefore records the lane denominator as the gate case count and keeps
+# the check totals (M8C_CHECKS / M8C_STATIC_CASES) in the declaration below.
+M8R_SPEC = GateSpec(M8R_GATE, "live", M8R_PROFILE, M8R_ENTRY_PATH, M8R_TERMINAL, M8R_LANE_COUNT)
+M8C_SPEC = GateSpec(M8C_GATE, "live", M8C_PROFILE, M8C_ENTRY_PATH, M8C_TERMINAL, M8C_LANE_COUNT, tracked_entry=False)
+SUCCESSOR_GATE_SPECS = GATE_SPECS + (M8R_SPEC, M8C_SPEC)
+SUCCESSOR_R_ONLY_GATE_SPECS = GATE_SPECS + (M8R_SPEC,)
+SUCCESSOR_SPEC_BY_GATE = {spec.gate: spec for spec in SUCCESSOR_GATE_SPECS}
+SUCCESSOR_FIXED_LANES = {**FIXED_LANES, M8R_GATE: M8R_LANE_IDS, M8C_GATE: M8C_LANE_IDS}
+SUCCESSOR_ALLOWED_GATES_BY_ROW = {
+    **ALLOWED_GATES_BY_ROW,
+    "G2-PARK-SUCCESSOR-READY": ALLOWED_GATES_BY_ROW["G2-PARK-SUCCESSOR-READY"] | {M8R_GATE},
+    "G2-PARK-SUCCESSOR-CREATION": ALLOWED_GATES_BY_ROW["G2-PARK-SUCCESSOR-CREATION"] | {M8C_GATE},
+}
+SUCCESSOR_BINDING_RESULT_RC = {"pass": 11, "partial": 0, "not_run": 4, "not_applicable": 7}
+SUCCESSOR_BINDING_RESULT_R_ONLY = {"pass": 10, "partial": 1, "not_run": 4, "not_applicable": 7}
+
+
+def _scope_schema_for(candidate_paths: Sequence[str]) -> tuple[str, bytes, str, str]:
+    """(schema id, digest domain, scope path, expected digest) for a candidate layout."""
+    if tuple(candidate_paths) == tuple(SUCCESSOR_CANDIDATE_SOURCE_PATHS):
+        return SCHEMA_ID_SCOPE_V3, SCOPE_DOMAIN_V3, SUCCESSOR_SCOPE_PATH, EXPECTED_SCOPE_V3_DIGEST
+    return SCHEMA_ID_SCOPE_V2, SCOPE_DOMAIN_V2, SCOPE_PATH, EXPECTED_SCOPE_DIGEST
+
+
+def scope_manifest_digest_for(scope_spec: tuple[str, bytes, str, str]) -> str:
+    """Recompute the bound scope manifest digest from the file the layout names."""
+    schema_id, domain, path, expected = scope_spec
+    document = v1.parse_strict_json_bytes(Path(path).read_bytes(), "bound scope manifest")
+    if document.get("schema_id") != schema_id:
+        _fail("bound scope manifest schema mismatch")
+    digest = scope_digest(document, domain)
+    if digest != expected:
+        _fail("bound scope manifest digest mismatch")
+    return digest
+
+
+def candidate_layout(schema_id: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Candidate self-record paths and the subset the candidate digest covers."""
+    if schema_id == SUCCESSOR_BINDING_SCHEMA_ID:
+        return SUCCESSOR_CANDIDATE_SOURCE_PATHS, SUCCESSOR_CANDIDATE_SOURCE_PATHS
+    if schema_id == SCHEMA_ID_SOURCE_BINDINGS_V2:
+        return CANDIDATE_SOURCE_PATHS, (SCOPE_PATH,)
+    _fail("successor binding schema outside the known revisions")
+
+
+def successor_scope_plan() -> RunPlan:
+    """Plan used to validate the v3 scope alone (no candidate-specific facts)."""
+    return RunPlan(
+        label="v3", scope_schema_id=SCHEMA_ID_SCOPE_V3, document_schema_id=SCHEMA_ID_CROSS_COVERAGE_V3,
+        version=SUCCESSOR_SCOPE_VERSION, scope_path=SUCCESSOR_SCOPE_PATH,
+        scope_domain=SCOPE_DOMAIN_V3, document_domain=CROSS_DOMAIN_V3,
+        expected_scope_digest=EXPECTED_SCOPE_V3_DIGEST, expected_source_bindings_digest="0" * 64,
+        gate_specs=SUCCESSOR_GATE_SPECS, allowed_gates_by_row=SUCCESSOR_ALLOWED_GATES_BY_ROW,
+        spec_by_gate=SUCCESSOR_SPEC_BY_GATE, fixed_lanes=SUCCESSOR_FIXED_LANES,
+        storage_relative=SUCCESSOR_STORAGE_RELATIVE, result_suffix=SUCCESSOR_RESULT_SUFFIX,
+        expected_drift=None, expected_candidate_source_digest=None, expected_assessed_summary=None,
+        candidate_paths=SUCCESSOR_CANDIDATE_SOURCE_PATHS, candidate_digest_paths=SUCCESSOR_CANDIDATE_SOURCE_PATHS,
+        terminal_prefix="g2_cross_coverage_v3",
+    )
+
+
+def successor_run_plan(binding: Mapping[str, Any], *, r_only: bool) -> RunPlan:
+    """Plan that binds one concrete v3 candidate and one R (+C) gate set."""
+    validate_successor_binding(binding)
+    if binding["schema_id"] != SUCCESSOR_BINDING_SCHEMA_ID or binding["v"] != SUCCESSOR_BINDING_VERSION:
+        _fail("successor run plan needs a v3 source binding")
+    if tuple(binding["candidate_self_records"][i]["path"] for i in range(len(SUCCESSOR_CANDIDATE_SOURCE_PATHS))) \
+            != SUCCESSOR_CANDIDATE_SOURCE_PATHS:
+        _fail("successor run plan needs the v3 candidate layout")
+    return RunPlan(
+        label="v3", scope_schema_id=SCHEMA_ID_SCOPE_V3, document_schema_id=SCHEMA_ID_CROSS_COVERAGE_V3,
+        version=SUCCESSOR_SCOPE_VERSION, scope_path=SUCCESSOR_SCOPE_PATH,
+        scope_domain=SCOPE_DOMAIN_V3, document_domain=CROSS_DOMAIN_V3,
+        expected_scope_digest=EXPECTED_SCOPE_V3_DIGEST, expected_source_bindings_digest=binding["manifest_digest"],
+        gate_specs=SUCCESSOR_R_ONLY_GATE_SPECS if r_only else SUCCESSOR_GATE_SPECS,
+        allowed_gates_by_row=SUCCESSOR_ALLOWED_GATES_BY_ROW, spec_by_gate=SUCCESSOR_SPEC_BY_GATE,
+        fixed_lanes=SUCCESSOR_FIXED_LANES, storage_relative=SUCCESSOR_STORAGE_RELATIVE,
+        result_suffix=SUCCESSOR_R_ONLY_RESULT_SUFFIX if r_only else SUCCESSOR_RESULT_SUFFIX,
+        expected_drift=frozenset(binding["candidate"]["dependency_drift_paths"]),
+        expected_candidate_source_digest=binding["candidate_source_digest"],
+        expected_assessed_summary=SUCCESSOR_BINDING_RESULT_R_ONLY if r_only else SUCCESSOR_BINDING_RESULT_RC,
+        candidate_paths=SUCCESSOR_CANDIDATE_SOURCE_PATHS, candidate_digest_paths=SUCCESSOR_CANDIDATE_SOURCE_PATHS,
+        terminal_prefix="g2_cross_coverage_v3_r_only" if r_only else "g2_cross_coverage_v3",
+    )
+
+
+SUCCESSOR_BINDING_OUTPUT_PREFIX = "docs/reviews/"
+
+
+def _binding_failure(stage: str, reason: str) -> str:
+    return f"g2_successor_binding=fail stage={stage} reason={reason}"
+
+
+def _binding_summary(document: Mapping[str, Any]) -> str:
+    candidate = document["candidate"]
+    return ("deps=" + str(len(document["dependencies"]))
+            + " binding_set_digest=" + document["binding_set_digest"]
+            + " candidate_source_digest=" + document["candidate_source_digest"]
+            + " manifest_digest=" + document["manifest_digest"]
+            + " head=" + candidate["head"]
+            + " diff_sha256=" + candidate["diff_sha256"]
+            + " drift=" + str(len(candidate["worktree_drift_paths"]))
+            + " untracked=" + str(len(candidate["untracked_relevant_paths"]))
+            + " mode_differ=" + str(document["mode_audit"]["differ_count"]))
+
+
+def build_successor_binding_document(root: Path, run: Callable[..., Any]) -> dict[str, Any]:
+    """Enumerate this tree, build the v3 binding, and re-derive it before use."""
+    document = enumerate_candidate_binding(root, run)
+    validate_successor_binding(document)
+    tracked = _git_paths(_git_capture(run, ("git", "ls-files", "-z")))
+    dependencies, self_records = enumerate_binding_records(root, tracked, SUCCESSOR_CANDIDATE_SOURCE_PATHS)
+    if [dict(r) for r in dependencies] != [dict(r) for r in document["dependencies"]]:
+        raise _failure("stability", "source_drift")
+    if list(self_records) != list(document["candidate_self_records"]):
+        raise _failure("stability", "source_drift")
+    rebuilt, drift = refresh_successor_binding(
+        document, dependencies, self_records, git_tree_modes(run),
+        enumerate_git_revision_records(run, C00581A3_COMMIT), read_committed_binding_records(root))
+    if drift:
+        raise _failure("stability", "source_drift")
+    if rebuilt["manifest_digest"] != document["manifest_digest"]:
+        raise _failure("stability", "source_drift")
+    return document
+
+
+def emit_successor_binding_cli(root: Path, rest: Sequence[str]) -> int:
+    """CLI: build the v3 binding; publish it exactly once unless --preview is given."""
+    preview = "--preview" in rest
+    rest = tuple(item for item in rest if item != "--preview")
+    if rest and (len(rest) != 1 or not rest[0].startswith(SUCCESSOR_BINDING_OUTPUT_PREFIX)
+                 or rest[0].endswith("/") or ".." in rest[0].split("/")):
+        print(_binding_failure("preflight", "output_contract"))
+        return 1
+    if not preview and len(rest) != 1:
+        print(_binding_failure("preflight", "output_contract"))
+        return 1
+    target = root / rest[0] if rest else None
+    try:
+        from v29.environment_policy import child_environment
+        env, _ = child_environment()
+
+        def run(argv: Sequence[str], timeout: float) -> Any:
+            return v1.run_bounded_process(argv, cwd=root, env=env, timeout_seconds=timeout)
+
+        if target is not None and (target.exists() or target.is_symlink()):
+            raise _failure("storage_prepare", "already_exists")
+        document = build_successor_binding_document(root, run)
+        if preview:
+            print("g2_successor_binding=preview path=" + (rest[0] if rest else "-") + " " + _binding_summary(document))
+            return 0
+        assert target is not None
+        write_successor_binding(target, document)
+        print("g2_successor_binding=pass path=" + rest[0] + " " + _binding_summary(document))
+        return 0
+    except v1.G2CrossRunError as exc:
+        print(_binding_failure(exc.stage, exc.reason))
+        return 1
+    except v1.G2CrossStructureError:
+        print(_binding_failure("structure", "schema"))
+        return 1
+    except v1.G2EvidenceError:
+        print(_binding_failure("derive", "validator"))
+        return 1
+
+
+def load_successor_inputs(root: Path, run: Callable[..., Any]) -> tuple[MatrixRowSetG2, Mapping[str, Any], Mapping[str, Any]]:
+    """Load and validate the v3 matrix/scope/binding triple (no database access)."""
+    matrix = parse_matrix_rows_g2((root / MATRIX_PATH).read_text(encoding="utf-8"))
+    if matrix.digest != EXPECTED_MATRIX_DIGEST:
+        raise _failure("source", "source_mismatch")
+    scope = v1.parse_strict_json_bytes((root / SUCCESSOR_SCOPE_PATH).read_bytes(), "scope v3")
+    validate_scope(scope, matrix, successor_scope_plan())
+    binding = v1.parse_strict_json_bytes((root / SUCCESSOR_BINDING_PATH).read_bytes(), "source binding v3")
+    validate_successor_binding(binding)
+    return matrix, scope, binding
+
+
+def assert_successor_candidate(root: Path, run: Callable[..., Any], scope: Mapping[str, Any],
+                               binding: Mapping[str, Any]) -> None:
+    """Refuse to run when the published binding no longer describes this tree."""
+    head = _git_capture(run, ("git", "rev-parse", "HEAD")).decode("ascii").strip()
+    if head != binding["candidate"]["head"]:
+        raise _failure("source", "source_drift")
+    tracked = _git_paths(_git_capture(run, ("git", "ls-files", "-z")))
+    dependencies, self_records = enumerate_binding_records(root, tracked, SUCCESSOR_CANDIDATE_SOURCE_PATHS)
+    if [dict(r) for r in dependencies] != [dict(r) for r in binding["dependencies"]]:
+        raise _failure("source", "source_drift")
+    if list(self_records) != list(binding["candidate_self_records"]):
+        raise _failure("source", "source_drift")
+    if v1.binding_set_digest_from_records(dependencies) != binding["binding_set_digest"]:
+        raise _failure("source", "source_drift")
+    drift = candidate_worktree_drift_paths(
+        _git_paths(_git_capture(run, ("git", "diff", "--name-only", "-z", "HEAD", "--", "."))))
+    if drift != list(binding["candidate"]["worktree_drift_paths"]):
+        raise _failure("source", "source_drift")
+    dependency_paths = {record["path"] for record in dependencies}
+    if [path for path in drift if path in dependency_paths] != list(binding["candidate"]["dependency_drift_paths"]):
+        raise _failure("source", "source_drift")
+    if candidate_untracked_paths(run) != list(binding["candidate"]["untracked_relevant_paths"]):
+        raise _failure("source", "source_drift")
+    if [dict(record) for record in candidate_untracked_records(root, run)] != \
+            [dict(record) for record in binding["candidate"]["untracked_artifact_records"]]:
+        raise _failure("source", "source_drift")
+    entry = _record_map(dependencies).get(M8R_ENTRY_PATH)
+    if entry is None or entry["sha256"] != M8R_ENTRY_SHA256:
+        raise _failure("source", "source_drift")
+    assert_m8c_script_bytes((root / M8C_ENTRY_PATH).read_bytes())
+    assert_m8c_production_chain()
+    static_result = run((PYTHON_INTERNAL, M8C_ENTRY_PATH), LOCAL_PREFLIGHT_TIMEOUT_SECONDS * 4)
+    v1.decode_captured_output(static_result, "source")
+    if static_result.exit_code != 0:
+        raise _failure("source", "output_contract")
+    try:
+        assert_m8c_static_terminal(v1.decode_captured_output(static_result, "source"))
+    except v1.G2EvidenceError as exc:
+        raise _failure("source", "output_contract") from exc
+    v1_scope = v1.parse_strict_json_bytes((root / SCOPE_V1_PATH).read_bytes(), "scope v1")
+    if v1.domain_digest_value_g2(v1.SCOPE_DOMAIN_V1, v1_scope) != scope["v1_scope_digest"]:
+        raise _failure("source", "source_mismatch")
+    if expected_lanes_for_gate(scope, M8R_GATE) != tuple(sorted(M8R_LANE_IDS)):
+        raise _failure("source", "output_contract")
+    if expected_lanes_for_gate(scope, M8C_GATE) != tuple(sorted(M8C_LANE_IDS)):
+        raise _failure("source", "output_contract")
+    validate_lane_partition(M8R_LANE_IDS, M8C_LANE_IDS)
+
+
+def run_successor_cli(root: Path, *, r_only: bool) -> int:
+    """CLI: run the M9 revision and derive the 22 rows from R (+C) evidence."""
+    prefix = "g2_cross_coverage_v3_r_only" if r_only else "g2_cross_coverage_v3"
+    try:
+        from v29.environment_policy import child_environment
+        env, _ = child_environment()
+        if not os.path.samefile(sys.prefix, root / ".venv"):
+            raise _failure("preflight", "source_mismatch")
+        wall = time.monotonic()
+
+        def run(argv: Sequence[str], timeout: float) -> v1.LocalCommandResult:
+            remaining = TOTAL_WALL_BUDGET_SECONDS - (time.monotonic() - wall)
+            if remaining <= 0:
+                raise _failure("preflight", "timeout")
+            return v1.run_bounded_process(argv, cwd=root, env=env, timeout_seconds=min(timeout, remaining))
+
+        matrix, scope, binding = load_successor_inputs(root, run)
+        plan = successor_run_plan(binding, r_only=r_only)
+        assert_successor_candidate(root, run, scope, binding)
+
+        def snapshot() -> SourceSnapshot:
+            return collect_source(root, run)
+
+        static = v1.load_real_static_context()
+        hooks = {"clock": lambda: datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+                 "uuid": lambda: str(uuid_module.uuid4()), "snapshot": snapshot, "run": run,
+                 "pair_validator": v1.make_real_pair_validator(static),
+                 "ignored": lambda: run(("git", "check-ignore", "-q", plan.storage_relative), LOCAL_PREFLIGHT_TIMEOUT_SECONDS).exit_code == 0}
+        line, _ = execute(root, matrix, scope, binding, hooks, plan)
+        print(line)
+        return 0
+    except KeyboardInterrupt:
+        print(f"{prefix}=fail stage=preflight reason=interrupted")
+        return 130
+    except v1.G2CrossRunError as exc:
+        print(f"{prefix}={'not_run' if exc.reason == 'postgresql_unavailable' else 'fail'} stage={exc.stage} reason={exc.reason}")
+        return 2 if exc.reason == "postgresql_unavailable" else 130 if exc.reason == "interrupted" else 1
+    except v1.G2CrossStructureError:
+        print(f"{prefix}=fail stage=structure reason=schema")
+        return 1
+    except v1.G2EvidenceError:
+        print(f"{prefix}=fail stage=derive reason=evidence")
+        return 1
+    except Exception:
+        print(f"{prefix}=fail stage=derive reason=validator")
+        return 1
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
+    if sys.argv[1:2] == ["--emit-successor-binding"]:
+        return emit_successor_binding_cli(root, sys.argv[2:])
+    if sys.argv[1:2] == ["--successor"]:
+        rest = sys.argv[2:]
+        if rest not in ([], ["--r-only"]):
+            print("g2_cross_coverage_v3=fail stage=preflight reason=output_contract")
+            return 1
+        return run_successor_cli(root, r_only=rest == ["--r-only"])
     try:
         if len(sys.argv) != 1:
             raise _failure("preflight", "output_contract")

@@ -460,3 +460,18 @@ export PATH="$HOME/.cargo/bin:$PATH"
 .venv/bin/python v29/tests/test_settlement_projection.py          # independent GC-08 settlement-projection gate: 130 cases
 .venv/bin/python v29/tests/test_g3_process_wire.py                  # focused GC-06/GC-07 owner-entry real-process/recovery gate: 92 cases
 ```
+
+<!-- BEGIN A5 2026-12-28 RECONCILIATION -->
+## A5 2026-12-28 — 计数坐标与后继时点说明
+
+| 项 | 值 | 坐标 |
+|---|---|---|
+| 本 gate 收口分母 | **24 gates / 1213 cases**，aggregate **19/19**，vector **pass=21 / not_run=0 / deferred=2** | 冻结 HEAD `47deacf` 的 A/B 两次完整 closeout（本文件开头证据记录）；post-documentation `298279b` 已两次 verification closeout |
+| 后继时点分母 | **26 gates / 1318 cases**（同一 runner） | D-G2-17 v3 successor contract 生效后的新分母：`docs/plans/v29-m2-cordis-ports-real-authority-2026-12-24.md:9,84`；G5 阶段沿用 `docs/reviews/v29-g5-admission-conformance-matrix.md:31`、`docs/reviews/v29-g5-conformance-matrix.md:70` |
+| 两套分母的关系 | 不可互换 | `24/1213` 是 G3 closeout 时点；`26/1318` 是 v3 contract 之后（+2 gates、+105 cases）的保护性基线。aggregate 都是 19/19 |
+| 两条 deferred 向量 | `OA-CANCEL-001`（defer to G4/G8）、`OA-RESTORE-001`（defer to G8） | 本文件 GC-05 行与 `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md:42-47` |
+| 独立 schema-v3 gate | 454 cases，**不在** 24-gate regression、不计入 1213 | 本文件上方 item 表末行 |
+| 已接受残余 | 4 条，ID 见 `v29/tests/check_g3_d_g3_01_mutations.py:250-255` | `B5-rust-missing-permit-custody`、`owner-boundary-ack-no-action`、`owner-unprivileged-role`、`owner-repeat-intent-no-action`；D-G3-01a/01b 保持 accepted |
+
+本节只补坐标，不改写任何 stage row、verdict 或 non-claim。
+<!-- END A5 2026-12-28 RECONCILIATION -->

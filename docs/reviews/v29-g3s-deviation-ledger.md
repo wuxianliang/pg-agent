@@ -48,3 +48,24 @@ Before projecting, the command verifies that the target's `v29_migrations.schema
 - M2/M3 did not modify `contributions.kind`, `pins`, `resolve()`, inverse ordering, or the frozen kernel DDL.
 - SLOT-009B's two layouts use the same provider episode and prove strict `seq DESC` inverse after pin release; no assumption of episode-atomic release was made.
 - No provider network, credential, production write, or destructive cleanup was used. Scratch PostgreSQL 18.4 clusters are destroyed with cleanup proof.
+
+<!-- BEGIN A5 2026-12-28 RECONCILIATION -->
+## A5 2026-12-28 — D-G3S-01 / D-G3S-02 的后继状态
+
+本节只补后继引用，不改写上面两条的 accepted 判定。
+
+| 条目 | 2026-12-28 状态 | 后继事实与缺口 |
+|---|---|---|
+| `D-G3S-01`（slot/phase 只在 host 强制） | **仍 accepted、仍 open** | 无后继实现：本 worktree 上 migration catalog 最大版本为 25（`v29/migrations.py:221`），不存在 G3s 之后新增的 `slot_layers` 表或 `slot:<phase>:<stack>` 的 SQL CHECK；G3s 之后的版本 10–12、14–16、17–25 分别是 exec contract-v2 / Cordis projection / wasm / Cordis stream、harness、episode、cleanup、binding、install、prerequisite、claim-owner、parser-v2 步骤，**没有** slot/phase 约束步骤。`v29/cordis/slots.py` 仍是 host 侧校验。需要的权威仍是"新增 ≥9 版本的 additive migration + 新 profile"，且 version 6 继续保留给 wasm |
+| `D-G3S-02`（frozen kernel 无 per-call `teardown_safe` 分类器） | **仍 accepted**（原文记为"scope interpretation, closed by M3 vector"） | 无后继实现：G3/G4/G5 都没有引入 `teardown_safe` 调用类。G4 的 `teardown_uncertain` 恢复只按原资源身份重查与释放（`docs/reviews/v29-g4-deviation-ledger.md:85-93`），不构成 call classifier。若 G7 capability 要消费 slot/phase 或 teardown 语义，必须由所采用的权威路径给出独立证明（`docs/reviews/v29-pre-g7-debt-audit-2026-12-28.md` §G3 表 `G3s D-G3S-01/02` 行） |
+| `D-G3S-03` / `D-G3S-04` | closed（不变） | 无需后继 |
+
+### 与 G7 的关系
+
+同步 Host Import 是否依赖 slot/phase 或 teardown 语义尚未定案；若 G7 决定依赖数据库级规则，应在消费该能力前落实 `D-G3S-01`（计划 §4 **B8**）。在此之前，G7 不得把 host-only 校验当作数据库强制。
+
+### 边界
+
+- 本节不关闭 `D-G3S-01`/`D-G3S-02`，也不把 G3s 的 63 static / 277 live green 扩大为 SQL 级强制。
+- G3s 的绿色基线仍以 `docs/reviews/v29-g3s-conformance-matrix.md:12-13` 为准（`test_cordis_slots.py` 63 static / 277 live）。
+<!-- END A5 2026-12-28 RECONCILIATION -->

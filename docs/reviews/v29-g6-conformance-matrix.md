@@ -668,3 +668,40 @@ catalog max 25，无 26 注册；version 6 仍 deferred。revision 2 未新增 m
 | 工作区 / 提交 | revision-2 改动与三份文档已提交为 `04e1d6b9`（G6-4 closeout）；G6-4 最终实现/证据 commit 已推送，工作区无 G6 未提交改动 |
 
 **结束状态（authoritative，revision 2 + 用户 B scope decision，2026-12-28）：G6-1/2/3 PASS 且 R2 requalified（G6-1-R2 / G6-2-R2 / G6-3-R2）；G6-4 = PASS（revision-2 / G6-S1，2026-12-28），17 项 = 17 PASS；G6-S1 = PASS under recorded B scope（C17+Rust+MoonBit），原始 A（C17+Rust+JS/TS）最小集未满足；static 2108 checks、live 456 checks、probes 3、三树 declared 12,498 / 10,057 / 26,532 B；`g5h` 两轮 exact、probe 26；D-G6-01 RESOLVED（R-10，用户明确选择 B；原始 A 未满足）；D-G6-07/09 RESOLVED（台账 9 RESOLVED / 0 OPEN）；JS/TS S1 NO-GO、S3 INCONCLUSIVE（无 JS 树、无 Wasmtime 52 JS 证据）；review-r2 sha256 `938a298b…` ACCEPT（review 时点 D-G6-01 OPEN），revision-1 review `0351033c…` REJECT 仅历史；无 production activation；无 frozen SQL/control/manifest 变更；无新 migration；G6-4 实现与证据 commit `04e1d6b905deaa4a2a687ea063e158883a3388b9` 已提交并推送。**
+
+## 11. A3 G5/52 requalification pointer（2026-12-28）
+
+**性质：** 追加式指针，不改写 §1–§10 的任何行、分母或 verdict。§4.6 的 47 条 sweep 与 §4.7 的 `g5h` 两轮仍绑定 `04e1d6b9`（revision-2）。本节记录：这些结论在 `5fd13885defa162725f06c2e1886dae2591e70c9` 上能以什么条件引用，以及 A3 实际重跑了什么、没重跑什么。
+
+**本文件 sha256 因本节而改变。** §4 各行中出现的文件哈希（含 `E-G6-1-01-DOC` 的 contract/matrix/ledger 快照）只对应其写出时点，不是本文件的当前值。
+
+### 11.1 可引用条件：代码字节同一
+
+`git diff 04e1d6b9 5fd13885 -- v29/wasm v29/tests v29/migrations.py` **为空**，`5fd13885` 只改文档。因此 §4.6 的 11 项 G5 回归与 §4.7 的 `g5h` 两轮 accept 的**代码条件**在 5fd13885 上成立；但**计数、UUID 与时间戳仍属 `04e1d6b9`**，引用时不得改写为 5fd13885 的实测值。
+
+### 11.2 A3 在 5fd13885 上实际重跑（exit 0）
+
+`test_g5_resolver_pin.py` `122`、`test_g5_expected_contract.py` `20`、`test_g5_cbor_profile.py` `6814`、`test_contracts.py` `cases=400`（`migration_accept=pass_green`）、`accept --profile g5` ×3（`applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,25 cleanup=pass`）、`test_g5_executor_role_audit.py` ×2 `109`、`test_g5_executor_trust_chain.py` 首轮 `129`、`test_g5_executor_budget.py` `260`、`test_g5_executor_firewall.py` `211`、`test_wasm_executor.py --live`（`211` + `260`）、`test_g5_admission.py --live` `355`、`test_g5_approval.py --live` `74`、`test_g5_role_audit.py --live` `542`、`test_g5_trust_chain_matrix.py --live` `92`、`test_g3_registry_catalog.py` `13`、两个 G0 校验器 pass。
+
+### 11.3 A3 未重跑 / 未取得（不得引用为 5fd13885 实测）
+
+| 项 | 状态 |
+|---|---|
+| `accept --profile g5h` 两轮 | **A3 未重跑**。当前最后一次仍是 §4.7 的 `04e1d6b9`（`2026-12-28T10:05:33Z` / `10:05:44Z`） |
+| `test_g5_executor_registry.py`（§4.6 的 `154 live`） | 首轮 environmental 失败；离线 vendor 恢复后 **A3 实测 `cases=154; live=true` ×2 exit 0 → 双轮**（一次 teardown `Errno 66` 属 macOS `.DS_Store` 竞争，`cases=139` 不作 gate 结果） |
+| `test_g5_registry.py`（`130 live`）、`test_g5_packaging_staging.py`（`56 live`） | vendor 恢复后 **A3 实测 `130 live` / `56 live` 均 exit 0** |
+| `test_g5_executor_trust_chain.py` 第二轮 | 首轮失败（case 32，`cargo tree` 需被清空的 `addr2line`）；vendor 恢复后 **第二轮 `cases=129` exit 0 → 双轮成立** |
+| `test_g5_g3_g4_integration.py`（`cases=238` addendum） | vendor 恢复后 **A3 实测 `cases=254; live=true` ×2 exit 0 → 双轮**（计数已演进） |
+| `tools/check_g3_regression.py --through G3-S8 --full` | 先失败（`libc =0.2.186` 缺包）；补齐 188 包 vendor + 仓库外 `TMPDIR` + 临时 `.venv` 后 **exit 0**：`gates=26 cases=1318`、aggregate 19/19、frozen pass |
+| `cargo +1.99.1 metadata --locked --offline`（gate 行） | vendor 恢复后 exit 0（cwd `v29/wasm/pgagent_wasm`，JSON `885,472` B） |
+
+### 11.4 与 §4.2/§4.3 的两处口径说明
+
+1. §4.2、§4.3 与 §4.10 中"离线 probe 用 PATH-resolved `wasmtime` CLI 51.0.0，**不是** G5 live 引擎（52.0.1）"的写法**仍然正确**，A3 复核通过：本机 CLI 仍为 `51.0.0`，live 引擎坐标见 `runtime_manifest.json:22-23`。
+2. Harness 合同（`docs/designs/v29-cordis-harness-contract-2026-12-26.md` §13.1）的 S1 条目仍写 Wasmtime 44；那是合同文本的时点，不是 G6 的现行引擎坐标。该文件不在 A3 写域，已列入 delivery §9.2 待回写。
+
+### 11.5 离线 vendor 恢复（2026-12-28/29）
+
+协调者新增临时根 `.cargo/config.toml` 指向 `v29/.scratch/offline-cargo/vendor`，使 §11.3 的 5 项 environmental 失败中的 4 项转绿（另含 `cargo metadata`）。补跑条件：`CARGO_HOME=<worktree>/v29/.scratch/offline-cargo/cargo-home`、`CARGO_NET_OFFLINE=true`、`PATH=<uvshim>:$PATH`；临时 config 与 `.venv` 符号链接在运行后已删除，vendor 保留供复核。**G-22 随后转绿（188 包 vendor + 仓库外 `TMPDIR` + 临时 `.venv`），G5/52 侧在 `5fd13885` 上达到限定域 requalified；生产 activation 与 G6/G7 结论不变。**
+
+完整证据见 [`v29-a3-g5-52-requal-delivery-2026-12-28.md`](v29-a3-g5-52-requal-delivery-2026-12-28.md)。

@@ -675,3 +675,51 @@ artifact. The stable evidence is the gate sequence and the matrix in
 Closed by construction: `test_g3_accept.py` asserts the pair is private and outside
 version control, and `tools/check_g3_regression.py` re-runs the frozen G1 vector evidence
 and the G2 behavioral evidence on every stage.
+
+<!-- BEGIN A5 2026-12-28 RECONCILIATION -->
+## A5 2026-12-28 — G3 计数坐标、向量分母、已接受残余与后继时点
+
+本节只补坐标与范围，不改写上文任何一行，也不重新打开 D-G3-01 或任何 GC 行。
+
+### A5.1 本 gate 的计数字母（frozen HEAD `47deacf`）
+
+| 量 | 值 | 坐标 |
+|---|---|---|
+| regression | **24 gates / 1213 cases** | 冻结 HEAD `47deacf` 上 A/B 两次完整 closeout（`g3-closeout-final-20261222T1800-a`/`-b`）；见本文件开头 §Final frozen-byte closeout evidence record 与 `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md:7-16` |
+| aggregate composition | **19/19** | 同上；19 = 15 个 G3 项 + 4 个 G4 项（`docs/reviews/v29-g4-conformance-matrix.md:19-21`） |
+| vector partition | **pass=21 / not_run=0 / deferred=2** | 同上；deferred 两条为 `OA-CANCEL-001`（defer to G4/G8）与 `OA-RESTORE-001`（defer to G8），见 `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md:42-47` |
+| coverage rows | **GC-01…GC-11 全 pass**（B run） | `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md:26-40` |
+| 21 条 required lanes | 见上引 closeout §2 GC-05 行；首个 5 条为 ES lanes，其余含 `OA-ADMIT-001`、`OA-ADMIT-REPLAY-001`、`OA-EXPIRY-001`、`OA-VISIBILITY-001`、`ES-BOUNDARY-001`、`ES-OUTCOME-001`、`OA-CLAIM-CAS-001`、`ES-CLAIM-CAS-001`、`ES-RETRY-001/002/003`、`ES-UNKNOWN-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-COMP-NOTSENT-001`、`OA-APPROVAL-001`、`OA-EXPIRY-002` | 本文件 §Inherited G3 qualifier 段（`docs/reviews/v29-g4-deviation-ledger.md:329-334` 为同一清单的可读副本） |
+| documentation-only 后的新 HEAD | `298279b`，已连续两次 verification closeout；`47deacf` pair 为前一次记录 | 本文件开头 §Final frozen-byte closeout evidence record 第 3 段 |
+| 独立 schema-v3 gate | `v29/tests/test_g3_schema_v3.py` **454 cases**，不在 24-gate regression 内、不计入 1213 | `docs/reviews/v29-g3-conformance-matrix.md:40` |
+
+### A5.2 与后继 G5 时点 `26/1318` 的区别（不同分母，不可互换）
+
+G3 自身收口证据固定在 `47deacf`（及 `298279b` 文档后验证）的 **24 gates / 1213 cases**。后继 `tools/check_g3_regression.py --through G3-S8 --full` 的 **26 gates / 1318 cases** 是同一 runner 在 **D-G2-17 v3 successor contract** 生效后的新分母（两份 G2 live pins 被更新，active G3 contract 由 v2 升为 v3），首次记录于 `docs/plans/v29-m2-cordis-ports-real-authority-2026-12-24.md:9,84`，并在 G5/G5H 阶段继续作为保护性基线：`docs/reviews/v29-g5-admission-conformance-matrix.md:31`、`docs/reviews/v29-g5-conformance-matrix.md:70` 均为 `g3_regression=pass through=G3-S8 gates=26 cases=1318`。
+
+因此：
+
+- **不得**用 `26/1318` 重述 G3 的 closeout 分母，也**不得**用 `24/1213` 声称 G5 阶段回归；
+- aggregate composition 在两套分母下都是 **19/19**（同一 19 项聚合清单）；
+- G3 的 `pass=21 / not_run=0 / deferred=2` 与 G5 的 own vectors 是不同 manifest，不可互相替代。
+
+### A5.3 已接受项（保留，不改写）
+
+| 项 | 现行状态 | 说明 |
+|---|---|---|
+| `D-G3-01a`（engineering half，failure-monotone export） | **accepted** | `794c9f7` 修复、review re-accept、`47d330b` 文档最终确认；七个正式 rejection 保留为历史（本文件 §D-G3-01 开头） |
+| `D-G3-01b`（wording half） | **accepted** | 同上 |
+| `R2/F7` | **只在 private trusted-clock contract 内关闭** | `1000 ppm` 速率界、no-forward-step database clock、lease provenance 都是合同 premises，不是 universal guarantee（本文件 §R2/F7 disposition） |
+| 四条已接受 mutation 残余 | **accepted**，仍是残余 | 精确 ID（`v29/tests/check_g3_d_g3_01_mutations.py:250-255` 的 `REQUIRED_UNWITNESSED`）：`B5-rust-missing-permit-custody`、`owner-boundary-ack-no-action`、`owner-unprivileged-role`、`owner-repeat-intent-no-action`；计数为 `171 cases / 80 registered mutants killed / 4 accepted residual`（本文件 §D-G3-01 non-claim 8 与 §R2/F7 计数行）。**这四条不得改写成"全部行为均有 witness"** |
+| 删除任一残余或削弱结构锚点 | 视为校验失败 | `check_g3_d_g3_01_mutations.py:247-249` 明确：从两个可变字典删除残余、或丢掉 anchor，是 validation failure 而不是静默缩范围 |
+
+### A5.4 与 G7 的关系
+
+同步 Host Import 对 G3 后续全量产品能力无已知直接依赖（`docs/reviews/v29-pre-g7-debt-audit-2026-12-28.md` §G3、G3s 与 G4 表首行）。仅在 G7 纳入 post-commit V25 continuation 时，才需按所选平台、owner 形态、重启与 projection 路径补证，并保持 GC-05…GC-08 原有 coverage 限定。
+
+### A5.5 边界
+
+- 本节不关闭任何 GC 行、不改写 D-G3-01 的 accepted 判定、不把 scoped production qualifier 扩大为生产就绪。
+- `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md` 被 `v29/exec/accept.py` 列为 G3 closeout 的冻结来源文件之一（其 digest 参与 source binding），A5 **不改动**该文件；如需在 closeout matrix 内补同类坐标说明，交付文档给出未应用 patch 内容。
+
+<!-- END A5 2026-12-28 RECONCILIATION -->

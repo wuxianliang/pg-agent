@@ -410,3 +410,20 @@ remain green.
 
 The common failure mode is a missing Rust toolchain on `PATH` (G3 builds the
 native crate); export `$HOME/.cargo/bin` before the regression command.
+
+<!-- BEGIN A5 2026-12-28 RECONCILIATION -->
+## A5 2026-12-28 — 混入段落的归属说明与计数坐标
+
+**归属：** 本文件 `:41-50` 的 "Final frozen-byte closeout evidence record (2026-12-22 18:00)" 一节是该文件顶部 `:3-39` 所述基线的组成部分，但它的内容是 **G3 的冻结字节 closeout 记录**（`final_head=47deacf`、A/B run id、GC-01..GC-11、`24 gates / 1213 cases`、`vector 21/0/2`），不是 G4 的 gate 结果。G4 自身没有 GC 编号；其证据是 S0–S3（`:303-310`）与 `G4-AL-*`/`G4-TB-*`（`:317-334`）。同一说明也写在 `docs/reviews/v29-g4-deviation-ledger.md` §A5.1。
+
+| 量 | 值 | 坐标 |
+|---|---|---|
+| G4 static | `test_agent_loop.py` 21、`test_terminal_barrier.py` 9 | 本文件 `:60` |
+| G4 live | `test_agent_loop.py --live` 102、`test_terminal_barrier.py --live` 43 | 本文件 `:61` |
+| G4 runtime structural | `test_session.py` 44、`test_session.py --profile g1-r` 44 | 本文件 `:62` |
+| G3 在 G4 closeout 时点 | 22 gates / 632 cases（历史时点） | 本文件 `:63` |
+| G3 收口时点 | 24 gates / 1213 cases、aggregate 19/19、vector 21/0/2 | `docs/reviews/v29-g3-conformance-matrix.md` + `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md:7-16` |
+| D-G2-17 之后的保护性基线 | 26 gates / 1318 cases（同一 runner，+2 gates/+105 cases） | `docs/plans/v29-m2-cordis-ports-real-authority-2026-12-24.md:9,84` |
+
+三者是不同时点，不可互换。本节只补归属与坐标，不改写任何 stage row、verdict 或 non-claim。
+<!-- END A5 2026-12-28 RECONCILIATION -->

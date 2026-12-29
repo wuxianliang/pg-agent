@@ -474,3 +474,38 @@ Authoritative run: `64c062d8-4fba-48b9-a664-5e467ff85eed`; binding-set
 `6ed0abc1f344aa01d5f2c5f362ffb41f9258c8406fa963b88f3ef997796abea6`. The verdict remains
 Core `closed` at `9/2/4/7` and integrated `incomplete`; this successor run does not close the four
 deferred parks or change the protective denominator.
+
+## 14. M9 final-r16 successor binding（2026-12-29）
+
+Append-only. 本节不修改 §1–§13 的历史状态、矩阵 marked rows、历史 v2 result 或分母。
+
+主工作区 final-r16 已正式绑定并实测 R+C 与 R-only。R+C run
+`3cfb931b-4a2c-46dc-a292-aefd2c34fef3` 的 assessed 为 **`11/0/4/7`**，R-only run
+`ca9da695-66ee-417f-b134-ae3dfd2e639d` 为 **`10/1/4/7`**；Core `closed`，Integrated
+`incomplete`。final-r14 仅保留为 predecessor 历史。READY 的 32 个 g4r lanes 与 CREATION 的 7 个 g4r lanes 均为真实 exit 0
+和 cleanup=pass；四个 deferred park 与七个 non-claim 不被关闭。
+
+| 坐标 | R+C | R-only |
+|---|---|---|
+| result document digest | `eaf3b998244b365a8a2a9119d4d8235eb2aa1beb33e584553fb69f417e50938f` | `f06ce480d6b4ab6d453827213b1d61a33e9d0a749bee9a186bb21f26c2509a52` |
+| raw result SHA-256 | `c1d795124ce7806d209edc119c3daa187373a441aed7f9fb80b854747a0e294c` | `81cb6bc19c15b788afa20a4563f7ce1eff367ff70d77e859f50f92bbf09ac6d2` |
+| scope manifest | `2eb68dea53440ca3ef8402c911dd0f6c9083d88011d4f2850ea4af39258d62e4` | 同左 |
+| source-bindings manifest | `3eed04c3fab030b397ca9b2cdecc05fefd3423b39a3e735e4aa8e9eb65ecf66a` | 同左 |
+| binding-set digest | `53f813a161471871638370fb6df5b25fadd4951a6c9f5e9754d65ad3958342af` | 同左 |
+
+正式命令：`PYTHONPATH=. .venv/bin/python -m v29.g2_cross_coverage_v2 --successor` 与
+`--successor --r-only`，均 exit 0；successor pure 209 cases、v2 pure 73 cases。final-r15 的
+生产原始 drift 不一致已保留，final-r16 统一 helper 后两跑通过。
+真实 exit code、selector/self/untracked rehash、predecessor、TOCTOU、binding 原子写入和
+M8-C production chain 均经过独立 Review。基线 `5fd13885` 的旧 matrix pins 与五个 Harness
+DB-contact 文件未登记问题已作为受审 fixture 变更记录，不改 matrix cell/count/oracle。
+
+完整证据：`docs/reviews/v29-g2-closure-result-v3-2026-12-29.md`。Integrated 仍未闭合，
+生产未激活，G7/G7-X/H1–H4 未验收；不得把本结果外推为完整 G2、完整 G7 或 `15/0/0/7`。
+
+**Supersession 与 pre-commit 边界：** final-r16 明确 supersede `v29/README.md`
+Pre-G7 段的 final-r6 坐标，该段仅作 predecessor 历史；README 保留旧坐标是因为它是
+final-r16 的绑定输入，不得为修文案再改。`candidate.diff_sha256` 是
+advisory/unverified 自记录，不参与 `verify_binding_file` 或结果派生；后续 matrix/ledger/result
+收尾编辑不会强制它等于当前 working diff。final-r16 是 pre-commit binding，提交后依赖数和
+untracked 集合会变化，基于新 HEAD 的结论必须重新 emit 并重跑，不能复用旧 run。

@@ -6,6 +6,7 @@ This document records the full-R2 regression used for the final R2 PASS review. 
 
 - `uv run --frozen python -m v29.migrations accept --profile g5h` → `exit 0`
 - `g5h_accept=pass applied=1,2,3,4,5,7..24 probe=24 cleanup=pass`
+  - **Note (2026-12-28, A4):** `applied=…7..24` matches this candidate; the `probe=24` token is a stale print label. At `2c565132` the probe INSERT literal was already `VALUES (25, '0025_unknown')` (commit `6d32dabd` moved the INSERT, not the print string), and at the current baseline `5fd13885` it is `VALUES (26, '0026_unknown')` with `g5h = 1–5,7–25`. Re-derive this line on the next bound candidate; see `docs/reviews/v29-a4-g5h-hm-exit-recon-delivery-2026-12-28.md` §6.1 C-5.
 - Step 24: `effects.last_claim_owner` + `capture_last_claim_owner` trigger; verified terminal replay uses it.
 
 ## Core 16 + stage 13 (R1 reviewer list)

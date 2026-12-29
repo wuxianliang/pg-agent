@@ -83,7 +83,10 @@ REVIEWED_DB_FILES = (
     "v29/cordis/slots.py", "v29/cordis/sql_command_port.py",
     "v29/cordis/sql_port_boundary.py", "v29/cordis/sql_query_port.py",
     "v29/cordis/upgrade_switch.py", "v29/runtime/cordis_sql_driver.py",
-    "v29/runtime/settlement_projection.py", "v29/runtime/sql_session_port.py",
+    "v29/runtime/harness_attempts.py", "v29/runtime/harness_dispatch.py",
+    "v29/runtime/harness_gateway.py", "v29/runtime/harness_runtime_compose.py",
+    "v29/runtime/harness_writer.py", "v29/runtime/settlement_projection.py",
+    "v29/runtime/sql_session_port.py",
     "v29/runtime/worker.py", "v29/exec/accept.py", "v29/exec/ledger.py",
     "v29/exec/native.py", "v29/migrations.py",
 )

@@ -1301,3 +1301,62 @@ Evidence paths: [G6 deep plan](../docs/plans/v29-g6-deep-plan-2026-12-28.md)
 (sha256 `938a298b…`, verdict ACCEPT), and the
 [revision-1 independent final review](../docs/reviews/v29-g6-final-review.md)
 (sha256 `0351033c…`, verdict REJECT, historical).
+
+## Pre-G7 cleanup and synchronous Host Import entry (A1–A6)
+
+This section records the current, bounded pre-G7 state without rewriting the historical gate
+receipts above. Older G2 `9/2/4/7` results and older `g5h` probe 22 passages remain historical.
+
+- **G2 M9 successor binding (R+C).** `docs/reviews/v29-g2-core-scope-v3.json` adds exactly
+  the two successor bindings while preserving the 22-row matrix and seven non-claims. The
+  final-r6 main-candidate run is `06ffd7b4-66d0-4e2a-b19b-0fe12451133e`: base
+  `11cafccf-954e-43d9-b77b-939c07dc0a08`, base partition `2/2/11/7`, assessed
+  **`11/0/4/7`**, Core `closed`, Integrated **`incomplete`**. Result schema is
+  `v29-g2-cross-coverage-v3`, scope manifest digest
+  `2eb68dea53440ca3ef8402c911dd0f6c9083d88011d4f2850ea4af39258d62e4`, source-bindings
+  manifest `a27106a7f8265a5b269c08347e00afc4bd212bc76d00292e5a4896522a721637`,
+  binding-set digest `b40e34aa189da09c8483807002228e13f9b72f1bcb9f330e9ab5b18abede22d9`,
+  result document digest `c7fbc80e640ae328bab58f60600a4129f1dadc3f790a7965b302bc92c882562c`,
+  raw result SHA-256 `6e65edd9271e4c772548adb9763a522d9e704e866c20c26cf08c8875dd0443a7`.
+  READY binds the `g4r` 32-lane gate; CREATION binds the `g4r` seven-lane gate.
+  The four deferred parks remain `not_run`; `15/0/0/7` is not claimed. R-only run
+  `ab8381bc-36b2-4b7a-886b-4e909fd19bd6` is **`10/1/4/7`**, with result document
+  digest `d1ff8bd7312537991de3525b84bd8a56534f41c2396e63d226c3b6e2d33d0a73` and raw
+  SHA-256 `52a24e8ec9ec32f34e8f8a471d82676f59b549c5438b4578c0b22fcf9148cb08`.
+  The final-r4 run remains predecessor history, not the current binding.
+- **G5 Wasmtime 52 / parser-v2 requalification.** The current coordinates are Wasmtime
+  `52.0.1`, `wasmparser-0.264.0` / `wit-parser-0.264.0` / `wasm-tools-1.264.0`,
+  migration 25 `0025_wasm_parser_v2`, `g5h=1–5,7–25`, reserved hole 6 and unknown probe
+  **26**. A3 is **REQUALIFIED (49/49, scoped)**: all six executor gates have two clean
+  rounds; `test_g5_executor_registry.py` is 154 live cases and
+  `test_g5_g3_g4_integration.py` is 254 live cases. The full protective regression is
+  `26 gates / 1318 cases`, aggregate `19/19`, with frozen G1/G2 evidence intact.
+  Offline directory-source vendoring (188 locked packages), an external `TMPDIR` and a
+  narrowly scoped `.DS_Store` cleanup retry were environment inputs, not production
+  changes or widened acceptance. See `docs/reviews/v29-a3-g5-52-requal-delivery-2026-12-28.md`.
+- **G5H and historical ledgers.** A4 leaves all **56/56 HM exit rows PENDING**; the R1
+  final `18/18` and R2 results retain only their scoped acceptance, not current H1–H4
+  closure. A5 reconciles 33 records across G0/G1/G1-R/G3/G3s/G4. G1-R DEV-06 is narrowed
+  to real M2 adapters (`SqlCommandPort`, `SqlQueryPort`, `SqlSessionPort`,
+  `SqlCordisDriverPort`): execute/query/send are scoped pass, prepare/finish partial;
+  general query/RLS, production V25 finish, descriptor-bearing claim and universal
+  `LedgerPort` remain open. G0 frozen bytes and G3 closeout denominators are preserved.
+- **G6 scope.** The accepted B scope is C17 + Rust + MoonBit; original A (C17 + Rust +
+  JS/TS) remains unmet and no Wasmtime 52 JS/TS result is claimed.
+- **G7-0 design and transaction boundary.** The executable plan is
+  `docs/plans/v29-g7-sync-host-import-deep-plan-2026-12-28.md`. Main design §13.4 now allows
+  targeted changes to the same `pgagent_wasm` crate and real Harness composition, not a
+  second executor/loader/authority. `fiber-core@1.0.0` keeps its original zero-import,
+  depth=1, runtime manifest and budget semantics. `fiber-host@1.1.0` uses its own
+  `contracts/**/expected.wit`, admission/runtime identity and is **disabled by default**.
+  G7 query uses `REPEATABLE READ`; M8-R new debt writes and first ready use
+  `READ COMMITTED`. The synchronous path forbids mixing them through capability closure,
+  IDLE+RR checks and RC/writer negative cases. Synchronous invoke is wasm-body only;
+  external targets return `external_target_requires_commit`, with post-commit continuation
+  reserved for the separate G7-X plan. Reentry and the required independent Reviews are
+  prerequisites for any enablement, not for reading the plan.
+
+A1's pre-integration evidence does not substitute for the final main-candidate rebind. Any
+change to `v29/README.md`, selector dependencies or the binding runner requires a fresh UUID,
+source re-enumeration and formal R+C/R-only rerun before matrix/ledger closeout. Production
+activation, full G2 integrated, full G7, G7-X and H1–H4 exit remain separate acceptance tracks.

@@ -48,4 +48,6 @@ Verdict: **R2 PASS ACCEPTED at `2c565132`.** Independent Oracle review accepted 
 
 ## Not claimed
 
-No production activation, no H1–H4 closure, no R2 PASS.
+No production activation, no H1–H4 closure.
+
+R2 PASS itself is **accepted at `2c565132`** (see the verdict line above and `v29-g5h-r2-pass-evidence.md`). The earlier `no R2 PASS` wording in this section was a pre-accept template leftover; corrected 2026-12-28 by the A4 reconciliation (`docs/reviews/v29-a4-g5h-hm-exit-recon-delivery-2026-12-28.md` §6.1 C-1).

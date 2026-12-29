@@ -967,3 +967,60 @@ uv run --frozen python v29/tests/test_harness_dispatch_live.py     # exit 2: pas
 - **fixtures gate：** `test_harness_dispatch_fixtures.py` exit 0，`PASS: 246 cases`（manifest/digest/business output/build refusals/树卫生/无 scratch lane 引用）。
 - **R1 全部门禁：** 核心 16 条 + stage 13 条全部 exit 0；`lifecycle` 138 live、`process_v25_live` exit 0、`negative` `not_implemented=0`。明细见 `docs/reviews/v29-g5h-r1-review.md` §8.4 与 `docs/reviews/v29-g5h-r1-closeout.md` §9。
 - **边界（不变）：** H1–H4 退出表仍 `PENDING`；`D-G5H-06` 仍 open、`D-G5H-14` 仍 documented；R1 不是 production activation。剩余风险（host library provisioning、`run_stream_state` 无生产 writer、A5-P grant、全局锁吞吐、worker 未接线）见 closeout §9.5。
+
+---
+
+## A4 对账段（2026-12-28，非 H0 gate，不改任何行状态）
+
+> 本段由 A4（`docs/plans/v29-pre-g7-cleanup-and-sync-host-import.md` §2 A4）追加。**它不改变 §24 的 56 行 `Machine Status`（全部仍为 `PENDING`）**，也不改变 §4–§23 的 3 条历史 `PASS`（MIG-02/03/10）。完整对账见 `docs/reviews/v29-a4-g5h-hm-exit-recon-delivery-2026-12-28.md`。
+
+### A4-1 当前坐标（静态实跑，exit 0；非 live gate）
+
+| 项 | 值 |
+|---|---|
+| `G5H_REQUIRED_VERSIONS` | `1,2,3,4,5,7,…,25`（hole **6**） |
+| `max(MIGRATION_CATALOG)` | `25` |
+| `g5h` probe | **26**（`VALUES (26, '0026_unknown')`，打印 `probe=26`） |
+| `_accept_g5h_registry.__doc__` | 仍写 “check probe 21”（**与实现不符**；`v29/migrations.py` 为共享写集，未改，patch proposal 见交付记录 §9.3 P-1） |
+
+### A4-2 §24 目标命令的字面存在性（`test -f`，exit 0）
+
+以下 7 个 `Target command` 文件在 `5fd13885` 树上**不存在**。其中 4 个承载 §24 的行，导致 **45 行**（H1 10 / H2 9 / H3 13 / H4 13）无法按字面执行；另 3 个（stream 系）只出现在 §26 未来命令区：
+
+`test_g5h_registry.py`、`test_cordis_harness.py`、`test_cordis_harness_inverse.py`、`test_cordis_harness_process.py`、`test_stream_contract.py`、`test_stream_terminal.py`、`test_stream_cursor.py`。
+
+映射建议（逐行细节见交付记录 §2.2）：
+
+| 目标文件 | 实际承担入口 |
+|---|---|
+| `test_g5h_registry.py` | `test_harness_registry.py` |
+| `test_cordis_harness.py` | `test_harness_protocol/gateway/composition/idempotency/negative.py` + `test_harness_dispatch_live.py` |
+| `test_cordis_harness_inverse.py` | `test_harness_inverse.py` |
+| `test_cordis_harness_process.py` | `test_harness_process.py` / `_live` / `_session` / `_v25` / `_v25_live` |
+| `test_stream_contract.py` | `test_stream_registry.py` |
+| `test_stream_terminal.py` / `test_stream_cursor.py` | 无独立入口（由 `test_stream_registry.py`、`test_stream_append.py`、`test_harness_lifecycle.py` 覆盖） |
+
+### A4-3 版本演进标注（防止单串被读成当前坐标）
+
+`1–5,7–18` (H1, probe 19) → `1–5,7–19` (H3, probe 20) → `1–5,7–20` (H4, probe 21) → `1–5,7–21` (WP1/WP2, probe 22) → `1–5,7–24` (R2 `2c565132`，probe INSERT 25／打印 24) → **`1–5,7–25`（当前，probe 26）**。
+
+因此 §24 `H1-EXIT-01` 的 `1–5,7–21` 与 `H1-EXIT-04` 的 “unknown 19” 均为**时点文本**；`MIG-03` 的 `1–5,7–18` 同理。回写时须带时点，不得替换为当前坐标而不标注。
+
+### A4-4 WP1/WP2 后继指针（H2b / H3）
+
+| 行 | 后继证据 | 计数 |
+|---|---|---|
+| `H2-EXIT-12`（`ATT-30`、`G5-15`） | WP1 `test_harness_listener_live.py`（`advance_v2` 正式 claim→settle，`v29_runtime` 登录） | 28 live（五模式 + error/unknown） |
+| `H3-EXIT-11`（`INV-09`、`TD-03`） | WP2 migration 21 `harness_event_bindings` + `HarnessBindingReader.inverse_event_binding` | 17 live + 16 unit |
+| `H3-EXIT-12`（`ATT-17/18`、`TD-11`） | 同上 + 18 的 `audit_only` 字段 | 仍受 `D-G5H-03`/`STR-21` 阻塞 |
+
+### A4-5 本矩阵自身的登记缺陷
+
+1. **ID 冲突：** §14 中 `LANG-13` 与 `LANG-14` **各出现两次**（`LANG-13` 一次 `FROZEN` 一次 `DOCUMENTED`；`LANG-14` 一次 `FROZEN` 一次 `INCOMPLETE`）。需重编号并同步 §28 的 `LANG 17` 计数。
+2. **§29 语言准入行过期：** 仍写 “S1 = C17 + Rust；MoonBit NO-GO”，与 §14 `LANG-01`（`C17 + Rust + MoonBit` 条件准入）及 §28 注记（MoonBit 由 2026-12-27 用户裁决关闭）冲突。
+3. **§28 计数过期：** “HM 文件总行数 818” 与当前文件长度不符；“矩阵行总数 337” 的口径需与 §24 的 56 行分开重述。
+4. **§24 目标命令：** 见 A4-2。
+
+以上四项与 `D-G5H-06`、`D-G5H-14` 的 open/documented 状态无关，属文档登记层，**不改变任何行状态**。
+
+**A4 段结束。**

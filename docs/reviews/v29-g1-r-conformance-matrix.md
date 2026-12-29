@@ -22,7 +22,7 @@
 | frozen G1 runner | `_load_step_registry(profile="g1")`、`_g1_registry_view` | sparse registry filtered to 1..5；vector runner 5 pass | PASS | live v7 不进入 closed vectors |
 | session G1 profile | default inert AST | `test_session.py` cases 66 | PASS | 历史形状保留 |
 | session G1-R profile | structural AST | `test_session.py --profile g1-r` cases 44 | PASS | 禁止直连 DB/network/provider |
-| Cordis 四端口 | 四个 `Protocol` | AST exact-method、ellipsis-only、import checks | PASS | 无连接、无表写权 |
+| Cordis 四端口（类型骨架） | `v29/cordis/ports.py` 四个 `Protocol` | AST exact-method、ellipsis-only、import checks | PASS（仍为 declaration-only） | 无连接、无表写权。**2026-12-28 补充**：本行只证明 Protocol 层是骨架；M2 已在独立模块交付绑定这些形状的真实 adapter（`sql_command_port.py`、`sql_query_port.py`、`sql_session_port.py`、`cordis_sql_driver.py`），判定为三条 scoped pass + 两条 partial，见 `docs/reviews/v29-g1-r-deviation-ledger.md` §2.1 |
 | README | G1-R addendum + commands | diff check/public scan | PASS | 明确非 signoff |
 | independent Review | RepoPrompt Review final session | PASS；无 must-fix | PASS | 只读复审，未跑 DB/provider |
 | scratch cleanup | ScratchCluster finally | 18 cleanup entries、proof digest、destroyed=true | PASS | 私有证据不入库 |
@@ -39,9 +39,11 @@
 
 `vectors.pass=5`；其余 43 行仍 `not_run`，partition 保持 5/8/35。
 
-## 未关闭项
+## 未关闭项（2026-12-28 A5 复核）
 
-- G1-R owner signoff；
-- G2 asset mapping / Deep Plan / implementation；
-- G3/G4/G5/G7 合同与 schema 修补；
-- D2/D4–D10。
+- G1-R owner signoff（`G1R-DEV-01` 保持 candidate；`docs/plans/v29-personal-governance-reset-2026-12-16.md` 与 `AGENTS.md` 已把签认仪式移出执行门槛，故不阻塞本地开发，也不改写为 gate pass）；
+- G2 asset mapping / Deep Plan / implementation（**部分由后继交付**：M2 四端口 adapter，见 `docs/reviews/v29-m2-conformance-matrix-2026-12-24.md`；不等于 G2/G2-Core 关闭）；
+- G3/G4/G5/G7 合同与 schema 修补（G3/G4 已各自收口并保留 scoped 生产限定；G5 已执行；**G7 仍未执行**，Host Import 关闭）；
+- D2/D4–D10（逐号后继引用见 `docs/reviews/v29-g1-deviation-ledger.md` §8 与 `docs/reviews/v29-g0-deviation-ledger-addendum-2026-12-28.md` §2）。
+
+**2026-12-28 坐标补充。** 本文件的 5/8/35 分区与 `vectors.pass=5` 仍是 2026-12-14 的分母；G1-R 之后同一 runner 的现行实跑为 `v29/tests/test_g1_vector_runner.py` → exit 0、`cases=37; vectors_pass=5; execution_sha256=f931811e…`（与冻结 G1 execution SHA 相同）。closed set 仍是那 5 个 ID（`AM-MIG-001`、`AM-MIG-002`、`AM-SEARCHPATH-001`、`ES-CANON-001`、`ES-VERSION-001`），其余 43 行仍 `not_run`。

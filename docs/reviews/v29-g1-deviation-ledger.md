@@ -69,7 +69,7 @@ The final evidence is skeleton evidence only. `vectors.pass` remains `0`, all 48
 - **G1 slice/consequence under §12:** non-blocking for the skeleton command set and blocking for any vector-pass claim. Executable fixtures, a runner manifest, and `ES-CANON-001` golden bytes do not exist. Migration accept and port-shape tests may pass, but `vectors.pass` stays `0`. G1 must not edit `manifest.json`; `owner_signed` stays false, `runner` stays null, and `executable` stays false.
 - **Evidence from this run:** final receipt verdict `pass_green`; receipt vector counters `total=48`, `pass=0`, `fail=0`, `g1_in_scope=5`, `g1_partial=8`, `later_gate=35`; coverage verdict `checks_recorded`; coverage `vector_execution=not_run`; all 48 vector rows have `vector_result=not_run`.
 - **Current status:** `open_partially_reduced`, still open.
-- **Why it remains open:** the manifest entries were not made executable, no vector runner manifest or executable vector corpus was created, `ES-CANON-001` golden bytes remain unpinned, and no contract vector executed. The green skeleton result is check evidence only.
+- **Why it remains open:** the manifest entries were not made executable, no vector runner manifest or executable vector corpus was created, `ES-CANON-001` golden bytes remain unpinned, and no contract vector executed. The green skeleton result is check evidence only. **2026-12-28 更新（A5）**：本句后半已过期。`ES-CANON-001` concrete golden bytes 已 pin（`v29/g1_vector_runner.py:138` 拒绝 `bytes_pinned is not true`，`:141` 拒绝 golden 缺失；`docs/designs/v29-g0/vectors/manifest.json:82` 要求该 ID `executable:true`），runner 为 `v29-g1-vector-runner-v1`。本 worktree 实跑 `v29/tests/test_g1_vector_runner.py` exit 0、`cases=37; vectors_pass=5; execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`（与冻结 G1 execution SHA 相同）。仍 open 的只剩 43 行（8 `g1_partial` + 35 `later_gate`）没有 executable fixture/golden。详见 §8。
 
 ### D4 — V25 vendored per-file inventory remains incomplete
 
@@ -124,7 +124,7 @@ The final evidence is skeleton evidence only. `vectors.pass` remains `0`, all 48
 - **G0 state:** `open_reduced`.
 - **G1 slice/consequence under §12:** blocking for the live G1 half. Static `validate_g0_artifacts.py` remains a precondition. G1 adds live parse and execution of executable steps 1-5 and the ledger negatives. A static-only result is `not_run` or `fail_red`, never `pass_green`. D10 stays open for every gate this run did not execute, including `0006` and G2-G8.
 - **Evidence from this run:** `validate_g0_artifacts.py` exit 0 in the aggregate; PostgreSQL server version text `PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit`, `server_version_num=180004`, major accepted; connection class `unix_socket_scratch`; applied versions `[1, 2, 3, 4, 5]`; five ledger rows; all final-receipt static checks passed; all final-receipt live checks passed (`parse_and_apply`, `replay_idempotent`, `am_mig_001`, `am_mig_002`, `search_path_proconfig`, `stub_not_reference_sentinel`); receipt verdict `pass_green`; scratch destroyed by the runner; post-aggregate `v29/.scratch/pg/` entry count was 0.
-- **Current status:** `open`; the live G1 skeleton half has evidence, but `0006` and G5-G8 remain unexecuted. **2026-12-21 更新**：G2（`accept --profile g2` + `g2_evidence=pass`）、G3（`check_g3_regression.py --through G3-S8 --full`，23 gate / 881 例）、G4（`test_agent_loop.py --live` 102、`test_terminal_barrier.py --live` 43）随后都已实跑并留证；`0006_wasm` 仍是保留洞，G5–G8 仍未执行。
+- **Current status:** `open`; the live G1 skeleton half has evidence, but `0006` and G5-G8 remain unexecuted. **2026-12-21 更新**：G2（`accept --profile g2` + `g2_evidence=pass`）、G3（`check_g3_regression.py --through G3-S8 --full`，23 gate / 881 例）、G4（`test_agent_loop.py --live` 102、`test_terminal_barrier.py --live` 43）随后都已实跑并留证；`0006_wasm` 仍是保留洞，G5–G8 仍未执行。 **2026-12-28 更新（A5）**：`G5–G8 仍未执行` 已过期，现为 G5/G5H/G6 已执行且各有实跑坐标（G5 `g5` 链含 14/15/16/25、Wasmtime `52.0.1`、`gates=26 cases=1318`；G5H `g5h=1–5,7–25`；G6 revision-2 `17/17` under B scope），G7 仍未执行；`0006` 保留洞保留（`v29/migrations.py:261` `G2_RESERVED_HOLE_VERSIONS=frozenset({6})`，六条 profile 链均不含 6）。详见 §8 与 `docs/reviews/v29-g0-deviation-ledger-addendum-2026-12-28.md` §3。
 - **Why it remains open:** the live skeleton checks passed for derived executable steps 1-5; `0006_wasm` is still deferred and G5-G8 have no migration/runtime/gate evidence. The later-gate evidence reduces the G2-G4 portion of this deviation, not the remaining `0006` obligation nor G5-G8. This G1 record is not closed by later-gate runs; see the 2026-12-21 note.
 
 ## 4.1 G1-DEFAULT-ACL-001 — per-schema function default revoke is ineffective (historical v1 skeleton state)
@@ -355,3 +355,45 @@ The count evidence is receipt `vectors.total/pass/fail/g1_in_scope/g1_partial/la
 This addendum is a deviation-ledger consequence record only. It neither closes nor reopens any ledger item and does not authorize later-gate execution.
 
 <!-- END RP-07R REPAIR ADDENDUM -->
+
+<!-- BEGIN A5 2026-12-28 RECONCILIATION -->
+## 8. A5 2026-12-28 — D2、D4–D10 后继引用与 RP-07R 继承关系
+
+本节只追加后继引用，不改写 §4/§4.1 的历史记录、§5 的非关闭声明、§6 RP-07 附录或 §7 RP-07R 附录。
+
+### 8.1 继承关系（谁继承谁）
+
+- G1 骨架记录的 `D2`、`D4`、`D5`、`D6`、`D7`、`D8`、`D9`、`D10` 直接继承 G0 台账同号条目；G1 不新开编号。
+- **RP-07 候选附录（§6）** 是"候选文档状态"层，不关闭任何一条；**RP-07R 修补充附录（§7）** 在 §6 之上再叠加 review/修复事实，同样不关闭任何一条。
+- RP-07R 的 receipt `deviations` 数组仍是精确的 `D2`、`D4`、`D5`、`D6`、`D7`、`D8`、`D9`、`D10`（§7.4 末行），因此 A5 的后继引用必须逐号给出，不能合并成"D2–D10 全部解决"。
+- G1-R ledger 的 §1 表逐号继承同一批编号；A5 对 G1-R 的后继坐标写在 `docs/reviews/v29-g1-r-deviation-ledger.md` §6.1。
+
+### 8.2 逐号后继引用（2026-12-28）
+
+| G0/G1 id | G1 记录状态 | 2026-12-28 后继事实 | 依据（文件:行） |
+|---|---|---|---|
+| D2 | open_partially_reduced | runner 与 `ES-CANON-001` golden pin 均已存在；closed set 5/5 实跑通过；剩余 43 行无 executable fixture | `v29/g1_vector_runner.py:138,141`；`docs/designs/v29-g0/vectors/manifest.json:82`；本 worktree 实跑 `cases=37; vectors_pass=5`；§6.5 的 5 行清单 `docs/reviews/v29-g1-deviation-ledger.md:215-219` |
+| D4 | open | G3 补三份逐文件 port ledger 与 76/68/36 reference tests；其余 V25 资产 disposition + owner freeze 仍缺 | `docs/plans/v29-g3-port-ledger.json`、`v29-g3-process-port-ledger.json`、`v29-g3-owner-port-ledger.json`；`docs/reviews/v29-g3-conformance-matrix.md:51-53` |
+| D5 | open | 无后继实现，仍是 working-tree digest baseline | §4 D5；`docs/reviews/v29-g0-deviation-ledger-addendum-2026-12-28.md` §2 |
+| D6 | open（G6 风险） | G6 JS/TS S1 `NO-GO`、S3 `INCONCLUSIVE`；2026-12-28 用户选择 B 口径，`D-G6-01` RESOLVED（R-10） | `docs/reviews/v29-g6-js-ts-verdict.md`；`docs/reviews/v29-g6-scope-decision-2026-12-28.md`；`docs/reviews/v29-g6-conformance-matrix.md:3` |
+| D7 | open | 无后继实现；`W9-NOT-A-THEOREM` 保持 | §7.6 末项；`docs/reviews/v29-g3-closeout-matrix-2026-12-22.md:49-61` |
+| D8 | open | trusted-root 有 scoped 证据（`process_security.rs` + 13 例）；平台矩阵与 owner/child UID 仍缺；lane 限 macOS POSIX | `docs/reviews/v29-g3-conformance-matrix.md:56`；`docs/reviews/v29-g3-closeout-matrix-2026-12-22.md:60` |
+| D9 | open, G1 slice specified | 逐 gate 局部 receipt/coverage schema 已存在（G1 v2/v3、G2 v1、G3 v1 + closeout v2）；全量对照仍缺 | §7.4；`docs/reviews/v29-g1-r-deviation-ledger.md` §6.2 的 DEV-05 行；`docs/reviews/v29-g3-closeout-matrix-2026-12-22.md:38` |
+| D10 | open（live skeleton half 有证据） | G2–G6 均有实跑坐标；G5/G5H/G6 具体坐标见 G0 addendum §3；G7 未执行；`0006` 洞保留 | `docs/reviews/v29-g0-deviation-ledger-addendum-2026-12-28.md` §3；`v29/migrations.py:261` |
+
+### 8.3 RP-07R 残余项的现行状态
+
+| RP-07R 残余（§7.5/§7.6） | 现行状态 | 说明 |
+|---|---|---|
+| 两个非文件 artifact key 未独立重算 | 仍 open | `v29/migrations.py#0005_runtime_projection` 与 `docs/reviews/v29-g1-conformance.md#section10-schema-text` 仍只校验存在与 digest 形状（§7.6 末项） |
+| broader scratch-cluster path hardening | 仍 open | `_write_private_json` 的符号链接拒绝只覆盖 receipt/coverage 私有 JSON 写路径（§7.2） |
+| production correction（`OG-REAL-TARGET-CORRECTION`） | 仍未授权 | forward correction 实现与 scratch-only 验收不等于生产更正（§7.5） |
+| G1-DEFAULT-ACL-001 | 历史项，未改写 | §4.1 与 §6.2 的历史记录保持 |
+
+### 8.4 边界
+
+- 本节不关闭 §4 的任何一条，也不把 §6/§7 的 candidate 状态升级为 gate pass。
+- `docs/reviews/v29-g1-conformance.md` 与 `docs/reviews/v29-g0-reference-freeze.md` 被 `v29/migrations.py` 的 artifact/索引检查引用，A5 **不改动**这两份文件；G1 侧的引用只落在本 ledger。
+- G0 主台账与 G0 conformance 被 `docs/designs/v29-g0/validation-summary.json` 的 `digests.reviews` 冻结索引，A5 用新增 addendum 承载 G0 侧引用（同 2026-12-21 模式）。
+
+<!-- END A5 2026-12-28 RECONCILIATION -->

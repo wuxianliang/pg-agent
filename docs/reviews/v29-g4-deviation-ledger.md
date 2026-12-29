@@ -383,3 +383,49 @@ qualifiers.
 - No GC-08 production closure by G4: migration 12/`g4v2` and settlement projection include evidence-backed
   scoped production-pass lanes, but general shapes, vector lanes, the remaining GC-07
   ToolResultRecord lifecycle scope and the broader GC-08 production scope are still open.
+
+<!-- BEGIN A5 2026-12-28 RECONCILIATION -->
+## A5 2026-12-28 — G4 归属说明、S0–S3 计数与 D-G4-03…08 的后继指向
+
+### A5.1 归属说明（本文件混入的 G3 冻结记录）
+
+本文件开头的 **"Final frozen-byte closeout evidence record (2026-12-22 18:00)"** 一节（`docs/reviews/v29-g4-deviation-ledger.md:3-12`）与 **"Inherited G3 qualifier (mandatory when restating the baseline)"** 一节（`:299-371`），以及 `docs/reviews/v29-g4-conformance-matrix.md:41-50` 的同名段落，**都是 G3 的冻结字节 closeout 记录**，不是 G4 的 gate 结果：
+
+- 它们记录的 `final_head=47deacf`、A/B run id、receipt/coverage digest、`24 gates / 1213 cases`、`19/19`、`vector pass=21/not_run=0/deferred=2`、GC-01..GC-11，全部属于 G3 closeout；
+- 出现在 G4 文档里的原因是要"在复述基线时必须带上 G3 的 scoped 限定"，属于 G4 对 G3 基线的引用，不是 G4 自身的 closeout 记录；
+- 阅读时不得把 `47deacf` 的 A/B 双跑当作 G4 的双跑，也不得把 GC-01..GC-11 当作 G4 的 coverage 行。G4 自身没有 GC 编号，其行是 S0–S3 与 `G4-AL-*`/`G4-TB-*` 向量（`docs/reviews/v29-g4-conformance-matrix.md:303-334`）。
+
+### A5.2 G4 自身计数（S0–S3）
+
+| 量 | 值 | 坐标 |
+|---|---|---|
+| static gates | `test_agent_loop.py` **21**、`test_terminal_barrier.py` **9** | `docs/reviews/v29-g4-conformance-matrix.md:60` |
+| live gates | `test_agent_loop.py --live` **102**、`test_terminal_barrier.py --live` **43** | `docs/reviews/v29-g4-conformance-matrix.md:61` |
+| runtime structural | `test_session.py` **44** 与 `test_session.py --profile g1-r` **44** | `docs/reviews/v29-g4-conformance-matrix.md:62` |
+| aggregate 中的 G4 项 | 4 项（`g4_agent_loop`、`g4_agent_loop_live`、`g4_terminal_barrier`、`g4_terminal_barrier_live`），使 aggregate 由 15 项变 19 项 | `docs/reviews/v29-g4-conformance-matrix.md:19-21,63` |
+| G3 回归引用 | `22 gates / 632 cases` 是 **G4 closeout 时点**的 G3 计数；现行为 `24/1213`（G3 收口）与 `26/1318`（D-G2-17 之后的保护性基线），三者是不同时点 | `docs/reviews/v29-g4-conformance-matrix.md:63` |
+
+### A5.3 D-G4-03 / 04 / 05 / 06 / 07 / 08 后继指向
+
+六项均保持原 ledger 的 **open** 状态，没有任何后继 gate 关闭它们。清理路径统一落到计划 §4 **B6**（`Deep Plan`：G4 交互、请求历史、恢复与 lineage）。
+
+| 条目 | 现行边界（不变） | 待补的具体能力 | 依据 |
+|---|---|---|---|
+| `D-G4-03` | `respond` 对已存在的 waiting interaction 有证据；模型产出 waiting interaction、active-steer 后续消费、cancel-aware seal 仍缺 | 真实模型交互起源、恰一次续接、活动任务 steer/cancel 的矩阵 | `docs/reviews/v29-g4-deviation-ledger.md:52-71` |
+| `D-G4-04` | `start/cancel/steer/respond` 有 replay/conflict；缺 pending/unknown → linked terminal 历史与 `request_resolve` | 同一 request authority 下的历史与恢复 | `:73-83` |
+| `D-G4-05` | `teardown_uncertain` 靠权威重查与释放原资源身份恢复；缺 operator `barrier_resolve` | operator 处置与原资源/状态/恢复证据的绑定 | `:85-93` |
+| `D-G4-06` | `session_start` 直接用 G2 helper 写 run/pin/binding/首个 model effect，未走 G2 `run_start` successor | 若 G7 query log 需 `run_start` lineage，需另补路由与证据 | `:95-105` |
+| `D-G4-07` | `wait` 用有界权威重读与时钟循环，缺 LISTEN/NOTIFY | 重连与提示丢失后的权威重读；**按产品范围延期，与 G8 stream wake 各自验收** | `:107-117` |
+| `D-G4-08` | `respond` 存在，但"模型产出 waiting interaction"不声称 | 与 D-G4-03 同一缺口的 public-API 侧 | `:119-125` |
+
+### A5.4 与 G7 的关系
+
+- G7 若在 callback 支持交互，才直接依赖 `D-G4-03`/`D-G4-08`；若要求跨步恢复并向 operator 暴露历史，纳入 `D-G4-04`；若嵌套调用依赖 barrier，先界定 `D-G4-05` 的读取与恢复条件。
+- `D-G4-06` 对 G7 的意义是"先证明已持久化 run/effect/attempt 归因是否足够"，而不是自动要求补 `run_start`。
+- `D-G4-07` 与同步 Host Import **无直接依赖**。
+
+### A5.5 边界
+
+- 本节不关闭任何 D-G4 项，不改写 S0–S3 的 pass 判定，也不把 G3 的 closeout 记录算作 G4 的证据。
+- 本节只做归属与坐标补充；六项的实际实施属 **B6**，不在 A5 范围。
+<!-- END A5 2026-12-28 RECONCILIATION -->

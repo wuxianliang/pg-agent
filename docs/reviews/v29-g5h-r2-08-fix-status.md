@@ -1,6 +1,8 @@
 # V29 G5H-R2-08 fix status (2026-12-28, after `45b7a65f`)
 
-Oracle review: REQUEST CHANGES. R2 PASS remains withheld. Production path inactive.
+> **[HISTORICAL SNAPSHOT]** This file records the state right after `45b7a65f`, before the R2-A freeze (`8baf8116`) and before the final accept. Its header (`REQUEST CHANGES`, `R2 PASS remains withheld`), its `F17 OPEN / NOT VERIFIED` cell and its `Remaining blockers` list are superseded: FIX-E closed at `fef46fd1`, F17 closed by `3d965089`/`107716ca`/`30029692`, FIX-G by `fb9f01da`/`dd731397`, and the final verdict is **R2 PASS ACCEPTED at `2c565132`** (`v29-g5h-r2-conformance.md`). Labelled 2026-12-28 by the A4 reconciliation (`docs/reviews/v29-a4-g5h-hm-exit-recon-delivery-2026-12-28.md` §6.1 C-3).
+
+Oracle review (historical): REQUEST CHANGES. R2 PASS remains withheld. Production path inactive.
 
 | FIX | Status | Evidence |
 |---|---|---|
