@@ -1,0 +1,170 @@
+{
+  "abi": "pgagent:fiber-host@1.1.0#fiber",
+  "budget_intersection": [
+    "fuel",
+    "memory_bytes",
+    "table_elements",
+    "input_bytes",
+    "output_bytes"
+  ],
+  "cases": [
+    {
+      "asserts": [
+        "handle binds op/resource/principal/registration",
+        "forged handle -> handle_unknown, terminal",
+        "forged op -> operation_not_registered, terminal",
+        "cross-principal registration is not granted",
+        "principal/run/effect/attempt/fence/backend mismatch is refused before guest",
+        "attempt/pin/approval/attestation/descriptor mismatch is refused"
+      ],
+      "evidence": "test_g7_capability: C01 forged-handle / forged-op / cross-principal cases",
+      "id": "C01",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "child set is the parent set on the same op, resource and principal scope",
+        "the admitting target is dropped at every level",
+        "resource must equal the admitted artifact world",
+        "released pin is refused before guest"
+      ],
+      "evidence": "test_g7_capability: C02 cross-resource refusal + C03 nested tree",
+      "id": "C02",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "one root prefetches the whole registration set before any guest",
+        "no catalog read with a live guest frame",
+        "C17 host -> Rust host -> core with fresh store per level"
+      ],
+      "evidence": "test_g7_capability: C03 host -> host -> core",
+      "id": "C03",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "fuel/memory/table/input/output are the parent/target minimum",
+        "host_depth limits frame depth at depth 1 and 2",
+        "nesting past the cap refuses with host_depth_exceeded",
+        "root wrapper overflow rolls back before backend reuse",
+        "target-specific input budget narrows the parent",
+        "plan_child intersects the parent remaining subtree fuel before entering the next level"
+      ],
+      "evidence": "test_g7_capability: root budget probe + strict same-op nested chain + depth cap case",
+      "id": "C04",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "fuel charged to a call is never returned",
+        "an exhausted pool is a hard failure, not a recoverable error",
+        "repeated terminal callbacks exhaust rather than replenish Store fuel"
+      ],
+      "evidence": "test_g7_capability: C05 fuel drain",
+      "id": "C05",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "a non-wasm-body target is identified and ends the root"
+      ],
+      "evidence": "test_g7_capability: X01 registers a well-formed approval id with no build binding; the root is refused with external_target_requires_commit and writes no frame",
+      "id": "X01",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "READ COMMITTED is refused before guest entry",
+        "no frame and no guest entry on the refused path"
+      ],
+      "evidence": "test_g7_capability: RC case",
+      "id": "RC",
+      "status": "executed"
+    },
+    {
+      "id": "G02",
+      "status": "executed",
+      "asserts": [
+        "valid qualification policy executes",
+        "missing policy is refused with zero guest"
+      ],
+      "evidence": "test_g7_capability: identity/policy negative cases"
+    },
+    {
+      "id": "G03",
+      "status": "executed",
+      "asserts": [
+        "revoked policy is refused on backend reuse with zero guest"
+      ],
+      "evidence": "test_g7_capability: identity/policy negative cases"
+    },
+    {
+      "asserts": [
+        "backend healthy after the matrix",
+        "every qualification registration revoked",
+        "core import refusal unchanged"
+      ],
+      "evidence": "test_g7_capability: B01 cleanup + test_reentry 169 checks",
+      "id": "B01",
+      "status": "executed"
+    }
+  ],
+  "child_calls": 32,
+  "execution": {
+    "capability": {
+      "checks": 246,
+      "exit": 0,
+      "log": "/tmp/g7-3-plan-final-regression.log",
+      "not_run": 0,
+      "status": "executed"
+    },
+    "reentry": {
+      "checks": 169,
+      "exit": 0,
+      "log": "/tmp/g7-3-plan-final-regression.log",
+      "not_run": 0,
+      "status": "executed"
+    }
+  },
+  "handle_count": 32,
+  "host_depth": 4,
+  "host_step_input": "v29-g7-host-step-input-v1",
+  "intersection": "child_set_is_the_parent_set_restricted_to_the_same_op_resource_and_principal_scope_minus_the_grant_that_admitted_the_child",
+  "not_claimed": [
+    "query registrations, RLS and snapshot evidence (G7-4)",
+    "post-commit external dispatch, obligation or continuation (G7-X)",
+    "production activation",
+    "MoonBit/JS/TS host world",
+    "formal A3 clean native re-qualification (G7-5)"
+  ],
+  "principal_authority": "session_bindings+effects+harness_identity_get",
+  "probe_ops": [
+    "__budget_probe",
+    "__burn_fuel",
+    "__forged_handle",
+    "__forged_op"
+  ],
+  "resource_authority": "artifact.world",
+  "schema": "v29-g7-capability-vectors-v1",
+  "schema_version": 1,
+  "slice": "capability issuance, intersection, nested host budget and depth (sync G7)",
+  "task": "G7-3",
+  "execution_identity": [
+    "principal_id",
+    "backend_pid",
+    "run_id",
+    "effect_id",
+    "attempt_id",
+    "attempt",
+    "fence",
+    "fiber_id",
+    "episode_id",
+    "epoch",
+    "pin_id",
+    "approval_id",
+    "attestation_id",
+    "contract_digest",
+    "descriptor_digest"
+  ]
+}

@@ -30,7 +30,7 @@
     },
     {
       "artifact": "v29/wasm/languages/c17/host (declared.wasm, built by build.sh)",
-      "artifact_sha256": "811cdf085147236a396b7287117748b84520bd2347c292304e1fb2392993ede2",
+      "artifact_sha256": "d7237a07cee348932d3478422abda715dfd4caaf85b7f330d77c44213946d1a0",
       "expect": "accepted",
       "id": "W02-host-admit-c17",
       "layer": "artifact",
@@ -38,7 +38,7 @@
     },
     {
       "artifact": "v29/wasm/languages/rust/host (declared.wasm, built by build.sh)",
-      "artifact_sha256": "b5bb9c984cd2c0802a44afbfb9faeb72ade6930e663dc132e57d594f3eebb67d",
+      "artifact_sha256": "a405936c9d903ea44743fa925592f1d70d033d9b4976d657cc6893621c9a35f5",
       "expect": "accepted",
       "id": "W02-host-admit-rust",
       "layer": "artifact",

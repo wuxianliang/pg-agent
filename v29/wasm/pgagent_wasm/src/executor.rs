@@ -23,7 +23,7 @@ use wasmtime::{Engine, Store, UpdateDeadline};
 
 use crate::budget::{GuestLimiter, BYTE_CEILING, DEPTH_CEILING};
 use crate::firewall::{self, Committed, Interrupt};
-use crate::reentry::{HostState, Tree};
+use crate::reentry::{HostState, Level};
 use crate::runtime::{self, RuntimeError};
 use crate::trust_chain::Prepared;
 
@@ -111,7 +111,7 @@ pub fn execute(prepared: Prepared) -> Vec<u8> {
 /// target it can reach was resolved at that point.
 pub(crate) fn execute_host(
     prepared: Prepared,
-    tree: Box<Tree>,
+    level: Box<Level>,
     guest_input: Vec<u8>,
     step_id: String,
     backend_pid: u64,
@@ -132,7 +132,7 @@ pub(crate) fn execute_host(
             entered: 0,
         };
     }
-    let result = run(prepared, guest_input, step_id, backend_pid, World::Host, Some(tree));
+    let result = run(prepared, guest_input, step_id, backend_pid, World::Host, Some(level));
     HostRun {
         document: result.document,
         committed: result.committed,
@@ -166,7 +166,7 @@ fn run(
     step_id: String,
     backend_pid: u64,
     world: World,
-    tree: Option<Box<Tree>>,
+    level: Option<Box<Level>>,
 ) -> RunResult {
     let engine = match runtime::engine() {
         Ok(engine) => engine,
@@ -193,7 +193,7 @@ fn run(
         }
     }
     let ticker = EpochTicker::start();
-    let ended = invoke(engine, &component, &prepared, guest_input, step_id, backend_pid, world, tree);
+    let ended = invoke(engine, &component, &prepared, guest_input, step_id, backend_pid, world, level);
     drop(ticker);
     // Store and Instance are dropped before any receipt.
     match ended {
@@ -212,6 +212,17 @@ fn run(
 
 fn has_import(engine: &Engine, component: &Component) -> bool {
     component.component_type().imports(engine).next().is_some()
+}
+
+/// Surface gate shared with the reentry child path: a host child must resolve
+/// to exactly `invoke` and `query` plus `step`; a core child must import
+/// nothing.
+pub(crate) fn child_surface(engine: &Engine, component: &Component, host: bool) -> bool {
+    if host {
+        host_surface(engine, component)
+    } else {
+        !has_import(engine, component)
+    }
 }
 
 /// The host world must resolve to exactly `invoke` and `query`, and to `step`.
@@ -270,7 +281,7 @@ fn invoke(
     step_id: String,
     backend_pid: u64,
     world: World,
-    tree: Option<Box<Tree>>,
+    level: Option<Box<Level>>,
 ) -> CallEnd {
     let mut committed = firewall::from_prepared(prepared, step_id, backend_pid, 0);
     let mut entered = 0u8;
@@ -284,7 +295,7 @@ fn invoke(
             HostState {
                 limiter: GuestLimiter::new(prepared.budget.memory_bytes, prepared.budget.table_elements),
                 interrupt: Interrupt::None,
-                tree,
+                level: level.map(|boxed| *boxed),
             },
         );
         if store.set_fuel(prepared.budget.fuel).is_err() {
@@ -317,6 +328,10 @@ fn invoke(
                 committed.reason_code = firewall::classify_trap(&err);
                 committed.entered = 0;
                 committed.fuel_consumed = fuel_used(prepared.budget.fuel, store.get_fuel().ok());
+                if let Some(level) = store.data().level.as_ref() {
+                    level.charge_store(store.get_fuel().unwrap_or(0));
+                    committed.fuel_consumed = level.total_fuel();
+                }
                 drop(store);
                 if interrupt != Interrupt::None {
                     return CallEnd::Interrupt(interrupt);
@@ -329,6 +344,10 @@ fn invoke(
             Err(_) => {
                 committed.reason_code = "unknown_export";
                 committed.entered = 0;
+                if let Some(level) = store.data().level.as_ref() {
+                    level.charge_store(store.get_fuel().unwrap_or(0));
+                    committed.fuel_consumed = level.total_fuel();
+                }
                 return CallEnd::Ready(committed);
             }
         };
@@ -338,13 +357,16 @@ fn invoke(
         #[allow(deprecated)]
         let _ = func.post_return(&mut store);
         interrupt = store.data().interrupt;
-        if let Some(tree) = store.data().tree.as_ref() {
-            tree_pending = tree.pending;
-            if tree.must_finish {
-                tree_finish = Some(tree.finish_reason);
+        if let Some(level) = store.data().level.as_ref() {
+            level.charge_store(store.get_fuel().unwrap_or(0));
+            committed.fuel_consumed = level.total_fuel();
+            tree_pending = level.pending();
+            if level.must_finish() {
+                tree_finish = Some(level.finish_reason());
             }
+        } else {
+            committed.fuel_consumed = fuel_used(prepared.budget.fuel, store.get_fuel().ok());
         }
-        committed.fuel_consumed = fuel_used(prepared.budget.fuel, store.get_fuel().ok());
         call_result = Some(called);
     }
     if interrupt == Interrupt::None {
@@ -376,8 +398,12 @@ fn invoke(
             committed.output = bytes;
             CallEnd::Ready(committed)
         }
-        Ok((Err(_guest),)) => {
-            committed.reason_code = "guest_error";
+        Ok((Err(guest),)) => {
+            if guest.len() as u64 > prepared.budget.output_bytes || guest.len() as u64 > BYTE_CEILING {
+                committed.reason_code = "output_too_large";
+            } else {
+                committed.reason_code = "guest_error";
+            }
             committed.entered = 1;
             CallEnd::Ready(committed)
         }

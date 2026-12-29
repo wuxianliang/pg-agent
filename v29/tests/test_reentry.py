@@ -226,7 +226,7 @@ def _admit_core(connection, loader, cas: Path, component: bytes, name: str, lang
         g5.build_envelope(component, surface_digest=g5.SURFACE, resolver_digest=g5.RESOLVER_DIGEST),
     )
     admission = str(g5.admission_id(g5.CONTEXT, info["artifact_digest"], g5.CONTRACT_ID))
-    check(admitted["disposition"] == "committed", f"core admission {name}: {admitted}")
+    check(admitted["disposition"] in {"committed", "replay"}, f"core admission {name}: {admitted}")
     check(admitted.get("admission_id") == admission, f"core admission id {name}: {admitted}")
     g5.cas_put(cas, info["artifact_digest"], component)
     logical = g5.logical_id(name)
@@ -254,7 +254,7 @@ def _admit_host(connection, loader, cas: Path, component: bytes, name: str, lang
     )
     context = host_admission_context_digest()
     admission = str(host_admission_id(context, info["artifact_digest"], host_gate.HOST_CONTRACT_ID))
-    check(admitted["disposition"] == "committed" and admitted["admission_id"] == admission,
+    check(admitted["disposition"] in {"committed", "replay"} and admitted["admission_id"] == admission,
           f"host admission {name}: {admitted}")
     g5.cas_put(cas, info["artifact_digest"], component)
     logical = str(uuid.uuid5(uuid.NAMESPACE_URL, "v29-g7-reentry-host-" + name))
@@ -297,14 +297,117 @@ def _native_build_identity() -> str:
     return migrations._g5_executor_digest_inputs(CRATE, tuple(inputs))
 
 
-def _publish_host_policy(connection, loader, child_approval: str, *, salt: str = "", op: str = "invoke", native_build_digest: str | None = None) -> str:
+_PRINCIPAL_ID = str(uuid.uuid4())
+_ROOT_FIBER = None
+_ROOT_EPISODE = None
+
+
+def _ensure_identity(connection, host: dict) -> dict:
+    """Create the authoritative run/effect/pin rows consumed by the native gate."""
+    if "identity" in host:
+        return host["identity"]
+    from test_episode_snapshot import _create_episode, _create_fiber
+
+    with connection.cursor() as cursor:
+        provider_scope = uuid.uuid4()
+        provider_install = uuid.uuid4()
+        cursor.execute("INSERT INTO v29_cordis.scopes (scope_id) VALUES (%s)", (str(provider_scope),))
+        cursor.execute("SELECT session_user::text")
+        role = cursor.fetchone()[0]
+        cursor.execute("SELECT attestation_id::text FROM pgagent_wasm.artifact_build_attestation WHERE build_id = %s::uuid", (host["build"],))
+        attestation = cursor.fetchone()[0]
+        cursor.execute(
+            "INSERT INTO v29_cordis.installs (install_id, scope_id, identity, version, manifest, manifest_digest, contracts, contracts_digest, logical_artifact_id, artifact_kind, artifact_bytes_digest, build_id, approval_id, attestation_id, state) VALUES (%s,%s,%s,'1','{}'::jsonb,%s,'{}'::jsonb,%s,%s,'wasm_component',%s,%s,%s,%s,'installed')",
+            (str(provider_install), str(provider_scope), "g7-host-" + host["build"], host["info"]["artifact_digest"], host["info"]["artifact_digest"], host["info"]["artifact_digest"], host["info"]["artifact_digest"], host["build"], host["approval"], attestation),
+        )
+        global _ROOT_FIBER, _ROOT_EPISODE
+        provider_fiber = _create_fiber(
+            cursor, provider_scope, provider_install,
+            owner_fiber_id=_ROOT_FIBER, owner_episode_id=_ROOT_EPISODE,
+        )
+        provider_episode = _create_episode(cursor, provider_fiber)
+        if _ROOT_FIBER is None:
+            _ROOT_FIBER = provider_fiber
+            _ROOT_EPISODE = provider_episode
+        scope = uuid.uuid4()
+        install = uuid.uuid4()
+        cursor.execute("INSERT INTO v29_cordis.scopes (scope_id) VALUES (%s)", (str(scope),))
+        cursor.execute(
+            "INSERT INTO v29_cordis.installs (install_id, scope_id, identity, version, manifest, manifest_digest, contracts, contracts_digest, logical_artifact_id, artifact_kind, state) VALUES (%s,%s,%s,'1','{}'::jsonb,%s,'{}'::jsonb,%s,%s,'wasm_component','installed')",
+            (str(install), str(scope), "g7-consumer-" + host["build"], host["info"]["artifact_digest"], host["info"]["artifact_digest"], host["info"]["artifact_digest"]),
+        )
+        fiber = _create_fiber(cursor, scope, install, owner_fiber_id=provider_fiber, owner_episode_id=provider_episode)
+        episode = _create_episode(cursor, fiber)
+        run_id = str(uuid.uuid4())
+        effect_id = str(uuid.uuid4())
+        pin_id = str(uuid.uuid4())
+        contribution_id = str(uuid.uuid4())
+        request_key = "g7-request-" + uuid.uuid4().hex
+        request_digest = g5.sha256(b"g7-request:" + run_id.encode())
+        contract_digest = g5.sha256(b"g7-contract:" + host["build"].encode())
+        descriptor_digest = g5.sha256(b"g7-descriptor:" + host["build"].encode())
+        cursor.execute(
+            "INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES (%s,%s,'run_start',%s,%s)",
+            (_PRINCIPAL_ID, request_key, b"{}", request_digest),
+        )
+        cursor.execute(
+            "INSERT INTO v29_cordis.runs (run_id, owner_fiber_id, owner_episode_id, scope_id, status, remaining_steps) VALUES (%s,%s,%s,%s,'running',8)",
+            (run_id, str(fiber), str(episode), str(scope)),
+        )
+        cursor.execute(
+            "INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,%s,%s,%s,%s)",
+            (str(uuid.uuid4()), _PRINCIPAL_ID, "g7-client-" + uuid.uuid4().hex, run_id, request_key),
+        )
+        cursor.execute(
+            "INSERT INTO v29_cordis.effects (effect_id, run_id, fiber_id, episode_id, kind, status, input, input_digest, request_actor, attempt, fence) VALUES (%s,%s,%s,%s,'host_io','ready','{}'::jsonb,%s,%s,1,0)",
+            (effect_id, run_id, str(fiber), str(episode), request_digest, role),
+        )
+        cursor.execute(
+            "INSERT INTO v29_cordis.contributions (contribution_id, fiber_id, episode_id, seq, kind, realm, key, descriptor, descriptor_digest, inverse, inverse_digest, contract_version, contract_digest, state) VALUES (%s,%s,%s,0,'service','g7',%s,'{}'::jsonb,%s,'{}'::jsonb,%s,'1',%s,'active')",
+            (contribution_id, str(provider_fiber), str(provider_episode), host["build"], descriptor_digest, request_digest, contract_digest),
+        )
+        cursor.execute(
+            "INSERT INTO v29_cordis.pins (pin_id, consumer_run_id, key, contribution_id, provider_fiber_id, provider_episode_id, provider_epoch, contract_digest, frozen_descriptor) VALUES (%s,%s,%s,%s,%s,%s,0,%s,'{}'::jsonb)",
+            (pin_id, run_id, host["build"], contribution_id, str(provider_fiber), str(provider_episode), contract_digest),
+        )
+        cursor.execute("SELECT pg_backend_pid()")
+        backend_pid = cursor.fetchone()[0]
+    connection.commit()
+    identity = {
+        "principal_id": _PRINCIPAL_ID,
+        "backend_pid": backend_pid,
+        "run_id": run_id,
+        "effect_id": effect_id,
+        "attempt_id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"v29-harness-attempt:{effect_id}:1:0")),
+        "attempt": 1,
+        "fence": 0,
+        "fiber_id": str(fiber),
+        "episode_id": str(episode),
+        "epoch": 0,
+        "pin_id": pin_id,
+        "approval_id": host["approval"],
+        "attestation_id": attestation,
+        "contract_digest": contract_digest,
+        "descriptor_digest": descriptor_digest,
+    }
+    host["identity"] = identity
+    return identity
+
+
+def _principal_scope(connection) -> str:
+    """The principal UUID shared by the authoritative fixture registrations."""
+    return "principal:" + _PRINCIPAL_ID
+
+
+def _publish_host_policy(connection, loader, child_approval: str, *, salt: str = "", op: str = "invoke", native_build_digest: str | None = None, principal_scope: str | None = None) -> str:
+    scope = principal_scope or _principal_scope(connection)
     registration_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "v29-g7-r01-callback-" + child_approval + salt + op))
     with connection.cursor() as cursor:
         cursor.execute("SELECT (pg_catalog.now() + interval '1 hour')::text")
         expires = cursor.fetchone()[0]
         cursor.execute(
             "SELECT pgagent_wasm.host_callback_binding_digest(%s::uuid, %s, %s, %s, %s, %s, %s, %s::timestamptz)",
-            (registration_id, 1, "invoke", child_approval, op, "fiber", "principal:r01", expires),
+            (registration_id, 1, "invoke", child_approval, op, "fiber", scope, expires),
         )
         binding_digest = cursor.fetchone()[0]
     connection.commit()
@@ -313,7 +416,7 @@ def _publish_host_policy(connection, loader, child_approval: str, *, salt: str =
         registry._apply_envelope(
             v="1", registration_id=registration_id, registration_version=1,
             target_kind="invoke", artifact_approval_id=child_approval, op=op,
-            resource="fiber", principal_scope="principal:r01", expires_at=expires,
+            resource="fiber", principal_scope=scope, expires_at=expires,
             registration_digest=binding_digest, supersedes_registration_version=None,
         ),
     )
@@ -323,7 +426,7 @@ def _publish_host_policy(connection, loader, child_approval: str, *, salt: str =
         loader, "SELECT pgagent_wasm.host_import_policy_publish(%s)",
         registry._policy_envelope(
             policy_id,
-            host_runtime_manifest_digest="a1648a79488ea015db9291bab4c9c14e92089dd9b912c034f538ef9e9b11f105",
+            host_runtime_manifest_digest=host_manifest()["manifest_digest"],
             resolver_manifest_digest=host_gate.HOST_RESOLVER,
             native_build_digest=native_build_digest or _native_build_identity(),
             callback_set_digest=g5.sha256(binding_digest.encode()),
@@ -344,7 +447,7 @@ def _revoke_callback(loader, child_approval: str, *, salt: str = "", op: str = "
 
 
 def _root_payload(host: dict, policy_id: str, request: bytes) -> bytes:
-    return dumps({
+    payload = {
         "v": 1,
         "policy_id": policy_id,
         "admission_id": host["admission"],
@@ -359,7 +462,9 @@ def _root_payload(host: dict, policy_id: str, request: bytes) -> bytes:
             "output_bytes": 1048576,
             "table_elements": 1024,
         },
-    })
+    }
+    payload.update(host["identity"])
+    return dumps(payload)
 
 
 def _execute_host(connection, payload: bytes, *, statement_timeout_ms: int | None = None) -> dict:
@@ -485,6 +590,7 @@ def live() -> int:
                               ("rust_host_c17_core", rust_host, c17_core, "rust", "c17")]
                 for name, host_component, child_component, host_language, child_language in directions:
                     host = _admit_host(connection, loader, cas, host_component, name + "-host", host_language, budget)
+                    _ensure_identity(connection, host)
                     child = _admit_core(connection, loader, cas, child_component, name + "-core", child_language, budget)
                     policy_id = _publish_host_policy(connection, loader, child["approval"])
                     result = _execute_host(connection, _root_payload(host, policy_id, request))

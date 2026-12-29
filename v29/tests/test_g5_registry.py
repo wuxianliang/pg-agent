@@ -103,8 +103,8 @@ def check_catalog_and_profiles() -> None:
     check(host_step.deferred is False, "version 26 is executable")
     check(host_step.g1_required is False, "version 26 is not a G1 requirement")
     check(host_step.sparse is True, "version 26 is a sparse later-gate step")
-    check(28 not in migrations.MIGRATION_CATALOG, "probe 28 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 27, "unknown probe is max(catalog)+1")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 29 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 29, "unknown probe is max(catalog)+1")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
@@ -126,8 +126,8 @@ def check_catalog_and_profiles() -> None:
     check(26 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 26")
     check(26 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow version 26")
     check(26 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5h"], "g5h does not allow version 26")
-    expected_g7 = tuple(sorted(expected_g5h + (26,)))
-    check(migrations.G7_REQUIRED_VERSIONS == expected_g7, "g7 required versions are g5h plus 26")
+    expected_g7 = tuple(sorted(expected_g5h + (26, 27, 28)))
+    check(migrations.G7_REQUIRED_VERSIONS == expected_g7, "g7 required versions are g5h plus 26, 27 and 28")
     check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g7"] == expected_g7, "g7 required profile exact")
     check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g7"] == frozenset(expected_g7), "g7 allowed profile exact")
     check(
@@ -136,8 +136,8 @@ def check_catalog_and_profiles() -> None:
     )
     check(6 not in migrations.G7_REQUIRED_VERSIONS, "g7 leaves version 6 unregistered")
     check(
-        set(migrations.G7_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {26},
-        "g7 adds exactly version 26 to the g5h set",
+        set(migrations.G7_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {26, 27, 28},
+        "g7 adds exactly versions 26, 27 and 28 to the g5h set",
     )
     check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g5"], "g5 does not allow version 18")
     check(18 not in migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g8s"], "g8s does not allow version 18")

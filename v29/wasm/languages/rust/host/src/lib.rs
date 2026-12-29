@@ -146,12 +146,13 @@ pub extern "C" fn step(input_ptr: u32, input_len: u32) -> u32 {
             RESULT[2] = 8;
             return (&raw const RESULT) as u32;
         }
-        invoke(handle, (&raw const OP) as u32, op_len as u32,
-               (&raw const PAYLOAD) as u32, payload_len, (&raw mut RET_AREA) as u32);
-        invoke(handle, (&raw const OP) as u32, op_len as u32,
-               (&raw const PAYLOAD) as u32, payload_len, (&raw mut RET_AREA) as u32);
+        let calls = if op_is(&OP[..op_len], b"__forged_handle") { 16 } else { 2 };
+        for _ in 0..calls {
+            invoke(handle, (&raw const OP) as u32, op_len as u32,
+                   (&raw const PAYLOAD) as u32, payload_len, (&raw mut RET_AREA) as u32);
+        }
         let discriminant = le32(&RET_AREA[0..4]);
-        let discriminant = if discriminant == 1 && (op_is(&OP[..op_len], b"__driver_error") || op_is(&OP[..op_len], b"__child_trap")) {
+        let discriminant = if discriminant == 1 && (op_is(&OP[..op_len], b"__driver_error") || op_is(&OP[..op_len], b"__child_trap") || op_is(&OP[..op_len], b"__forged_handle")) {
             0 // Adversarial probe: intentionally ignore the callback error.
         } else {
             discriminant

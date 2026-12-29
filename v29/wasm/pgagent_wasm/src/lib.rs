@@ -5,6 +5,7 @@
 //! receipt.
 
 mod budget;
+mod capability;
 mod cbor;
 mod executor;
 mod firewall;

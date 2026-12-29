@@ -84,6 +84,32 @@ const HOST: Profile = Profile {
     identity_schema: HOST_SCHEMA,
 };
 
+/// Authoritative execution identity for one host root and its nested tree.
+#[derive(Clone)]
+pub struct ExecutionIdentity {
+    pub principal_id: String,
+    pub backend_pid: u64,
+    pub run_id: String,
+    pub effect_id: String,
+    pub attempt_id: String,
+    pub attempt: u64,
+    pub fence: u64,
+    pub fiber_id: String,
+    pub episode_id: String,
+    pub epoch: u64,
+    pub pin_id: String,
+    pub approval_id: String,
+    pub attestation_id: String,
+    pub contract_digest: String,
+    pub descriptor_digest: String,
+}
+
+impl ExecutionIdentity {
+    pub fn principal_scope(&self) -> String {
+        format!("principal:{}", self.principal_id)
+    }
+}
+
 /// A host root request parsed by `host_import` from the closed JSON envelope.
 pub struct HostRequest {
     pub admission_id: String,
@@ -91,6 +117,7 @@ pub struct HostRequest {
     pub build_id: String,
     pub input: Vec<u8>,
     pub budget: Budget,
+    pub identity: ExecutionIdentity,
 }
 
 const REQUIRED_KEYS: &[&str] = &[
@@ -133,6 +160,7 @@ struct Envelope {
     external_execution_id: Option<String>,
 }
 
+#[derive(Clone)]
 pub struct Prepared {
     pub cwasm: Vec<u8>,
     pub cwasm_digest: String,
@@ -216,8 +244,8 @@ pub fn prepare_host(request: &HostRequest) -> Result<Prepared, Vec<u8>> {
         build_id: request.build_id.clone(),
         input: request.input.clone(),
         budget: request.budget,
-        effect_id: None,
-        run_id: None,
+        effect_id: Some(request.identity.effect_id.clone()),
+        run_id: Some(request.identity.run_id.clone()),
         external_execution_id: None,
     };
     match run_envelope(&envelope, &HOST) {
@@ -226,12 +254,59 @@ pub fn prepare_host(request: &HostRequest) -> Result<Prepared, Vec<u8>> {
     }
 }
 
-/// Resolve one registered callback target to an admitted core child body.
+/// Which approved world a resolved callback target belongs to. A host child
+/// keeps its `invoke`/`query` imports and is linked with the host linker; a core
+/// child stays a zero-import body.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum TargetKind {
+    Core,
+    Host,
+}
+
+/// One callback target resolved before the root guest ran, with the identity a
+/// capability handle is bound to. Nothing here comes from guest input.
+#[derive(Clone)]
+pub struct ChildTarget {
+    pub prepared: Prepared,
+    pub kind: TargetKind,
+    pub logical_artifact_id: String,
+    pub admission_id: String,
+    pub abi_coordinate: String,
+    /// The artifact row's `world`; the canonical resource key a registration
+    /// must name. A registration whose `resource` differs cannot be granted.
+    pub world: String,
+}
+
+/// Resolve one registered callback target to an admitted child body.
 ///
 /// Called before the host guest runs, so no guest frame is live. A missing
 /// binding means the registration names something that is not a library
 /// internal wasm body, which the caller reports as an external target.
-pub fn prepare_child(approval_id: &str, _policy_id: &str) -> Result<Prepared, String> {
+///
+/// The target's own `abi_coordinate` selects the profile: a core artifact is
+/// verified against the frozen core world, a host artifact against the host
+/// world. A host child therefore resolves here instead of being refused for
+/// carrying `invoke`/`query` imports.
+fn target_budget(logical_artifact_id: &str) -> Budget {
+    let doc: Json = serde_json::from_str(HOST_RUNTIME_MANIFEST).unwrap_or(Json::Null);
+    let target = doc.get("target_budgets").and_then(|budgets| budgets.get(logical_artifact_id));
+    let value = |key: &str, default: u64| {
+        target
+            .and_then(|target| target.get(key))
+            .and_then(Json::as_u64)
+            .unwrap_or(default)
+    };
+    Budget {
+        fuel: value("fuel", FUEL_CEILING).min(FUEL_CEILING),
+        memory_bytes: value("memory_bytes", MEMORY_CEILING).min(MEMORY_CEILING),
+        table_elements: value("table_elements", TABLE_CEILING).min(TABLE_CEILING),
+        input_bytes: value("input_bytes", BYTE_CEILING).min(BYTE_CEILING),
+        output_bytes: value("output_bytes", BYTE_CEILING).min(BYTE_CEILING),
+        depth: DEPTH_CEILING,
+    }
+}
+
+pub fn prepare_child(approval_id: &str, _policy_id: &str) -> Result<ChildTarget, String> {
     if !is_uuid(approval_id) {
         return Err("external_target".to_string());
     }
@@ -247,31 +322,49 @@ pub fn prepare_child(approval_id: &str, _policy_id: &str) -> Result<Prepared, St
     };
     let logical_artifact_id = row[0].clone();
     let admission_id = row[1].clone();
+    let identity_sql = format!(
+        "SELECT abi_coordinate, world FROM pgagent_wasm.artifact WHERE logical_artifact_id = '{logical_artifact_id}'::uuid"
+    );
+    let identity = sql_rows(&identity_sql, 2).map_err(|_| "external_target".to_string())?;
+    let Some(identity) = identity.first() else {
+        return Err("external_target".to_string());
+    };
+    let abi_coordinate = identity[0].clone();
+    let world = identity[1].clone();
+    let (profile, kind) = match abi_coordinate.as_str() {
+        HOST_ABI => (&HOST, TargetKind::Host),
+        ABI => (&CORE, TargetKind::Core),
+        _ => return Err("external_target".to_string()),
+    };
     let build_sql = format!(
-        "SELECT build_id::text FROM pgagent_wasm.artifact_build WHERE logical_artifact_id = '{logical_artifact_id}'::uuid ORDER BY build_id LIMIT 1"
+        "SELECT build_id::text FROM pgagent_wasm.artifact_build_attestation WHERE approval_id = '{approval_id}'::uuid ORDER BY build_id"
     );
     let builds = sql_rows(&build_sql, 1).map_err(|_| "external_target".to_string())?;
+    if builds.len() != 1 {
+        return Err("external_target".to_string());
+    }
     let Some(build) = builds.first() else {
         return Err("external_target".to_string());
     };
     let envelope = Envelope {
-        admission_id,
-        logical_artifact_id,
+        admission_id: admission_id.clone(),
+        logical_artifact_id: logical_artifact_id.clone(),
         build_id: build[0].clone(),
         input: Vec::new(),
-        budget: Budget {
-            fuel: FUEL_CEILING,
-            memory_bytes: MEMORY_CEILING,
-            table_elements: TABLE_CEILING,
-            input_bytes: BYTE_CEILING,
-            output_bytes: BYTE_CEILING,
-            depth: DEPTH_CEILING,
-        },
+        budget: target_budget(&logical_artifact_id),
         effect_id: None,
         run_id: None,
         external_execution_id: None,
     };
-    run_envelope(&envelope, &CORE).map_err(|err| err.code)
+    let prepared = run_envelope(&envelope, profile).map_err(|err| err.code)?;
+    Ok(ChildTarget {
+        prepared,
+        kind,
+        logical_artifact_id,
+        admission_id,
+        abi_coordinate,
+        world,
+    })
 }
 
 fn run(payload: &[u8]) -> Result<Prepared, ChainError> {

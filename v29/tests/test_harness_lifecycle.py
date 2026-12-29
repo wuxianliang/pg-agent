@@ -1016,7 +1016,7 @@ def check_live() -> None:
                 registry.steps[21].name == "0021_cordis_harness_event_bindings",
                 "registry step 21 is the harness event binding step",
             )
-            check(28 not in migrations.MIGRATION_CATALOG, "unknown probe 28 is not registered")
+            check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "unknown probe 29 is not registered")
             check(
                 migrations._apply_registered_steps(bootstrap, registry) == [],
                 "g5h replay applies nothing",

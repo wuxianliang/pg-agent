@@ -4,6 +4,53 @@
     "invoke",
     "query"
   ],
+  "capability": {
+    "binding": [
+      "op",
+      "resource",
+      "principal_scope",
+      "registration_id",
+      "registration_version",
+      "registration_digest",
+      "expires_at",
+      "admitted_target"
+    ],
+    "budget_intersection": [
+      "fuel",
+      "memory_bytes",
+      "table_elements",
+      "input_bytes",
+      "output_bytes"
+    ],
+    "depth_authority": "step_execution_links.depth",
+    "handle": "opaque_random_u64_per_tree",
+    "intersection": "child_set_is_the_parent_set_restricted_to_the_same_op_resource_and_principal_scope_minus_the_grant_that_admitted_the_child",
+    "principal_authority": "session_bindings+effects+harness_identity_get",
+    "probe_ops": [
+      "__budget_probe",
+      "__burn_fuel",
+      "__forged_handle",
+      "__forged_op"
+    ],
+    "resource_authority": "artifact.world",
+    "execution_identity": [
+      "principal_id",
+      "backend_pid",
+      "run_id",
+      "effect_id",
+      "attempt_id",
+      "attempt",
+      "fence",
+      "fiber_id",
+      "episode_id",
+      "epoch",
+      "pin_id",
+      "approval_id",
+      "attestation_id",
+      "contract_digest",
+      "descriptor_digest"
+    ]
+  },
   "ceilings": {
     "component_bytes": 65536,
     "core_child_depth": 1,
@@ -40,7 +87,7 @@
     "invoke",
     "query"
   ],
-  "manifest_digest": "a1648a79488ea015db9291bab4c9c14e92089dd9b912c034f538ef9e9b11f105",
+  "manifest_digest": "ed653bba619059bed647d54576416bf7b2c45c91442b044935fa602998984200",
   "origin": {
     "contract": "contracts/pgagent-fiber-host-1.1.0-fiber",
     "expected_contract_manifest": "host_expected_contract_manifest.json",
@@ -68,5 +115,23 @@
   },
   "schema": "v29-g7-host-runtime-manifest-v1",
   "surface_model_version": 1,
-  "transaction_isolation": "repeatable read"
+  "transaction_isolation": "repeatable read",
+  "target_budgets": {
+    "b71a6ef5-9dcc-51de-ae4a-5259f954918a": {
+      "fuel": 1000000,
+      "memory_bytes": 2097152,
+      "table_elements": 16,
+      "input_bytes": 1,
+      "output_bytes": 32768,
+      "depth": 1
+    },
+    "a5d6033a-8767-56e4-b329-256ba9caddee": {
+      "fuel": 1000,
+      "memory_bytes": 6291456,
+      "table_elements": 64,
+      "input_bytes": 65536,
+      "output_bytes": 32768,
+      "depth": 1
+    }
+  }
 }

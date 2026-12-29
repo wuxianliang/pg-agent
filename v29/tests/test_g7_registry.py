@@ -30,7 +30,7 @@ EXPECTED_G5H = (
     1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
     18, 19, 20, 21, 22, 23, 24, 25,
 )
-EXPECTED_G7 = tuple(sorted(EXPECTED_G5H + (26, 27)))
+EXPECTED_G7 = tuple(sorted(EXPECTED_G5H + (26, 27, 28)))
 # Steps 1..14 build the schema, roles and helpers that migration 26 consumes;
 # version 15 installs the extension library and 22..25 build on it.  The
 # extension-free prefix is what this environment can host without a cargo
@@ -116,9 +116,9 @@ def check_catalog_and_profiles() -> None:
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
-    check(28 not in migrations.MIGRATION_CATALOG, "probe 28 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 28, "unknown probe is max(catalog)+1 == 28")
-    check(migrations.MIGRATION_CATALOG[max(migrations.MIGRATION_CATALOG)].version == 27, "27 is the newest step")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 29 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 29, "unknown probe is max(catalog)+1 == 29")
+    check(migrations.MIGRATION_CATALOG[max(migrations.MIGRATION_CATALOG)].version == 28, "27 is the newest step")
 
     check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_G5H, "g5h keeps its exact historical set")
     check(
@@ -127,7 +127,7 @@ def check_catalog_and_profiles() -> None:
         "g8s keeps its exact set",
     )
     check(migrations.G5_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 25), "g5 keeps its exact set")
-    check(migrations.G7_REQUIRED_VERSIONS == EXPECTED_G7, "g7 required versions are g5h plus 26 and 27")
+    check(migrations.G7_REQUIRED_VERSIONS == EXPECTED_G7, "g7 required versions are g5h plus 26, 27 and 28")
     check(
         migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g7"] == EXPECTED_G7,
         "g7 required profile exact",
@@ -137,7 +137,7 @@ def check_catalog_and_profiles() -> None:
         "g7 allowed profile exact",
     )
     check(
-        set(migrations.G7_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {26, 27},
+        set(migrations.G7_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {26, 27, 28},
         "g7 adds exactly versions 26 and 27 and changes no g5h member",
     )
     for profile in ("g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h"):
@@ -152,13 +152,15 @@ def check_catalog_and_profiles() -> None:
     )
 
     registry = migrations._load_step_registry(profile="g7")
-    check(tuple(sorted(registry.steps)) == EXPECTED_G7, "g7 profile loads exactly the g5h chain plus 26 and 27")
+    check(tuple(sorted(registry.steps)) == EXPECTED_G7, "g7 profile loads exactly the g5h chain plus 26, 27 and 28")
     check(registry.steps[26].name == "0026_wasm_host_import", "loaded version 26 step name")
     check(registry.declarations[26].domain == "wasm", "loaded version 26 stays in the wasm domain")
     check(registry.declarations[26].depends_on == (15, 22, 23, 24, 25), "loaded version 26 depends_on")
     check(registry.steps[27].name == "0027_wasm_host_admission", "loaded version 27 step name")
     check(registry.declarations[27].domain == "wasm", "loaded version 27 stays in the wasm domain")
     check(registry.declarations[27].depends_on == (26,), "loaded version 27 depends_on")
+    check(registry.steps[28].name == "0028_wasm_host_identity", "loaded version 28 step name")
+    check(registry.declarations[28].depends_on == (27,), "loaded version 28 depends_on")
     check(registry.wasm_registrar_present is True, "g7 loads the wasm registrar")
     for profile in ("g1", "g5", "g8s", "g5h"):
         loaded = migrations._load_step_registry(profile=profile)
@@ -1035,12 +1037,12 @@ def check_live() -> None:
             # 7. Unknown-version probe: 28 is refused by the ledger.
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
                     (ZERO_DIGEST,),
                 )
             connection.commit()
             _expect_apply_error(
-                "the unknown probe 28 is rejected",
+                "the unknown probe 29 is rejected",
                 "unknown_higher_version",
                 lambda: migrations._apply_registered_steps(connection, base),
             )
@@ -1048,7 +1050,7 @@ def check_live() -> None:
 
             # 8. A present marker with a wrong digest is rejected before DDL.
             with connection.cursor() as cursor:
-                cursor.execute("DELETE FROM v29_migrations.schema_migrations WHERE version = 28")
+                cursor.execute("DELETE FROM v29_migrations.schema_migrations WHERE version = 29")
                 cursor.execute(
                     "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_wasm_host_import', %s)",
                     (ZERO_DIGEST,),
@@ -1210,8 +1212,8 @@ def check_live() -> None:
             code = migrations.accept("g7")
         line = buffer.getvalue().strip()
         check(code == 0, f"accept --profile g7 exited {code}: {line}")
-        check(line.startswith("g7_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27 "), f"accept g7 line {line}")
-        check("probe=28" in line, "accept g7 proves the 28 probe")
+        check(line.startswith("g7_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28 "), f"accept g7 line {line}")
+        check("probe=29" in line, "accept g7 proves the 28 probe")
         check("cleanup=pass" in line, "accept g7 proves cleanup")
     else:
         check(extension_state.startswith("not_run"), "the extension-backed accept is recorded as not_run")

@@ -429,8 +429,8 @@ def test_default_closed() -> None:
 
     # The shared registry line owns SQL; its migration installs no enable row.
     host_sql = list(PACKAGE.glob("sql/*host*"))
-    check(host_sql == [PACKAGE / "sql/schema_v5_host_import.sql", PACKAGE / "sql/schema_v6_host_admission.sql"],
-          "shared registry line owns exactly the step-26/27 host SQL")
+    check(host_sql == [PACKAGE / "sql/schema_v5_host_import.sql", PACKAGE / "sql/schema_v6_host_admission.sql", PACKAGE / "sql/schema_v7_host_identity.sql"],
+          "shared registry line owns exactly the step-26/27/28 host SQL")
     sql_text = (PACKAGE / "sql/schema_v5_host_import.sql").read_text(encoding="utf-8")
     check("host_import_disabled" in sql_text and "production_activation_unavailable" in sql_text,
           "shared SQL keeps host import and production activation closed")
@@ -444,8 +444,8 @@ def test_vector_manifest() -> None:
     vectors = load(ROOT / "v29/wasm/vectors/g7-host-world.json")
     manifest = load(ROOT / "v29/wasm/vectors/g7-manifest.json")
     check(manifest["abi"] == vectors["abi"], "vector manifest abi matches host world")
-    check(set(manifest["required_case_ids"]) == {"G01", "M01", "W01", "W02", "W03", "W04", "R01", "R02", "R03", "R04", "R05", "R06", "B01"},
-          "vector manifest keeps all G7-1 required IDs")
+    check(set(manifest["required_case_ids"]) == {"G01", "M01", "W01", "W02", "W03", "W04", "R01", "R02", "R03", "R04", "R05", "R06", "C01", "C02", "C03", "C04", "C05", "X01", "RC", "G02", "G03", "B01"},
+          "vector manifest keeps the cumulative G7-3 required IDs")
     contract = load(HOST_DIR / "contract.json")
     check(manifest["expected_surface_digest"] == contract["expected_surface_digest"],
           "vector manifest binds the real host surface digest")

@@ -25,11 +25,12 @@ use wasmtime::component::Linker;
 use wasmtime::StoreContextMut;
 
 use crate::budget::{Budget, BYTE_CEILING, DEPTH_CEILING, FUEL_CEILING, MEMORY_CEILING, TABLE_CEILING};
+use crate::capability::{self, Grant, Handles, Resolution};
 use crate::executor;
 use crate::firewall::{self, Interrupt};
 use crate::pg_guard;
-use crate::reentry::{self, Caps, Child, HostState, Tree};
-use crate::trust_chain::{self, HostRequest};
+use crate::reentry::{self, Caps, HostState, Level};
+use crate::trust_chain::{self, ExecutionIdentity, HostRequest};
 
 const HOST_ABI: &str = "pgagent:fiber-host@1.1.0#fiber";
 const HOST_RUNTIME_MANIFEST: &str = include_str!("../host_runtime_manifest.json");
@@ -37,11 +38,26 @@ const HOST_RESOLVER_DIGEST: &str = "223f43658652b372a9e584701659704eb6bbd2aaa3da
 const STEP_INPUT_DOMAIN: &str = "v29-g7-host-step-input-v1";
 const ROOT_KEYS: &[&str] = &[
     "admission_id",
+    "approval_id",
+    "attempt",
+    "attempt_id",
+    "attestation_id",
+    "backend_pid",
     "budget",
     "build_id",
+    "contract_digest",
+    "descriptor_digest",
+    "effect_id",
+    "episode_id",
+    "epoch",
+    "fence",
+    "fiber_id",
     "input_b64",
     "logical_artifact_id",
+    "pin_id",
     "policy_id",
+    "principal_id",
+    "run_id",
     "v",
 ];
 const BUDGET_KEYS: &[&str] = &[
@@ -97,11 +113,13 @@ fn execute(payload: &[u8]) -> Result<Vec<u8>, Failure> {
     if backend_pid == 0 {
         return Err(Failure::reason("backend_identity_unavailable"));
     }
+    verify_identity(&root.request)?;
     let prepared = trust_chain::prepare_host(&root.request)
         .map_err(|denial| Failure::reason(denial_reason(&denial)))?;
     let callback_set = verify_policy(&root.policy_id)?;
-    let children = prefetch(&root.policy_id, &callback_set)?;
+    let principal_scope = root.request.identity.principal_scope();
     let caps = caps()?;
+    let grants = prefetch(&root.policy_id, &callback_set, &root.request.identity, caps)?;
     // The pre-guest probe may raise directly; run it before the root business
     // subtransaction so no guard state can be left open on that path.
     firewall::host_spi_before_guest();
@@ -112,16 +130,29 @@ fn execute(payload: &[u8]) -> Result<Vec<u8>, Failure> {
         pg_guard::Outcome::Interrupt { .. } => return Err(Failure::Interrupt(Interrupt::Cancel)),
         _ => return Err(Failure::reason("root_subtransaction_failed")),
     }
-    let mut tree = match Tree::open(backend_pid, caps, children, prepared.budget, &root.policy_id) {
-        Ok(tree) => tree,
+    let level = match Level::open_root(
+        backend_pid,
+        caps,
+        grants,
+        prepared.budget,
+        &root.policy_id,
+        &principal_scope,
+    ) {
+        Ok(level) => level,
         Err(code) => {
             let _ = pg_guard::rollback();
             return Err(failure_from_code(&code));
         }
     };
-    let step_id = tree.root_step_id().to_string();
-    let input = step_input(&root.request.input, &tree);
-    let ended = executor::execute_host(prepared, Box::new(tree), input, step_id, backend_pid);
+    let step_id = level.root_step_id().to_string();
+    let input = match step_input(&root.request.input, &level, prepared.budget.input_bytes.min(BYTE_CEILING)) {
+        Ok(input) => input,
+        Err(failure) => {
+            let _ = pg_guard::rollback();
+            return Err(failure);
+        }
+    };
+    let ended = executor::execute_host(prepared, Box::new(level), input, step_id, backend_pid);
     if ended.interrupt != Interrupt::None {
         let _ = pg_guard::rollback();
         return Err(Failure::Interrupt(ended.interrupt));
@@ -158,11 +189,53 @@ fn execute(payload: &[u8]) -> Result<Vec<u8>, Failure> {
     }
 }
 
+fn verify_identity(request: &HostRequest) -> Result<(), Failure> {
+    let identity = &request.identity;
+    let payload = serde_json::json!({
+        "v": 1,
+        "principal_id": identity.principal_id,
+        "backend_pid": identity.backend_pid,
+        "run_id": identity.run_id,
+        "effect_id": identity.effect_id,
+        "attempt_id": identity.attempt_id,
+        "attempt": identity.attempt,
+        "fence": identity.fence,
+        "fiber_id": identity.fiber_id,
+        "episode_id": identity.episode_id,
+        "epoch": identity.epoch,
+        "pin_id": identity.pin_id,
+        "approval_id": identity.approval_id,
+        "attestation_id": identity.attestation_id,
+        "contract_digest": identity.contract_digest,
+        "descriptor_digest": identity.descriptor_digest,
+        "admission_id": request.admission_id,
+        "logical_artifact_id": request.logical_artifact_id,
+        "build_id": request.build_id,
+    });
+    let text = guarded_text_params(
+        "SELECT pgagent_wasm.host_execution_identity_get(convert_to($1, 'UTF8'))",
+        &[&payload.to_string()],
+    )?;
+    let doc: Json = serde_json::from_str(&text).map_err(|_| Failure::reason("identity_mismatch"))?;
+    if doc.get("found").and_then(Json::as_bool) == Some(true) {
+        return Ok(());
+    }
+    let reason = doc.get("reason").and_then(Json::as_str).unwrap_or("identity_mismatch");
+    Err(Failure::reason(match reason {
+        "attempt_mismatch" => "attempt_mismatch",
+        "pin_identity_mismatch" => "pin_identity_mismatch",
+        "invalid_request" => "malformed_envelope",
+        _ => "identity_mismatch",
+    }))
+}
+
 fn failure_from_code(code: &str) -> Failure {
     match code {
         "pg_interrupt" => Failure::Interrupt(Interrupt::Cancel),
         "transaction_isolation_required" => Failure::reason("transaction_isolation_required"),
         "handle_cap_exceeded" => Failure::reason("handle_cap_exceeded"),
+        "capability_resource_mismatch" => Failure::reason("capability_resource_mismatch"),
+        "principal_unavailable" => Failure::reason("principal_unavailable"),
         _ => Failure::reason("frame_unavailable"),
     }
 }
@@ -235,6 +308,7 @@ fn parse_root(payload: &[u8]) -> Result<RootRequest, Failure> {
     if budget.depth != DEPTH_CEILING {
         return Err(Failure::reason("depth_exceeded"));
     }
+    let identity = parse_identity(&doc)?;
     Ok(RootRequest {
         policy_id,
         request: HostRequest {
@@ -243,6 +317,7 @@ fn parse_root(payload: &[u8]) -> Result<RootRequest, Failure> {
             build_id,
             input,
             budget,
+            identity,
         },
         budget,
     })
@@ -273,6 +348,35 @@ fn parse_budget(doc: &Json) -> Result<Budget, Failure> {
         input_bytes,
         output_bytes,
         depth,
+    })
+}
+
+fn json_hex64(doc: &Json, key: &str) -> Result<String, Failure> {
+    let value = doc.get(key).and_then(Json::as_str).unwrap_or("");
+    if value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()) {
+        Ok(value.to_string())
+    } else {
+        Err(Failure::reason("malformed_envelope"))
+    }
+}
+
+fn parse_identity(doc: &Json) -> Result<ExecutionIdentity, Failure> {
+    Ok(ExecutionIdentity {
+        principal_id: json_uuid(doc, "principal_id")?,
+        backend_pid: json_u64(doc, "backend_pid")?,
+        run_id: json_uuid(doc, "run_id")?,
+        effect_id: json_uuid(doc, "effect_id")?,
+        attempt_id: json_uuid(doc, "attempt_id")?,
+        attempt: json_u64(doc, "attempt")?,
+        fence: json_u64(doc, "fence")?,
+        fiber_id: json_uuid(doc, "fiber_id")?,
+        episode_id: json_uuid(doc, "episode_id")?,
+        epoch: json_u64(doc, "epoch")?,
+        pin_id: json_uuid(doc, "pin_id")?,
+        approval_id: json_uuid(doc, "approval_id")?,
+        attestation_id: json_uuid(doc, "attestation_id")?,
+        contract_digest: json_hex64(doc, "contract_digest")?,
+        descriptor_digest: json_hex64(doc, "descriptor_digest")?,
     })
 }
 
@@ -401,7 +505,7 @@ fn manifest_digest() -> String {
 }
 
 /// SHA-256 of the embedded host runtime manifest bytes.
-const HOST_MANIFEST_DIGEST: &str = "a1648a79488ea015db9291bab4c9c14e92089dd9b912c034f538ef9e9b11f105";
+const HOST_MANIFEST_DIGEST: &str = "ed653bba619059bed647d54576416bf7b2c45c91442b044935fa602998984200";
 
 include!(concat!(env!("OUT_DIR"), "/native_build_identity.rs"));
 
@@ -430,10 +534,37 @@ fn caps() -> Result<Caps, Failure> {
     })
 }
 
-/// Resolve every registered, enabled callback target before the guest runs.
-fn prefetch(policy_id: &str, expected_callback_set: &str) -> Result<BTreeMap<u64, Child>, Failure> {
+/// The authoritative principal of this backend.
+///
+/// Read natively from the session identity. The host envelope has no principal
+/// field and no guest-supplied identity is ever consulted.
+fn principal() -> Result<String, Failure> {
+    // `session_user` is an SQL keyword, not a catalog function.
+    let role = guarded_text("SELECT session_user::text")?;
+    if role.is_empty() {
+        return Err(Failure::reason("principal_unavailable"));
+    }
+    Ok(capability::principal_token(&role))
+}
+
+/// Resolve every registered, enabled callback target before the guest runs and
+/// issue one handle per grant that this principal may use.
+///
+/// The callback set digest still binds the whole live registration set, so a
+/// revoked or replaced registration changes the policy binding even when the
+/// replacement is for another principal. Granting is the intersection of that
+/// set with this root's authoritative principal: a registration recorded for
+/// another scope is resolved but not handed to the guest, and one whose
+/// `resource` is not the target's canonical world is refused outright.
+fn prefetch(
+    policy_id: &str,
+    expected_callback_set: &str,
+    identity: &ExecutionIdentity,
+    caps: Caps,
+) -> Result<BTreeMap<u64, Grant>, Failure> {
+    let principal = identity.principal_scope();
     let rows = sql_rows(
-        "SELECT registration_id::text, registration_version::text, op, artifact_approval_id, registration_digest \
+        "SELECT registration_id::text, registration_version::text, op, artifact_approval_id, registration_digest, resource, principal_scope, (extract(epoch FROM expires_at) * 1000000)::bigint::text \
          FROM pgagent_wasm.host_callback_registrations AS r \
          WHERE r.target_kind = 'invoke' \
            AND r.status = 'registered' \
@@ -442,35 +573,22 @@ fn prefetch(policy_id: &str, expected_callback_set: &str) -> Result<BTreeMap<u64
                  SELECT max(latest.registration_version) \
                    FROM pgagent_wasm.host_callback_registrations AS latest \
                   WHERE latest.registration_id = r.registration_id) \
-         ORDER BY r.registration_id, r.registration_version",
-        5,
+         ORDER BY r.resource, r.registration_id, r.registration_version",
+        8,
     )?;
-    let mut children = BTreeMap::new();
     let mut binding_digests = Vec::new();
-    let mut handle = 0u64;
-    for row in rows {
-        let (version, op, approval) = (row[1].clone(), row[2].clone(), row[3].clone());
-        let _ = version;
+    let mut resolved: Vec<(String, i64, String, String, String, String, i64)> = Vec::new();
+    for row in &rows {
         binding_digests.push(row[4].clone());
-        handle += 1;
-        let child = match trust_chain::prepare_child(&approval, policy_id) {
-            Ok(prepared) => Child {
-                op,
-                prepared: Some(prepared),
-                external: None,
-            },
-            Err(code) if code == "external_target" => Child {
-                op,
-                prepared: None,
-                external: Some("external_target_requires_commit"),
-            },
-            Err(_) => Child {
-                op,
-                prepared: None,
-                external: Some("host_target_unavailable"),
-            },
-        };
-        children.insert(handle, child);
+        resolved.push((
+            row[0].clone(),
+            row[1].parse::<i64>().unwrap_or(0),
+            row[2].clone(),
+            row[3].clone(),
+            row[5].clone(),
+            row[6].clone(),
+            row[7].parse::<i64>().unwrap_or(0),
+        ));
     }
     binding_digests.sort();
     let actual_callback_set = if binding_digests.len() == 1 {
@@ -481,25 +599,80 @@ fn prefetch(policy_id: &str, expected_callback_set: &str) -> Result<BTreeMap<u64
     if actual_callback_set != expected_callback_set {
         return Err(Failure::reason("callback_set_mismatch"));
     }
-    Ok(children)
+    let seed = level_seed()?;
+    let mut handles = Handles::new(&seed);
+    let mut grants = BTreeMap::new();
+    let mut resolved_targets: BTreeMap<String, Result<trust_chain::ChildTarget, String>> = BTreeMap::new();
+    for (registration_id, registration_version, op, approval, resource, scope, expires) in resolved {
+        // Principal intersection: another principal's registration is never a
+        // handle this root can name.
+        if !capability::scope_matches(&scope, &principal) {
+            continue;
+        }
+        let target = resolved_targets
+            .entry(approval.clone())
+            .or_insert_with(|| trust_chain::prepare_child(&approval, policy_id));
+        let resolution = match target {
+            Ok(target) => {
+                if !capability::resource_matches(&resource, &target.world) {
+                    return Err(Failure::reason("capability_resource_mismatch"));
+                }
+                Resolution::Body(target.clone())
+            }
+            Err(code) if code == "external_target" => {
+                Resolution::External("external_target_requires_commit")
+            }
+            Err(_) => Resolution::External("host_target_unavailable"),
+        };
+        let label = format!("{registration_id}/{registration_version}/{op}");
+        let handle = handles.next(&label);
+        if handle == 0 {
+            return Err(Failure::reason("handle_cap_exceeded"));
+        }
+        let digest = rows
+            .iter()
+            .find(|row| row[0] == registration_id && row[1].parse::<i64>().unwrap_or(0) == registration_version)
+            .map(|row| row[4].clone())
+            .unwrap_or_default();
+        grants.insert(
+            handle,
+            Grant {
+                handle,
+                op,
+                resource,
+                principal_scope: scope,
+                registration_id,
+                registration_version,
+                registration_digest: digest,
+                expires_micros: expires,
+                resolution,
+                identity: identity.clone(),
+            },
+        );
+        if grants.len() > caps.handle_count as usize {
+            return Err(Failure::reason("handle_cap_exceeded"));
+        }
+    }
+    Ok(grants)
 }
 
-/// The `v29-g7-host-step-input-v1` wrapper the root guest receives.
-fn step_input(request: &[u8], tree: &Tree) -> Vec<u8> {
-    // v29-g7-host-step-input-v1 binary wrapper: 16-byte domain tag,
-    // big-endian u32 input length, raw child input, then capability entries.
-    // Each entry is u64 handle, u8 kind (1=invoke, 2=query), u16 op length, op bytes.
-    let mut body = Vec::new();
-    body.extend_from_slice(&domain_tag(STEP_INPUT_DOMAIN));
-    body.extend_from_slice(&(request.len() as u32).to_be_bytes());
-    body.extend_from_slice(request);
-    for (handle, kind, op) in tree.capabilities() {
-        body.extend_from_slice(&handle.to_be_bytes());
-        body.push(if kind == "invoke" { 1 } else { 2 });
-        body.extend_from_slice(&(op.len() as u16).to_be_bytes());
-        body.extend_from_slice(op.as_bytes());
+/// Fresh per-root handle seed. It is read from the catalog before the guest
+/// runs and never appears in the step input, so a guest cannot derive a
+/// neighbouring handle from the ones it holds.
+fn level_seed() -> Result<String, Failure> {
+    match pg_guard::exec("SELECT pg_catalog.gen_random_uuid()::text", &[]) {
+        pg_guard::Outcome::Ok(text) if !text.is_empty() => Ok(text),
+        pg_guard::Outcome::Interrupt { .. } => Err(Failure::Interrupt(Interrupt::Cancel)),
+        pg_guard::Outcome::PgError { .. } => Err(Failure::reason("level_seed_unavailable")),
+        pg_guard::Outcome::Driver => Err(Failure::reason("guard_driver_error")),
+        pg_guard::Outcome::Ok(_) => Err(Failure::reason("level_seed_unavailable")),
     }
-    body
+}
+
+/// The checked wrapper the root guest receives.
+fn step_input(request: &[u8], level: &Level, input_limit: u64) -> Result<Vec<u8>, Failure> {
+    reentry::step_input(request, &level.entries(), input_limit)
+        .map_err(|_| Failure::reason("child_input_too_large"))
 }
 
 fn domain_tag(domain: &str) -> [u8; 16] {
@@ -521,10 +694,24 @@ pub(crate) fn link_host(linker: &mut Linker<HostState>) -> Result<(), String> {
              (handle, op, payload): (u64, String, Vec<u8>)|
              -> wasmtime::Result<(Result<Vec<u8>, String>,)> {
                 let engine = store.engine().clone();
-                let outcome = match store.data_mut().tree.as_mut() {
-                    Some(tree) => reentry::dispatch(tree, &engine, handle, &op, &payload),
+                let parent_fuel_remaining = store.get_fuel().unwrap_or(0);
+                let outcome = match store.data_mut().level.as_mut() {
+                    Some(level) => reentry::dispatch(level, &engine, handle, &op, &payload, parent_fuel_remaining),
                     None => Err("host_tree_absent".to_string()),
                 };
+                let current_store_fuel = store.get_fuel().unwrap_or(0);
+                let remaining = store
+                    .data()
+                    .level
+                    .as_ref()
+                    .map(|level| current_store_fuel.min(level.store_fuel()))
+                    .unwrap_or(0);
+                if let Some(level) = store.data().level.as_ref() {
+                    level.set_store_baseline(remaining);
+                }
+                store
+                    .set_fuel(remaining)
+                    .map_err(|err| wasmtime::Error::msg(format!("fuel_sync_failed: {err}")))?;
                 Ok((outcome,))
             },
         )
@@ -547,6 +734,15 @@ pub(crate) fn link_host(linker: &mut Linker<HostState>) -> Result<(), String> {
 
 fn guarded_text(sql: &str) -> Result<String, Failure> {
     match pg_guard::exec(sql, &[]) {
+        pg_guard::Outcome::Ok(text) => Ok(text),
+        pg_guard::Outcome::Interrupt { .. } => Err(Failure::Interrupt(Interrupt::Cancel)),
+        pg_guard::Outcome::PgError { .. } => Err(Failure::reason("catalog_unreadable")),
+        pg_guard::Outcome::Driver => Err(Failure::reason("guard_driver_error")),
+    }
+}
+
+fn guarded_text_params(sql: &str, params: &[&str]) -> Result<String, Failure> {
+    match pg_guard::exec(sql, params) {
         pg_guard::Outcome::Ok(text) => Ok(text),
         pg_guard::Outcome::Interrupt { .. } => Err(Failure::Interrupt(Interrupt::Cancel)),
         pg_guard::Outcome::PgError { .. } => Err(Failure::reason("catalog_unreadable")),

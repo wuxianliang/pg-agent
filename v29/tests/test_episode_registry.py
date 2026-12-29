@@ -2,7 +2,7 @@
 """V29 G5H H3-01 registry: migration 19, g5h profile, manifest, ACL and guard.
 
 This gate proves the installable migration-19 contract: fresh apply to 19,
-replay, unknown probe 28, the exact g5h version set, the closed episode DDL
+replay, unknown probe 29, the exact g5h version set, the closed episode DDL
 manifest, table/function ACLs, and unconditional guard dispatch for step 19.
 """
 from __future__ import annotations
@@ -89,8 +89,8 @@ def check_static() -> None:
     check(entry.deferred is False, "version 19 is executable")
     check(entry.g1_required is False, "version 19 is not a G1 requirement")
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
-    check(28 not in migrations.MIGRATION_CATALOG, "probe 28 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 27, "unknown probe is max(catalog)+1")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 29 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 29, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_VERSIONS, "g5h required versions exact")
@@ -354,16 +354,16 @@ def _check_live() -> None:
             connection.commit()
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0028_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 28 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 29 reason {exc.reason}")
             else:
-                raise AssertionError("probe 28 was accepted")
+                raise AssertionError("probe 29 was accepted")
             connection.rollback()
         finally:
             connection.close()

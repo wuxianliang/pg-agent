@@ -17,7 +17,7 @@ import subprocess
 import sys
 import uuid
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, NamedTuple
@@ -228,6 +228,9 @@ MIGRATION_CATALOG_ENTRIES = (
     # G7-2 host admission/approval successor. It adds only the exact host
     # profile/contract pair and leaves the accepted step 14/25/26 bytes unchanged.
     MigrationCatalogEntry(27, "0027_wasm_host_admission", "wasm", "registrar_file", ("sql/schema_v6_host_admission.sql",), (26,), True, False, False),
+    # G7-3 additive execution identity successor. Step 27 stays immutable;
+    # existing databases receive the controlled reader only through step 28.
+    MigrationCatalogEntry(28, "0028_wasm_host_identity", "wasm", "registrar_file", ("sql/schema_v7_host_identity.sql",), (27,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -270,7 +273,7 @@ G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 2
 # G7 adds the additive synchronous host import catalog (26) on top of the
 # complete G5H chain.  Versions 1..25 and the permanent version-6 hole are
 # unchanged; g1..g5h keep their exact historical sets.
-G7_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {26, 27}))
+G7_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {26, 27, 28}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -2362,6 +2365,9 @@ def _apply_one_step(
                 elif step.version == 27:
                     # Step 27 is the additive host admission/approval successor.
                     _validate_host_admission_guarded_step(step)
+                elif step.version == 28:
+                    # Step 28 is the additive execution identity successor.
+                    _validate_host_identity_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -8976,6 +8982,30 @@ def _validate_host_admission_guarded_step(step: Any) -> None:
     _host_import_frozen_surface_ok()
 
 
+def _validate_host_identity_guarded_step(step: Any) -> None:
+    """Guard the additive step-28 execution identity successor."""
+    if step.version != 28 or step.name != "0028_wasm_host_identity":
+        raise MigrationApplyError("guard_artifact_invalid", "unexpected host identity guarded step identity")
+    text = step.buffer
+    required = (
+        "CREATE FUNCTION pgagent_wasm.host_execution_identity_get(request bytea)",
+        "GRANT EXECUTE ON FUNCTION pgagent_wasm.host_execution_identity_get(bytea) TO v29_wasm_extension_owner",
+        "pins.consumer_run_id",
+        "episodes.epoch",
+        "pg_backend_pid()",
+        "v29_cordis.harness_identity_get",
+        "attempt_mismatch",
+        "pin_identity_mismatch",
+    )
+    for token in required:
+        if token not in text:
+            raise MigrationApplyError("guard_artifact_invalid", f"host identity token missing: {token}")
+    for token in ("CREATE EXTENSION", "ALTER EXTENSION", "DROP TABLE", "GRANT ALL", "TO PUBLIC"):
+        if token in text:
+            raise MigrationApplyError("guard_artifact_invalid", f"host identity forbidden token: {token}")
+    _host_import_frozen_surface_ok()
+
+
 def _validate_host_import_guarded_step(step: Any) -> None:
     """Closed guard for migration 26 (additive, default-closed host import catalog)."""
     manifest = _host_import_manifest_witness()
@@ -10655,7 +10685,7 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             registry,
             lambda cursor: cursor.execute(
                 # Versions 10-27 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -11923,7 +11953,7 @@ def _accept_g7_registry() -> int:
                 _assert_host_import_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -11933,12 +11963,44 @@ def _accept_g7_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 27 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 29 was accepted")
                 connection.rollback()
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
             raise MigrationApplyError("cleanup_failed", "g7 scratch cluster cleanup proof failed")
+
+        # A real old-G7-2 ledger must acquire the new reader only through 28.
+        registry27 = replace(
+            registry,
+            steps={version: step for version, step in registry.steps.items() if version <= 27},
+            declarations={version: declaration for version, declaration in registry.declarations.items() if version <= 27},
+        )
+        with ScratchCluster.create(run_id + "-upgrade", "g7-upgrade") as upgrade_cluster:
+            _stage_g5_executor_extension(upgrade_cluster.install_dir)
+            connection = upgrade_cluster.connect()
+            try:
+                _check_server_version(connection)
+                if _apply_registered_steps(connection, registry27) != expected[:-1]:
+                    raise MigrationApplyError("apply_incomplete", "g7 upgrade did not first apply through 27")
+                if _apply_registered_steps(connection, registry) != [28]:
+                    raise MigrationApplyError("apply_incomplete", "g7 upgrade did not apply exactly step 28")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g7 upgrade replay applied versions")
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT pg_get_userbyid(p.proowner), "
+                        "has_function_privilege('v29_wasm_extension_owner', 'pgagent_wasm.host_execution_identity_get(bytea)', 'EXECUTE'), "
+                        "has_function_privilege('public', 'pgagent_wasm.host_execution_identity_get(bytea)', 'EXECUTE') "
+                        "FROM pg_proc p WHERE p.oid = to_regprocedure('pgagent_wasm.host_execution_identity_get(bytea)')"
+                    )
+                    row = cursor.fetchone()
+                if row != ("v29_cordis_executor", True, False):
+                    raise MigrationApplyError("object_missing", f"g7 upgrade reader owner/ACL is {row}")
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(upgrade_cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g7 upgrade scratch cluster cleanup proof failed")
     except PostgreSQLUnavailable as exc:
         print(f"g7_accept=not_run reason={exc}")
         return 2
@@ -11946,7 +12008,7 @@ def _accept_g7_registry() -> int:
         print(f"g7_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g7_accept=pass applied={applied} probe=28 cleanup=pass started={started}".format(
+        "g7_accept=pass applied={applied} probe=29 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -12061,7 +12123,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -12071,7 +12133,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 27 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 29 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -12083,7 +12145,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=28 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=29 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -12119,7 +12181,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (28, '0028_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -12129,7 +12191,7 @@ def _accept_g5h_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 27 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 29 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -12141,7 +12203,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=28 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=29 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )

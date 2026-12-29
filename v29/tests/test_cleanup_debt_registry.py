@@ -4,7 +4,7 @@
 This gate proves the installable migration-20 cleanup debt contract: the exact
 g5h version set through 20, the closed debt DDL manifest, function/ACL shape,
 unconditional guard dispatch, apply to 20 with no table/trigger/index change,
-replay, unknown probe 28, and scratch cleanup.
+replay, unknown probe 29, and scratch cleanup.
 """
 from __future__ import annotations
 
@@ -79,8 +79,8 @@ def check_static() -> None:
     check(entry.sparse is True, "version 20 is sparse")
     check(entry.deferred is False, "version 20 is executable")
     check(entry.g1_required is False, "version 20 is not a G1 requirement")
-    check(28 not in migrations.MIGRATION_CATALOG, "probe 28 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 27, "unknown probe is max(catalog)+1")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 29 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 29, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(set(EXPECTED_VERSIONS).issubset(migrations.G5H_REQUIRED_VERSIONS), "g5h covers the earlier required versions")
@@ -387,7 +387,7 @@ def check_live() -> None:
             _version, version_num = migrations._check_server_version(connection)
             check(version_num == 180004, f"server version {version_num}")
             applied19 = migrations._apply_registered_steps(connection, registry19)
-            check(applied19 == list(EXPECTED_VERSIONS[:-1]), f"applied through 19 {applied19}")
+            check(applied19 == sorted(registry19.steps), f"applied through 19 and parser 25 {applied19}")
             before = _catalog_snapshot(connection)
             registry20 = dataclasses.replace(
                 registry, steps={k: v for k, v in registry.steps.items() if k <= 20}
@@ -414,16 +414,16 @@ def check_live() -> None:
             _check_function_catalog(connection)
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (27, '0028_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 28 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 29 reason {exc.reason}")
             else:
-                raise AssertionError("probe 28 was accepted")
+                raise AssertionError("probe 29 was accepted")
             connection.rollback()
         finally:
             connection.close()

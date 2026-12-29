@@ -164,14 +164,14 @@ u32 step(u32 input_ptr, u32 input_len) {
         RESULT[2] = message_len("alloc_ok");
         return (u32)(unsigned long)RESULT;
     }
-    host_invoke(handle, (u32)(unsigned long)OP, op_len,
-                (u32)(unsigned long)PAYLOAD, payload_len,
-                (u32)(unsigned long)RET_AREA);
-    host_invoke(handle, (u32)(unsigned long)OP, op_len,
-                (u32)(unsigned long)PAYLOAD, payload_len,
-                (u32)(unsigned long)RET_AREA);
+    u32 calls = op_is(OP, op_len, "__forged_handle") ? 16u : 2u;
+    for (u32 call_index = 0u; call_index < calls; call_index++) {
+        host_invoke(handle, (u32)(unsigned long)OP, op_len,
+                    (u32)(unsigned long)PAYLOAD, payload_len,
+                    (u32)(unsigned long)RET_AREA);
+    }
     u32 discriminant = le32(RET_AREA);
-    if (discriminant == 1u && (op_is(OP, op_len, "__driver_error") || op_is(OP, op_len, "__child_trap"))) {
+    if (discriminant == 1u && (op_is(OP, op_len, "__driver_error") || op_is(OP, op_len, "__child_trap") || op_is(OP, op_len, "__forged_handle"))) {
         /* Adversarial probe: intentionally ignore the callback error. */
         discriminant = 0u;
     }
