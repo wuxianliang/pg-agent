@@ -1,0 +1,1449 @@
+{
+  "abi": "pgagent:fiber-host@1.1.0#fiber",
+  "candidate": {
+    "base_commit": "df1b811e",
+    "base_commit_full": "df1b811ea5cc07f3551903165b314a137c26a651",
+    "input_digest": "78764ba35f25ed9357972502cace9946da80cee7f846b7017195eadc09e10b77",
+    "input_digest_excludes": [
+      "v29/wasm/vectors/g7-final.json",
+      "v29/wasm/vectors/g7-manifest.json"
+    ],
+    "note": "7-file candidate plus the detached validator as the eighth digest-bound input",
+    "working_tree": "uncommitted G7-5 candidate (not a frozen commit)",
+    "write_set": [
+      "docs/reviews/v29-g7-5-integrated-delivery-2026-12-30.md",
+      "docs/reviews/v29-g7-conformance-matrix.md",
+      "docs/reviews/v29-g7-deviation-ledger.md",
+      "v29/tests/test_g7_evidence.py",
+      "v29/tests/test_g7_integrated.py",
+      "v29/tests/test_host_import.py",
+      "v29/wasm/vectors/g7-final.json",
+      "v29/wasm/vectors/g7-manifest.json"
+    ]
+  },
+  "candidate_input_digest": "78764ba35f25ed9357972502cace9946da80cee7f846b7017195eadc09e10b77",
+  "cases": [
+    {
+      "asserts": [
+        "the G2 T02 session/SqlDriver fixture drives model -> host tool -> model final through RuntimeWorker.drive",
+        "the first worker phase performs one native host root and one real nested host invoke while retaining the active run and pin",
+        "root and child each execute the registered restricted query, yielding two frames and two independently recomputed query logs",
+        "approval, admission, attestation, pin, run, effect, attempt and fence bind to authoritative Cordis rows",
+        "the execution context digest recomputes from policy, principal scope, backend, root, run, effect, attempt, fence, build and pin",
+        "root, nested invoke and both query logs share one backend and one REPEATABLE READ snapshot",
+        "the same G2 fixture resumes after the policy matrix and reaches terminal_success",
+        "exactly one open qualification binding is accepted by run_stream_ensure",
+        "the persisted tool outcome, claim, exact rows and canonical outcome digest are independently verified"
+      ],
+      "evidence": "test_g7_integrated: I01 plus independent receipt/context/query-log verification",
+      "id": "I01",
+      "lane": "live",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "missing policy and malformed root envelope are refused at SQL preflight without using a default entered=0",
+        "ordinary readonly roles cannot forge policy, write policy tables or call the public host entry (SQLSTATE 42501)",
+        "the bound runtime role cannot call the private native symbol directly (SQLSTATE 42501)",
+        "every refusal preserves frame, child-frame, query-log, successful-receipt and external execution/obligation/boundary counts"
+      ],
+      "evidence": "test_g7_integrated: G01 zero-execution and direct-SQL bypass cases",
+      "id": "G01",
+      "lane": "live",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "native build drift and callback-set drift refuse before guest entry",
+        "a successor query registration version invalidates the old policy",
+        "a committed revoke refuses every later root on the reused backend",
+        "a current policy first executes successfully, then committed revocation refuses later roots while legal core execute_step continues"
+      ],
+      "evidence": "test_g7_integrated: G03 drift/revoke matrix and B01 core controls",
+      "id": "G03",
+      "lane": "live",
+      "status": "executed"
+    },
+    {
+      "asserts": [
+        "current native builds offline with Wasmtime 52.0.1 and parser-v2 0.264.0",
+        "all 17 G5/core gates, including contracts, plus cargo metadata and release build pass",
+        "G6 multilang/live and all nine remaining Harness gates pass without substituting host vectors for core golden cases",
+        "core-host differential compares 145 components in two modes with 290 comparisons and zero mismatches",
+        "two complete g5/g8s/g5h/g7 accept rounds preserve exact applied sets, probe=29 and cleanup=pass",
+        "test_g5_executor_role_audit.py repin passes",
+        "resolver clean rebuild passes all 122 checks with the frozen binary SHA-256"
+      ],
+      "evidence": "A3/G5 19 commands, G6/Harness 11 commands, two registry rounds, and test_g7_core_host_differential.py",
+      "id": "B01",
+      "lane": "live+static+regression",
+      "status": "executed"
+    }
+  ],
+  "core_expected_surface_digest": "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334",
+  "core_host_differential": {
+    "comparisons": 290,
+    "components": 145,
+    "exit": 0,
+    "log": "/tmp/g7-5-core-host-differential.log",
+    "mismatches": 0
+  },
+  "detached_receipts": {
+    "host_import": {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_host_import.py"
+      ],
+      "checks": 168,
+      "command_id": "host-import",
+      "exit": 0,
+      "log": "logs/g7-5-host-import-detached.log",
+      "log_sha256": "2f25f325d8bf300847a0838c2f529d49cf4c5afa73c90469eab435e8d10db452",
+      "not_run": 0,
+      "receipt_sha256": "1981aaf6177099b94be1e65c4b9f4c4bbcfaf6654b14490c826a828070414ce1"
+    }
+  },
+  "evidence_bundle": {
+    "logs": "logs/<record.log>",
+    "missing": "NOT_RUN/2",
+    "mutations_rejected": 10,
+    "native_artifact": "artifacts/libpgagent_wasm.dylib",
+    "receipt": "receipts/host-import.json",
+    "schema": "v29-g7-evidence-bundle-v1",
+    "selector": "G7_EVIDENCE_ROOT or --evidence-root"
+  },
+  "execution": {
+    "a3_g5": {
+      "commands": 19,
+      "not_run": 0,
+      "resolver_clean_rebuild": {
+        "checks": 122,
+        "clean_build": true,
+        "log": "/tmp/g7-5-a3-resolver-clean-rebuild.log"
+      },
+      "status": "passed"
+    },
+    "command_checks": {
+      "cargo-build": null,
+      "cargo-metadata": null,
+      "contracts": 400,
+      "expected-contract": 20,
+      "g3-g4-integration": 276,
+      "g5-admission": 355,
+      "g5-approval": 74,
+      "g5-cbor-profile": 6814,
+      "g5-executor-budget": 264,
+      "g5-executor-firewall": 221,
+      "g5-executor-registry": 155,
+      "g5-executor-role-audit": 114,
+      "g5-executor-trust-chain": 133,
+      "g5-registry": 153,
+      "g5-role-audit": 542,
+      "g5-trust-chain-matrix": 92,
+      "g7-capability": 246,
+      "g7-core-host-differential": 290,
+      "g7-host-admission": null,
+      "g7-query": 632,
+      "g7-reentry": 169,
+      "g7-registry": 341,
+      "harness-attempts": 306,
+      "harness-attempts-live": 127,
+      "harness-dispatch-live": 18,
+      "harness-lifecycle": 138,
+      "harness-registry": 250,
+      "harness-runtime-composition": 16,
+      "harness-runtime-decision": 8,
+      "harness-runtime-identity": 29,
+      "harness-runtime-smoke-live": 22,
+      "harness-runtime-worker": 24,
+      "integrated": 121,
+      "multilang": 2108,
+      "multilang-live": 456,
+      "packaging-staging": 56,
+      "registry-r1-g5": null,
+      "registry-r1-g5h": null,
+      "registry-r1-g7": null,
+      "registry-r1-g8s": null,
+      "registry-r2-g5": null,
+      "registry-r2-g5h": null,
+      "registry-r2-g7": null,
+      "registry-r2-g8s": null,
+      "resolver-clean-rebuild": 122,
+      "wasm-executor": 264
+    },
+    "command_cleanup": {
+      "cargo-build": "not_applicable",
+      "cargo-metadata": "not_applicable",
+      "contracts": "not_applicable",
+      "expected-contract": "not_applicable",
+      "g3-g4-integration": "pass",
+      "g5-admission": "pass",
+      "g5-approval": "pass",
+      "g5-cbor-profile": "not_applicable",
+      "g5-executor-budget": "pass",
+      "g5-executor-firewall": "pass",
+      "g5-executor-registry": "pass",
+      "g5-executor-role-audit": "not_applicable",
+      "g5-executor-trust-chain": "pass",
+      "g5-registry": "pass",
+      "g5-role-audit": "pass",
+      "g5-trust-chain-matrix": "pass",
+      "g7-capability": "pass",
+      "g7-core-host-differential": "not_applicable",
+      "g7-host-admission": "pass",
+      "g7-query": "pass",
+      "g7-reentry": "pass",
+      "g7-registry": "pass",
+      "harness-attempts": "not_applicable",
+      "harness-attempts-live": "pass",
+      "harness-dispatch-live": "pass",
+      "harness-lifecycle": "pass",
+      "harness-registry": "pass",
+      "harness-runtime-composition": "not_applicable",
+      "harness-runtime-decision": "not_applicable",
+      "harness-runtime-identity": "not_applicable",
+      "harness-runtime-smoke-live": "pass",
+      "harness-runtime-worker": "not_applicable",
+      "integrated": "pass",
+      "multilang": "not_applicable",
+      "multilang-live": "pass",
+      "packaging-staging": "not_applicable",
+      "registry-r1-g5": "pass",
+      "registry-r1-g5h": "pass",
+      "registry-r1-g7": "pass",
+      "registry-r1-g8s": "pass",
+      "registry-r2-g5": "pass",
+      "registry-r2-g5h": "pass",
+      "registry-r2-g7": "pass",
+      "registry-r2-g8s": "pass",
+      "resolver-clean-rebuild": "not_applicable",
+      "wasm-executor": "pass"
+    },
+    "command_exit": {
+      "cargo-build": 0,
+      "cargo-metadata": 0,
+      "contracts": 0,
+      "expected-contract": 0,
+      "g3-g4-integration": 0,
+      "g5-admission": 0,
+      "g5-approval": 0,
+      "g5-cbor-profile": 0,
+      "g5-executor-budget": 0,
+      "g5-executor-firewall": 0,
+      "g5-executor-registry": 0,
+      "g5-executor-role-audit": 0,
+      "g5-executor-trust-chain": 0,
+      "g5-registry": 0,
+      "g5-role-audit": 0,
+      "g5-trust-chain-matrix": 0,
+      "g7-capability": 0,
+      "g7-core-host-differential": 0,
+      "g7-host-admission": 0,
+      "g7-query": 0,
+      "g7-reentry": 0,
+      "g7-registry": 0,
+      "harness-attempts": 0,
+      "harness-attempts-live": 0,
+      "harness-dispatch-live": 0,
+      "harness-lifecycle": 0,
+      "harness-registry": 0,
+      "harness-runtime-composition": 0,
+      "harness-runtime-decision": 0,
+      "harness-runtime-identity": 0,
+      "harness-runtime-smoke-live": 0,
+      "harness-runtime-worker": 0,
+      "integrated": 0,
+      "multilang": 0,
+      "multilang-live": 0,
+      "packaging-staging": 0,
+      "registry-r1-g5": 0,
+      "registry-r1-g5h": 0,
+      "registry-r1-g7": 0,
+      "registry-r1-g8s": 0,
+      "registry-r2-g5": 0,
+      "registry-r2-g5h": 0,
+      "registry-r2-g7": 0,
+      "registry-r2-g8s": 0,
+      "resolver-clean-rebuild": 0,
+      "wasm-executor": 0
+    },
+    "command_facts": {
+      "wasm-executor": {
+        "budget": 264,
+        "firewall": 221
+      }
+    },
+    "command_not_run": {
+      "cargo-build": 0,
+      "cargo-metadata": 0,
+      "contracts": 0,
+      "expected-contract": 0,
+      "g3-g4-integration": 0,
+      "g5-admission": 0,
+      "g5-approval": 0,
+      "g5-cbor-profile": 0,
+      "g5-executor-budget": 0,
+      "g5-executor-firewall": 0,
+      "g5-executor-registry": 0,
+      "g5-executor-role-audit": 0,
+      "g5-executor-trust-chain": 0,
+      "g5-registry": 0,
+      "g5-role-audit": 0,
+      "g5-trust-chain-matrix": 0,
+      "g7-capability": 0,
+      "g7-core-host-differential": 0,
+      "g7-host-admission": 0,
+      "g7-query": 0,
+      "g7-reentry": 0,
+      "g7-registry": 0,
+      "harness-attempts": 0,
+      "harness-attempts-live": 0,
+      "harness-dispatch-live": 0,
+      "harness-lifecycle": 0,
+      "harness-registry": 0,
+      "harness-runtime-composition": 0,
+      "harness-runtime-decision": 0,
+      "harness-runtime-identity": 0,
+      "harness-runtime-smoke-live": 0,
+      "harness-runtime-worker": 0,
+      "integrated": 0,
+      "multilang": 0,
+      "multilang-live": 0,
+      "packaging-staging": 0,
+      "registry-r1-g5": 0,
+      "registry-r1-g5h": 0,
+      "registry-r1-g7": 0,
+      "registry-r1-g8s": 0,
+      "registry-r2-g5": 0,
+      "registry-r2-g5h": 0,
+      "registry-r2-g7": 0,
+      "registry-r2-g8s": 0,
+      "resolver-clean-rebuild": 0,
+      "wasm-executor": 0
+    },
+    "evidence_validator": {
+      "checks": 1030,
+      "detached_receipts": 1,
+      "gate": "v29/tests/test_g7_evidence.py",
+      "log": "/tmp/g7-5-evidence-strengthened-final.log",
+      "missing_root_exit": 2,
+      "mutations_rejected": 10,
+      "non_git_exit": 2,
+      "not_run": 0,
+      "ordinary_records": 46
+    },
+    "g6_harness": {
+      "commands": 11,
+      "languages": [
+        "c17",
+        "moonbit",
+        "rust"
+      ],
+      "live_checks": 456,
+      "live_languages": 3,
+      "multilang_checks": 2108,
+      "not_run": 0,
+      "status": "passed",
+      "two_round": "identical"
+    },
+    "integrated": {
+      "checks": 121,
+      "exit": 0,
+      "gate": "v29/tests/test_g7_integrated.py",
+      "log": "/tmp/g7-5-integrated-final.log",
+      "not_run": 0
+    },
+    "native_build": {
+      "engine": "52.0.1",
+      "parser": "0.264.0",
+      "sha256": "9a2ba5e4704eabc79ef22b0728ba0bc3ac11b430401d84b0626cb321bb580c58",
+      "size_bytes": 11027040
+    },
+    "registry": {
+      "accept_commands_per_round": 4,
+      "cleanup": "pass",
+      "rounds": 2,
+      "status": "passed"
+    },
+    "registry_profiles": {
+      "g5": {
+        "applied": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          25
+        ],
+        "cleanup": "pass",
+        "probe": null
+      },
+      "g5h": {
+        "applied": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "cleanup": "pass",
+        "probe": 29
+      },
+      "g7": {
+        "applied": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "cleanup": "pass",
+        "probe": 29
+      },
+      "g8s": {
+        "applied": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          25
+        ],
+        "cleanup": "pass",
+        "probe": 29
+      }
+    }
+  },
+  "execution_record_digest": "fd70b4addf85b62e0e0c4fdef1232676d8ed025ad65dd348943ac058cd2c3acb",
+  "execution_records": [
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g7_integrated.py"
+      ],
+      "checks": 121,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "integrated",
+      "lane": "live",
+      "log": "logs/g7-5-integrated-final.log",
+      "log_sha256": "c13c0762891b0f2c022c254fcd75e568ae259647f43abbbbb07f533f14b08cdc",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "cargo",
+        "+1.99.1",
+        "metadata",
+        "--manifest-path",
+        "v29/wasm/pgagent_wasm/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--format-version",
+        "1"
+      ],
+      "checks": null,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "cargo-metadata",
+      "lane": "build",
+      "log": "logs/g7-5-a3-g5-cargo-metadata.log",
+      "log_sha256": "109d4360accc54e7083de72de964017ef8bfe698f65fd1b32b32726c13e3661d",
+      "native": {
+        "wasmparser": "0.264.0",
+        "wasmtime": "52.0.1",
+        "wit-parser": "0.264.0"
+      },
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "cargo",
+        "+1.99.1",
+        "build",
+        "--manifest-path",
+        "v29/wasm/pgagent_wasm/Cargo.toml",
+        "--release",
+        "--offline",
+        "--locked",
+        "--no-default-features",
+        "--features",
+        "pg18"
+      ],
+      "checks": null,
+      "cleanup": "not_applicable",
+      "env": {
+        "CARGO_TARGET_DIR": "v29/.scratch/g7-5-native-target",
+        "RUSTFLAGS": "-Clink-arg=-Wl,-undefined,dynamic_lookup"
+      },
+      "exit": 0,
+      "id": "cargo-build",
+      "lane": "build",
+      "log": "logs/g7-5-a3-g5-cargo-build.log",
+      "log_sha256": "a29f18e3ef42325e391c60380a890f3035da011903e8fc5997f4c892ba45fa58",
+      "native_build": {
+        "engine": "52.0.1",
+        "parser": "0.264.0",
+        "sha256": "9a2ba5e4704eabc79ef22b0728ba0bc3ac11b430401d84b0626cb321bb580c58",
+        "size_bytes": 11027040
+      },
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_contracts.py"
+      ],
+      "checks": 400,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "contracts",
+      "lane": "static",
+      "log": "logs/g7-5-a3-g5-contracts.log",
+      "log_sha256": "b7e1df72c3c85753aecf1f3bf33abd8707262c0501b0786749c50b365e771b93",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_expected_contract.py"
+      ],
+      "checks": 20,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "expected-contract",
+      "lane": "static",
+      "log": "logs/g7-5-a3-g5-expected-contract.log",
+      "log_sha256": "9fea95b9ace7fd2d92ad07e61a48f4fd1bf2b6ab918f753b14f02b7d9df14d01",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_resolver_pin.py"
+      ],
+      "checks": 122,
+      "clean_build": true,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "resolver-clean-rebuild",
+      "lane": "build",
+      "log": "logs/g7-5-a3-resolver-clean-rebuild.log",
+      "log_sha256": "cf4d1e5e2ed9f53bceb3563d78ce036561759d3e37794b87c5dc71bbd72773e8",
+      "not_run": 0,
+      "resolver_sha256": "b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507"
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_registry.py"
+      ],
+      "checks": 153,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-registry",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-g5-registry.log",
+      "log_sha256": "f09537d88f37135626bcd9ef876b5f2a3c1625b041f6989173a65240241a1c52",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_admission.py",
+        "--live"
+      ],
+      "checks": 355,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-admission",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-admission.log",
+      "log_sha256": "8d8a785dc11a9cd8d2bd47c8cfb57494249730ddd382d39b47f680b250249c42",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_role_audit.py",
+        "--live"
+      ],
+      "checks": 542,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-role-audit",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-role-audit.log",
+      "log_sha256": "1c211a0b8ef26c106718c3fdc72c48dff03d48ffbe6b35547dfb2c61c176eb1c",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_approval.py",
+        "--live"
+      ],
+      "checks": 74,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-approval",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-approval.log",
+      "log_sha256": "f26be17d46032c53bbce7e2cfd017e693e2f68625936c8f8908446754d50d357",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_trust_chain_matrix.py",
+        "--live"
+      ],
+      "checks": 92,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-trust-chain-matrix",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-trust-chain-matrix.log",
+      "log_sha256": "a1427c5fa8fb8e0e92bbfab3b8df3127165a42000aed1534ca9e22ab5cc49dac",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_cbor_profile.py"
+      ],
+      "checks": 6814,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "g5-cbor-profile",
+      "lane": "static",
+      "log": "logs/g7-5-a3-g5-cbor-profile.log",
+      "log_sha256": "af34ed68b644c938cf9e5692e547566696417654fe7f3e660f48862e848aa6a3",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_executor_registry.py"
+      ],
+      "checks": 155,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-executor-registry",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-executor-registry-rerun.log",
+      "log_sha256": "627243089f757223829497a6950c9af7021e3c6e74c79af3ac7dbd626d597cb2",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_executor_role_audit.py"
+      ],
+      "checks": 114,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "g5-executor-role-audit",
+      "lane": "static",
+      "log": "logs/g7-5-a3-g5-executor-role-audit.log",
+      "log_sha256": "2135ec1680db37feffce0ee4690c36299847c7cd14e133029c39511e813bf951",
+      "not_run": 0,
+      "repin": true
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_executor_trust_chain.py"
+      ],
+      "checks": 133,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-executor-trust-chain",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-executor-trust-chain-rerun.log",
+      "log_sha256": "0cbeb5917e74874eb4f9ebab0131294e69cb0e35755d8f114eb4363defe8e3dd",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_executor_budget.py"
+      ],
+      "checks": 264,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-executor-budget",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-executor-budget.log",
+      "log_sha256": "64e8791b20fbaa33b7b90bf13de7afd7fddf3f2df2c4ac0b11148947c1176b4a",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_executor_firewall.py"
+      ],
+      "checks": 221,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g5-executor-firewall",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-executor-firewall-rerun.log",
+      "log_sha256": "251a324279f7815ff8e44e1124691a13a960e8ced5daec004fd03115282f9c72",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_wasm_executor.py",
+        "--live"
+      ],
+      "checks": 264,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "wasm-executor",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-wasm-executor.log",
+      "log_sha256": "af127ba4b4c4d73381f17f3ccbcf3a3eec050feb98c5cfa3573f247d4be3eb0f",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_g3_g4_integration.py"
+      ],
+      "checks": 276,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g3-g4-integration",
+      "lane": "live",
+      "log": "logs/g7-5-a3-g5-g3-g4-integration.log",
+      "log_sha256": "c39b65a283e98d6a0cbd04f247998d9f2fbd295ae40e0e1064f398177f62c620",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g5_packaging_staging.py",
+        "--fresh-target"
+      ],
+      "checks": 56,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "packaging-staging",
+      "lane": "build",
+      "log": "logs/g7-5-a3-g5-packaging-staging-fresh.log",
+      "log_sha256": "1a5048fa88817ca50c2fa49d88438a51a41212ccf6397c58cb0259f403dfdabf",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_multilang.py"
+      ],
+      "checks": 2108,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "multilang",
+      "lane": "regression",
+      "log": "logs/g7-5-g6-multilang.log",
+      "log_sha256": "cbc3ef9d28080003e62c8792ab1205759f0733efc050ef7d0f06f1dc1729f172",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_multilang_live.py"
+      ],
+      "checks": 456,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "multilang-live",
+      "lane": "live",
+      "log": "logs/g7-5-g6-multilang-live-rerun2.log",
+      "log_sha256": "792d7a097ae88c8501cc1892f1daf7e0c9278823cd8b2ef46952b0ce671d18fd",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_lifecycle.py"
+      ],
+      "checks": 138,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "harness-lifecycle",
+      "lane": "live",
+      "log": "logs/g7-5-harness-lifecycle.log",
+      "log_sha256": "0159d339c46a348f2ee538c0b8ce064fbad1133aa171fd9ecc259becac9b33b9",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_dispatch_live.py"
+      ],
+      "checks": 18,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "harness-dispatch-live",
+      "lane": "live",
+      "log": "logs/g7-5-harness-dispatch-live.log",
+      "log_sha256": "a3089086ac2d96b0053668208359fa583ac2b9f87b0ba5b6aae8a085659c5a63",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_runtime_composition.py"
+      ],
+      "checks": 16,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "harness-runtime-composition",
+      "lane": "regression",
+      "log": "logs/g7-5-harness-runtime-composition.log",
+      "log_sha256": "e15e29f89e873d975f2f2b3ec377634330b96c5fce0e835c443b36c0e60d458d",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_runtime_identity.py"
+      ],
+      "checks": 29,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "harness-runtime-identity",
+      "lane": "regression",
+      "log": "logs/g7-5-harness-runtime-identity.log",
+      "log_sha256": "7e415fb039bb32d8491a68baf1aff1dead897ae941cc7dcf6a1277283b680896",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_runtime_decision.py"
+      ],
+      "checks": 8,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "harness-runtime-decision",
+      "lane": "regression",
+      "log": "logs/g7-5-harness-runtime-decision.log",
+      "log_sha256": "43df14e6db13acb5780ddfc9fe351c12e41c0a4af8a909fc941f6097825359b1",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_runtime_worker.py"
+      ],
+      "checks": 24,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "harness-runtime-worker",
+      "lane": "regression",
+      "log": "logs/g7-5-harness-runtime-worker.log",
+      "log_sha256": "f3105460a84d56e8bda0e4f101055df209c07459e8c40f7796d024ca420b3ce3",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_runtime_smoke_live.py"
+      ],
+      "checks": 22,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "harness-runtime-smoke-live",
+      "lane": "live",
+      "log": "logs/g7-5-harness-runtime-smoke-live.log",
+      "log_sha256": "c17c613e9b58c831b0508ca3145f1f19ec66969aad65ec8f02c11e579ac5b493",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_attempts.py"
+      ],
+      "checks": 306,
+      "cleanup": "not_applicable",
+      "exit": 0,
+      "id": "harness-attempts",
+      "lane": "regression",
+      "log": "logs/g7-5-harness-attempts.log",
+      "log_sha256": "88448bf54bbc79c084d4e6a423682baeb22d808fb2dae24754e1ac024da4e955",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_attempts_live.py"
+      ],
+      "checks": 127,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "harness-attempts-live",
+      "lane": "live",
+      "log": "logs/g7-5-harness-attempts-live.log",
+      "log_sha256": "44f40729b8626804d696f4bf38afc8045258590deef45f686ffd77a88788d906",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_reentry.py"
+      ],
+      "checks": 169,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g7-reentry",
+      "lane": "live",
+      "log": "logs/g7-5-reentry.log",
+      "log_sha256": "aadd83e211e67cca0b94f8414e00ad9ac9cfcd0dc63c796c003a04c97d501214",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g7_capability.py"
+      ],
+      "checks": 246,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g7-capability",
+      "lane": "live",
+      "log": "logs/g7-5-capability.log",
+      "log_sha256": "e18430aeebf94fadf74c857163544d77533f667d177f03eed7f73bc23bf47fc3",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g7_query.py"
+      ],
+      "checks": 632,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g7-query",
+      "lane": "live",
+      "log": "logs/g7-5-query.log",
+      "log_sha256": "76634ee36ced1a3d3c407aa794b2dec861e558263f60eec7b13bbce2f0976680",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g7_host_admission.py"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g7-host-admission",
+      "lane": "live",
+      "log": "logs/g7-5-host-admission.log",
+      "log_sha256": "5337b05c202a64b9ac4e1a0f1547be174df4b2d13b21ff3dcfe5bd36c1ab5163",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g7_registry.py"
+      ],
+      "checks": 341,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "g7-registry",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round1-g7-registry.log",
+      "log_sha256": "d97099f1aa6069eafc771939c261ffe19801f3f42aae9ff7a8334b28eddc6e77",
+      "not_run": 0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_g7_core_host_differential.py"
+      ],
+      "checks": 290,
+      "cleanup": "not_applicable",
+      "comparisons": 290,
+      "components": 145,
+      "exit": 0,
+      "id": "g7-core-host-differential",
+      "lane": "regression",
+      "log": "logs/g7-5-core-host-differential.log",
+      "log_sha256": "e2b96866fa96316063a2eb2d2d2d90e5380469ed62e0b0243262e2da61d95620",
+      "mismatches": 0,
+      "not_run": 0
+    },
+    {
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        25
+      ],
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g5"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "registry-r1-g5",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round1-accept-g5.log",
+      "log_sha256": "defb8723f3315d7325332740f809a5919be6be5388f0e66ffd2fa80d244b818c",
+      "not_run": 0,
+      "probe": null,
+      "profile": "g5"
+    },
+    {
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        25
+      ],
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g8s"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "registry-r1-g8s",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round1-accept-g8s.log",
+      "log_sha256": "e844e423441c25efac3a4ceeabd68e081519d9fbf66c4e85d4ed45bb40f98a66",
+      "not_run": 0,
+      "probe": 29,
+      "profile": "g8s"
+    },
+    {
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g5h"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "registry-r1-g5h",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round1-accept-g5h.log",
+      "log_sha256": "ad3487c2af0db423a5452f9d54b75c1af49d28f4d849ac8bc602718a7dea738b",
+      "not_run": 0,
+      "probe": 29,
+      "profile": "g5h"
+    },
+    {
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g7"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "registry-r1-g7",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round1-accept-g7.log",
+      "log_sha256": "8787fccd945d5c7bb49b65a0a0dea2caa6012bc8a620e60bfe48d1950a08a48b",
+      "not_run": 0,
+      "probe": 29,
+      "profile": "g7"
+    },
+    {
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        25
+      ],
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g5"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "registry-r2-g5",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round2-accept-g5.log",
+      "log_sha256": "450fa369867a109f4fda923c24e9d476819a0e111740ffec83c8148e72ab71cf",
+      "not_run": 0,
+      "probe": null,
+      "profile": "g5"
+    },
+    {
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        25
+      ],
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g8s"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "registry-r2-g8s",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round2-accept-g8s.log",
+      "log_sha256": "397fe051f0316e8855df746dcd0ed594c7c59f93dd9301ee400dfe1f550b47e4",
+      "not_run": 0,
+      "probe": 29,
+      "profile": "g8s"
+    },
+    {
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g5h"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "registry-r2-g5h",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round2-accept-g5h.log",
+      "log_sha256": "8c5432906121a886850aa2eb11c9b9153a7c4fb9e763afd4a51a51d7d83d8531",
+      "not_run": 0,
+      "probe": 29,
+      "profile": "g5h"
+    },
+    {
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "-m",
+        "v29.migrations",
+        "accept",
+        "--profile",
+        "g7"
+      ],
+      "checks": null,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "registry-r2-g7",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round2-accept-g7.log",
+      "log_sha256": "644569b722657a4e7cb2578d4cb584b833d12f26bd4c7535734e4e87099067d2",
+      "not_run": 0,
+      "probe": 29,
+      "profile": "g7"
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_harness_registry.py"
+      ],
+      "checks": 250,
+      "cleanup": "pass",
+      "exit": 0,
+      "id": "harness-registry",
+      "lane": "live",
+      "log": "logs/g7-5-registry-round1-harness-registry.log",
+      "log_sha256": "6c8e9a182e9403265f85ae1fe3973b477d3e1d51cc3eb9e8407d3c847a7869cf",
+      "not_run": 0
+    }
+  ],
+  "integrated_prerequisites": [
+    "v29/.scratch/g62-c17/build/declared.wasm",
+    "v29/.scratch/g7-2/package/pgagent_wasm.dylib",
+    "v29/wasm/pgagent_wasm/resolver/target/release/pgagent_wasm_resolver",
+    "v29/tests/fixtures/g7_query_host_guest.c"
+  ],
+  "native": {
+    "wasm-tools": "1.264.0",
+    "wasmparser": "0.264.0",
+    "wasmtime": "52.0.1",
+    "wit-parser": "0.264.0"
+  },
+  "not_claimed": [
+    "production activation",
+    "external target dispatch, obligation, claim or continuation (G7-X)",
+    "atomic G5H T1/T2 host composition; this vector proves the G2 RuntimeWorker composition only",
+    "a general production mapping for non-UUID session principals",
+    "MoonBit/JS/TS host worlds or the original G6 A JS/TS scope",
+    "independent final Review GO"
+  ],
+  "not_run": [],
+  "schema": "v29-g7-final-vectors-v1",
+  "schema_version": 1,
+  "scope": "synchronous G7 qualification integration and bounded closeout",
+  "task": "G7-5",
+  "worker_composition": {
+    "child_host_invokes": 1,
+    "driver": "G2 T02 SessionAPI + SqlDriver + RuntimeWorker.drive",
+    "final_status": "terminal_success",
+    "host_roots": 1,
+    "model_dispatches": 2,
+    "query_logs": 2,
+    "same_backend": true,
+    "same_snapshot": true,
+    "single_open_binding": true,
+    "tool_dispatches": 1,
+    "tool_outcome_digest_verified": true
+  },
+  "zero_execution": {
+    "backend_reuse": true,
+    "child_frame_delta": 0,
+    "entered": 0,
+    "external_execution_obligation_boundary_delta": 0,
+    "frame_delta": 0,
+    "query_log_delta": 0,
+    "sql_preflight": "sql_preflight_no_native",
+    "successful_receipt_delta": 0
+  }
+}

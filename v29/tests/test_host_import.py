@@ -448,17 +448,32 @@ def test_vector_manifest() -> None:
              "C01", "C02", "C03", "C04", "C05", "X01", "RC", "G02", "G03", "B01"}
     query = load(ROOT / "v29/wasm/vectors/g7-query.json")
     added = {"Q01", "Q02", "Q03", "Q04", "Q05", "T01", "T02"}
+    final = load(ROOT / "v29/wasm/vectors/g7-final.json")
+    added_final = {"I01"}
     ids = manifest["required_case_ids"]
-    check(set(ids) == prior | added, "vector manifest keeps the cumulative G7-4 required IDs")
-    check(manifest["case_count"] == len(ids) == len(set(ids)), "unique cumulative case count")
+    check(set(ids) == prior | added | added_final, "vector manifest keeps the cumulative G7-5 required IDs")
+    check(manifest["case_count"] == len(ids) == len(set(ids)) == 30, "unique cumulative G7-5 case count")
     check({item["id"] for item in query["cases"]} == added, "G7-4 query vector IDs")
-    check(manifest["task"] == query["task"] == "G7-4" and manifest["candidate"]["base_commit"] == "6c2bbf18",
-          "query candidate is based on the G7-3 commit")
-    check(manifest["not_run"] == ["formal A3 clean native re-qualification (G7-5)"],
-          "formal A3 requalification remains outstanding")
+    check({item["id"] for item in final["cases"]} == {"I01", "G01", "G03", "B01"},
+          "G7-5 final vector IDs")
+    check(manifest["task"] == final["task"] == "G7-5" and manifest["candidate"]["base_commit"] == "df1b811e",
+          "final candidate is based on the G7-4 commit")
+    check(manifest["not_run"] == final["not_run"] == [],
+          "A3, integrated and required regressions have all executed")
+    check(final["execution"]["integrated"]["checks"] == 121
+          and final["execution"]["integrated"]["not_run"] == 0
+          and final["execution"]["integrated"]["exit"] == 0,
+          "integrated execution metadata is complete")
     check(manifest["execution"]["query"]["checks"] == query["execution"]["checks"]
           and manifest["execution"]["query"]["not_run"] == query["execution"]["not_run"] == 0
           and query["execution"]["exit"] == 0, "query execution metadata agrees")
+    check(manifest["execution"]["integrated"]["checks"] == final["execution"]["integrated"]["checks"]
+          and manifest["execution"]["integrated"]["not_run"] == final["execution"]["integrated"]["not_run"] == 0
+          and manifest["execution"]["a3_g5"]["not_run"] == 0
+          and manifest["execution"]["g6_harness"]["not_run"] == 0,
+          "final manifest agrees with integrated/A3/G6 execution metadata")
+    check(manifest["vector_files"][-1] == "v29/wasm/vectors/g7-final.json",
+          "final vector is registered last")
     contract = load(HOST_DIR / "contract.json")
     check(manifest["expected_surface_digest"] == contract["expected_surface_digest"],
           "vector manifest binds the real host surface digest")
@@ -492,7 +507,7 @@ def main() -> int:
     print(f"test_host_import: checks={CHECKS} not_run={len(NOT_RUN)}")
     for item in NOT_RUN:
         print(f"  NOT_RUN {item}")
-    return 0
+    return 2 if NOT_RUN else 0
 
 
 if __name__ == "__main__":

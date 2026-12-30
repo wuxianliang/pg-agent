@@ -23,14 +23,299 @@
     }
   },
   "candidate": {
-    "base_commit": "6c2bbf18",
-    "note": "digests bind the working tree; they must be recomputed after commit",
-    "working_tree": "uncommitted G7-4 candidate (not a frozen commit)"
+    "base_commit": "df1b811e",
+    "base_commit_full": "df1b811ea5cc07f3551903165b314a137c26a651",
+    "input_digest": "78764ba35f25ed9357972502cace9946da80cee7f846b7017195eadc09e10b77",
+    "input_digest_excludes": [
+      "v29/wasm/vectors/g7-final.json",
+      "v29/wasm/vectors/g7-manifest.json"
+    ],
+    "note": "7-file candidate plus the detached validator as the eighth digest-bound input",
+    "working_tree": "uncommitted G7-5 candidate (not a frozen commit)",
+    "write_set": [
+      "docs/reviews/v29-g7-5-integrated-delivery-2026-12-30.md",
+      "docs/reviews/v29-g7-conformance-matrix.md",
+      "docs/reviews/v29-g7-deviation-ledger.md",
+      "v29/tests/test_g7_evidence.py",
+      "v29/tests/test_g7_integrated.py",
+      "v29/tests/test_host_import.py",
+      "v29/wasm/vectors/g7-final.json",
+      "v29/wasm/vectors/g7-manifest.json"
+    ]
   },
-  "case_count": 29,
+  "case_count": 30,
+  "core_expected_surface_digest": "b7ef464dcc8cf7d1a3c50a2ddb1ae1040758539993efc1d16b6894ad3ecab334",
+  "evidence_bundle": {
+    "logs": "logs/<record.log>",
+    "missing": "NOT_RUN/2",
+    "mutations_rejected": 10,
+    "native_artifact": "artifacts/libpgagent_wasm.dylib",
+    "receipt": "receipts/host-import.json",
+    "schema": "v29-g7-evidence-bundle-v1",
+    "selector": "G7_EVIDENCE_ROOT or --evidence-root"
+  },
   "execution": {
+    "a3_g5": {
+      "commands": 19,
+      "not_run": 0,
+      "resolver_clean_rebuild": {
+        "checks": 122,
+        "clean_build": true,
+        "log": "/tmp/g7-5-a3-resolver-clean-rebuild.log"
+      },
+      "status": "passed"
+    },
     "capability": {
       "checks": 246,
+      "not_run": 0,
+      "status": "executed"
+    },
+    "command_checks": {
+      "cargo-build": null,
+      "cargo-metadata": null,
+      "contracts": 400,
+      "expected-contract": 20,
+      "g3-g4-integration": 276,
+      "g5-admission": 355,
+      "g5-approval": 74,
+      "g5-cbor-profile": 6814,
+      "g5-executor-budget": 264,
+      "g5-executor-firewall": 221,
+      "g5-executor-registry": 155,
+      "g5-executor-role-audit": 114,
+      "g5-executor-trust-chain": 133,
+      "g5-registry": 153,
+      "g5-role-audit": 542,
+      "g5-trust-chain-matrix": 92,
+      "g7-capability": 246,
+      "g7-core-host-differential": 290,
+      "g7-host-admission": null,
+      "g7-query": 632,
+      "g7-reentry": 169,
+      "g7-registry": 341,
+      "harness-attempts": 306,
+      "harness-attempts-live": 127,
+      "harness-dispatch-live": 18,
+      "harness-lifecycle": 138,
+      "harness-registry": 250,
+      "harness-runtime-composition": 16,
+      "harness-runtime-decision": 8,
+      "harness-runtime-identity": 29,
+      "harness-runtime-smoke-live": 22,
+      "harness-runtime-worker": 24,
+      "integrated": 121,
+      "multilang": 2108,
+      "multilang-live": 456,
+      "packaging-staging": 56,
+      "registry-r1-g5": null,
+      "registry-r1-g5h": null,
+      "registry-r1-g7": null,
+      "registry-r1-g8s": null,
+      "registry-r2-g5": null,
+      "registry-r2-g5h": null,
+      "registry-r2-g7": null,
+      "registry-r2-g8s": null,
+      "resolver-clean-rebuild": 122,
+      "wasm-executor": 264
+    },
+    "command_cleanup": {
+      "cargo-build": "not_applicable",
+      "cargo-metadata": "not_applicable",
+      "contracts": "not_applicable",
+      "expected-contract": "not_applicable",
+      "g3-g4-integration": "pass",
+      "g5-admission": "pass",
+      "g5-approval": "pass",
+      "g5-cbor-profile": "not_applicable",
+      "g5-executor-budget": "pass",
+      "g5-executor-firewall": "pass",
+      "g5-executor-registry": "pass",
+      "g5-executor-role-audit": "not_applicable",
+      "g5-executor-trust-chain": "pass",
+      "g5-registry": "pass",
+      "g5-role-audit": "pass",
+      "g5-trust-chain-matrix": "pass",
+      "g7-capability": "pass",
+      "g7-core-host-differential": "not_applicable",
+      "g7-host-admission": "pass",
+      "g7-query": "pass",
+      "g7-reentry": "pass",
+      "g7-registry": "pass",
+      "harness-attempts": "not_applicable",
+      "harness-attempts-live": "pass",
+      "harness-dispatch-live": "pass",
+      "harness-lifecycle": "pass",
+      "harness-registry": "pass",
+      "harness-runtime-composition": "not_applicable",
+      "harness-runtime-decision": "not_applicable",
+      "harness-runtime-identity": "not_applicable",
+      "harness-runtime-smoke-live": "pass",
+      "harness-runtime-worker": "not_applicable",
+      "integrated": "pass",
+      "multilang": "not_applicable",
+      "multilang-live": "pass",
+      "packaging-staging": "not_applicable",
+      "registry-r1-g5": "pass",
+      "registry-r1-g5h": "pass",
+      "registry-r1-g7": "pass",
+      "registry-r1-g8s": "pass",
+      "registry-r2-g5": "pass",
+      "registry-r2-g5h": "pass",
+      "registry-r2-g7": "pass",
+      "registry-r2-g8s": "pass",
+      "resolver-clean-rebuild": "not_applicable",
+      "wasm-executor": "pass"
+    },
+    "command_exit": {
+      "cargo-build": 0,
+      "cargo-metadata": 0,
+      "contracts": 0,
+      "expected-contract": 0,
+      "g3-g4-integration": 0,
+      "g5-admission": 0,
+      "g5-approval": 0,
+      "g5-cbor-profile": 0,
+      "g5-executor-budget": 0,
+      "g5-executor-firewall": 0,
+      "g5-executor-registry": 0,
+      "g5-executor-role-audit": 0,
+      "g5-executor-trust-chain": 0,
+      "g5-registry": 0,
+      "g5-role-audit": 0,
+      "g5-trust-chain-matrix": 0,
+      "g7-capability": 0,
+      "g7-core-host-differential": 0,
+      "g7-host-admission": 0,
+      "g7-query": 0,
+      "g7-reentry": 0,
+      "g7-registry": 0,
+      "harness-attempts": 0,
+      "harness-attempts-live": 0,
+      "harness-dispatch-live": 0,
+      "harness-lifecycle": 0,
+      "harness-registry": 0,
+      "harness-runtime-composition": 0,
+      "harness-runtime-decision": 0,
+      "harness-runtime-identity": 0,
+      "harness-runtime-smoke-live": 0,
+      "harness-runtime-worker": 0,
+      "integrated": 0,
+      "multilang": 0,
+      "multilang-live": 0,
+      "packaging-staging": 0,
+      "registry-r1-g5": 0,
+      "registry-r1-g5h": 0,
+      "registry-r1-g7": 0,
+      "registry-r1-g8s": 0,
+      "registry-r2-g5": 0,
+      "registry-r2-g5h": 0,
+      "registry-r2-g7": 0,
+      "registry-r2-g8s": 0,
+      "resolver-clean-rebuild": 0,
+      "wasm-executor": 0
+    },
+    "command_facts": {
+      "wasm-executor": {
+        "budget": 264,
+        "firewall": 221
+      }
+    },
+    "command_not_run": {
+      "cargo-build": 0,
+      "cargo-metadata": 0,
+      "contracts": 0,
+      "expected-contract": 0,
+      "g3-g4-integration": 0,
+      "g5-admission": 0,
+      "g5-approval": 0,
+      "g5-cbor-profile": 0,
+      "g5-executor-budget": 0,
+      "g5-executor-firewall": 0,
+      "g5-executor-registry": 0,
+      "g5-executor-role-audit": 0,
+      "g5-executor-trust-chain": 0,
+      "g5-registry": 0,
+      "g5-role-audit": 0,
+      "g5-trust-chain-matrix": 0,
+      "g7-capability": 0,
+      "g7-core-host-differential": 0,
+      "g7-host-admission": 0,
+      "g7-query": 0,
+      "g7-reentry": 0,
+      "g7-registry": 0,
+      "harness-attempts": 0,
+      "harness-attempts-live": 0,
+      "harness-dispatch-live": 0,
+      "harness-lifecycle": 0,
+      "harness-registry": 0,
+      "harness-runtime-composition": 0,
+      "harness-runtime-decision": 0,
+      "harness-runtime-identity": 0,
+      "harness-runtime-smoke-live": 0,
+      "harness-runtime-worker": 0,
+      "integrated": 0,
+      "multilang": 0,
+      "multilang-live": 0,
+      "packaging-staging": 0,
+      "registry-r1-g5": 0,
+      "registry-r1-g5h": 0,
+      "registry-r1-g7": 0,
+      "registry-r1-g8s": 0,
+      "registry-r2-g5": 0,
+      "registry-r2-g5h": 0,
+      "registry-r2-g7": 0,
+      "registry-r2-g8s": 0,
+      "resolver-clean-rebuild": 0,
+      "wasm-executor": 0
+    },
+    "core_host_differential": {
+      "comparisons": 290,
+      "components": 145,
+      "exit": 0,
+      "mismatches": 0
+    },
+    "detached_host_import": {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python",
+        "v29/tests/test_host_import.py"
+      ],
+      "checks": 168,
+      "command_id": "host-import",
+      "exit": 0,
+      "log": "logs/g7-5-host-import-detached.log",
+      "log_sha256": "2f25f325d8bf300847a0838c2f529d49cf4c5afa73c90469eab435e8d10db452",
+      "not_run": 0,
+      "receipt_sha256": "1981aaf6177099b94be1e65c4b9f4c4bbcfaf6654b14490c826a828070414ce1"
+    },
+    "evidence_validator": {
+      "checks": 1030,
+      "detached_receipts": 1,
+      "gate": "v29/tests/test_g7_evidence.py",
+      "log": "/tmp/g7-5-evidence-strengthened-final.log",
+      "missing_root_exit": 2,
+      "mutations_rejected": 10,
+      "non_git_exit": 2,
+      "not_run": 0,
+      "ordinary_records": 46
+    },
+    "g6_harness": {
+      "commands": 11,
+      "languages": [
+        "c17",
+        "moonbit",
+        "rust"
+      ],
+      "live_checks": 456,
+      "live_languages": 3,
+      "multilang_checks": 2108,
+      "not_run": 0,
+      "status": "passed",
+      "two_round": "identical"
+    },
+    "integrated": {
+      "checks": 121,
+      "exit": 0,
+      "log": "/tmp/g7-5-integrated-final.log",
       "not_run": 0,
       "status": "executed"
     },
@@ -39,15 +324,142 @@
       "live_checks": 456,
       "status": "passed"
     },
+    "native_build": {
+      "engine": "52.0.1",
+      "parser": "0.264.0",
+      "sha256": "9a2ba5e4704eabc79ef22b0728ba0bc3ac11b430401d84b0626cb321bb580c58",
+      "size_bytes": 11027040
+    },
     "query": {
       "checks": 632,
       "not_run": 0,
       "status": "executed"
     },
+    "records": {
+      "count": 46,
+      "digest": "fd70b4addf85b62e0e0c4fdef1232676d8ed025ad65dd348943ac058cd2c3acb",
+      "not_run": 0
+    },
     "reentry": {
       "checks": 169,
       "not_run": 0,
       "status": "executed"
+    },
+    "registry": {
+      "accept_commands_per_round": 4,
+      "cleanup": "pass",
+      "rounds": 2,
+      "status": "passed"
+    },
+    "registry_profiles": {
+      "g5": {
+        "applied": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          25
+        ],
+        "cleanup": "pass",
+        "probe": null
+      },
+      "g5h": {
+        "applied": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "cleanup": "pass",
+        "probe": 29
+      },
+      "g7": {
+        "applied": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "cleanup": "pass",
+        "probe": 29
+      },
+      "g8s": {
+        "applied": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          25
+        ],
+        "cleanup": "pass",
+        "probe": 29
+      }
     }
   },
   "expected_surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384",
@@ -95,7 +507,7 @@
     },
     {
       "path": "v29/tests/test_host_import.py",
-      "sha256": "18570a7440aecf164f5f94981f57ba2a3749f011936f768889200d6d20c8a96c"
+      "sha256": "e095bce32cb410e0dd412a5436af39cb97217f7bb952987a4b07f070fb3cea3a"
     },
     {
       "path": "v29/tests/test_reentry.py",
@@ -216,18 +628,69 @@
     {
       "path": "v29/wasm/vectors/g7-reentry.json",
       "sha256": "5ad8e9fc8e77f8184b23a62155157cb09aff3d11dfbd165ec9afa00037e22e2e"
+    },
+    {
+      "path": "v29/tests/test_g7_integrated.py",
+      "sha256": "082123f94035d0563896bb3fe6da6e96df5d1ce75adf63da513dae81fe8ed763"
+    },
+    {
+      "path": "v29/wasm/vectors/g7-final.json",
+      "sha256": "b76f8f9ca29f6a1ebee7cb5d6bfed529f94f3f75f36a18588f2388eac9ee6f9b"
+    },
+    {
+      "path": "docs/reviews/v29-a3-g5-52-requal-delivery-2026-12-28.md",
+      "sha256": "d756a8dcba947b21c17ae858205fccde04b3ea2be0b8da6f4d7dd7511f7126cd"
+    },
+    {
+      "path": "docs/reviews/v29-g7-2-native-reentry-delivery-2026-12-29.md",
+      "sha256": "1b1fd54bba013bbf0871949f1e25681140fd7644bdb057c69393dccadfd04f04"
+    },
+    {
+      "path": "docs/reviews/v29-g7-4-query-delivery-2026-12-30.md",
+      "sha256": "befa38e2c5d1b30fc61f6e18011e0302a4b0e7a6893756369763acb2875393d7"
+    },
+    {
+      "path": "docs/reviews/v29-g7-5-integrated-delivery-2026-12-30.md",
+      "sha256": "135d4f42f51dafe61cb416c439eaa77da66c1fc9f19a3d7202b14b76d65f127b"
+    },
+    {
+      "path": "docs/reviews/v29-g7-conformance-matrix.md",
+      "sha256": "3a16e05a3e440837034ab8d5e657275329a980f4d2cd96df35dbcb52259d861f"
+    },
+    {
+      "path": "docs/reviews/v29-g7-deviation-ledger.md",
+      "sha256": "a8393800390afaea46275ea5c7fbff0bb7a91483a1bb699878ee549013d8b8fb"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/sql/schema_v5_host_import.sql",
+      "sha256": "cb6383e49b812289cf7bde69b331cc5d5d7629a8b1efbb1c359c6ebc0b68388b"
+    },
+    {
+      "path": "v29/tests/test_g7_evidence.py",
+      "sha256": "46d3e144d6e2ca83aaa2e85d8de02169e49d3495d4f27af93847741cbde6a066"
     }
   ],
+  "integrated_prerequisites": [
+    "v29/.scratch/g62-c17/build/declared.wasm",
+    "v29/.scratch/g7-2/package/pgagent_wasm.dylib",
+    "v29/wasm/pgagent_wasm/resolver/target/release/pgagent_wasm_resolver",
+    "v29/tests/fixtures/g7_query_host_guest.c"
+  ],
+  "native": {
+    "wasm-tools": "1.264.0",
+    "wasmparser": "0.264.0",
+    "wasmtime": "52.0.1",
+    "wit-parser": "0.264.0"
+  },
   "not_claimed": [
     "external target dispatch, obligation, claim or continuation (G7-X)",
     "production activation",
-    "final G7-5 integrated acceptance",
-    "independent clean native re-qualification (A3/G7-5)",
-    "MoonBit/JS/TS host worlds"
+    "atomic G5H T1/T2 host composition; G2 RuntimeWorker composition only",
+    "a general production mapping for non-UUID session principals",
+    "MoonBit/JS/TS host worlds or the original G6 A JS/TS scope",
+    "independent final Review GO"
   ],
-  "not_run": [
-    "formal A3 clean native re-qualification (G7-5)"
-  ],
+  "not_run": [],
   "profile": "v29-wasm-host-admission-profile-v1",
   "required_case_ids": [
     "G01",
@@ -258,7 +721,8 @@
     "Q04",
     "Q05",
     "T01",
-    "T02"
+    "T02",
+    "I01"
   ],
   "resolver": {
     "core_binary": "v29-dig-surface-resolver",
@@ -275,12 +739,13 @@
   },
   "schema": "v29-g7-vectors-manifest-v1",
   "schema_version": 1,
-  "slice": "restricted read-only query / RLS / RR snapshot / query log (sync G7)",
-  "task": "G7-4",
+  "slice": "RuntimeWorker integration, zero execution and bounded synchronous G7 closeout",
+  "task": "G7-5",
   "vector_files": [
     "v29/wasm/vectors/g7-host-world.json",
     "v29/wasm/vectors/g7-reentry.json",
     "v29/wasm/vectors/g7-capability.json",
-    "v29/wasm/vectors/g7-query.json"
+    "v29/wasm/vectors/g7-query.json",
+    "v29/wasm/vectors/g7-final.json"
   ]
 }
