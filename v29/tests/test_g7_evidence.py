@@ -352,8 +352,11 @@ def validate_native_artifact(root: Path, record: dict, final: dict, manifest: di
 def validate_candidate(final: dict, manifest: dict) -> None:
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
                           capture_output=True, check=True).stdout.strip()
-    check(head == EXPECTED_HEAD == manifest["candidate"]["base_commit_full"],
-          "candidate_full_head")
+    check(manifest["candidate"]["base_commit_full"] == EXPECTED_HEAD,
+          "candidate_base_head")
+    ancestry = subprocess.run(["git", "merge-base", "--is-ancestor", EXPECTED_HEAD, head],
+                              cwd=ROOT, capture_output=True)
+    check(ancestry.returncode == 0, "candidate_base_is_ancestor_of_current_head")
     check(manifest["candidate"]["base_commit"] == "df1b811e", "candidate_short_head")
     check(final["worker_composition"] == EXPECTED_WORKER_COMPOSITION,
           "worker_composition_exact")
@@ -363,7 +366,7 @@ def validate_candidate(final: dict, manifest: dict) -> None:
         raw = (ROOT / entry["path"]).read_bytes()
         check(sha_bytes(raw) == entry["sha256"], f"manifest_file_sha256:{entry['path']}")
     expected = manifest["candidate"]["write_set"]
-    tracked = subprocess.run(["git", "diff", "--name-only", "-z", "HEAD"], cwd=ROOT,
+    tracked = subprocess.run(["git", "diff", "--name-only", "-z", EXPECTED_HEAD], cwd=ROOT,
                              text=True, capture_output=True, check=True).stdout
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=ROOT,
                                text=True, capture_output=True, check=True).stdout

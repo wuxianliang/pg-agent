@@ -25,7 +25,7 @@
   "candidate": {
     "base_commit": "df1b811e",
     "base_commit_full": "df1b811ea5cc07f3551903165b314a137c26a651",
-    "input_digest": "78764ba35f25ed9357972502cace9946da80cee7f846b7017195eadc09e10b77",
+    "input_digest": "826d4b0be86bd462ebe3cfde4ebaf6a0118e4b05e8e0fe5766210fc0fc010bc7",
     "input_digest_excludes": [
       "v29/wasm/vectors/g7-final.json",
       "v29/wasm/vectors/g7-manifest.json"
@@ -288,10 +288,10 @@
       "receipt_sha256": "1981aaf6177099b94be1e65c4b9f4c4bbcfaf6654b14490c826a828070414ce1"
     },
     "evidence_validator": {
-      "checks": 1030,
+      "checks": 1033,
       "detached_receipts": 1,
       "gate": "v29/tests/test_g7_evidence.py",
-      "log": "/tmp/g7-5-evidence-strengthened-final.log",
+      "log": "/tmp/g7-5-evidence-postcommit.log",
       "missing_root_exit": 2,
       "mutations_rejected": 10,
       "non_git_exit": 2,
@@ -635,7 +635,7 @@
     },
     {
       "path": "v29/wasm/vectors/g7-final.json",
-      "sha256": "b76f8f9ca29f6a1ebee7cb5d6bfed529f94f3f75f36a18588f2388eac9ee6f9b"
+      "sha256": "978a4f9ef24916a7527db68d59a6c76ba01f144286bc5b73578373c8c7b2d317"
     },
     {
       "path": "docs/reviews/v29-a3-g5-52-requal-delivery-2026-12-28.md",
@@ -667,7 +667,7 @@
     },
     {
       "path": "v29/tests/test_g7_evidence.py",
-      "sha256": "46d3e144d6e2ca83aaa2e85d8de02169e49d3495d4f27af93847741cbde6a066"
+      "sha256": "47d723e6e619f82b8388a70afc0e39028832dfa1e69b5c9708d9bc3805992f64"
     }
   ],
   "integrated_prerequisites": [

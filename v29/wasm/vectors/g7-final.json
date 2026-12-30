@@ -3,7 +3,7 @@
   "candidate": {
     "base_commit": "df1b811e",
     "base_commit_full": "df1b811ea5cc07f3551903165b314a137c26a651",
-    "input_digest": "78764ba35f25ed9357972502cace9946da80cee7f846b7017195eadc09e10b77",
+    "input_digest": "826d4b0be86bd462ebe3cfde4ebaf6a0118e4b05e8e0fe5766210fc0fc010bc7",
     "input_digest_excludes": [
       "v29/wasm/vectors/g7-final.json",
       "v29/wasm/vectors/g7-manifest.json"
@@ -21,7 +21,7 @@
       "v29/wasm/vectors/g7-manifest.json"
     ]
   },
-  "candidate_input_digest": "78764ba35f25ed9357972502cace9946da80cee7f846b7017195eadc09e10b77",
+  "candidate_input_digest": "826d4b0be86bd462ebe3cfde4ebaf6a0118e4b05e8e0fe5766210fc0fc010bc7",
   "cases": [
     {
       "asserts": [
@@ -322,10 +322,10 @@
       "wasm-executor": 0
     },
     "evidence_validator": {
-      "checks": 1030,
+      "checks": 1033,
       "detached_receipts": 1,
       "gate": "v29/tests/test_g7_evidence.py",
-      "log": "/tmp/g7-5-evidence-strengthened-final.log",
+      "log": "/tmp/g7-5-evidence-postcommit.log",
       "missing_root_exit": 2,
       "mutations_rejected": 10,
       "non_git_exit": 2,
