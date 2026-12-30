@@ -1,0 +1,152 @@
+{
+ "abi": "pgagent:fiber-host@1.1.0#fiber",
+ "cases": [
+  {
+   "asserts": [
+    "only a loader/admin role may register a query",
+    "the statement must be byte-identical to a reviewed static template",
+    "a live root reaching an unsafe registration is refused with query_sql_not_allowed and enters no guest",
+    "individual live refusals: arbitrary SQL, multi, writing CTE, DML, DDL, volatile, writer, role switch and SET SESSION AUTHORIZATION; no new frame or log",
+    "an ordinary LOGIN role cannot execute the registrar (42501) and has no direct table DML",
+    "the registrar recomputes the SQL digest",
+    "query UUID first in catalog still yields wire kinds 1,2 and two golden invocations for both C17 and Rust host guests",
+    "distinct C17 and Rust invoke approvals inserted in reverse ID order plus a query: UUID kinds 2,1,1 yield wire 1:zulu,1:alpha,2:query_rows",
+    "production Rust EntryKey probes isolate registration ID before version, numeric version 2 before 10 despite reverse op, and op for equal ID and version"
+   ],
+   "evidence": "test_g7_query: _case_registration, _case_mixed and _case_entry_key",
+   "id": "Q01",
+   "status": "executed"
+  },
+  {
+   "asserts": [
+    "the query runs under the declared role with search_path=pg_catalog and row_security=on",
+    "superuser, BYPASSRLS, actual extension owner, native definer, relation owner and inheriting member are refused before entry",
+    "two restricted LOGIN controls verify current_user and session_user and read the table without a WHERE clause",
+    "two native principal UUIDs with distinct session bindings, runs and backends each read only their two own rows",
+    "crossed owner_key reads (role 1 asks for 2 and vice versa) each log ok with zero rows and five bytes",
+    "another principal's registration is never granted to this root"
+   ],
+   "evidence": "test_g7_query: _case_rls",
+   "id": "Q02",
+   "status": "executed"
+  },
+  {
+   "asserts": [
+    "parent and child read the same snapshot twice inside one tree",
+    "one snapshot digest and one backend pid for the whole tree",
+    "a concurrent commit lands strictly between the two reads, observed as a blocked lock",
+    "both reads still return the snapshot value after that commit",
+    "a later root takes a new snapshot and sees the committed update"
+   ],
+   "evidence": "test_g7_query: _case_snapshot",
+   "id": "Q03",
+   "status": "executed"
+  },
+  {
+   "asserts": [
+    "exactly the row ceiling succeeds",
+    "one row past the ceiling is refused with query_rows_exceeded, never truncated",
+    "a byte ceiling below the result is refused with query_bytes_exceeded",
+    "the tree row ceiling binds below the registration cap",
+    "a zero-row success costs exactly five bytes; 4/5 and 12/13 byte boundaries are enforced",
+    "16x256 and 32x128 exhaust 4096 rows; call 17x256 reports query_budget_exhausted, 32x129 reports query_rows_exceeded; failed roots retain no logs",
+    "a real deadline refuses a slow query with query_time_exceeded and publishes no success",
+    "one absolute deadline covers the read and its log INSERT; charge the full elapsed interval before returning a result"
+   ],
+   "evidence": "test_g7_query: _case_caps",
+   "id": "Q04",
+   "status": "executed"
+  },
+  {
+   "asserts": [
+    "handle, params and result digests recompute independently from the catalog and observed bytes",
+    "row and byte counts are the observed ones",
+    "a recoverable SQL error returns the SQLSTATE as a typed value and logs outcome=error with no result digest",
+    "the error value leaks no private SQL text",
+    "a host child returns host_query_then_fail after reading; direct frame and query log counts are 0/0 for that child and 1/1 for its successful parent",
+    "parent and child logs join to independently recomputed root commitments for attempt/fence 1/0 and 2/2 on one backend, build, run and effect; stale identity refused and switched attempt fields mismatch at fixed root UUID",
+    "a failed root leaves no query log",
+    "an outer rollback removes the frame rows and their query logs",
+    "the result codec is a five byte header plus two int4 columns",
+    "int4 empty result succeeds; int8 descriptor before first fetch is terminal guard_driver_error with zero or nonzero rows and no frame or log delta; schema digest mismatch precedes entry",
+    "blocked read and log SPI: EARLIER interrupts as query_time_exceeded; outer-first and explicit cancel surface as 57014",
+    "int8 zero-row fault plus observed blocked INSERT preserves guard_driver_error with no frame/log delta for both lock_timeout and local deadline; int4 controls return query_log_unavailable and query_time_exceeded respectively; real cancel overrides the fault with 57014",
+    "statement_timeout=0, timeout_ms=1: observed log RowExclusiveLock wait ends in query_time_exceeded while the holder retains its lock; no frame or log delta",
+    "row_security, search path and effective identity are restored after success and after error"
+   ],
+   "evidence": "test_g7_query: _case_log, _case_attempt_binding and _case_interrupt",
+   "id": "Q05",
+   "status": "executed"
+  },
+  {
+   "asserts": [
+    "READ COMMITTED is refused before any guest entry",
+    "one new dispute debt remains visible in the same open RC transaction; 18 business and 5 host table row fingerprints unchanged across refusal"
+   ],
+   "evidence": "test_g7_query: _case_isolation",
+   "id": "T01",
+   "status": "executed"
+  },
+  {
+   "asserts": [
+    "a real terminal run is driven through the G2 run harness",
+    "the five prefix stages are committed and only those five are published",
+    "the first ready_for_successor publication under REPEATABLE READ raises SQLSTATE 25000",
+    "the refused RR publication writes nothing and publishes nothing",
+    "the same call under READ COMMITTED commits the first publication",
+    "an already published stage replays under REPEATABLE READ with disposition=replay",
+    "the replay returns the committed terminal digest",
+    "the dispute writer still refuses REPEATABLE READ with SQLSTATE 25000"
+   ],
+   "evidence": "test_g7_query: _case_m8r on a dedicated disposable g4r cluster",
+   "id": "T02",
+   "status": "executed"
+  }
+ ],
+ "ceilings": {
+  "handle_count": 32,
+  "query_bytes": 1048576,
+  "query_rows": 4096,
+  "query_time_ms": 5000
+ },
+ "execution": {
+  "checks": 632,
+  "exit": 0,
+  "gate": "v29/tests/test_g7_query.py",
+  "not_run": 0
+ },
+ "fixed_search_path": "pg_catalog",
+ "handle_digest_domain": "v29-g7-query-handle-v1",
+ "host_step_input": "v29-g7-host-step-input-v1",
+ "isolation": "repeatable read",
+ "param_codec": {
+  "fields": "int4 big-endian in schema order",
+  "header": "u8 version, u8 count",
+  "version": 1
+ },
+ "params_digest_domain": "v29-g7-query-params-v1",
+ "result_codec": {
+  "header": "u8 version, u32be row count",
+  "row": "two int4 big-endian columns",
+  "version": 1
+ },
+ "result_digest_domain": "v29-g7-query-result-v1",
+ "root_context": {
+  "domain": "v29-g7-host-execution-context-v2",
+  "encoding": "SHA-256 of UTF-8 LF-joined domain then fields, no trailing LF; decimal integers",
+  "fields": ["policy_id", "principal_scope", "backend_pid", "root_step_execution_id", "1", "run_id", "effect_id", "attempt_id", "attempt", "fence", "build_id", "pin_id"],
+  "lookup": "step_query_logs.step_execution_id -> step_execution_links.root_step_execution_id -> root.context_digest"
+ },
+ "row_security": "on",
+ "schema": "v29-g7-query-vector-v1",
+ "schema_version": 1,
+ "scope": "qualification only; no production activation is claimed",
+ "task": "G7-4",
+ "templates": {
+  "scoped_cross_v1": "SELECT a.n, b.n FROM pg_catalog.generate_series($1, $2) AS a(n), pg_catalog.generate_series($1, $2) AS b(n) ORDER BY a.n, b.n",
+  "scoped_divide_v1": "SELECT r.row_id, (r.value / $2) FROM g7_query_fixture.scoped_rows AS r WHERE r.owner_key = $1 ORDER BY r.row_id",
+  "scoped_rows_v1": "SELECT r.row_id, r.value FROM g7_query_fixture.scoped_rows AS r WHERE r.owner_key = $1 AND r.row_id > $2 ORDER BY r.row_id",
+  "scoped_series_v1": "SELECT g.n, (g.n * 2) FROM pg_catalog.generate_series($1, $2) AS g(n) ORDER BY g.n",
+  "scoped_slow_v1": "SELECT g.n, (SELECT count(*)::int4 FROM pg_catalog.generate_series(1, 200000)) FROM pg_catalog.generate_series($1, $2) AS g(n) ORDER BY g.n"
+ }
+}

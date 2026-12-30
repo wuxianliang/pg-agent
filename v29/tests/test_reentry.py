@@ -302,10 +302,16 @@ _ROOT_FIBER = None
 _ROOT_EPISODE = None
 
 
-def _ensure_identity(connection, host: dict) -> dict:
+def _ensure_identity(connection, host: dict, *, principal_id: str | None = None) -> dict:
     """Create the authoritative run/effect/pin rows consumed by the native gate."""
     if "identity" in host:
+        if principal_id is not None and host["identity"]["principal_id"] != principal_id:
+            raise ValueError("host already bound to another principal")
         return host["identity"]
+    # Multiple principals can exercise the same admitted build. Each fixture
+    # provider still needs its own unique (realm, key) and matching pin key.
+    service_key = host["build"] if principal_id is None else f"{host['build']}-{principal_id}"
+    principal_id = _PRINCIPAL_ID if principal_id is None else principal_id
     from test_episode_snapshot import _create_episode, _create_fiber
 
     with connection.cursor() as cursor:
@@ -348,7 +354,7 @@ def _ensure_identity(connection, host: dict) -> dict:
         descriptor_digest = g5.sha256(b"g7-descriptor:" + host["build"].encode())
         cursor.execute(
             "INSERT INTO v29_cordis.requests (principal, request_key, verb, request_canonical_bytes, request_digest) VALUES (%s,%s,'run_start',%s,%s)",
-            (_PRINCIPAL_ID, request_key, b"{}", request_digest),
+            (principal_id, request_key, b"{}", request_digest),
         )
         cursor.execute(
             "INSERT INTO v29_cordis.runs (run_id, owner_fiber_id, owner_episode_id, scope_id, status, remaining_steps) VALUES (%s,%s,%s,%s,'running',8)",
@@ -356,7 +362,7 @@ def _ensure_identity(connection, host: dict) -> dict:
         )
         cursor.execute(
             "INSERT INTO v29_cordis.session_bindings (session_id, principal, client_session_key, current_run_id, current_run_request_key) VALUES (%s,%s,%s,%s,%s)",
-            (str(uuid.uuid4()), _PRINCIPAL_ID, "g7-client-" + uuid.uuid4().hex, run_id, request_key),
+            (str(uuid.uuid4()), principal_id, "g7-client-" + uuid.uuid4().hex, run_id, request_key),
         )
         cursor.execute(
             "INSERT INTO v29_cordis.effects (effect_id, run_id, fiber_id, episode_id, kind, status, input, input_digest, request_actor, attempt, fence) VALUES (%s,%s,%s,%s,'host_io','ready','{}'::jsonb,%s,%s,1,0)",
@@ -364,17 +370,17 @@ def _ensure_identity(connection, host: dict) -> dict:
         )
         cursor.execute(
             "INSERT INTO v29_cordis.contributions (contribution_id, fiber_id, episode_id, seq, kind, realm, key, descriptor, descriptor_digest, inverse, inverse_digest, contract_version, contract_digest, state) VALUES (%s,%s,%s,0,'service','g7',%s,'{}'::jsonb,%s,'{}'::jsonb,%s,'1',%s,'active')",
-            (contribution_id, str(provider_fiber), str(provider_episode), host["build"], descriptor_digest, request_digest, contract_digest),
+            (contribution_id, str(provider_fiber), str(provider_episode), service_key, descriptor_digest, request_digest, contract_digest),
         )
         cursor.execute(
             "INSERT INTO v29_cordis.pins (pin_id, consumer_run_id, key, contribution_id, provider_fiber_id, provider_episode_id, provider_epoch, contract_digest, frozen_descriptor) VALUES (%s,%s,%s,%s,%s,%s,0,%s,'{}'::jsonb)",
-            (pin_id, run_id, host["build"], contribution_id, str(provider_fiber), str(provider_episode), contract_digest),
+            (pin_id, run_id, service_key, contribution_id, str(provider_fiber), str(provider_episode), contract_digest),
         )
         cursor.execute("SELECT pg_backend_pid()")
         backend_pid = cursor.fetchone()[0]
     connection.commit()
     identity = {
-        "principal_id": _PRINCIPAL_ID,
+        "principal_id": principal_id,
         "backend_pid": backend_pid,
         "run_id": run_id,
         "effect_id": effect_id,

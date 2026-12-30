@@ -444,8 +444,21 @@ def test_vector_manifest() -> None:
     vectors = load(ROOT / "v29/wasm/vectors/g7-host-world.json")
     manifest = load(ROOT / "v29/wasm/vectors/g7-manifest.json")
     check(manifest["abi"] == vectors["abi"], "vector manifest abi matches host world")
-    check(set(manifest["required_case_ids"]) == {"G01", "M01", "W01", "W02", "W03", "W04", "R01", "R02", "R03", "R04", "R05", "R06", "C01", "C02", "C03", "C04", "C05", "X01", "RC", "G02", "G03", "B01"},
-          "vector manifest keeps the cumulative G7-3 required IDs")
+    prior = {"G01", "M01", "W01", "W02", "W03", "W04", "R01", "R02", "R03", "R04", "R05", "R06",
+             "C01", "C02", "C03", "C04", "C05", "X01", "RC", "G02", "G03", "B01"}
+    query = load(ROOT / "v29/wasm/vectors/g7-query.json")
+    added = {"Q01", "Q02", "Q03", "Q04", "Q05", "T01", "T02"}
+    ids = manifest["required_case_ids"]
+    check(set(ids) == prior | added, "vector manifest keeps the cumulative G7-4 required IDs")
+    check(manifest["case_count"] == len(ids) == len(set(ids)), "unique cumulative case count")
+    check({item["id"] for item in query["cases"]} == added, "G7-4 query vector IDs")
+    check(manifest["task"] == query["task"] == "G7-4" and manifest["candidate"]["base_commit"] == "6c2bbf18",
+          "query candidate is based on the G7-3 commit")
+    check(manifest["not_run"] == ["formal A3 clean native re-qualification (G7-5)"],
+          "formal A3 requalification remains outstanding")
+    check(manifest["execution"]["query"]["checks"] == query["execution"]["checks"]
+          and manifest["execution"]["query"]["not_run"] == query["execution"]["not_run"] == 0
+          and query["execution"]["exit"] == 0, "query execution metadata agrees")
     contract = load(HOST_DIR / "contract.json")
     check(manifest["expected_surface_digest"] == contract["expected_surface_digest"],
           "vector manifest binds the real host surface digest")

@@ -19,10 +19,12 @@
 //! guest frame exists and hands the finished grants here.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use sha2::{Digest, Sha256};
 
+use crate::query_log::QueryBinding;
 use crate::trust_chain::{ChildTarget, ExecutionIdentity};
 
 /// Domain separation for issued handles.
@@ -32,8 +34,25 @@ pub const HANDLE_DOMAIN: &str = "v29-g7-capability-handle-v1";
 #[derive(Clone)]
 pub enum Resolution {
     Body(ChildTarget),
+    /// A registered read-only query. The binding is immutable and shared, so
+    /// delegation down the tree never clones the frozen SQL.
+    Query(Rc<QueryBinding>),
     /// Identified only so the tree can refuse and finish. No dispatch happens.
     External(&'static str),
+}
+
+/// Which import a handle may be used with. A query handle used with `invoke`,
+/// or the reverse, is a kind mismatch and ends the root.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Invoke = 1,
+    Query = 2,
+}
+
+impl Kind {
+    pub fn code(self) -> u8 {
+        self as u8
+    }
 }
 
 /// One authoritative capability record bound to exactly one handle.
@@ -62,8 +81,16 @@ impl Grant {
 
     pub fn external_reason(&self) -> Option<&'static str> {
         match &self.resolution {
-            Resolution::Body(_) => None,
+            Resolution::Body(_) | Resolution::Query(_) => None,
             Resolution::External(reason) => Some(reason),
+        }
+    }
+
+    /// The import this grant is usable with.
+    pub fn kind(&self) -> Kind {
+        match &self.resolution {
+            Resolution::Query(_) => Kind::Query,
+            _ => Kind::Invoke,
         }
     }
 
@@ -218,6 +245,7 @@ pub enum Refusal {
     ResourceMismatch,
     PrincipalMismatch,
     Expired,
+    KindMismatch,
 }
 
 impl Refusal {
@@ -228,19 +256,27 @@ impl Refusal {
             Refusal::ResourceMismatch => "capability_resource_mismatch",
             Refusal::PrincipalMismatch => "capability_principal_mismatch",
             Refusal::Expired => "capability_expired",
+            Refusal::KindMismatch => "capability_kind_mismatch",
         }
     }
 }
 
 /// Validate one `invoke(handle, op, payload)` against the authoritative record.
+///
+/// `expected` fixes the import the handle must belong to, so a query handle
+/// presented to `invoke` (or the reverse) is refused before anything runs.
 pub fn authorize<'a>(
     grants: &'a BTreeMap<u64, Grant>,
     principal: &str,
     handle: u64,
     op: &str,
     now_micros: i64,
+    expected: Kind,
 ) -> Result<&'a Grant, Refusal> {
     let grant = grants.get(&handle).ok_or(Refusal::UnknownHandle)?;
+    if grant.kind() != expected {
+        return Err(Refusal::KindMismatch);
+    }
     if grant.op != op {
         return Err(Refusal::OperationMismatch);
     }

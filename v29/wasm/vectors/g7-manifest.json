@@ -23,28 +23,31 @@
     }
   },
   "candidate": {
-    "base_commit": "95678b93",
+    "base_commit": "6c2bbf18",
     "note": "digests bind the working tree; they must be recomputed after commit",
-    "working_tree": "uncommitted G7-3 candidate (not a frozen commit)"
+    "working_tree": "uncommitted G7-4 candidate (not a frozen commit)"
   },
-  "case_count": 20,
+  "case_count": 29,
   "execution": {
+    "capability": {
+      "checks": 246,
+      "not_run": 0,
+      "status": "executed"
+    },
     "multilang": {
       "checks": 2108,
       "live_checks": 456,
       "status": "passed"
     },
+    "query": {
+      "checks": 632,
+      "not_run": 0,
+      "status": "executed"
+    },
     "reentry": {
       "checks": 169,
       "not_run": 0,
-      "status": "executed",
-      "log": "/tmp/g7-3-plan-final-regression.log"
-    },
-    "capability": {
-      "checks": 246,
-      "not_run": 0,
-      "status": "executed",
-      "log": "/tmp/g7-3-plan-final-regression.log"
+      "status": "executed"
     }
   },
   "expected_surface_digest": "1f18b8537ee56dd6c8997ce551392f39d2eca49ee68634335154c252dea33384",
@@ -57,6 +60,10 @@
     {
       "path": "docs/reviews/v29-g7-3-capability-delivery-2026-12-29.md",
       "sha256": "f8750086cae4eb3b778a802f34bf15c21e953bdcf2d9402396d18acfb8fb6320"
+    },
+    {
+      "path": "v29/tests/fixtures/g7_query_host_guest.c",
+      "sha256": "bd978096ebdf4f4a240dad510f5b910389935403f4dee07046a500cd6cb0866d"
     },
     {
       "path": "v29/tests/test_g5_executor_budget.py",
@@ -79,16 +86,20 @@
       "sha256": "367000e75d9ce4abd04abc26fd2c97bba8085d6305a09f6a4c0136bc511ce69f"
     },
     {
+      "path": "v29/tests/test_g7_query.py",
+      "sha256": "b8b0e82a6f063837170bfacf0e765b21f74109dbb257de8b6a1d637735f3daaa"
+    },
+    {
       "path": "v29/tests/test_g7_registry.py",
       "sha256": "0e40cc69026b47afcdb339c75f220495a55c041387f8ea4481313457fdd6f705"
     },
     {
       "path": "v29/tests/test_host_import.py",
-      "sha256": "917e2fbcdfaafa61e8e2f7801895020185dce49421a5435e3c9807fcbc4f2787"
+      "sha256": "18570a7440aecf164f5f94981f57ba2a3749f011936f768889200d6d20c8a96c"
     },
     {
       "path": "v29/tests/test_reentry.py",
-      "sha256": "fdf83132432b37426fd0a4a36bc94c39d6050c9e2a3bf7063d3cc11cb9a6962a"
+      "sha256": "5f3a01566725a239da61fff243d82ffd8c092bc7f8b98a452b04ec50a23c989a"
     },
     {
       "path": "v29/wasm/languages/c17/host/build.sh",
@@ -155,12 +166,40 @@
       "sha256": "2e7e4fb79e21ecdc073593cada956a464f19b00c8b15034bba15538ae3c7e6c5"
     },
     {
-      "path": "v29/wasm/pgagent_wasm/src/capability.rs",
-      "sha256": "2ca72eb4ff96fca13e1ce1a44abc7e6656d6a08195f4fea4866cfb18f239dd04"
-    },
-    {
       "path": "v29/wasm/pgagent_wasm/sql/schema_v7_host_identity.sql",
       "sha256": "97341bdc8829ab903da9a56743a81ab9462e0f01ad972037364d7a4b44b40f69"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/src/capability.rs",
+      "sha256": "f67d036f6c2943bc163c7d12522504795847524930abb54f9f549a8c69227541"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/src/entry_order.rs",
+      "sha256": "11145fc99fc707129655bcc1bda603ffdaf2808342d497ad1f679e31c3636ecf"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/src/host_import.rs",
+      "sha256": "5cd80ec7e7e961811ed762db3ebb5e3dce476fadc2d2066c1fdeb216111414ad"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/src/lib.rs",
+      "sha256": "6738a1f5508a0868f3f0b0a7bb12704c1d688924389105a7db186adc8da159e8"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/src/pg_guard.c",
+      "sha256": "d76a55a72c80451af338fa175750f2c285c80bc9a15dfadac2d2bf511e16c511"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/src/pg_guard.rs",
+      "sha256": "07469947083a0d2b1a1e1e554fb8dc5931818407e2e50c723269df1d2ce3c1e3"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/src/query_log.rs",
+      "sha256": "e590eea58636a0c6a66ab1b95e4e3838e15091817e8dc6ab91f2049657bc92b9"
+    },
+    {
+      "path": "v29/wasm/pgagent_wasm/src/reentry.rs",
+      "sha256": "907f880e46435675673480a679a671716acd2efc8be2055acfe66f4655055e7a"
     },
     {
       "path": "v29/wasm/vectors/g7-capability.json",
@@ -171,19 +210,23 @@
       "sha256": "1efae025692d2645c33fe41a6c8406dbb4323c6653dc2974df514751bf212f83"
     },
     {
+      "path": "v29/wasm/vectors/g7-query.json",
+      "sha256": "2c97b52d751b4140acb80e1afb8e30e23b0fb45b386d37ffcef446b0d80613f9"
+    },
+    {
       "path": "v29/wasm/vectors/g7-reentry.json",
       "sha256": "5ad8e9fc8e77f8184b23a62155157cb09aff3d11dfbd165ec9afa00037e22e2e"
     }
   ],
   "not_claimed": [
-    "query/RLS/RR (G7-4)",
     "external target dispatch, obligation, claim or continuation (G7-X)",
     "production activation",
     "final G7-5 integrated acceptance",
+    "independent clean native re-qualification (A3/G7-5)",
     "MoonBit/JS/TS host worlds"
   ],
   "not_run": [
-    "independent clean native re-qualification (A3/G7-5)"
+    "formal A3 clean native re-qualification (G7-5)"
   ],
   "profile": "v29-wasm-host-admission-profile-v1",
   "required_case_ids": [
@@ -208,7 +251,14 @@
     "RC",
     "G02",
     "G03",
-    "B01"
+    "B01",
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05",
+    "T01",
+    "T02"
   ],
   "resolver": {
     "core_binary": "v29-dig-surface-resolver",
@@ -225,11 +275,12 @@
   },
   "schema": "v29-g7-vectors-manifest-v1",
   "schema_version": 1,
-  "slice": "capability / invoke (sync G7)",
-  "task": "G7-3",
+  "slice": "restricted read-only query / RLS / RR snapshot / query log (sync G7)",
+  "task": "G7-4",
   "vector_files": [
     "v29/wasm/vectors/g7-host-world.json",
     "v29/wasm/vectors/g7-reentry.json",
-    "v29/wasm/vectors/g7-capability.json"
+    "v29/wasm/vectors/g7-capability.json",
+    "v29/wasm/vectors/g7-query.json"
   ]
 }

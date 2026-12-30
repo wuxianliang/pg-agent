@@ -29,6 +29,7 @@ use crate::capability::{self, Grant, Handles, Resolution};
 use crate::executor;
 use crate::firewall::{self, Interrupt};
 use crate::pg_guard;
+use crate::query_log::{self, QueryBinding};
 use crate::reentry::{self, Caps, HostState, Level};
 use crate::trust_chain::{self, ExecutionIdentity, HostRequest};
 
@@ -117,7 +118,6 @@ fn execute(payload: &[u8]) -> Result<Vec<u8>, Failure> {
     let prepared = trust_chain::prepare_host(&root.request)
         .map_err(|denial| Failure::reason(denial_reason(&denial)))?;
     let callback_set = verify_policy(&root.policy_id)?;
-    let principal_scope = root.request.identity.principal_scope();
     let caps = caps()?;
     let grants = prefetch(&root.policy_id, &callback_set, &root.request.identity, caps)?;
     // The pre-guest probe may raise directly; run it before the root business
@@ -127,7 +127,9 @@ fn execute(payload: &[u8]) -> Result<Vec<u8>, Failure> {
     // releases merge only into this root; a parent failure discards every frame.
     match pg_guard::begin() {
         pg_guard::Outcome::Ok(_) => {}
-        pg_guard::Outcome::Interrupt { .. } => return Err(Failure::Interrupt(Interrupt::Cancel)),
+        pg_guard::Outcome::Interrupt { sqlstate } => {
+            return Err(Failure::Interrupt(pg_guard::interrupt_of(&sqlstate)))
+        }
         _ => return Err(Failure::reason("root_subtransaction_failed")),
     }
     let level = match Level::open_root(
@@ -136,12 +138,15 @@ fn execute(payload: &[u8]) -> Result<Vec<u8>, Failure> {
         grants,
         prepared.budget,
         &root.policy_id,
-        &principal_scope,
+        &root.request,
     ) {
         Ok(level) => level,
         Err(code) => {
+            // The backend flags are the authority on what is pending now; the
+            // tree is gone, so read them directly instead of assuming a kind.
+            let observed = firewall::observe_interrupt();
             let _ = pg_guard::rollback();
-            return Err(failure_from_code(&code));
+            return Err(failure_from_code(&code, observed));
         }
     };
     let step_id = level.root_step_id().to_string();
@@ -173,7 +178,9 @@ fn execute(payload: &[u8]) -> Result<Vec<u8>, Failure> {
     };
     match boundary {
         pg_guard::Outcome::Ok(_) => {}
-        pg_guard::Outcome::Interrupt { .. } => return Err(Failure::Interrupt(Interrupt::Cancel)),
+        pg_guard::Outcome::Interrupt { sqlstate } => {
+            return Err(Failure::Interrupt(pg_guard::interrupt_of(&sqlstate)))
+        }
         _ => return Err(Failure::reason("root_subtransaction_failed")),
     }
     // Receipts are published only after the root business boundary closes.
@@ -229,9 +236,15 @@ fn verify_identity(request: &HostRequest) -> Result<(), Failure> {
     }))
 }
 
-fn failure_from_code(code: &str) -> Failure {
+fn failure_from_code(code: &str, observed: Interrupt) -> Failure {
     match code {
-        "pg_interrupt" => Failure::Interrupt(Interrupt::Cancel),
+        // A tree-level interrupt already carries the kind it observed. Only
+        // when nothing was recorded does this fall back to a plain cancel; a
+        // pending Die is never downgraded here.
+        "pg_interrupt" => Failure::Interrupt(match observed {
+            Interrupt::None => Interrupt::Cancel,
+            other => other,
+        }),
         "transaction_isolation_required" => Failure::reason("transaction_isolation_required"),
         "handle_cap_exceeded" => Failure::reason("handle_cap_exceeded"),
         "capability_resource_mismatch" => Failure::reason("capability_resource_mismatch"),
@@ -413,7 +426,10 @@ fn verify_policy(policy_id: &str) -> Result<String, Failure> {
     );
     let body = match pg_guard::exec(&sql, &[]) {
         pg_guard::Outcome::Ok(text) => text,
-        pg_guard::Outcome::Interrupt { .. } => return Err(Failure::Interrupt(Interrupt::Cancel)),
+        pg_guard::Outcome::Interrupt { sqlstate } => {
+            return Err(Failure::Interrupt(pg_guard::interrupt_of(&sqlstate)))
+        }
+        pg_guard::Outcome::PgError { .. } => return Err(Failure::reason("catalog_unreadable")),
         _ => return Err(Failure::reason("catalog_unreadable")),
     };
     let doc: Json = serde_json::from_str(&body).map_err(|_| Failure::reason("catalog_unreadable"))?;
@@ -531,6 +547,9 @@ fn caps() -> Result<Caps, Failure> {
         host_depth: u32::try_from(read("host_depth")?).unwrap_or(0),
         child_calls: u32::try_from(read("host_step_child_calls")?).unwrap_or(0),
         handle_count: u32::try_from(read("handle_count")?).unwrap_or(0),
+        query_rows: read("query_rows")?,
+        query_bytes: read("query_bytes")?,
+        query_time_ms: read("query_time_ms")?,
     })
 }
 
@@ -563,66 +582,117 @@ fn prefetch(
     caps: Caps,
 ) -> Result<BTreeMap<u64, Grant>, Failure> {
     let principal = identity.principal_scope();
+    // Every live callback row of both target kinds takes part in the policy
+    // commitment, together with the versioned identity of each query
+    // registration it authorizes. The commitment is computed over the whole
+    // live set BEFORE principal filtering, so a registration recorded for
+    // another principal still changes the policy binding.
     let rows = sql_rows(
-        "SELECT registration_id::text, registration_version::text, op, artifact_approval_id, registration_digest, resource, principal_scope, (extract(epoch FROM expires_at) * 1000000)::bigint::text \
+        "SELECT r.registration_id::text, r.registration_version::text, r.op, r.artifact_approval_id, \
+                r.registration_digest, r.resource, r.principal_scope, \
+                (extract(epoch FROM r.expires_at) * 1000000)::bigint::text, r.target_kind \
          FROM pgagent_wasm.host_callback_registrations AS r \
-         WHERE r.target_kind = 'invoke' \
-           AND r.status = 'registered' \
+         WHERE r.status = 'registered' \
            AND r.expires_at > pg_catalog.now() \
            AND r.registration_version = ( \
                  SELECT max(latest.registration_version) \
                    FROM pgagent_wasm.host_callback_registrations AS latest \
                   WHERE latest.registration_id = r.registration_id) \
          ORDER BY r.resource, r.registration_id, r.registration_version",
-        8,
+        9,
     )?;
-    let mut binding_digests = Vec::new();
-    let mut resolved: Vec<(String, i64, String, String, String, String, i64)> = Vec::new();
+    if rows.len() > REGISTRATION_ROW_CEILING {
+        // A truncated catalog read must never be hashed into a policy
+        // commitment, so an oversized set is refused instead.
+        return Err(Failure::reason("registration_set_too_large"));
+    }
+
+    let mut callback_digests: Vec<String> = Vec::new();
+    let mut query_lines: Vec<String> = Vec::new();
+    // (registration_id, version, op, approval, resource, scope, expires, kind, binding)
+    let mut resolved: Vec<(
+        String,
+        i64,
+        String,
+        String,
+        String,
+        String,
+        i64,
+        String,
+        Option<std::rc::Rc<QueryBinding>>,
+    )> = Vec::new();
     for row in &rows {
-        binding_digests.push(row[4].clone());
+        let registration_version = row[1].parse::<i64>().unwrap_or(0);
+        let expires = row[7].parse::<i64>().unwrap_or(0);
+        let target_kind = row[8].as_str();
+        callback_digests.push(row[4].clone());
+        let binding = if target_kind == "query" {
+            let binding = resolve_query_binding(&row[3], &row[6], expires)?;
+            query_lines.push(query_log::query_commitment_line(
+                &row[3],
+                binding.query_version,
+                target_kind,
+                &binding.handle_digest,
+            ));
+            Some(binding)
+        } else if target_kind == "invoke" {
+            None
+        } else {
+            return Err(Failure::reason("capability_kind_mismatch"));
+        };
         resolved.push((
             row[0].clone(),
-            row[1].parse::<i64>().unwrap_or(0),
+            registration_version,
             row[2].clone(),
             row[3].clone(),
             row[5].clone(),
             row[6].clone(),
-            row[7].parse::<i64>().unwrap_or(0),
+            expires,
+            target_kind.to_string(),
+            binding,
         ));
     }
-    binding_digests.sort();
-    let actual_callback_set = if binding_digests.len() == 1 {
-        format!("{:x}", Sha256::digest(binding_digests[0].as_bytes()))
-    } else {
-        format!("{:x}", Sha256::digest(binding_digests.join("\n").as_bytes()))
-    };
+
+    // The commitment binds the versioned query identity, so a successor query
+    // version changes it and a policy published for the previous version is
+    // refused before any guest runs.
+    let actual_callback_set = query_log::registration_set_commitment(&callback_digests, &query_lines);
     if actual_callback_set != expected_callback_set {
         return Err(Failure::reason("callback_set_mismatch"));
     }
+
     let seed = level_seed()?;
     let mut handles = Handles::new(&seed);
     let mut grants = BTreeMap::new();
     let mut resolved_targets: BTreeMap<String, Result<trust_chain::ChildTarget, String>> = BTreeMap::new();
-    for (registration_id, registration_version, op, approval, resource, scope, expires) in resolved {
+    for (registration_id, registration_version, op, approval, resource, scope, expires, target_kind, binding) in resolved {
         // Principal intersection: another principal's registration is never a
         // handle this root can name.
         if !capability::scope_matches(&scope, &principal) {
             continue;
         }
-        let target = resolved_targets
-            .entry(approval.clone())
-            .or_insert_with(|| trust_chain::prepare_child(&approval, policy_id));
-        let resolution = match target {
-            Ok(target) => {
-                if !capability::resource_matches(&resource, &target.world) {
-                    return Err(Failure::reason("capability_resource_mismatch"));
+        let resolution = match binding {
+            // A query registration is a registered database read, not a wasm
+            // artifact: it resolves through the frozen template set instead of
+            // the trust chain.
+            Some(binding) => Resolution::Query(binding),
+            None => {
+                let target = resolved_targets
+                    .entry(approval.clone())
+                    .or_insert_with(|| trust_chain::prepare_child(&approval, policy_id));
+                match target {
+                    Ok(target) => {
+                        if !capability::resource_matches(&resource, &target.world) {
+                            return Err(Failure::reason("capability_resource_mismatch"));
+                        }
+                        Resolution::Body(target.clone())
+                    }
+                    Err(code) if code == "external_target" => {
+                        Resolution::External("external_target_requires_commit")
+                    }
+                    Err(_) => Resolution::External("host_target_unavailable"),
                 }
-                Resolution::Body(target.clone())
             }
-            Err(code) if code == "external_target" => {
-                Resolution::External("external_target_requires_commit")
-            }
-            Err(_) => Resolution::External("host_target_unavailable"),
         };
         let label = format!("{registration_id}/{registration_version}/{op}");
         let handle = handles.next(&label);
@@ -634,6 +704,7 @@ fn prefetch(
             .find(|row| row[0] == registration_id && row[1].parse::<i64>().unwrap_or(0) == registration_version)
             .map(|row| row[4].clone())
             .unwrap_or_default();
+        let _ = target_kind;
         grants.insert(
             handle,
             Grant {
@@ -656,13 +727,164 @@ fn prefetch(
     Ok(grants)
 }
 
+/// The bounded registration read. Reaching it means the set was not read whole.
+const REGISTRATION_ROW_CEILING: usize = 64;
+
+/// Resolve one query registration into an immutable binding.
+///
+/// The statement must be byte-identical to a reviewed static template, the
+/// stored digests must describe it, and the role must be an approved
+/// non-superuser without BYPASSRLS.
+///
+/// The returned `handle_digest` is NOT compared against a value recomputed here
+/// from the same row: that would certify the row against itself. It is carried
+/// into the policy commitment, where it is checked against the value the
+/// publisher bound independently.
+fn resolve_query_binding(
+    query_id: &str,
+    principal_scope: &str,
+    expires_micros: i64,
+) -> Result<std::rc::Rc<QueryBinding>, Failure> {
+    let guard = |sql: &str, params: &[&str]| -> Result<String, Failure> {
+        match pg_guard::exec(sql, params) {
+            pg_guard::Outcome::Ok(text) => Ok(text),
+            pg_guard::Outcome::Interrupt { sqlstate } => {
+                Err(Failure::Interrupt(pg_guard::interrupt_of(&sqlstate)))
+            }
+            pg_guard::Outcome::PgError { .. } => Err(Failure::reason("catalog_unreadable")),
+            _ => Err(Failure::reason("catalog_unreadable")),
+        }
+    };
+
+    // The allowlist is decided before any catalog or role read, so a statement
+    // that is not one of the reviewed static templates is refused here and
+    // never reaches the role qualification path.
+    let live = guard(
+        "SELECT q.query_version::text || '|' || q.sql_digest || '|' || q.param_schema_digest || '|' \
+             || q.result_schema_digest || '|' || q.role_name || '|' || q.max_rows::text || '|' \
+             || q.max_bytes::text || '|' || q.timeout_ms::text || '|' || q.status \
+         FROM pgagent_wasm.query_registrations AS q \
+         WHERE q.query_id = $1::uuid \
+           AND q.query_version = (SELECT max(l.query_version) \
+                                    FROM pgagent_wasm.query_registrations AS l \
+                                   WHERE l.query_id = q.query_id)",
+        &[query_id],
+    )?;
+    let parts: Vec<&str> = live.trim().split('|').collect();
+    if parts.len() != 9 || parts[8] != "registered" {
+        return Err(Failure::reason("query_registration_not_live"));
+    }
+
+    let query_version = parts[0]
+        .parse::<i64>()
+        .map_err(|_| Failure::reason("query_registration_not_live"))?;
+    let max_rows = parts[5]
+        .parse::<i64>()
+        .map_err(|_| Failure::reason("query_registration_not_live"))?;
+    let max_bytes = parts[6]
+        .parse::<i64>()
+        .map_err(|_| Failure::reason("query_registration_not_live"))?;
+    let timeout_ms = parts[7]
+        .parse::<i64>()
+        .map_err(|_| Failure::reason("query_registration_not_live"))?;
+    let role_name = parts[4];
+
+    // The frozen statement text is read by exact version so it cannot be
+    // smuggled through the concatenated projection.
+    let sql_text = guard(
+        "SELECT q.sql_text FROM pgagent_wasm.query_registrations AS q \
+         WHERE q.query_id = $1::uuid AND q.query_version = $2::integer",
+        &[query_id, &query_version.to_string()],
+    )?;
+    // Refuse anything that is not byte-identical to a reviewed template before
+    // the role is looked at: an unsafe statement must never reach a role check.
+    if query_log::template_for(&sql_text).is_none() {
+        return Err(Failure::reason("query_sql_not_allowed"));
+    }
+    // Complete role qualification, decided BEFORE any handle is issued. An
+    // execution role must not be a superuser, must not bypass RLS, must not be
+    // the extension owner, and must not own the relation it reads: any of those
+    // would let the query see rows the declared RLS policy hides.
+    // Inspect the frozen relation by catalog name. The definer does not need
+    // USAGE on the fixture schema to look up its ownership.
+    let role_oid_text = guard(
+        "SELECT r.oid::text FROM pg_catalog.pg_roles AS r WHERE r.rolname = $1",
+        &[role_name],
+    )?;
+    let role_oid = role_oid_text
+        .trim()
+        .parse::<u32>()
+        .map_err(|_| Failure::reason("query_role_not_allowed"))?;
+
+    // A boolean result is compared against the text the guard actually returns.
+    let refused = |sql: &str, params: &[&str]| -> Result<bool, Failure> {
+        let text = guard(sql, params)?;
+        match text.trim() {
+            "t" | "true" => Ok(true),
+            "f" | "false" => Ok(false),
+            _ => Err(Failure::reason("query_role_not_allowed")),
+        }
+    };
+
+    if refused(
+        "SELECT r.rolsuper::text FROM pg_catalog.pg_roles AS r WHERE r.oid = $1::oid",
+        &[&role_oid.to_string()],
+    )? {
+        return Err(Failure::reason("query_role_superuser"));
+    }
+    if refused(
+        "SELECT r.rolbypassrls::text FROM pg_catalog.pg_roles AS r WHERE r.oid = $1::oid",
+        &[&role_oid.to_string()],
+    )? {
+        return Err(Failure::reason("query_role_bypassrls"));
+    }
+    if refused(
+        "SELECT (pg_catalog.pg_has_role($1::oid, e.extowner, 'USAGE') OR \
+                  pg_catalog.pg_has_role($1::oid, 'v29_wasm_extension_owner'::name, 'USAGE'))::text \
+           FROM pg_catalog.pg_extension e WHERE e.extname = 'pgagent_wasm'",
+        &[&role_oid.to_string()],
+    )? {
+        return Err(Failure::reason("query_role_extension_owner"));
+    }
+    if refused(
+        "SELECT (pg_catalog.pg_has_role($1::oid, c.relowner, 'USAGE') OR \
+                 pg_catalog.pg_has_role($1::oid, n.nspowner, 'USAGE'))::text \
+         FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace \
+         WHERE n.nspname = pg_catalog.split_part($2, '.', 1) \
+           AND c.relname = pg_catalog.split_part($2, '.', 2)",
+        &[&role_oid.to_string(), query_log::FIXTURE_RELATION],
+    )? {
+        return Err(Failure::reason("query_role_relation_owner"));
+    }
+
+    QueryBinding::resolve(
+        query_id.to_string(),
+        query_version,
+        &sql_text,
+        parts[1],
+        parts[2],
+        parts[3],
+        role_name,
+        max_rows,
+        max_bytes,
+        timeout_ms,
+        principal_scope,
+        expires_micros,
+        role_oid,
+        true,
+    )
+    .map_err(|refusal| Failure::reason(refusal.code()))
+}
+
 /// Fresh per-root handle seed. It is read from the catalog before the guest
 /// runs and never appears in the step input, so a guest cannot derive a
 /// neighbouring handle from the ones it holds.
 fn level_seed() -> Result<String, Failure> {
     match pg_guard::exec("SELECT pg_catalog.gen_random_uuid()::text", &[]) {
         pg_guard::Outcome::Ok(text) if !text.is_empty() => Ok(text),
-        pg_guard::Outcome::Interrupt { .. } => Err(Failure::Interrupt(Interrupt::Cancel)),
+        pg_guard::Outcome::Interrupt { sqlstate } => {
+            Err(Failure::Interrupt(pg_guard::interrupt_of(&sqlstate)))
+        }
         pg_guard::Outcome::PgError { .. } => Err(Failure::reason("level_seed_unavailable")),
         pg_guard::Outcome::Driver => Err(Failure::reason("guard_driver_error")),
         pg_guard::Outcome::Ok(_) => Err(Failure::reason("level_seed_unavailable")),
@@ -712,6 +934,9 @@ pub(crate) fn link_host(linker: &mut Linker<HostState>) -> Result<(), String> {
                 store
                     .set_fuel(remaining)
                     .map_err(|err| wasmtime::Error::msg(format!("fuel_sync_failed: {err}")))?;
+                if store.data().level.as_ref().is_some_and(|level| level.pending() != Interrupt::None) {
+                    return Err(wasmtime::Error::msg("pg_interrupt"));
+                }
                 Ok((outcome,))
             },
         )
@@ -720,12 +945,49 @@ pub(crate) fn link_host(linker: &mut Linker<HostState>) -> Result<(), String> {
         .root()
         .func_wrap(
             "query",
-            |_store: StoreContextMut<'_, HostState>,
-             (_handle, _params): (u64, Vec<u8>)|
+            |mut store: StoreContextMut<'_, HostState>,
+             (handle, params): (u64, Vec<u8>)|
              -> wasmtime::Result<(Result<Vec<u8>, String>,)> {
-                // Restricted read-only query registration is G7-4. Until then
-                // the import exists and refuses with a typed value.
-                Ok((Err("query_not_available".to_string()),))
+                // The guest names a handle and bounded parameters only. The
+                // statement, role, search path, RLS and caps all come from the
+                // binding behind that handle.
+                let parent_fuel_remaining = store.get_fuel().unwrap_or(0);
+                let outcome = match store.data_mut().level.as_mut() {
+                    Some(level) => reentry::dispatch_query(level, handle, &params, parent_fuel_remaining),
+                    None => Err("host_tree_absent".to_string()),
+                };
+                // A pending interrupt must not be handed back to the guest as an
+                // ordinary value: returning Ok here would let the guest keep
+                // running and spend more of the tree after a cancel or a
+                // shutdown. Instead the guest is stopped immediately, and the
+                // executor drops every Store and Instance before
+                // `firewall::raise_interrupt` re-raises the ORIGINAL kind.
+                let pending = store
+                    .data()
+                    .level
+                    .as_ref()
+                    .map(|level| level.pending())
+                    .unwrap_or(Interrupt::None);
+                let current_store_fuel = store.get_fuel().unwrap_or(0);
+                let remaining = store
+                    .data()
+                    .level
+                    .as_ref()
+                    .map(|level| current_store_fuel.min(level.store_fuel()))
+                    .unwrap_or(0);
+                if let Some(level) = store.data().level.as_ref() {
+                    level.set_store_baseline(remaining);
+                }
+                store
+                    .set_fuel(remaining)
+                    .map_err(|err| wasmtime::Error::msg(format!("fuel_sync_failed: {err}")))?;
+                if pending != Interrupt::None {
+                    // Trap out of the guest. The pending kind is already recorded
+                    // on the shared tree, so the executor reports the interrupt
+                    // rather than this trap, and the outer layer re-raises it.
+                    return Err(wasmtime::Error::msg("pg_interrupt"));
+                }
+                Ok((outcome,))
             },
         )
         .map_err(|err| err.to_string())?;
@@ -735,7 +997,9 @@ pub(crate) fn link_host(linker: &mut Linker<HostState>) -> Result<(), String> {
 fn guarded_text(sql: &str) -> Result<String, Failure> {
     match pg_guard::exec(sql, &[]) {
         pg_guard::Outcome::Ok(text) => Ok(text),
-        pg_guard::Outcome::Interrupt { .. } => Err(Failure::Interrupt(Interrupt::Cancel)),
+        pg_guard::Outcome::Interrupt { sqlstate } => {
+            Err(Failure::Interrupt(pg_guard::interrupt_of(&sqlstate)))
+        }
         pg_guard::Outcome::PgError { .. } => Err(Failure::reason("catalog_unreadable")),
         pg_guard::Outcome::Driver => Err(Failure::reason("guard_driver_error")),
     }
@@ -744,7 +1008,9 @@ fn guarded_text(sql: &str) -> Result<String, Failure> {
 fn guarded_text_params(sql: &str, params: &[&str]) -> Result<String, Failure> {
     match pg_guard::exec(sql, params) {
         pg_guard::Outcome::Ok(text) => Ok(text),
-        pg_guard::Outcome::Interrupt { .. } => Err(Failure::Interrupt(Interrupt::Cancel)),
+        pg_guard::Outcome::Interrupt { sqlstate } => {
+            Err(Failure::Interrupt(pg_guard::interrupt_of(&sqlstate)))
+        }
         pg_guard::Outcome::PgError { .. } => Err(Failure::reason("catalog_unreadable")),
         pg_guard::Outcome::Driver => Err(Failure::reason("guard_driver_error")),
     }
@@ -759,7 +1025,9 @@ fn sql_rows(sql: &str, cols: usize) -> Result<Vec<Vec<String>>, Failure> {
 }
 
 fn query_rows(client: &mut SpiClient, sql: &str, cols: usize) -> Result<Vec<Vec<String>>, pgrx::spi::SpiError> {
-    let table = client.update(sql, Some(64), &[])?;
+    // Read one row past the ceiling so a caller can detect a truncated read
+    // instead of hashing an incomplete registration set.
+    let table = client.update(sql, Some(REGISTRATION_ROW_CEILING as i64 + 1), &[])?;
     let mut rows = Vec::new();
     for tuple in table {
         let mut row = Vec::with_capacity(cols);

@@ -11,6 +11,7 @@ mod executor;
 mod firewall;
 mod host_import;
 mod pg_guard;
+mod query_log;
 mod receipt;
 mod reentry;
 mod resolver;

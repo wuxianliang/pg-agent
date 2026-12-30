@@ -67,17 +67,26 @@ FROZEN_PATHS = (
 # The reviewed parser-v2 re-pin was committed after this G6 baseline. Post-commit
 # gates must compare the committed range, not `git diff HEAD`, which is empty.
 G6_BASELINE_COMMIT = "b1f63b71109324407304b884832416cab2990860"
-# parser-v2 re-pins the admission surface to wasmparser/wit-parser 0.264.0 and
-# wasm-tools 1.264.0. The frozen-path assertion keeps its original meaning --
-# "nothing outside the reviewed change set moved" -- by pinning the exact bytes
-# of every re-pinned file and requiring the untouched bytes to stand.
+# Cumulative G7 reviewed re-pin. The exact changed set from the G6 baseline
+# contains these eight files; the original parser-v2 three-file map was stale
+# after the host world, extension control and native module wiring landed.
 FROZEN_REPIN_SHA256 = {
     "v29/wasm/pgagent_wasm/expected_contract_manifest.json":
         "ffcf32d0b0c40b0e89ca980b247f6a6ff49fb61ef84254532b4db438a2224b29",
+    "v29/wasm/pgagent_wasm/pgagent_wasm.control":
+        "c54dd46414f43c40d24650aa80eb522ae4fb29967e16f9dc7128abd723dc35eb",
+    "v29/wasm/pgagent_wasm/src/lib.rs":
+        "6738a1f5508a0868f3f0b0a7bb12704c1d688924389105a7db186adc8da159e8",
     "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-core-1.0.0-fiber/contract.json":
         "07cf4ba82306aa1eacda34b7c3371765d85856d55167d959a96abb6866c61918",
     "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-core-1.0.0-fiber/provenance.md":
         "5aca572466f750f52424f0bc79a8cb7d4de3373c1edc268fe13c10a48934ad32",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/contract.json":
+        "0187eaf461505022b082194add0174a2271294a78bd6e65852c3b0bf21d67f48",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/expected.wit":
+        "8729f53b0fe657cfc93f653d069d34b52d88bdb77ea05e0c37c30ab1b6ef7775",
+    "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/provenance.md":
+        "94a8d1ffd8db165fbb161b83a692906299cc1b3035300540de752e681eb13f36",
 }
 FROZEN_UNCHANGED_SHA256 = {
     "v29/wasm/pgagent_wasm/sql/schema.sql":
