@@ -55,43 +55,24 @@
 
 ---
 
-## 4. 两轮 clean
+## 4. 两轮 clean（当前候选 `33c58e1de957787eb2a9d1edb26653d8d05ec0c6`）
 
-| 轮 | candidate_sha | dirty_tree_digest | gate 数 | 全绿 | 失败 gate |
-|---|---|---|---:|---:|---|
-| 1 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | `test_native_service_live.py` |
-| 2 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | `test_native_service_live.py` |
-
-同一候选、同一工作树摘要，但 required gate 未全绿。
+| 轮 | candidate_sha | dirty_tree_digest | gate 数 | 全绿 |
+|---|---|---|---:|---:|
+| 1 | `33c58e1de957787eb2a9d1edb26653d8d05ec0c6` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 37 |
+| 2 | `33c58e1de957787eb2a9d1edb26653d8d05ec0c6` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 37 |
 
 ## 5. 最终判定
 
-> **F3 verdict: `not_qualified` — freeze blocked.**
-> Candidate `997fb071221c77093f6718270b99e8253a73fa2a` 未满足计划 §5.5 条件 1：两轮 clean qualification 均有 required gate 非零退出。
-> - **当前唯一阻塞项 `B-G8F-002`**：既有 reuse gate `test_native_service_live.py` 的断言范围与执行时序问题，两轮均 `exit=1`（36/37）。诊断证据表明被撤销的目标 effect 未成功结算（成功记录属于另一独立 effect `9a4d9804…`，被撤销目标 `f25dde43…` 保持 `claimed`）；该诊断不替代 required gate 的通过证据。未经授权未修改既有 gate。
-> - **已闭合的过程缺陷 `B-G8F-001`**：本轨 round runner 曾把 `.out` 生成成 `0644`，`F2-CRED-001` 因此失败；runner 改为 `umask 077` 后，最终两轮 `test_security_matrix.py` 均 `exit=0`（62 cases）。受影响的旧轮次已归档、未计入最终两轮。
-> **G8-F: NOT PASS；不得冻结。**
+> **F3 verdict: PASS（`CC-G8F-002-01` 之后）— G8-F reference freeze，候选 `33c58e1de957787eb2a9d1edb26653d8d05ec0c6`。**
+> - 37/37 required gate 两轮全绿；F1a 80、F1b 141、F2a 62、F2b 159；`test_native_service_live.py` 125 cases。
+> - `B-G8F-001`（证据权限）已闭合；`B-G8F-002` 经 `CC-G8F-002-01`（F2+F1，单文件）闭合：50 次独立验证 50/50、settle guard 触达/拒绝 50/50、目标零成功结算、两种首暂停顺序 26/24。
+> - **历史判定保留**：候选 `997fb071` 的 `not_qualified` 仍然有效，不追溯改判。
+> - `NOT_RUN` 行（`F2-SEC-002`、`F2-SEC-003N`、`F2-RES-005T/R`、RR-002/RR-004 的 scoped 半边、PITR）仍不计 PASS、不计 cases。
+> - 不覆盖 G9/G10 正式 Gate 或生产启用；文档复核不替代机器证据。
 
-- F1/F2 的其它独立行保留原判定（F1a 80、F1b 141、F2a 62、F2b 159 两轮 `exit 0`），不因上述 blocker 连带判红；依赖失败 gate 的 `F1-LATE-001` 不认定合格。
-- 不把测试缺陷误报为产品缺陷，也不把它豁免为 PASS；不覆盖 G9/G10 或生产启用。
+### 5.1 CC 复核（`cc-reviewer`）
 
----
-
-## 6. 后续：B-G8F-002 根因调查与受控修复（pending authorization）
-
-**原判定不变**：`7d586490` 的 F3 = `not_qualified`、G8-F 不冻结。
-
-| 项 | 内容 |
-|---|---|
-| 调查方式 | RepoPrompt `Investigate` 工作流（Agent Session `1145B97C-6C6D-4674-A582-30EA9BEA7B55`，只读；未改任何文件） |
-| 复现率 | 单跑 9 次 4 绿 5 红（56% 失败）；另 16 个 in-process world 10 绿 6 红；合计 25 次 14 绿 11 红（44%） |
-| 决定性相关 | 首个被 claim 的 tool = `repo_read_file` → 8/8 绿；= `repo_get_code_structure` → 6/6 红（100%） |
-| 根因 | 每个 run 有两条 native generation（`native_tool_gateway.py:249-255`、`:365`）；两条 tool effect 同事务插入、`created_at` 相同（`schema_v1.sql:526`），claim 顺序由 sha256 派生的 `effect_id` 决定（`schema_v2.sql:2494-2499`）→ 每 run 约 50/50；hook 暂停最先返回的响应（`test_native_service_live.py:574-581`、`native/executor.py:346-347`），revoke 目标却硬编码 READ_FILE（`:601-605`）→ 被暂停的 sibling 从未被撤销、合法 settle；READ_FILE 随后在 `native_effect_bind` 被拒（`native_tool_gateway.py:380-388`），**frozen settle guard 未被触达** |
-| 契约判断 | 允许同 run 内不同 effect 独立执行/结算（common contract `:18`、`:13`）；25/25 run 的产品谓词「撤销后的缓存响应不得结算」成立 → **测试范围缺陷，非产品缺陷** |
-| 过度断言 | `:615-619`（run-wide `all(tool_call != succeeded)`）、`:620-621`（gateway 全局 `settle_committed==0`）、`:624-628`（run-wide receipts==0）；`:622-623` 在失败 run 里因 bind 拒绝而通过，不是 settle guard |
-| Oracle 裁决 | 采用 **F2+F1**（hook 发布 in-flight slot 并以其 generation 为 revoke 目标；断言收窄到目标 effect / frozen identity；保留两个 tool_calls、hook 位置、revoke→release 顺序与安全谓词）；F1-only / F2-only / F3（改共享 driver 排序）均被拒 |
-| 授权状态 | **approved**：用户 2026-12-31 明示授权 `CC-G8F-002-01`（单文件、F2+F1、不弱化安全谓词、允许 50 次验证与新候选两轮 clean） |
-| 实施 | pre `f99e39b2…`/43086 B → post `7c88afda…`；patch `e31bb416…`（168 行，+88/−17）；仅 `test_native_service_live.py` |
-| 50 次验证 | **50/50 exit 0**；`guard_reached=50`、`target_settle_refused=50`、`target_settle_committed=0`、`target_succeeded=0`、`slot_mismatch=0`；首暂停 slot：read_file 26 / get_code_structure 24 |
-| 验证门槛（获授权后） | 该测试独立运行 50 次全绿；两种「首个暂停 slot」各 ≥10 次；`target_settle_guard_reached/refused` 50/50；目标无成功 outcome/receipt；`target_bind_refused=0`；随后在新 candidate/digest 上重跑两轮完整 clean + 独立复核 |
-| `F1-LATE-001` 状态 | 保持 `reuse (narrow, not PASS)`；只有上表全部满足并归属同一新 `candidate/digest` 后才可改 `PASS` |
+- 机器部分：**green** —— patch 仅单文件、无产品/共享调度/schema 改动；安全谓词未弱化；F2/F1 实现正确；50/50 与两轮 37/37 证据成立；`test_native_service_live.py` 125 cases。
+- 首次文档复核为 **red**：matrix §5 的 `F1-LATE-001` 仍写旧 not-PASS、ledger §6 自相矛盾、NOT_RUN 行数写成 1（实为 4）、头部/元数据过期。复核者明确「这些是纯文档问题，修正并提交 doc-only closeout 后无需改代码」。
+- 处置：已修正上述文档（matrix §1/§2/§5/§4、ledger 头部/§6/`E-G8F-002-REP`、本文件 §5、README、计划），并以 doc-only 提交；`F1-LATE-001` 在 matrix §5 以「当前候选 PASS + 历史候选 not PASS」两行并列，历史判定保留。

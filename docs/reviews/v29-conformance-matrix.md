@@ -1,7 +1,7 @@
 # V29 G8-F Conformance Matrix（F1a / F1b / F2a / F2b / F3）
 
 - 日期：2026-12-31
-- 候选：**待两轮 clean 回填**（`candidate_sha` / `dirty_tree_digest` 见 §4）
+- 候选：**`33c58e1d`（`CC-G8F-002-01` 之后；历史候选 `997fb071` 的 `not_qualified` 保留在 §4、不改判）**
 - 状态：**G8-F 参考冻结候选矩阵**。只登记已跑 gate、向量 verdict 与 residual；不是 G9、G10 正式 Gate，不表示生产启用。
 - 证据代数：`argv` / `exit_code` / `cases` / `profile` / `applied_versions` / `probe_version` / 冻结 step 的 `interior_sha256`+`bytes`；`NOT_RUN` 不计 PASS、不计 cases。
 - 执行计划：[G8-F 实现计划](../plans/v29-g8-f-implementation-plan-2026-12-31.md)（F0 实测记录见其 §1.6）。
@@ -17,7 +17,7 @@
 | F0 | 只读事实确认 + 计划 §1.6 回写 | complete | plan §1.6.1–§1.6.6；S-1…S-7、Q1/Q3/Q4/Q6、15 个冻结 step、18 个复用 gate 实测 |
 | F1a | crash / concurrency 矩阵 | complete | `v29/tests/test_crash_matrix.py`；80 cases、12 executed vectors + 6 reuse rows |
 | F1b | observer 隔离 | complete | `v29/tests/test_observer_isolation.py`；141 cases、6 vectors（g4v2 + g4 两个真实 scratch chain） |
-| F2a | 安全 / 资源矩阵 | complete（1 行 NOT_RUN） | `v29/tests/test_security_matrix.py`；62 cases、5 pass + 4 NOT_RUN 子项 + 8 reuse rows |
+| F2a | 安全 / 资源矩阵 | complete（4 条 NOT_RUN 子项） | `v29/tests/test_security_matrix.py`；62 cases、5 pass + 4 NOT_RUN 子项 + 8 reuse rows |
 | F2b | 恢复矩阵 | complete | `v29/tests/test_restore.py`；159 cases、9 vectors（RR-001…007 + POS-001/002），`restore_method=cold_copy` |
 | F3 | 独立复核与冻结 | 本文 + ledger + final-review + 两轮 clean | §4、§11 |
 
@@ -31,7 +31,8 @@
 | cases 下限 | 不得低于 F0 §1.6.4 与 G8-S matrix §4.1 记录：`test_g5_executor_trust_chain.py` 133、`budget` 264、`firewall` 221、`trust_chain_matrix --live` 92、`test_cordis_role_audit.py` 4565、`test_stream_append.py` 789、`cursor` 388、`terminal` 272、`payload` 127、`provider` 76、`performance` 671、`read_http` 300。 |
 | 计数器真实性 | 所有判据字段来自真实自增点：`provider_sends`（gateway `send` 调用）、`native_sends`（`NativeGatewayStats`）、`settle_receipts`（`v29_exec.settle_receipts` 行数）、`start_calls`（`v29_cordis.requests.verb='start'`）、`attempts`（`sum(effects.attempt)`）、`entries`（`run_stream_entries` 行数）、`new_dispatches`（恢复前后 ready/dispatch 计数）。实例化检查：F1b 在重连窗口 delta=0 后执行一次真实写入使 `start_calls+1`，证明计数器是活的。 |
 | 证据脱敏 | 公开文档只含状态/计数/digest/argv/字节数/耗时；原始日志 0600 + gitignored（`prompt-exports/`）。F2a 的 `F2-CRED-001` 对公开证据面做静态扫描（0 命中）。 |
-| 串行执行 | 两轮 clean 的 gate 逐条串行；`test_native_service_live.py` 在并行执行时曾出现一次假失败（单跑 118 cases 绿），故两轮均串行并保留该事实（ledger `D-G8F-RUN-001`）。 |
+| digest 语义 | `dirty_tree_digest` 在 clean 树上只覆盖 `git status --porcelain` 与 `git diff HEAD`，因此不同候选可能得到同一 digest；候选身份由 `candidate_sha` 绑定，digest 只用于证明两轮之间无工作树变化。 |
+| 串行执行 | 两轮 clean 的 gate 逐条串行；`test_native_service_live.py` 在并行执行时曾出现一次假失败（当时单跑 118 cases 绿；`CC-G8F-002-01` 后为 125 cases），故两轮均串行并保留该事实（ledger `D-G8F-RUN-001`）。 |
 
 ---
 
@@ -50,14 +51,18 @@
 
 ## 4. 两轮 clean 复现（同一候选）
 
+**当前候选（`CC-G8F-002-01` 之后）**：`33c58e1de957787eb2a9d1edb26653d8d05ec0c6`。
+
 | 轮 | candidate_sha | dirty_tree_digest | gate 数 | 全绿 | 失败 gate | 证据 |
 |---|---|---|---:|---:|---|---|
-| 1 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | `test_native_service_live.py` | `prompt-exports/g8f-round1.json`（0600） |
-| 2 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | `test_native_service_live.py` | `prompt-exports/g8f-round2.json`（0600） |
+| 1 | `33c58e1de957787eb2a9d1edb26653d8d05ec0c6` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 37 | — | `prompt-exports/g8f-round1.json`（0600） |
+| 2 | `33c58e1de957787eb2a9d1edb26653d8d05ec0c6` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 37 | — | `prompt-exports/g8f-round2.json`（0600） |
 
-**判据结果：不成立。** 两轮 `candidate_sha` 与 `dirty_tree_digest` 相同，但 required gate 未全部 `exit 0`（§5.5 拒冻结条件 1），因此 F3 记 **`not_qualified`**、不冻结。失败 gate 与处置见 §11 与 [final review](v29-final-review.md)。较早的两次失败尝试保留在 `prompt-exports/g8f-round1-invalid-contracts.json`、`g8f-round1-invalid-credperms.out`、`g8f-round2-invalid-credperms.out`（不删除、不计入本轮）。
+**判据结果：成立。** 两轮 `candidate_sha` 与 `dirty_tree_digest` 相同，37/37 `exit_code=0`，`applied_versions` 等于 profile，`probe_version=34`。两轮之后的 `CC-G8F-002-01` closeout 提交为 **doc-only**（`git diff --name-only` 只含 `docs/**` 与 `v29/README.md`，不含测试或产品代码），该顺序已在 ledger `D-G8F-ROUND-001` 披露。
 
-### 4.1 逐 gate 结果（两轮）
+**历史候选（保留，不改判）**：`997fb071` 的两轮为 36/37，唯一失败 `test_native_service_live.py`（`B-G8F-002`），其 F3 判定为 `not_qualified`；该记录见 `prompt-exports/g8f-round{1,2}-invalid-*`/旧轮 JSON 与 [deviation ledger](v29-deviation-ledger.md) `D-G8F-LATE-001`，本节不覆盖。
+
+### 4.1 逐 gate 结果（两轮，当前候选）
 
 | gate | argv（前缀 `uv run --frozen python`） | round 1 | round 2 | cases |
 |---|---|---:|---:|---:|
@@ -69,7 +74,7 @@
 | `test_harness_dispatch_live.py` | `v29/tests/test_harness_dispatch_live.py` | 0 | 0 | 18 |
 | `test_cordis_concurrency.py` | `v29/tests/test_cordis_concurrency.py` | 0 | 0 | 493 |
 | `test_settlement_projection.py` | `v29/tests/test_settlement_projection.py` | 0 | 0 | 206 |
-| `test_native_service_live.py` | `v29/tests/test_native_service_live.py` | 1 | 1 | 18 live |
+| `test_native_service_live.py` | `v29/tests/test_native_service_live.py` | 0 | 0 | 125 |
 | `test_g8_joint.py` | `v29/tests/test_g8_joint.py` | 0 | 0 | 209 |
 | `test_g8_read_http.py` | `v29/tests/test_g8_read_http.py` | 0 | 0 | 300 |
 | `test_g8_model_adapter.py` | `v29/tests/test_g8_model_adapter.py` | 0 | 0 | 684 |
@@ -98,6 +103,17 @@
 | `accept_g8s` | `-m v29.migrations accept --profile g8s` | 0 | 0 | 18 live |
 | `accept_g8s_next` | `-m v29.migrations accept --profile g8s-next` | 0 | 0 | 18 live |
 | `accept_g8_local_agent` | `-m v29.migrations accept --profile g8-local-agent` | 0 | 0 | 18 live |
+
+### 4.2 `CC-G8F-002-01` 的重复验证（新候选之前）
+
+| 项 | 值 |
+|---|---|
+| 50 次独立运行 | **50/50 exit 0**（`prompt-exports/g8f-cc50-50.json`，0600，749 s） |
+| settle guard 触达 / 拒绝 | 50 / 50 |
+| 目标 effect 成功结算 / 成功 outcome digest | 0 / 0 |
+| `paused_slot != revoked_slot` | 0 |
+| 首暂停 slot 分布 | `repo_read_file` 26、`repo_get_code_structure` 24（均 ≥10） |
+| 修正 | F2+F1，单文件 `v29/tests/test_native_service_live.py`；patch `e31bb416…`，pre `f99e39b2…` → post `7c88afda…` |
 ## 5. F1a 向量（crash / concurrency / ACK / late）
 
 `v29/tests/test_crash_matrix.py`：80 cases，12 条 executed vector + 6 条 reuse row。崩溃全部是真实进程死亡（`os._exit(17)`）在编号提交点。
@@ -116,11 +132,12 @@
 | `F1-ACK-001` | settle 已提交、ACK 丢失 | PASS | 原身份重读 `replay`、`settle_receipts_delta=0`、无第二张投影收据 |
 | `F1-ACK-002` | stream append ACK 丢失 | PASS | 同字节 `replay`、`entries_delta=0` |
 | `F1-LATE-003` | 迟到第二份结算事实 | PASS | 不应用（`refused/not_run/replay`）、`outcome_digest` 不变、`duplicate_receipts=0` |
-| `F1-CR-004` | native：子进程已收帧未回包即崩溃 | reuse | `test_native_service_live.py`（118 cases）：无 success receipt、无 resend |
+| `F1-CR-004` | native：子进程已收帧未回包即崩溃 | reuse | `test_native_service_live.py`（当前候选 125 cases；修正前 118）：无 success receipt、无 resend |
 | `F1-CR-005` | native：dispatch 已提交、send 前撤销 | reuse | 同上：release confirmed、`native_sends=0` |
 | `F1-CR-007` | stream：seal 已提交、reader 未读 | reuse | `test_stream_terminal.py`（272）+ `test_harness_crash.py` CR-10（115）：marker 不变、零 post-terminal append |
 | `F1-CONC-004` | observer 连接尝试 DML | reuse | `test_cordis_role_audit.py`（4565）+ F1b：42501 且快照差分空 |
-| `F1-LATE-001` | native 迟到响应（撤销后放行缓存响应） | **reuse (narrow, not PASS)** | 窄不变量成立：被撤销 target effect 保持 `claimed`、`gateway.stats.settle_committed=0`；但聚合 gate `test_native_service_live.py` 两轮 `exit=1`（断言 `all(tool_call != 'succeeded')` 与 fixture 的两个 tool_calls 冲突；成功的是另一 effect `9a4d9804…`）。见 ledger `D-G8F-LATE-001` / blocker `B-G8F-002` |
+| `F1-LATE-001` | native 迟到响应（撤销后放行缓存响应） | **PASS（当前候选 `33c58e1d`）** | `test_native_service_live.py` 125 cases、两轮 `exit 0`；`CC-G8F-002-01` 后：目标 effect 必须存在、`status != succeeded`、`outcome_digest IS NULL`、目标 `_settle` 尝试全部被拒、目标无成功 receipt；50 次独立验证 `guard_reached=50`、`target_settle_committed=0`、`slot_mismatch=0` |
+| `F1-LATE-001`（历史候选 `997fb071`） | 同上，修正前 | **reuse (narrow, not PASS)** | 旧断言 `all(tool_call != 'succeeded')` 与 fixture 的两个 tool_calls 冲突（成功的是另一 effect `9a4d9804…`），聚合 gate 两轮 `exit=1`；产品谓词 25/25 成立。见 ledger `D-G8F-LATE-001` |
 | `F1-LATE-002` | model 迟到 unknown audit | reuse | `test_harness_crash.py` CR-10：events-only，不推进 stream/producer 水位 |
 
 ---
@@ -232,7 +249,8 @@ G8-F **不重跑** G8-S 的向量；它们的编号、verdict 与 cases 仍以 [
 
 ## 11. 判定
 
-- **G8-F：`not_qualified`（freeze blocked）**。F1a（80）、F1b（141）、F2a（62，含 4 条 `not_run` 子项）、F2b（159）四个新 gate 在两轮均 `exit 0`，但 §4 的 required gate 集合未全绿，触发 §5.5 拒冻结条件 1。
-- **已闭合的过程缺陷 `B-G8F-001`**：`F2-CRED-001` 曾因 round runner 生成的 `.out` 为 `0644` 而失败；runner 改为 `umask 077` 后，最终两轮该 gate 均 `exit=0`；受影响旧轮次归档、不计入（ledger `D-G8F-CRED-001`）。
-- **Blocker `B-G8F-002`（未闭合）**：既有 reuse gate `test_native_service_live.py` 间歇失败（单跑 3 次 1 绿 2 红；两轮各红一次），断言 `all(tool_call != 'succeeded')` 与 fixture 的两个 tool_calls 冲突；诊断显示成功的是**另一个** effect（`9a4d9804…`），被撤销目标 effect 保持 `claimed`。窄不变量成立，但 required gate 非绿，且未获授权修改既有 gate → `F1-LATE-001` 不判 PASS（ledger `D-G8F-LATE-001`）。
+- **G8-F：PASS（reference freeze，候选 `33c58e1d`）**。`CC-G8F-002-01` 修正后，37/37 required gate 两轮全绿（§4）；F1a（80）、F1b（141）、F2a（62）、F2b（159）四片全部 `exit 0`；`test_native_service_live.py` 由 118 → 125 cases（新增目标身份与 guard 路径断言），50 次独立验证 50/50。
+- **历史判定保留**：候选 `997fb071` 的 `not_qualified`（`B-G8F-002`）仍然有效，不追溯改判；本节只对新候选重新裁定。
+- `B-G8F-001`（`F2-CRED-001` 证据权限）已闭合；`B-G8F-002` 在 `CC-G8F-002-01` 下闭合（`FIX_VERIFIED_PENDING_CLEAN` → 本候选两轮 clean 通过）。
+- `NOT_RUN` 行（`F2-SEC-002`、`F2-SEC-003N`、`F2-RES-005T/R`、RR-002/RR-004 的 scoped 半边、PITR）仍不计 PASS、不计 cases。
 - G8-F 不改变 G8-S 的 35 行 verdict；不覆盖 G9/G10 或生产启用。

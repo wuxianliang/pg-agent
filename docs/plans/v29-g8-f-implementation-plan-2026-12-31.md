@@ -851,13 +851,13 @@ G8-F F0 → F1a/F1b → F2a → F2b → F3
 | F1b | complete | `v29/tests/test_observer_isolation.py`：141 cases、6 vectors（g4v2 主链 + 精确 g4 对照） |
 | F2a | complete（4 条 NOT_RUN 子项） | `v29/tests/test_security_matrix.py`：62 cases、5 pass + `F2-SEC-002`/`F2-SEC-003N`/`F2-RES-005T`/`F2-RES-005R`（均 0 cases）+ 8 reuse |
 | F2b | complete | `v29/tests/test_restore.py`：159 cases、9 vectors（`RR-001…007` + `F2-RR-POS-001/002`）、`restore_method=cold_copy` |
-| F3 | **`not_qualified`（freeze blocked，见 §13）** | `docs/reviews/v29-{conformance-matrix,deviation-ledger,final-review}.md`、`docs/tutorials/v29-plugin-authoring.md`、`docs/runbooks/v29-operations.md`、`v29/README.md`、两轮 clean |
+| F3 | **PASS（reference freeze，候选 `33c58e1d`；见 §13）** | `docs/reviews/v29-{conformance-matrix,deviation-ledger,final-review}.md`、`docs/tutorials/v29-plugin-authoring.md`、`docs/runbooks/v29-operations.md`、`v29/README.md`、两轮 clean |
 
 **写法边界**：本回写只记状态与证据摘要，不改 §2–§5 的冻结分母、不重写 §1.6 的实测值；两轮 clean 的候选/digest 见 `docs/reviews/v29-conformance-matrix.md` §4。
 
 ## 13. F3 收尾（2026-12-31）
 
 - 冻结输入：F1/F2 四个新 gate + §1.6.4 的复用面 + G8-S matrix 的 11 个 stream gate + 三个 `accept` profile，共 37 条 argv；两轮串行、同一候选。
-- 判定：**`not_qualified`**（见 `docs/reviews/v29-conformance-matrix.md` §11 与 `docs/reviews/v29-final-review.md`）。两轮 clean 同候选（`997fb071`）同 digest，但 required gate 未全绿：`B-G8F-001`（本轨证据权限，已修）、`B-G8F-002`（既有 reuse gate `test_native_service_live.py` 断言范围/时序，未获授权修改，`F1-LATE-001` 不判 PASS）。
+- 判定：**PASS（reference freeze，候选 `33c58e1d`）**（见 `docs/reviews/v29-conformance-matrix.md` §11 与 `docs/reviews/v29-final-review.md`）。`B-G8F-001` 已闭合；`B-G8F-002` 经 `CC-G8F-002-01`（F2+F1 单文件修正，用户授权）闭合：50 次独立验证 50/50、settle guard 触达/拒绝 50/50、目标零成功结算；新候选 37/37 两轮 clean。历史候选 `997fb071` 的 `not_qualified` 保留不改判。
 - `F2-SEC-002` 的 `NOT_RUN` 与 PITR `not_run: pitr_unavailable` 不折算 PASS。
 - 本计划不覆盖 G9 / G10 正式 Gate / 生产启用。
