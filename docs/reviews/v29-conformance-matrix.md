@@ -179,7 +179,7 @@
 | `F2-RES-002` | trap/cancel/rollback/FATAL | reuse | `test_g5_executor_firewall.py`（221） |
 | `F2-RES-003` | pre-guest 信任链 | reuse | `test_g5_executor_trust_chain.py`（133） |
 | `F2-RES-004` | 信任链矩阵（live） | reuse | `test_g5_trust_chain_matrix.py --live`（92） |
-| `F2-RES-006` | 收殓失败 → debt | reuse | `test_cleanup_debt.py`（924）+ `test_native_service_live.py`（118） |
+| `F2-RES-006` | 收殓失败 → debt | reuse | `test_cleanup_debt.py`（924）+ `test_native_service_live.py`（当前候选 125；修正前 118） |
 
 ---
 
