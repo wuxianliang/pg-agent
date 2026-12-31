@@ -1407,3 +1407,33 @@ A1's pre-integration evidence does not substitute for the final main-candidate r
 change to `v29/README.md`, selector dependencies or the binding runner requires a fresh UUID,
 source re-enumeration and formal R+C/R-only rerun before matrix/ledger closeout. Production
 activation, full G2 integrated, full G7, G7-X and H1–H4 exit remain separate acceptance tracks.
+
+## G8-F fault, concurrency, security and restore freeze (2026-12-31)
+
+G8-F 只做验证与冻结，不新增运行能力：不新增 migration、不改 probe（仍 `max=33`/`probe=34`）、
+不改 14/17/18/19/20/21/22/23/25/26/27/28/29/30/31 的冻结字节、不新增第二 stream/event/receipt/
+cursor/scheduler 权威。
+
+- **F0**：只读事实确认并回写计划 §1.6（S-1…S-7 全 delivered；Q1=step 32 `pg_notify` trigger、
+  Q3=无 terminal 旁路、Q4=cold-copy 可得/PITR 不可得、Q6 噪声 10.1%；18 个复用 gate 在当前 HEAD 全绿）。
+- **F1a** `v29/tests/test_crash_matrix.py`（80 cases）：三条 lane 与 stream 提交点的真实
+  进程崩溃（`os._exit(17)` 在编号 commit）——claim 后崩溃零外呼、unknown facts 提交后崩溃只投影一次、
+  append 未提交无半 entry、append 已提交同请求 replay；并发 start/claim/projection、ACK 丢失重读、
+  迟到第二份事实不二次结算。
+- **F1b** `v29/tests/test_observer_isolation.py`（141 cases）：`v29_readonly` 只读登录对 5 张
+  `DRIVER_TABLES` 仅 SELECT、18 项写权限全 false、所有 DML/advance 42501、重连零增量、快照差分恒空；
+  精确类型 seam（dispose/lifecycle）拒绝 duck-typed 替身的事实被显式记录。
+- **F2a** `v29/tests/test_security_matrix.py`（56 cases）：信任根 11 场景重跑、实测 mode 语义
+  （owner + 无 group/world 写）、凭据/推理/续传 token 公开面清零、子进程 env allowlist、
+  agent-loop `max_steps` 与 wasm step 预算分离、截断 CAS fail-closed。`F2-SEC-002`（使用点替换窗口）
+  为 `NOT_RUN: use_point_not_observable`，不计 PASS。
+- **F2b** `v29/tests/test_restore.py`（159 cases）：cold-copy restore drill 下 RR-001…007 与两个正例；
+  恢复前 `dispatch_open=false`、五项对账全过才 reopen、缺字节只 quarantine + debt、零重发；
+  PITR/生产恢复点 `not_run: pitr_unavailable`。
+- **F3**：`docs/reviews/v29-{conformance-matrix,deviation-ledger,final-review}.md`、
+  `docs/tutorials/v29-plugin-authoring.md`、`docs/runbooks/v29-operations.md` 与本 README；
+  两轮 clean 记录在 matrix §4 与 `prompt-exports/g8f-round{1,2}.json`（0600，gitignored）。
+
+**非目标（仍不成立）**：G8-F 不等于 G9、G10 正式 Gate 或生产启用；不声明通用 durable execution、
+自动接管、跨版本恢复、外部 exactly-once、真实删除、签名/隔离或生产 PITR；真实 provider 不在 G8-F
+gate 内重跑（A3 已在 `9aaa0acb` 单独 PASS）。逐条 residual 见 `docs/reviews/v29-deviation-ledger.md`。

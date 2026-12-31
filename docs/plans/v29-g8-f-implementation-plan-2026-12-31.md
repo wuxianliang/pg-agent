@@ -839,3 +839,24 @@ G8-F F0 → F1a/F1b → F2a → F2b → F3
 - [保留/恢复底线](../designs/v29-retention-restore.md) §1（存储分类）、§2（restore epoch 五项对账）、§3（absence 规则）、§4（R1–R5）、§5（RR-001…007）、§6（operator checklist）
 - 实现坐标：`v29/runtime/{worker,settlement_projection,cordis_sql_driver,effect_lanes,model_owner,native_tool_gateway,local_stream_http,provider_stream}.py`；`v29/cordis/{sql_command_port,lifecycle_driver,dispose_driver,dispose_scanner,stream_reader,stream_writer}.py`；`v29/streams/{contracts,cursor,producer,payload_store,retention,sink,subscriptions}.py`；`v29/native/{executor,binding,contracts,protocol}.py`；`v29/exec/{process.py,native/src/lib.rs}`；`v29/tests/{test_cordis_concurrency,test_harness_crash,test_harness_dispatch_live,test_settlement_projection,test_native_service_live,test_g8_joint,test_g3_process_security,test_cordis_role_audit,_crash_child}.py`
 - 既有 failure-record 先例：`docs/reviews/v29-a3-g5-52-requal-delivery-2026-12-28.md:117-126`（R6–R15 的 argv/exit/cases/environmental 记法）
+
+---
+
+## 12. G8-F 执行状态回写（2026-12-31，仅状态/证据摘要）
+
+| 切片 | 状态 | 证据摘要 |
+|---|---|---|
+| F0 | complete | 本文 §1.6.1–§1.6.6：S-1…S-7 逐项 delivered；Q1/Q3/Q4/Q6 结论；15 个冻结 step 的 interior sha256/bytes 实测＝guard 常量；18 个复用 gate 全绿（含 `test_g5_executor_trust_chain` 133、`budget` 264、`firewall` 221、`trust_chain_matrix --live` 92、`dispatch_live` 18） |
+| F1a | complete | `v29/tests/test_crash_matrix.py`：80 cases、12 executed vectors + 6 reuse；全部崩溃为 `os._exit(17)` 于编号 commit |
+| F1b | complete | `v29/tests/test_observer_isolation.py`：141 cases、6 vectors（g4v2 主链 + 精确 g4 对照） |
+| F2a | complete（1 行 NOT_RUN） | `v29/tests/test_security_matrix.py`：56 cases、5 pass + `F2-SEC-002 NOT_RUN: use_point_not_observable`（0 cases）+ 8 reuse |
+| F2b | complete | `v29/tests/test_restore.py`：159 cases、9 vectors（`RR-001…007` + `F2-RR-POS-001/002`）、`restore_method=cold_copy` |
+| F3 | complete（见 §13） | `docs/reviews/v29-{conformance-matrix,deviation-ledger,final-review}.md`、`docs/tutorials/v29-plugin-authoring.md`、`docs/runbooks/v29-operations.md`、`v29/README.md`、两轮 clean |
+
+**写法边界**：本回写只记状态与证据摘要，不改 §2–§5 的冻结分母、不重写 §1.6 的实测值；两轮 clean 的候选/digest 见 `docs/reviews/v29-conformance-matrix.md` §4。
+
+## 13. F3 收尾（2026-12-31）
+
+- 冻结输入：F1/F2 四个新 gate + §1.6.4 的复用面 + G8-S matrix 的 11 个 stream gate + 三个 `accept` profile，共 38 条 argv；两轮串行、同一候选。
+- 判定：见 `docs/reviews/v29-conformance-matrix.md` §11 与 `docs/reviews/v29-final-review.md`；`F2-SEC-002` 的 `NOT_RUN` 与 PITR `not_run: pitr_unavailable` 不折算 PASS。
+- 本计划不覆盖 G9 / G10 正式 Gate / 生产启用。
