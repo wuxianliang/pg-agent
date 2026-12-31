@@ -57,12 +57,20 @@
 
 ## 4. 两轮 clean
 
-TBD（matrix §4 与 ledger §3 回填）。
+| 轮 | candidate_sha | dirty_tree_digest | gate 数 | 全绿 | 失败 gate |
+|---|---|---|---:|---:|---|
+| 1 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | `test_native_service_live.py` |
+| 2 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | `test_native_service_live.py` |
 
----
+同一候选、同一工作树摘要，但 required gate 未全绿。
 
 ## 5. 最终判定
 
-- 复核时的 6 blocker / 3 major / 5 minor 均已处置或显式重新 scope；无未闭合 blocker/major。
-- 冻结建议：**freeze（G8-F reference freeze）**，前提是 matrix §4 的两轮 clean 在同一候选上全绿；否则只能 `not_qualified`。
-- 本文件不覆盖 G9/G10 正式 Gate 或生产启用；不把文档复核当作机器证据。
+> **F3 verdict: `not_qualified` — freeze blocked.**
+> Candidate `997fb071221c77093f6718270b99e8253a73fa2a` 未满足计划 §5.5 条件 1：两轮 clean qualification 均有 required gate 非零退出。
+> - **当前唯一阻塞项 `B-G8F-002`**：既有 reuse gate `test_native_service_live.py` 的断言范围与执行时序问题，两轮均 `exit=1`（36/37）。诊断证据表明被撤销的目标 effect 未成功结算（成功记录属于另一独立 effect `9a4d9804…`，被撤销目标 `f25dde43…` 保持 `claimed`）；该诊断不替代 required gate 的通过证据。未经授权未修改既有 gate。
+> - **已闭合的过程缺陷 `B-G8F-001`**：本轨 round runner 曾把 `.out` 生成成 `0644`，`F2-CRED-001` 因此失败；runner 改为 `umask 077` 后，最终两轮 `test_security_matrix.py` 均 `exit=0`（62 cases）。受影响的旧轮次已归档、未计入最终两轮。
+> **G8-F: NOT PASS；不得冻结。**
+
+- F1/F2 的其它独立行保留原判定（F1a 80、F1b 141、F2a 62、F2b 159 两轮 `exit 0`），不因上述 blocker 连带判红；依赖失败 gate 的 `F1-LATE-001` 不认定合格。
+- 不把测试缺陷误报为产品缺陷，也不把它豁免为 PASS；不覆盖 G9/G10 或生产启用。

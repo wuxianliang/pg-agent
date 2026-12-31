@@ -50,21 +50,54 @@
 
 ## 4. 两轮 clean 复现（同一候选）
 
-| 轮 | candidate_sha | dirty_tree_digest | gate 数 | 全绿 | 证据 |
-|---|---|---|---:|---:|---|
-| 1 | TBD | TBD | TBD | TBD | `prompt-exports/g8f-round1.json`（0600, gitignored） |
-| 2 | TBD | TBD | TBD | TBD | `prompt-exports/g8f-round2.json`（0600, gitignored） |
+| 轮 | candidate_sha | dirty_tree_digest | gate 数 | 全绿 | 失败 gate | 证据 |
+|---|---|---|---:|---:|---|---|
+| 1 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | `test_native_service_live.py` | `prompt-exports/g8f-round1.json`（0600） |
+| 2 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | `test_native_service_live.py` | `prompt-exports/g8f-round2.json`（0600） |
 
-**判据**：两轮 `candidate_sha` 与 `dirty_tree_digest` 相同；`applied_versions` 精确等于 profile；`probe_version=34`；每条 gate `exit_code=0`。逐 gate `argv`/`cases` 见 §4.1。
+**判据结果：不成立。** 两轮 `candidate_sha` 与 `dirty_tree_digest` 相同，但 required gate 未全部 `exit 0`（§5.5 拒冻结条件 1），因此 F3 记 **`not_qualified`**、不冻结。失败 gate 与处置见 §11 与 [final review](v29-final-review.md)。较早的两次失败尝试保留在 `prompt-exports/g8f-round1-invalid-contracts.json`、`g8f-round1-invalid-credperms.out`、`g8f-round2-invalid-credperms.out`（不删除、不计入本轮）。
 
 ### 4.1 逐 gate 结果（两轮）
 
-| argv（前缀 `uv run --frozen python`） | round 1 | round 2 | cases |
-|---|---|---|---|
-| TBD | TBD | TBD | TBD |
-
----
-
+| gate | argv（前缀 `uv run --frozen python`） | round 1 | round 2 | cases |
+|---|---|---:|---:|---:|
+| `test_crash_matrix.py` | `v29/tests/test_crash_matrix.py` | 0 | 0 | 80 |
+| `test_observer_isolation.py` | `v29/tests/test_observer_isolation.py` | 0 | 0 | 141 |
+| `test_security_matrix.py` | `v29/tests/test_security_matrix.py` | 0 | 0 | 62 |
+| `test_restore.py` | `v29/tests/test_restore.py` | 0 | 0 | 159 |
+| `test_harness_crash.py` | `v29/tests/test_harness_crash.py` | 0 | 0 | 115 |
+| `test_harness_dispatch_live.py` | `v29/tests/test_harness_dispatch_live.py` | 0 | 0 | 18 |
+| `test_cordis_concurrency.py` | `v29/tests/test_cordis_concurrency.py` | 0 | 0 | 493 |
+| `test_settlement_projection.py` | `v29/tests/test_settlement_projection.py` | 0 | 0 | 206 |
+| `test_native_service_live.py` | `v29/tests/test_native_service_live.py` | 1 | 1 | 18 live |
+| `test_g8_joint.py` | `v29/tests/test_g8_joint.py` | 0 | 0 | 209 |
+| `test_g8_read_http.py` | `v29/tests/test_g8_read_http.py` | 0 | 0 | 300 |
+| `test_g8_model_adapter.py` | `v29/tests/test_g8_model_adapter.py` | 0 | 0 | 684 |
+| `test_g3_process_security.py` | `v29/tests/test_g3_process_security.py` | 0 | 0 | 13 |
+| `test_g3_sql_role_audit.py` | `v29/tests/test_g3_sql_role_audit.py` | 0 | 0 | 16 |
+| `test_cordis_role_audit.py` | `v29/tests/test_cordis_role_audit.py` | 0 | 0 | 4565 |
+| `test_g5_trust_chain_matrix.py` | `v29/tests/test_g5_trust_chain_matrix.py --live` | 0 | 0 | 92 |
+| `test_contracts.py` | `v29/tests/test_contracts.py` | 0 | 0 | 400 |
+| `test_g5_executor_budget.py` | `v29/tests/test_g5_executor_budget.py` | 0 | 0 | 264 |
+| `test_g5_executor_firewall.py` | `v29/tests/test_g5_executor_firewall.py` | 0 | 0 | 221 |
+| `test_g5_executor_trust_chain.py` | `v29/tests/test_g5_executor_trust_chain.py` | 0 | 0 | 133 |
+| `test_g5_role_audit.py` | `v29/tests/test_g5_role_audit.py --live` | 0 | 0 | 542 |
+| `test_g5_executor_role_audit.py` | `v29/tests/test_g5_executor_role_audit.py` | 0 | 0 | 114 |
+| `test_cleanup_debt.py` | `v29/tests/test_cleanup_debt.py` | 0 | 0 | 924 |
+| `test_stream_registry.py` | `v29/tests/test_stream_registry.py` | 0 | 0 | 197 |
+| `test_stream_append.py` | `v29/tests/test_stream_append.py` | 0 | 0 | 789 |
+| `test_stream_model_append.py` | `v29/tests/test_stream_model_append.py` | 0 | 0 | 318 |
+| `test_stream_terminal.py` | `v29/tests/test_stream_terminal.py` | 0 | 0 | 272 |
+| `test_stream_payload.py` | `v29/tests/test_stream_payload.py` | 0 | 0 | 127 |
+| `test_stream_provider.py` | `v29/tests/test_stream_provider.py` | 0 | 0 | 76 |
+| `test_stream_cursor.py` | `v29/tests/test_stream_cursor.py` | 0 | 0 | 388 |
+| `test_stream_backpressure.py` | `v29/tests/test_stream_backpressure.py` | 0 | 0 | 102 |
+| `test_stream_faults.py` | `v29/tests/test_stream_faults.py` | 0 | 0 | 35 |
+| `test_stream_restore.py` | `v29/tests/test_stream_restore.py` | 0 | 0 | 28 |
+| `test_stream_performance.py` | `v29/tests/test_stream_performance.py` | 0 | 0 | 671 |
+| `accept_g8s` | `-m v29.migrations accept --profile g8s` | 0 | 0 | 18 live |
+| `accept_g8s_next` | `-m v29.migrations accept --profile g8s-next` | 0 | 0 | 18 live |
+| `accept_g8_local_agent` | `-m v29.migrations accept --profile g8-local-agent` | 0 | 0 | 18 live |
 ## 5. F1a 向量（crash / concurrency / ACK / late）
 
 `v29/tests/test_crash_matrix.py`：80 cases，12 条 executed vector + 6 条 reuse row。崩溃全部是真实进程死亡（`os._exit(17)`）在编号提交点。
@@ -87,7 +120,7 @@
 | `F1-CR-005` | native：dispatch 已提交、send 前撤销 | reuse | 同上：release confirmed、`native_sends=0` |
 | `F1-CR-007` | stream：seal 已提交、reader 未读 | reuse | `test_stream_terminal.py`（272）+ `test_harness_crash.py` CR-10（115）：marker 不变、零 post-terminal append |
 | `F1-CONC-004` | observer 连接尝试 DML | reuse | `test_cordis_role_audit.py`（4565）+ F1b：42501 且快照差分空 |
-| `F1-LATE-001` | native 迟到响应（撤销后放行缓存响应） | reuse | `test_native_service_live.py`：`cached_response_after_revoke` 无新成功 |
+| `F1-LATE-001` | native 迟到响应（撤销后放行缓存响应） | **reuse (narrow, not PASS)** | 窄不变量成立：被撤销 target effect 保持 `claimed`、`gateway.stats.settle_committed=0`；但聚合 gate `test_native_service_live.py` 两轮 `exit=1`（断言 `all(tool_call != 'succeeded')` 与 fixture 的两个 tool_calls 冲突；成功的是另一 effect `9a4d9804…`）。见 ledger `D-G8F-LATE-001` / blocker `B-G8F-002` |
 | `F1-LATE-002` | model 迟到 unknown audit | reuse | `test_harness_crash.py` CR-10：events-only，不推进 stream/producer 水位 |
 
 ---
@@ -117,7 +150,7 @@
 | `F2-SEC-002` | admission 通过后替换目标（使用点窗口） | **NOT_RUN** | `reason=use_point_not_observable`、`cases=0`；Python 只导出一次性 `admit()`，`open_admitted` 无调用者，真实启动路径 `admit_launch_path` 无 Python 观测面；per-call 重新判定仅作补充证据，不计 PASS |
 | `F2-SEC-003` | 权限位 / 所有权（Python 准入面） | PASS | `0o600/0o640/0o644/0o700/0o750/0o755` 通过；`0o602/0o606/0o620/0o660/0o666/0o777` 拒绝；wrong owner → `wrong_owner`；**实测语义是 0o022（group/world 写）门，不是"必须 0600/0700"**（见 ledger `D-G8F-SEC-003`） |
 | `F2-SEC-003N` | native artifact / launch 路径准入 | **NOT_RUN** | `reason=launch_admission_not_exposed_to_python`、`cases=0`：`admit_launch_path` 无 Python 绑定，不计入 SEC-003 的 PASS |
-| `F2-CRED-001` | 凭据/推理/续传 token 不泄漏 | PASS | 公开证据面 14 个文件扫描 0 命中；tracked 集合无 key 类文件；子进程 env 为 `{LANG,PATH,PYTHONIOENCODING}` allowlist；本轨证据（`f0-gates/**`、`oracle-chat-2026-12-31-*`、`g8f-round*`）0600 + gitignored |
+| `F2-CRED-001` | 凭据/推理/续传 token 不泄漏 | PASS | 公开证据面 14 个文件扫描 0 命中（round 时；closeout 新增 final-review 后为 15）；tracked 集合无 key 类文件；子进程 env 为 `{LANG,PATH,PYTHONIOENCODING}` allowlist；本轨证据（`f0-gates/**`、`oracle-chat-2026-12-31-*`、`g8f-round*`）0600 + gitignored |
 | `F2-RES-005` | agent-loop 级预算（steps） | PASS | `max_steps ∈ {1,2,5}` 精确约束步数/发送/结算；`terminal=False`、`status=running`（耗尽预算不伪造成功）；与 wasm step 级预算分离（引用 `F2-RES-001`） |
 | `F2-RES-005T` | token / wall-clock run 预算 | **NOT_RUN** | `reason=token_and_wall_clock_budget_absent`、`cases=0`：本 profile 只有 `budget={"steps":N}` |
 | `F2-RES-005R` | 预算耗尽的 `stop_recovery` 标记 | **NOT_RUN** | `reason=loop_budget_stop_recovery_not_emitted`、`cases=0`：worker 到 `max_steps` 直接停，不写该标记 |
@@ -199,5 +232,7 @@ G8-F **不重跑** G8-S 的向量；它们的编号、verdict 与 cases 仍以 [
 
 ## 11. 判定
 
-- F1a（80 cases）、F1b（141 cases）、F2a（56 cases，1 行 NOT_RUN）、F2b（159 cases）与两轮 clean 全绿后，G8-F 的 **reference freeze** 才成立；`F2-SEC-002` 的 `NOT_RUN` 与 PITR 的 `not_run: pitr_unavailable` 显式保留，不折算 PASS。
-- G8-F 不改变 G8-S 的 35 行 verdict，也不覆盖 G9/G10 或生产启用。
+- **G8-F：`not_qualified`（freeze blocked）**。F1a（80）、F1b（141）、F2a（62，含 4 条 `not_run` 子项）、F2b（159）四个新 gate 在两轮均 `exit 0`，但 §4 的 required gate 集合未全绿，触发 §5.5 拒冻结条件 1。
+- **已闭合的过程缺陷 `B-G8F-001`**：`F2-CRED-001` 曾因 round runner 生成的 `.out` 为 `0644` 而失败；runner 改为 `umask 077` 后，最终两轮该 gate 均 `exit=0`；受影响旧轮次归档、不计入（ledger `D-G8F-CRED-001`）。
+- **Blocker `B-G8F-002`（未闭合）**：既有 reuse gate `test_native_service_live.py` 间歇失败（单跑 3 次 1 绿 2 红；两轮各红一次），断言 `all(tool_call != 'succeeded')` 与 fixture 的两个 tool_calls 冲突；诊断显示成功的是**另一个** effect（`9a4d9804…`），被撤销目标 effect 保持 `claimed`。窄不变量成立，但 required gate 非绿，且未获授权修改既有 gate → `F1-LATE-001` 不判 PASS（ledger `D-G8F-LATE-001`）。
+- G8-F 不改变 G8-S 的 35 行 verdict；不覆盖 G9/G10 或生产启用。

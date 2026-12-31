@@ -1434,6 +1434,8 @@ cursor/scheduler 权威。
   `docs/tutorials/v29-plugin-authoring.md`、`docs/runbooks/v29-operations.md` 与本 README；
   两轮 clean 记录在 matrix §4 与 `prompt-exports/g8f-round{1,2}.json`（0600，gitignored）。
 
+**当前判定（2026-12-31）**：F3 **`not_qualified`**、G8-F **不冻结**。两轮 clean（37 条 argv、同候选 `997fb071`、同 digest）未全绿：`B-G8F-001`（本轨证据权限，已修）与 `B-G8F-002`（既有 reuse gate `test_native_service_live.py` 的断言范围/时序问题，未获授权修改）。F1a/F1b/F2a/F2b 四个新 gate 两轮均 `exit 0`；`F1-LATE-001` 不判 PASS。详见 `docs/reviews/v29-final-review.md` 与 `v29-deviation-ledger.md`。
+
 **非目标（仍不成立）**：G8-F 不等于 G9、G10 正式 Gate 或生产启用；不声明通用 durable execution、
 自动接管、跨版本恢复、外部 exactly-once、真实删除、签名/隔离或生产 PITR；真实 provider 不在 G8-F
 gate 内重跑（A3 已在 `9aaa0acb` 单独 PASS）。逐条 residual 见 `docs/reviews/v29-deviation-ledger.md`。

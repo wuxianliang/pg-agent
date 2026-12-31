@@ -32,6 +32,8 @@
 | `D-G8F-F1B-001` | evidence strength | `F1-OBS-004` 的计数是“非零 baseline（start=1、attempts=1）+ 重连窗口 delta=0”，而 `sends`/`settle_receipts` 在无 V25 seed 的 fixture 中是 `0→0`（弱证据） | 显式披露；用一次真实写入使 `start_calls+1` 证明计数器是活的；`sends`/`settle_receipts` 的强证据由 `F1-ACK-001`（`settle_receipts_delta=0`）与 `F1-CR-002`（`settle_receipts`=1）承担 | closed（disclosed） |
 | `D-G8F-DOC-001` | doc | 教程初稿写“B3-M 未实现”，与交付台账（B3-M-1/2/3 + `test_owner_model_action.py` 152）冲突；`v29-g8-g10-common-contract.md:26/:30` 同段文字亦过期 | 教程改为“B3-M 已交付；`model-aware recovery promotion` 仍 not_run”，并标注 common contract 该句过期；不改设计文档正文（不在 G8-F 写集） | closed |
 | `D-G8F-REVIEW-001` | review | 独立只读复核（HEAD `dd04eac5`）给出 `verdict: red`：6 blocker / 3 major / 5 minor，集中在两轮未完成、`final-review` 缺失、字面计数器、`not_run` 计入 PASS、RR-002/RR-004 场景替换、CRED 证据范围 | 逐条处置：两轮 clean 重跑（本台账 §3）；`v29-final-review.md` 交付；`provider_sends`→`provider_send_facts`；`F2-SEC-003N` 拆分；RR-002/RR-004 重新 scope + not_run；CRED 证据集合扩到 `g8f-round*` 并 chmod 0600；observer gate 增加逐向量 JSON。复核结论与处置记录在 `v29-final-review.md` | closed（见 §6） |
+| `D-G8F-CRED-001` | evidence / blocker | `F2-CRED-001` 要求本轨原始证据 0600，但 round runner 用 shell 重定向生成的 `prompt-exports/g8f-round{1,2}.out` 为 `0644`，导致两轮 clean 中该 gate 失败 | runner 改为 `umask 077` 启动，文件创建即 0600；旧证据归档为 `g8f-round{1,2}-invalid-credperms.out`（不删除、不改写、不计入）；gate 的本轨证据集合含 `f0-gates/**`、`oracle-chat-2026-12-31-*`、`g8f-round*` | closed（blocker `B-G8F-001`） |
+| `D-G8F-LATE-001` | pre-existing gate / blocker | 既有 reuse gate `test_native_service_live.py` 的 `check_cached_response_after_revoke` 间歇失败：单跑 3 次 1 绿 2 红，两轮各红一次。根因已定位：该用例的 model handler 首次返回**两个** tool_calls（`test_native_service_live.py:291-307`），hook 只暂停第一个 child frame；测试 revoke 该 binding 后释放，settle guard 正确拒绝被撤销 target（其 effect 保持 `claimed`、`gateway.stats.settle_committed=0`），随后循环继续派发第二个 tool call 并合法成功 → 断言 `all(tool_call != 'succeeded')` 把“另一个 effect 成功”误判为“撤销后的响应成功” | 抓到的失败行：succeeded `effect_id=9a4d9804-1f00-fc8c-96c8-442fa78aba10`（attempt=1/fence=1/claim_owner=NULL/settled=true）与 claimed `effect_id=f25dde43-b4dd-bf50-edff-56e43c7c0315`（claim_owner 非空）是**两个不同 effect**。窄不变量（被撤销响应不得结算）成立，但 required gate 两轮非 0；按 Oracle 裁决，未经明确授权不修改既有 gate → `F1-LATE-001` 记 **reuse (narrow, not PASS)**，F3 `not_qualified` | open blocker（`B-G8F-002`，需 change-control 授权后做 test-only 收窄） |
 | `D-G8F-ROUND-001` | evidence | 两轮 clean 之后才写本文书/矩阵的“两轮结果”一栏，因此最终 F3 提交是 doc-only closeout | 两轮的 `candidate_sha` 记录为 **closeout 前 HEAD**，`dirty_tree_digest` 记录为两轮实际工作树摘要；closeout 提交只改文档（`git diff --name-only` 只含 docs），不改测试/代码；矩阵与本节显式披露该顺序 | closed（disclosed） |
 
 ---
@@ -50,14 +52,12 @@
 
 ## 3. 两轮 clean（同一候选）
 
-| 轮 | candidate_sha | dirty_tree_digest | gate 数 | 全绿 | 证据 |
-|---|---|---|---:|---:|---|
-| 1 | TBD | TBD | TBD | TBD | `prompt-exports/g8f-round1.json`（0600） |
-| 2 | TBD | TBD | TBD | TBD | `prompt-exports/g8f-round2.json`（0600） |
+| 轮 | candidate_sha | dirty_tree_digest | gate 数 | 全绿 | 失败 gate | 证据 |
+|---|---|---|---:|---:|---|---|
+| 1 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | test_native_service_live.py | `prompt-exports/g8f-round1.json`（0600） |
+| 2 | `997fb071221c77093f6718270b99e8253a73fa2a` | `d802acdc064773cb5d36cf7cc512d34a879c4643dc28d5d4953fcf915912753d` | 37 | 36 | test_native_service_live.py | `prompt-exports/g8f-round2.json`（0600） |
 
-**判据**：两轮同 `candidate_sha`、同 `dirty_tree_digest`；38 条 argv 全部 `exit_code=0`；`applied_versions` 等于 profile；`probe_version=34`。任一条不满足即 `not_qualified`。
-
----
+**判据结果：不成立**（required gate 未全绿）。较早两次失败尝试分别保留为 `g8f-round1-invalid-contracts.json`（`test_contracts.py` static preflight，已修复）与 `g8f-round(1, 2)-invalid-credperms.out`（runner 证据权限，已修复），均不删除、不计入、不改写。
 
 ## 4. Residual / not_run（G8-F 收口时的合法项）
 
@@ -95,6 +95,7 @@
 
 ## 6. 判定
 
-- 本轨**零 blocker、零 major 未闭合**；residual 均在上表逐条披露，且不折算为 PASS。独立复核的 6 个 blocker 已逐条处置（`D-G8F-REVIEW-001`），处置后的复核结论见 `v29-final-review.md`。
+- 独立复核的 6 个 blocker / 3 major / 5 minor 已逐条处置（`D-G8F-REVIEW-001`），但两轮 clean 暴露 **2 个新的执行层 blocker**：`B-G8F-001`（本轨证据权限，已修复）与 `B-G8F-002`（既有 reuse gate 断言范围/时序，未获授权修改，未闭合）。
+- 因此 **F3 = `not_qualified`、G8-F 不冻结**；F1/F2 其它独立行保留原判定，`F1-LATE-001` 不判 PASS。
 - `NOT_RUN` 只有 `F2-SEC-002` 一行（`cases=0`），其余 `not_run` 为范围性声明。
 - G8-F 不改 G8-S 的 35 行 verdict，不覆盖 G9/G10 或生产启用。
