@@ -56,6 +56,17 @@ def check(value: bool, detail: str) -> None:
         raise AssertionError(detail)
 
 
+def supplementary(value: bool, detail: str) -> None:
+    """Assert a supporting fact without counting it as a matrix case.
+
+    Used by ``F2-SEC-002``, whose row is ``NOT_RUN`` and therefore must not add
+    cases (a NOT_RUN row never counts toward the matrix denominator).
+    """
+
+    if not value:
+        raise AssertionError(detail)
+
+
 def record(vector: str, verdict: str, **detail: Any) -> None:
     VECTORS[vector] = {"verdict": verdict, **detail}
 
@@ -151,20 +162,20 @@ def use_point_replace_matrix() -> None:
         roots = TrustedRoots.from_paths([root], uid)
         target = _script(root, "swap.sh", mode=0o600)
         first = admit(target, roots)
-        check(first.admitted, "SEC-002S the first admission succeeds")
+        supplementary(first.admitted, "SEC-002S the first admission succeeds")
 
         # Supplementary: the decision is re-evaluated per call, so a replacement
         # that violates a boundary is refused on the next use.
         replacement = _script(root, "swap.sh", mode=0o666)
         second = admit(replacement, roots)
-        check(second.refused and second.code == "writable_by_group_or_world",
-              f"SEC-002S a replaced file is re-checked and refused: {second}")
+        supplementary(second.refused and second.code == "writable_by_group_or_world",
+                      f"SEC-002S a replaced file is re-checked and refused: {second}")
 
         # Supplementary: deleting the admitted target is refused on the next use.
         os.unlink(target)
         third = admit(target, roots)
-        check(third.refused and third.code == "missing",
-              f"SEC-002S a vanished target is refused, not cached: {third}")
+        supplementary(third.refused and third.code == "missing",
+                      f"SEC-002S a vanished target is refused, not cached: {third}")
 
         # Supplementary: retargeting the path to an out-of-root file is refused.
         outside = os.path.join(base, "outside2")
@@ -172,8 +183,8 @@ def use_point_replace_matrix() -> None:
         escaped = _script(outside, "outside.sh")
         os.symlink(escaped, target)
         fourth = admit(target, roots)
-        check(fourth.refused and fourth.code == "escape",
-              f"SEC-002S a retargeted symlink is refused: {fourth}")
+        supplementary(fourth.refused and fourth.code == "escape",
+                      f"SEC-002S a retargeted symlink is refused: {fourth}")
 
     # The use-point replace window itself has no Python observation surface.
     record("F2-SEC-002", "not_run", reason="use_point_not_observable", cases=0,
