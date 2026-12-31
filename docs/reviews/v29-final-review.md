@@ -74,3 +74,22 @@
 
 - F1/F2 的其它独立行保留原判定（F1a 80、F1b 141、F2a 62、F2b 159 两轮 `exit 0`），不因上述 blocker 连带判红；依赖失败 gate 的 `F1-LATE-001` 不认定合格。
 - 不把测试缺陷误报为产品缺陷，也不把它豁免为 PASS；不覆盖 G9/G10 或生产启用。
+
+---
+
+## 6. 后续：B-G8F-002 根因调查与受控修复（pending authorization）
+
+**原判定不变**：`7d586490` 的 F3 = `not_qualified`、G8-F 不冻结。
+
+| 项 | 内容 |
+|---|---|
+| 调查方式 | RepoPrompt `Investigate` 工作流（Agent Session `1145B97C-6C6D-4674-A582-30EA9BEA7B55`，只读；未改任何文件） |
+| 复现率 | 单跑 9 次 4 绿 5 红（56% 失败）；另 16 个 in-process world 10 绿 6 红；合计 25 次 14 绿 11 红（44%） |
+| 决定性相关 | 首个被 claim 的 tool = `repo_read_file` → 8/8 绿；= `repo_get_code_structure` → 6/6 红（100%） |
+| 根因 | 每个 run 有两条 native generation（`native_tool_gateway.py:249-255`、`:365`）；两条 tool effect 同事务插入、`created_at` 相同（`schema_v1.sql:526`），claim 顺序由 sha256 派生的 `effect_id` 决定（`schema_v2.sql:2494-2499`）→ 每 run 约 50/50；hook 暂停最先返回的响应（`test_native_service_live.py:574-581`、`native/executor.py:346-347`），revoke 目标却硬编码 READ_FILE（`:601-605`）→ 被暂停的 sibling 从未被撤销、合法 settle；READ_FILE 随后在 `native_effect_bind` 被拒（`native_tool_gateway.py:380-388`），**frozen settle guard 未被触达** |
+| 契约判断 | 允许同 run 内不同 effect 独立执行/结算（common contract `:18`、`:13`）；25/25 run 的产品谓词「撤销后的缓存响应不得结算」成立 → **测试范围缺陷，非产品缺陷** |
+| 过度断言 | `:615-619`（run-wide `all(tool_call != succeeded)`）、`:620-621`（gateway 全局 `settle_committed==0`）、`:624-628`（run-wide receipts==0）；`:622-623` 在失败 run 里因 bind 拒绝而通过，不是 settle guard |
+| Oracle 裁决 | 采用 **F2+F1**（hook 发布 in-flight slot 并以其 generation 为 revoke 目标；断言收窄到目标 effect / frozen identity；保留两个 tool_calls、hook 位置、revoke→release 顺序与安全谓词）；F1-only / F2-only / F3（改共享 driver 排序）均被拒 |
+| 授权状态 | **pending**：`CC-G8F-002-01`。Oracle 明确「要求给出解决方案」不等于修改既有 frozen gate 的授权；未授权前 `test_native_service_live.py` 保持原样 |
+| 验证门槛（获授权后） | 该测试独立运行 50 次全绿；两种「首个暂停 slot」各 ≥10 次；`target_settle_guard_reached/refused` 50/50；目标无成功 outcome/receipt；`target_bind_refused=0`；随后在新 candidate/digest 上重跑两轮完整 clean + 独立复核 |
+| `F1-LATE-001` 状态 | 保持 `reuse (narrow, not PASS)`；只有上表全部满足并归属同一新 `candidate/digest` 后才可改 `PASS` |
