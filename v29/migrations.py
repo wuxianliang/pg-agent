@@ -231,6 +231,24 @@ MIGRATION_CATALOG_ENTRIES = (
     # G7-3 additive execution identity successor. Step 27 stays immutable;
     # existing databases receive the controlled reader only through step 28.
     MigrationCatalogEntry(28, "0028_wasm_host_identity", "wasm", "registrar_file", ("sql/schema_v7_host_identity.sql",), (27,), True, False, False),
+    # G8-S S1/S2 additive model-text append entrypoint.  Version 29 depends on
+    # the frozen Cordis kernel (7), the G4 run authority (9), the G8-S stream
+    # contract (17) and the G5H stream initialization/identity prerequisites
+    # (22).  It edits no earlier step byte, adds no second event authority, adds
+    # no second global allocator and grants no direct table DML.
+    MigrationCatalogEntry(29, "0029_cordis_model_text", "cordis", "registrar_file", ("schema_v11_model_text.sql",), (7, 9, 17, 22), True, False, False),
+    # G8-S S5 additive terminal seal wiring.  Version 30 depends on the frozen
+    # Cordis kernel (7), the G4 run authority (9), the G8-S stream contract (17)
+    # and the G5H stream initialization prerequisite (22).  It adds one trigger
+    # plus one SECURITY DEFINER trigger function, edits no earlier step byte,
+    # creates no table and adds no grant.
+    MigrationCatalogEntry(30, "0030_cordis_terminal_seal", "cordis", "registrar_file", ("schema_v12_terminal_seal.sql",), (7, 9, 17, 22), True, False, False),
+    # G10 N1 additive native_service install/pin/RuntimeBinding surface.  Version
+    # 31 depends on the frozen Cordis kernel (7) and the GC-08 settlement
+    # projection (12).  It adds six tables, one settlement guard trigger, a
+    # strict-superset artifact-kind CHECK and narrow SECURITY DEFINER entries; it
+    # edits no frozen step and grants no direct table DML.
+    MigrationCatalogEntry(31, "0031_cordis_native_service_v1", "cordis", "registrar_file", ("schema_native_service_v1.sql",), (7, 12), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -274,6 +292,15 @@ G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 2
 # complete G5H chain.  Versions 1..25 and the permanent version-6 hole are
 # unchanged; g1..g5h keep their exact historical sets.
 G7_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {26, 27, 28}))
+# G8-S S1/S2 (next) adds the additive model-text append entrypoint (29) and the
+# S5 terminal seal wiring (30) on top of the complete G5H chain, which already
+# owns 17 and 22.  It is a distinct registry/accept profile: g8s, g5h, g7 and
+# every legacy profile keep their exact version sets and never gain 29 or 30.
+G8S_NEXT_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {29, 30}))
+# G8-LOCAL-AGENT is the A3 joint profile: the complete g8s-next chain plus the
+# G10 N1 native_service step (31).  It deliberately excludes the G7 host-import
+# successors 26/27/28: the native lane is not the wasm host-import lane.
+G8_LOCAL_AGENT_REQUIRED_VERSIONS = tuple(sorted(set(G8S_NEXT_REQUIRED_VERSIONS) | {31}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -287,6 +314,8 @@ REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g8s": G8S_REQUIRED_VERSIONS,
     "g5h": G5H_REQUIRED_VERSIONS,
     "g7": G7_REQUIRED_VERSIONS,
+    "g8s-next": G8S_NEXT_REQUIRED_VERSIONS,
+    "g8-local-agent": G8_LOCAL_AGENT_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
@@ -300,6 +329,8 @@ REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g8s": frozenset(G8S_REQUIRED_VERSIONS),
     "g5h": frozenset(G5H_REQUIRED_VERSIONS),
     "g7": frozenset(G7_REQUIRED_VERSIONS),
+    "g8s-next": frozenset(G8S_NEXT_REQUIRED_VERSIONS),
+    "g8-local-agent": frozenset(G8_LOCAL_AGENT_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -968,13 +999,35 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         if missing:
             raise MigrationConfigurationError(f"G7 profile requires versions {sorted(required)}; missing {missing}")
         return
+    if profile == "g8s-next":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        required = {
+            7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 29, 30,
+        }
+        missing = sorted(required - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G8S-NEXT profile requires versions {sorted(required)}; missing {missing}")
+        return
+    if profile == "g8-local-agent":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        required = {
+            7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 29, 30, 31,
+        }
+        missing = sorted(required - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G8-LOCAL-AGENT profile requires versions {sorted(required)}; missing {missing}")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h", "g7"}:
+    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h", "g7", "g8s-next", "g8-local-agent"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -2175,6 +2228,10 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                 _validate_episode_marked_catalog(cursor, registry.steps[version])
             if version == 20:
                 _validate_cleanup_debt_marked_catalog(cursor, registry.steps[version])
+            if version == 30:
+                _validate_terminal_seal_marked_catalog(cursor, registry.steps[version])
+            if version == 31:
+                _validate_native_service_marked_catalog(cursor, registry.steps[version])
     for version in sorted(registry.steps):
         if version not in marked:
             if _objects_present(
@@ -2368,6 +2425,24 @@ def _apply_one_step(
                 elif step.version == 28:
                     # Step 28 is the additive execution identity successor.
                     _validate_host_identity_guarded_step(step)
+                elif step.version == 29:
+                    # Step 29 owns the additive model-text append entrypoint. It
+                    # is guarded unconditionally against the fixed byte pin so a
+                    # functionless or widened variant can never be admitted.
+                    _validate_model_text_guarded_step(step)
+                elif step.version == 30:
+                    # Step 30 owns the single terminal-seal trigger. It is
+                    # guarded unconditionally against the fixed byte pin so a
+                    # triggerless variant, a second trigger, an added grant or a
+                    # reverse-order advisory lock can never be admitted.
+                    _validate_terminal_seal_guarded_step(step)
+                elif step.version == 31:
+                    # Step 31 owns the G10 native_service lane. It is guarded
+                    # unconditionally against the fixed byte pin: exactly six
+                    # tables, twenty-one functions, one effects settlement guard
+                    # trigger, the strict-superset install CHECK and the frozen
+                    # controlled-role grant matrix.
+                    _validate_native_service_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -2394,6 +2469,10 @@ def _apply_one_step(
                     _validate_parser_v2_marked_catalog(cursor, step)
                 if step.version == 26:
                     _validate_host_import_marked_catalog(cursor, step)
+                if step.version == 30:
+                    _validate_terminal_seal_marked_catalog(cursor, step)
+                if step.version == 31:
+                    _validate_native_service_marked_catalog(cursor, step)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
                 cursor.execute(
@@ -8507,6 +8586,523 @@ def _validate_claim_owner_guarded_step(step: Any) -> None:
             raise MigrationApplyError("guard_artifact_invalid", f"step 24 contains forbidden {forbidden}")
 
 
+G8S_MODEL_TEXT_STEP_VERSION = 29
+G8S_MODEL_TEXT_STEP_NAME = "0029_cordis_model_text"
+G8S_MODEL_TEXT_STEP_SHA256 = "4df7fa8ac355cbbc8674a06d0f71821eb1ba2fe3187b2f602f36400c5b62c7b5"
+G8S_MODEL_TEXT_STEP_BYTES = 17742
+G8S_MODEL_TEXT_WRITER = "v29_cordis.append_model_text(bytea)"
+G8S_MODEL_TEXT_VALIDATOR = "v29_cordis.model_text_chunk_payload_valid(jsonb)"
+G8S_MODEL_TEXT_KIND = "model_text_chunk/v1"
+G8S_MODEL_TEXT_SCHEMA_ID = "v29-model-text-chunk-v1"
+_G8S_MODEL_TEXT_REQUIRED_TOKENS = (
+    "INSERT INTO v29_cordis.run_stream_event_kinds (kind, schema_id, validator_version, enabled)",
+    "VALUES ('model_text_chunk/v1', 'v29-model-text-chunk-v1', 1, true)",
+    "ALTER TABLE v29_cordis.run_stream_producers",
+    "ADD COLUMN claim_attempt bigint",
+    "ADD COLUMN claim_fence bigint",
+    "CREATE FUNCTION v29_cordis.model_text_chunk_payload_valid(p_payload jsonb) RETURNS boolean",
+    "CREATE FUNCTION v29_cordis.append_model_text(request bytea) RETURNS bytea",
+    "PERFORM pg_advisory_xact_lock(24,1)",
+    "REVOKE ALL ON FUNCTION v29_cordis.model_text_chunk_payload_valid(jsonb) FROM PUBLIC",
+    "REVOKE ALL ON FUNCTION v29_cordis.append_model_text(bytea) FROM PUBLIC",
+    "GRANT EXECUTE ON FUNCTION v29_cordis.append_model_text(bytea) TO v29_runtime",
+    "'model:' || v_effect_id::text",
+    "UPDATE v29_cordis.event_allocator SET next_global_seq=next_global_seq+1",
+)
+_G8S_MODEL_TEXT_FORBIDDEN_TOKENS = (
+    "CREATE TRIGGER",
+    "DROP TABLE",
+    "DROP FUNCTION",
+    "DROP COLUMN",
+    "TRUNCATE",
+    "INSERT INTO v29_migrations.schema_migrations",
+    "INSERT INTO v29_cordis.run_stream_state",
+    "UPDATE v29_cordis.events",
+    "DELETE FROM v29_cordis.events",
+    "ALTER TABLE v29_cordis.events",
+    "CREATE TABLE",
+    "GRANT INSERT ON",
+    "GRANT UPDATE ON",
+    "GRANT DELETE ON",
+    "GRANT EXECUTE ON FUNCTION v29_cordis.run_stream_append(bytea)",
+)
+_G8S_MODEL_TEXT_ALLOWED_WRITER_GRANTEES = ("v29_runtime",)
+
+
+def _validate_model_text_guarded_step(step: Any) -> None:
+    """Closed guard for migration 29 (additive model-text append entrypoint).
+
+    The step owns exactly one registry kind, one payload validator and one
+    SECURITY DEFINER writer.  It may add the two producer claim columns and the
+    producer claim index, but it may not create a table, attach a trigger, write
+    the stream state, touch the events authority or widen any table grant.
+    """
+    if step.version != G8S_MODEL_TEXT_STEP_VERSION or step.name != G8S_MODEL_TEXT_STEP_NAME:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded model-text step identity is unsupported")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded model-text step buffer or digest is malformed")
+    raw = step.buffer.encode("utf-8")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded model-text step digest does not cover its exact buffer")
+    if len(raw) != G8S_MODEL_TEXT_STEP_BYTES or actual != G8S_MODEL_TEXT_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded model-text step bytes differ from the fixed pin")
+    sql = step.buffer
+    for token in _G8S_MODEL_TEXT_REQUIRED_TOKENS:
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 29 lacks {token}")
+    for token in _G8S_MODEL_TEXT_FORBIDDEN_TOKENS:
+        if token in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 29 contains forbidden {token}")
+    if sql.count("LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,v29_cordis,pg_temp AS $$") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 29 must declare exactly one security-definer writer")
+    if sql.count("GRANT EXECUTE ON FUNCTION v29_cordis.append_model_text(bytea) TO ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 29 must grant the writer exactly once")
+    if sql.count("pg_advisory_xact_lock") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 29 must take exactly one fixed advisory lock")
+    advisory_position = sql.index("pg_advisory_xact_lock(24,1)")
+    lock_positions = [
+        position
+        for position in (
+            sql.find("FOR UPDATE"),
+            sql.find("FOR NO KEY UPDATE"),
+            sql.find("FOR SHARE"),
+            sql.find("FOR KEY SHARE"),
+            sql.find("UPDATE v29_cordis."),
+        )
+        if position != -1
+    ]
+    if not lock_positions or advisory_position > min(lock_positions):
+        raise MigrationApplyError("guard_artifact_invalid", "step 29 advisory lock does not precede every row lock")
+    writer_grantees = re.findall(
+        r"GRANT EXECUTE ON FUNCTION v29_cordis\.append_model_text\(bytea\) TO ([A-Za-z_][A-Za-z_0-9]*);",
+        sql,
+    )
+    if tuple(writer_grantees) != _G8S_MODEL_TEXT_ALLOWED_WRITER_GRANTEES:
+        raise MigrationApplyError("guard_artifact_invalid", f"step 29 writer grantees are {writer_grantees}")
+
+
+G8S_TERMINAL_SEAL_STEP_VERSION = 30
+G8S_TERMINAL_SEAL_STEP_NAME = "0030_cordis_terminal_seal"
+G8S_TERMINAL_SEAL_STEP_SHA256 = "53f7adc00ed49b58267cff183c566c4182cd609229ff2ac0209af9ec2a5c7408"
+G8S_TERMINAL_SEAL_STEP_BYTES = 5308
+G8S_TERMINAL_SEAL_FUNCTION = "v29_cordis.run_stream_terminal_seal()"
+G8S_TERMINAL_SEAL_TRIGGER = "runs_terminal_stream_seal"
+G8S_TERMINAL_SEAL_TERMINAL_STATUSES = (
+    "terminal_success",
+    "terminal_failure",
+    "terminal_cancelled",
+    "terminal_blocked",
+)
+_G8S_TERMINAL_SEAL_REQUIRED_TOKENS = (
+    "CREATE FUNCTION v29_cordis.run_stream_terminal_seal() RETURNS trigger",
+    "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,v29_cordis,pg_temp AS $$",
+    "IF NEW.status NOT IN ('terminal_success','terminal_failure',",
+    "'terminal_cancelled','terminal_blocked') THEN",
+    "IF OLD.status IN ('terminal_success','terminal_failure',",
+    "PERFORM v29_cordis.seal_run_stream(NEW.run_id)",
+    "CREATE TRIGGER runs_terminal_stream_seal",
+    "AFTER UPDATE OF status ON v29_cordis.runs",
+    "FOR EACH ROW",
+    "WHEN (NEW.status IN ('terminal_success','terminal_failure',",
+    "AND OLD.status IS DISTINCT FROM NEW.status)",
+    "EXECUTE FUNCTION v29_cordis.run_stream_terminal_seal()",
+    "ALTER FUNCTION v29_cordis.run_stream_terminal_seal() OWNER TO v29_cordis_executor",
+    "REVOKE ALL ON FUNCTION v29_cordis.run_stream_terminal_seal() FROM PUBLIC",
+)
+_G8S_TERMINAL_SEAL_FORBIDDEN_TOKENS = (
+    "pg_advisory_xact_lock(24,1);",
+    "PERFORM pg_advisory_xact_lock",
+    "GRANT ",
+    "CREATE TABLE",
+    "DROP TABLE",
+    "DROP FUNCTION",
+    "DROP TRIGGER",
+    "TRUNCATE",
+    "INSERT INTO",
+    "UPDATE v29_cordis.",
+    "DELETE FROM",
+    "ALTER TABLE",
+    "CREATE INDEX",
+    "CREATE OR REPLACE FUNCTION",
+    "INSERT INTO v29_migrations.schema_migrations",
+)
+
+
+def _validate_terminal_seal_guarded_step(step: Any) -> None:
+    """Closed guard for migration 30 (additive terminal seal wiring).
+
+    The step owns exactly one SECURITY DEFINER trigger function and exactly one
+    ``AFTER UPDATE OF status`` row trigger on ``v29_cordis.runs``.  It may not
+    take the advisory lock (the run row lock is already held when the trigger
+    fires), may not create or alter a table, may not write rows itself, may not
+    grant anything, and may not call anything except the frozen step-17
+    ``seal_run_stream`` helper.
+    """
+
+    if step.version != G8S_TERMINAL_SEAL_STEP_VERSION or step.name != G8S_TERMINAL_SEAL_STEP_NAME:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded terminal-seal step identity is unsupported")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded terminal-seal step buffer or digest is malformed")
+    raw = step.buffer.encode("utf-8")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError(
+            "guard_artifact_invalid", "guarded terminal-seal step digest does not cover its exact buffer"
+        )
+    if len(raw) != G8S_TERMINAL_SEAL_STEP_BYTES or actual != G8S_TERMINAL_SEAL_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded terminal-seal step bytes differ from the fixed pin")
+    sql = step.buffer
+    for token in _G8S_TERMINAL_SEAL_REQUIRED_TOKENS:
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 30 lacks {token}")
+    for token in _G8S_TERMINAL_SEAL_FORBIDDEN_TOKENS:
+        if token in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 30 contains forbidden {token}")
+    if sql.count("CREATE TRIGGER ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 30 must create exactly one trigger")
+    if sql.count("CREATE FUNCTION ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 30 must create exactly one function")
+    if sql.count("LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,v29_cordis,pg_temp AS $$") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 30 must declare exactly one security-definer function")
+    if sql.count("PERFORM v29_cordis.seal_run_stream(") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 30 must call seal_run_stream exactly once")
+    if "v29_cordis.seal_run_stream(NEW.run_id)" not in sql:
+        raise MigrationApplyError("guard_artifact_invalid", "step 30 may only seal the updated run")
+    for status in G8S_TERMINAL_SEAL_TERMINAL_STATUSES:
+        if status not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 30 does not name {status}")
+    if "blocked_unknown" not in sql:
+        raise MigrationApplyError("guard_artifact_invalid", "step 30 does not document blocked_unknown")
+
+
+def _validate_terminal_seal_marked_catalog(cursor: Any, step: Any) -> None:
+    """Prove a marked step 30 really attached its trigger to the run table."""
+
+    if step.version != G8S_TERMINAL_SEAL_STEP_VERSION:
+        raise MigrationApplyError("terminal_seal_contract_invalid", "marked terminal-seal version is unsupported")
+    cursor.execute(
+        """
+        SELECT t.tgname, t.tgenabled, pg_get_triggerdef(t.oid),
+               p.prosecdef, pg_get_userbyid(p.proowner), p.proconfig
+          FROM pg_trigger AS t
+          JOIN pg_class AS c ON c.oid = t.tgrelid
+          JOIN pg_namespace AS n ON n.oid = c.relnamespace
+          JOIN pg_proc AS p ON p.oid = t.tgfoid
+         WHERE n.nspname = 'v29_cordis' AND c.relname = 'runs' AND t.tgname = %s
+        """,
+        (G8S_TERMINAL_SEAL_TRIGGER,),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger is absent")
+    trigger_name, enabled, definition, security_definer, owner, config = row
+    lowered = str(definition).lower()
+    if trigger_name != G8S_TERMINAL_SEAL_TRIGGER or enabled not in ("O", "A"):
+        raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger is not enabled")
+    if "after update of status on v29_cordis.runs" not in lowered:
+        raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger is not a status update trigger")
+    if "when" not in lowered or "old.status is distinct from new.status" not in lowered:
+        raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger lacks its first-transition WHEN clause")
+    if security_definer is not True or owner != "v29_cordis_executor":
+        raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal function is not executor-owned definer")
+    if list(config or ()) != ["search_path=pg_catalog, v29_cordis, pg_temp"]:
+        raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal function search_path is not fixed")
+    cursor.execute(
+        "SELECT has_function_privilege('v29_runtime', 'v29_cordis.seal_run_stream(uuid)', 'EXECUTE'),"
+        "       has_function_privilege('v29_runtime', %s, 'EXECUTE'),"
+        "       has_function_privilege('v29_readonly', %s, 'EXECUTE')",
+        (G8S_TERMINAL_SEAL_FUNCTION, G8S_TERMINAL_SEAL_FUNCTION),
+    )
+    runtime_seal, runtime_trigger, readonly_trigger = cursor.fetchone()
+    if runtime_seal or runtime_trigger or readonly_trigger:
+        raise MigrationApplyError(
+            "terminal_seal_contract_invalid", "terminal-seal surface is executable outside the trigger path"
+        )
+
+
+G8S_NATIVE_SERVICE_STEP_VERSION = 31
+G8S_NATIVE_SERVICE_STEP_NAME = "0031_cordis_native_service_v1"
+G8S_NATIVE_SERVICE_STEP_SHA256 = "505ec736b804b39bc70f31e0899bfecee12c04ea1e5afe025fd336fb177bd842"
+G8S_NATIVE_SERVICE_STEP_BYTES = 79536
+G8S_NATIVE_SERVICE_TRIGGER = "native_guard_effect_settle"
+G8S_NATIVE_SERVICE_TABLES = (
+    "v29_cordis.native_service_approvals",
+    "v29_cordis.native_service_qualification",
+    "v29_cordis.native_service_descriptors",
+    "v29_cordis.native_runtime_bindings",
+    "v29_cordis.native_effect_bindings",
+    "v29_cordis.native_settle_permits",
+)
+G8S_NATIVE_SERVICE_FUNCTIONS = (
+    "v29_cordis.native_digest",
+    "v29_cordis.native_effective_catalog",
+    "v29_cordis.native_effective_catalog_digest",
+    "v29_cordis.native_descriptor_valid",
+    "v29_cordis.native_descriptor_manifest",
+    "v29_cordis.native_descriptor_contracts",
+    "v29_cordis.native_qualification_enabled",
+    "v29_cordis.native_require_group",
+    "v29_cordis.native_contribution_digest",
+    "v29_cordis.native_service_approve_v1",
+    "v29_cordis.native_service_qualification_v1",
+    "v29_cordis.install_native_v1",
+    "v29_cordis.native_binding_begin",
+    "v29_cordis.native_binding_publish_ready",
+    "v29_cordis.native_binding_revoke",
+    "v29_cordis.native_binding_confirm_release",
+    "v29_cordis.native_effect_bind",
+    "v29_cordis.native_effect_settle",
+    "v29_cordis.native_guard_effect_settle",
+    "v29_cordis.native_binding_get_v1",
+    "v29_cordis.native_effective_catalog_v1",
+)
+#: Frozen EXECUTE matrix of the narrow entries: role -> function signatures.
+G8S_NATIVE_SERVICE_ENTRY_GRANTS = {
+    "v29_cordis.native_service_approve_v1(bytea)": ("v29_loader_admin",),
+    "v29_cordis.native_service_qualification_v1(bytea)": ("v29_loader_admin",),
+    "v29_cordis.install_native_v1(bytea)": ("v29_loader_admin",),
+    "v29_cordis.native_binding_begin(bytea)": ("v29_runtime",),
+    "v29_cordis.native_binding_publish_ready(bytea)": ("v29_runtime",),
+    "v29_cordis.native_binding_revoke(bytea)": ("v29_runtime",),
+    "v29_cordis.native_binding_confirm_release(bytea)": ("v29_runtime",),
+    "v29_cordis.native_effect_bind(bytea)": ("v29_runtime",),
+    "v29_cordis.native_effect_settle(bytea)": ("v29_runtime",),
+    "v29_cordis.native_binding_get_v1(bytea)": ("v29_runtime", "v29_readonly"),
+    "v29_cordis.native_effective_catalog_v1(bytea)": ("v29_runtime", "v29_readonly"),
+}
+_G8S_NATIVE_SERVICE_ARTIFACT_KINDS = ("wasm_component", "process_invoke", "native_service")
+_G8S_NATIVE_SERVICE_ALLOWED_INSERT_TARGETS = frozenset(
+    {"v29_cordis.installs", "v29_cordis.fibers"} | set(G8S_NATIVE_SERVICE_TABLES)
+)
+_G8S_NATIVE_SERVICE_REQUIRED_TOKENS = (
+    "ALTER TABLE v29_cordis.installs DROP CONSTRAINT installs_artifact_kind_closed;",
+    "ALTER TABLE v29_cordis.installs ADD CONSTRAINT installs_artifact_kind_closed",
+    "CHECK (artifact_kind IN ('wasm_component', 'process_invoke', 'native_service'));",
+    "CREATE FUNCTION v29_cordis.native_effect_settle(request bytea) RETURNS bytea",
+    "v_response:=v29_cordis.advance(v_effect,convert_to(v29_cordis.canonical_json(v_envelope),'UTF8'));",
+    "CREATE FUNCTION v29_cordis.native_guard_effect_settle() RETURNS trigger",
+    "CREATE TRIGGER native_guard_effect_settle",
+    "BEFORE UPDATE ON v29_cordis.effects",
+    "FOR EACH ROW EXECUTE FUNCTION v29_cordis.native_guard_effect_settle();",
+    "PERFORM pg_advisory_xact_lock(24,1);",
+)
+_G8S_NATIVE_SERVICE_FORBIDDEN_TOKENS = (
+    "DROP TABLE",
+    "DROP FUNCTION",
+    "DROP TRIGGER",
+    "TRUNCATE",
+    "CREATE OR REPLACE FUNCTION",
+    "CREATE INDEX",
+    "CREATE UNIQUE INDEX",
+    "GRANT INSERT",
+    "GRANT UPDATE",
+    "GRANT DELETE",
+    "GRANT TRUNCATE",
+    "GRANT ALL",
+    "TO PUBLIC",
+    "UPDATE v29_cordis.effects",
+    "UPDATE v29_cordis.installs",
+    "UPDATE v29_cordis.fibers",
+    "UPDATE v29_cordis.pins",
+    "UPDATE v29_cordis.runs",
+    "DELETE FROM v29_cordis.effects",
+    "DELETE FROM v29_cordis.installs",
+    "DELETE FROM v29_cordis.fibers",
+    "DELETE FROM v29_cordis.pins",
+    "DELETE FROM v29_cordis.runs",
+    "INSERT INTO v29_cordis.effects",
+    "INSERT INTO v29_cordis.pins",
+    "INSERT INTO v29_cordis.runs",
+    "INSERT INTO v29_migrations.schema_migrations",
+)
+
+
+def _function_span(sql: str, header: str) -> tuple[int, int]:
+    start = sql.index(header)
+    following = [position for position in (sql.find("\nCREATE FUNCTION ", start + 1),
+                                          sql.find("\nALTER FUNCTION ", start + 1)) if position != -1]
+    end = min(following) if following else len(sql)
+    return start, end
+
+
+def _validate_native_service_guarded_step(step: Any) -> None:
+    """Closed guard for migration 31 (G10 N1 native_service lane).
+
+    The step may add six tables, twenty-one functions, one settlement guard
+    trigger on ``v29_cordis.effects`` and exactly one strict-superset CHECK
+    replacement on ``v29_cordis.installs``.  It may insert its own install and
+    install-fiber projection rows inside ``install_native_v1`` only; every other
+    write to a frozen table, every grant to an unlisted role or to PUBLIC, every
+    table/index DDL outside the declared six tables, and every bypass of the
+    ``advance`` settlement delegation is refused.
+    """
+
+    if step.version != G8S_NATIVE_SERVICE_STEP_VERSION or step.name != G8S_NATIVE_SERVICE_STEP_NAME:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded native-service step identity is unsupported")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded native-service step buffer or digest is malformed")
+    raw = step.buffer.encode("utf-8")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError(
+            "guard_artifact_invalid", "guarded native-service step digest does not cover its exact buffer"
+        )
+    if len(raw) != G8S_NATIVE_SERVICE_STEP_BYTES or actual != G8S_NATIVE_SERVICE_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded native-service step bytes differ from the fixed pin")
+    sql = step.buffer
+    for token in _G8S_NATIVE_SERVICE_REQUIRED_TOKENS:
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 31 lacks {token}")
+    for token in _G8S_NATIVE_SERVICE_FORBIDDEN_TOKENS:
+        if token in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 31 contains forbidden {token}")
+    check_functions = re.findall(r"^CREATE FUNCTION (v29_cordis\.[a-z_0-9]+)\(", sql, re.MULTILINE)
+    if tuple(check_functions) != G8S_NATIVE_SERVICE_FUNCTIONS:
+        raise MigrationApplyError("guard_artifact_invalid", f"step 31 function set differs: {check_functions}")
+    check_tables = re.findall(r"^CREATE TABLE (v29_cordis\.[a-z_0-9]+) \(", sql, re.MULTILINE)
+    if tuple(check_tables) != G8S_NATIVE_SERVICE_TABLES:
+        raise MigrationApplyError("guard_artifact_invalid", f"step 31 table set differs: {check_tables}")
+    if sql.count("CREATE TRIGGER ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 31 must create exactly one trigger")
+    if sql.count("CREATE TRIGGER " + G8S_NATIVE_SERVICE_TRIGGER) != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 31 trigger identity differs")
+    for status_index, statement in enumerate(re.findall(r"^ALTER TABLE .*?;", sql, re.MULTILINE | re.DOTALL)):
+        del status_index
+        if statement.startswith("ALTER TABLE v29_cordis.installs DROP CONSTRAINT installs_artifact_kind_closed;"):
+            continue
+        if statement.startswith("ALTER TABLE v29_cordis.installs ADD CONSTRAINT installs_artifact_kind_closed"):
+            continue
+        match = re.fullmatch(r"ALTER TABLE (v29_cordis\.[a-z_0-9]+) OWNER TO v29_cordis_executor;", statement.strip(), re.DOTALL)
+        if match is None or match.group(1) not in G8S_NATIVE_SERVICE_TABLES:
+            raise MigrationApplyError(
+                "guard_artifact_invalid", f"step 31 has an undeclared ALTER TABLE: {statement[:80]}"
+            )
+    if sql.count("ALTER TABLE v29_cordis.installs ") != 2:
+        raise MigrationApplyError("guard_artifact_invalid", "step 31 may only replace the install artifact CHECK")
+    insert_targets = re.findall(r"INSERT INTO\s+(v29_cordis\.[a-z_0-9]+)", sql)
+    if any(target not in _G8S_NATIVE_SERVICE_ALLOWED_INSERT_TARGETS for target in insert_targets):
+        raise MigrationApplyError("guard_artifact_invalid", f"step 31 inserts into a frozen table: {insert_targets}")
+    update_targets = re.findall(r"UPDATE\s+(v29_cordis\.[a-z_0-9]+)", sql)
+    if any(target not in G8S_NATIVE_SERVICE_TABLES for target in update_targets):
+        raise MigrationApplyError("guard_artifact_invalid", f"step 31 updates a frozen table: {update_targets}")
+    delete_targets = re.findall(r"DELETE FROM\s+(v29_cordis\.[a-z_0-9]+)", sql)
+    if any(target not in G8S_NATIVE_SERVICE_TABLES for target in delete_targets):
+        raise MigrationApplyError("guard_artifact_invalid", f"step 31 deletes from a frozen table: {delete_targets}")
+    install_start, install_end = _function_span(sql, "CREATE FUNCTION v29_cordis.install_native_v1(")
+    install_span = sql[install_start:install_end]
+    for projection in ("INSERT INTO v29_cordis.installs(", "INSERT INTO v29_cordis.fibers("):
+        if sql.count(projection) != 1 or projection not in install_span:
+            raise MigrationApplyError(
+                "guard_artifact_invalid", f"step 31 projection {projection} is not unique to install_native_v1"
+            )
+    settle_start, settle_end = _function_span(sql, "CREATE FUNCTION v29_cordis.native_effect_settle(")
+    settle_span = sql[settle_start:settle_end]
+    if settle_span.count("v29_cordis.advance(") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 31 settle must delegate to advance exactly once")
+    advisory = settle_span.index("pg_advisory_xact_lock(24,1)")
+    row_locks = [position for position in (settle_span.find("FOR UPDATE"), settle_span.find("UPDATE v29_cordis.")) if position != -1]
+    if not row_locks or advisory > min(row_locks):
+        raise MigrationApplyError("guard_artifact_invalid", "step 31 settle advisory lock does not precede every row lock")
+    grantees: dict[str, tuple[str, ...]] = {}
+    for function, roles in re.findall(r"GRANT EXECUTE ON FUNCTION ([a-z_0-9.]+\(bytea\)) TO ([a-z_0-9, ]+);", sql):
+        parsed = tuple(role.strip() for role in roles.split(","))
+        if function in grantees:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 31 grants {function} more than once")
+        grantees[function] = parsed
+    if grantees != G8S_NATIVE_SERVICE_ENTRY_GRANTS:
+        raise MigrationApplyError("guard_artifact_invalid", f"step 31 grant matrix differs: {grantees}")
+    allowed_roles = {"v29_loader_admin", "v29_runtime", "v29_readonly"}
+    if any(role not in allowed_roles for roles in grantees.values() for role in roles):
+        raise MigrationApplyError("guard_artifact_invalid", "step 31 grants a role outside the controlled set")
+    if sql.count("ALTER FUNCTION ") != len(G8S_NATIVE_SERVICE_FUNCTIONS):
+        raise MigrationApplyError("guard_artifact_invalid", "step 31 does not pin every function owner")
+    for kind in _G8S_NATIVE_SERVICE_ARTIFACT_KINDS:
+        if "'" + kind + "'" not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 31 CHECK lacks artifact kind {kind}")
+
+
+def _validate_native_service_marked_catalog(cursor: Any, step: Any) -> None:
+    """Prove a marked step 31 really installed its tables, trigger, CHECK and ACL."""
+
+    if step.version != G8S_NATIVE_SERVICE_STEP_VERSION:
+        raise MigrationApplyError("native_service_contract_invalid", "marked native-service version is unsupported")
+    for table in G8S_NATIVE_SERVICE_TABLES:
+        cursor.execute("SELECT to_regclass(%s)", (table,))
+        if cursor.fetchone()[0] is None:
+            raise MigrationApplyError("native_service_contract_invalid", f"native-service table {table} is absent")
+    for function in G8S_NATIVE_SERVICE_FUNCTIONS:
+        cursor.execute(
+            "SELECT count(*) FROM pg_proc p WHERE p.pronamespace='v29_cordis'::regnamespace AND p.proname=%s",
+            (function.split(".")[1],),
+        )
+        if int(cursor.fetchone()[0]) == 0:
+            raise MigrationApplyError("native_service_contract_invalid", f"native-service function {function} is absent")
+    cursor.execute(
+        """
+        SELECT t.tgname, pg_get_triggerdef(t.oid), p.prosecdef, pg_get_userbyid(p.proowner), p.proconfig
+          FROM pg_trigger AS t
+          JOIN pg_class AS c ON c.oid = t.tgrelid
+          JOIN pg_namespace AS n ON n.oid = c.relnamespace
+          JOIN pg_proc AS p ON p.oid = t.tgfoid
+         WHERE n.nspname='v29_cordis' AND c.relname='effects' AND t.tgname=%s AND NOT t.tgisinternal
+        """,
+        (G8S_NATIVE_SERVICE_TRIGGER,),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        raise MigrationApplyError("native_service_contract_invalid", "native settlement guard trigger is absent")
+    _name, definition, security_definer, owner, config = row
+    if "BEFORE UPDATE ON v29_cordis.effects" not in str(definition):
+        raise MigrationApplyError("native_service_contract_invalid", "native settlement guard is not an effects trigger")
+    if security_definer is not True or owner != "v29_cordis_executor":
+        raise MigrationApplyError("native_service_contract_invalid", "native settlement guard is not executor-owned definer")
+    if tuple(config or ()) != ("search_path=pg_catalog, v29_cordis, pg_temp",):
+        raise MigrationApplyError("native_service_contract_invalid", "native settlement guard search_path differs")
+    cursor.execute(
+        "SELECT pg_get_constraintdef(c.oid) FROM pg_constraint c "
+        "WHERE c.conrelid='v29_cordis.installs'::regclass AND c.conname='installs_artifact_kind_closed'"
+    )
+    constraint = cursor.fetchone()
+    if constraint is None:
+        raise MigrationApplyError("native_service_contract_invalid", "install artifact-kind CHECK is absent")
+    definition = str(constraint[0])
+    for kind in _G8S_NATIVE_SERVICE_ARTIFACT_KINDS:
+        if kind not in definition:
+            raise MigrationApplyError("native_service_contract_invalid", f"artifact-kind CHECK lacks {kind}")
+    for role, functions in (
+        ("v29_loader_admin", [name for name, roles in G8S_NATIVE_SERVICE_ENTRY_GRANTS.items() if "v29_loader_admin" in roles]),
+        ("v29_runtime", [name for name, roles in G8S_NATIVE_SERVICE_ENTRY_GRANTS.items() if "v29_runtime" in roles]),
+        ("v29_readonly", [name for name, roles in G8S_NATIVE_SERVICE_ENTRY_GRANTS.items() if "v29_readonly" in roles]),
+        ("v29_operator", []),
+    ):
+        for function in G8S_NATIVE_SERVICE_ENTRY_GRANTS:
+            cursor.execute("SELECT has_function_privilege(%s, %s, 'EXECUTE')", (role, function))
+            expected = function in functions
+            if cursor.fetchone()[0] is not expected:
+                raise MigrationApplyError(
+                    "native_service_contract_invalid", f"native entry {function} ACL differs for {role}"
+                )
+    cursor.execute(
+        """
+        SELECT count(*) FROM pg_proc p
+        CROSS JOIN aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+        WHERE p.pronamespace='v29_cordis'::regnamespace AND p.proname LIKE 'native%'
+          AND acl.grantee=0
+        """
+    )
+    if int(cursor.fetchone()[0]) != 0:
+        raise MigrationApplyError("native_service_contract_invalid", "a native function grants PUBLIC")
+    for role in ("v29_runtime", "v29_loader_admin", "v29_operator", "v29_readonly"):
+        for table in G8S_NATIVE_SERVICE_TABLES:
+            for privilege in ("INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+                cursor.execute("SELECT has_table_privilege(%s, %s, %s)", (role, table, privilege))
+                if cursor.fetchone()[0] is not False:
+                    raise MigrationApplyError(
+                        "native_service_contract_invalid", f"{role} holds {privilege} on {table}"
+                    )
+
+
 def _validate_install_binding_guarded_step(step: Any) -> None:
     path = G5H_INSTALL_BINDING_GUARDED_MANIFEST_PATH
     if not path.is_file() or path.is_symlink():
@@ -10684,8 +11280,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-27 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
+                # Versions 10-31 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -11822,6 +12418,282 @@ def _assert_stream_contract_loaded(connection) -> None:
     connection.rollback()
 
 
+def _assert_model_text_contract_loaded(connection) -> None:
+    """Assert the applied G8S-NEXT model-text contract, not just its bytes.
+
+    It mirrors ``_assert_stream_contract_loaded`` for the seven-kind registry
+    (six Harness kinds plus the additive model-text kind) and then proves the
+    narrow ACL: only v29_runtime may execute the writer, nobody may execute the
+    internal step-17 append seam through it, and no role gains direct DML on the
+    stream authority tables.
+    """
+    expected_kinds = tuple(
+        sorted(
+            [
+                (entry["kind"], entry["schema_id"], entry["validator_version"], entry["enabled"])
+                for entry in _G8S_STREAM_EXPECTED_KINDS
+            ]
+            + [(G8S_MODEL_TEXT_KIND, G8S_MODEL_TEXT_SCHEMA_ID, 1, True)],
+            key=lambda row: row[0],
+        )
+    )
+    with connection.cursor() as cursor:
+        for table in _G8S_STREAM_EXPECTED_TABLES:
+            cursor.execute("SELECT to_regclass(%s)", (table,))
+            if cursor.fetchone()[0] is None:
+                raise MigrationApplyError("stream_contract_invalid", f"stream table {table} is absent")
+        cursor.execute(
+            "SELECT kind, schema_id, validator_version, enabled FROM v29_cordis.run_stream_event_kinds ORDER BY kind"
+        )
+        rows = tuple(cursor.fetchall())
+        if rows != expected_kinds:
+            raise MigrationApplyError("stream_contract_invalid", f"model-text kind registry rows were {rows}")
+        for function in (
+            "v29_cordis.run_stream_closed_payload_valid(jsonb)",
+            "v29_cordis.run_stream_is_sealed(uuid)",
+            "v29_cordis.seal_run_stream(uuid)",
+            "v29_cordis.run_stream_append(bytea)",
+            G8S_MODEL_TEXT_VALIDATOR,
+            G8S_MODEL_TEXT_WRITER,
+        ):
+            cursor.execute("SELECT to_regprocedure(%s)", (function,))
+            if cursor.fetchone()[0] is None:
+                raise MigrationApplyError("stream_contract_invalid", f"stream function {function} is absent")
+        cursor.execute(
+            """
+            SELECT p.prosecdef, p.provolatile, pg_get_userbyid(p.proowner),
+                   p.proconfig, p.prorettype = 'bytea'::regtype
+            FROM pg_proc AS p
+            WHERE p.oid = to_regprocedure(%s)
+            """,
+            (G8S_MODEL_TEXT_WRITER,),
+        )
+        writer = cursor.fetchone()
+        if writer is None:
+            raise MigrationApplyError("stream_contract_invalid", "model-text writer catalog row is absent")
+        security_definer, volatility, owner, config, returns_bytea = writer
+        if not security_definer or volatility != "v" or not returns_bytea:
+            raise MigrationApplyError("stream_contract_invalid", "model-text writer attributes differ")
+        if owner != "v29_cordis_executor":
+            raise MigrationApplyError("stream_contract_invalid", "model-text writer owner differs")
+        if tuple(config or ()) != ("search_path=pg_catalog, v29_cordis, pg_temp",):
+            raise MigrationApplyError("stream_contract_invalid", f"model-text writer search_path differs: {config}")
+        cursor.execute(
+            """
+            SELECT has_function_privilege('v29_runtime', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_loader_admin', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_operator', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_readonly', p.oid, 'EXECUTE'),
+                   (SELECT count(*) FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+                     WHERE acl.grantee = 0)
+            FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)
+            """,
+            (G8S_MODEL_TEXT_WRITER,),
+        )
+        runtime_execute, loader_execute, operator_execute, readonly_execute, public_rows = cursor.fetchone()
+        if runtime_execute is not True:
+            raise MigrationApplyError("stream_contract_invalid", "model-text writer is not executable by v29_runtime")
+        for granted in (loader_execute, operator_execute, readonly_execute):
+            if granted is not False:
+                raise MigrationApplyError("stream_contract_invalid", "model-text writer ACL is wider than v29_runtime")
+        if int(public_rows) != 0:
+            raise MigrationApplyError("stream_contract_invalid", "model-text writer still grants PUBLIC")
+        cursor.execute(
+            """
+            SELECT has_function_privilege('v29_runtime', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_loader_admin', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_readonly', p.oid, 'EXECUTE')
+            FROM pg_proc AS p WHERE p.oid = to_regprocedure('v29_cordis.run_stream_append(bytea)')
+            """
+        )
+        append_acl = cursor.fetchone()
+        if append_acl is not None and any(bool(value) for value in append_acl):
+            raise MigrationApplyError(
+                "stream_contract_invalid", "the internal step-17 append seam became publicly executable"
+            )
+        for role in ("v29_runtime", "v29_loader_admin", "v29_operator", "v29_readonly"):
+            for table in (
+                "v29_cordis.events",
+                "v29_cordis.run_stream_entries",
+                "v29_cordis.run_stream_producers",
+                "v29_cordis.event_allocator",
+            ):
+                for privilege in ("INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+                    cursor.execute("SELECT has_table_privilege(%s, %s, %s)", (role, table, privilege))
+                    if cursor.fetchone()[0] is not False:
+                        raise MigrationApplyError(
+                            "stream_contract_invalid", f"{role} holds {privilege} on {table}"
+                        )
+        cursor.execute(
+            """
+            SELECT count(*)
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            CROSS JOIN aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) acl
+            WHERE n.nspname = 'v29_cordis'
+              AND c.relname IN ('events', 'run_stream_entries', 'run_stream_producers', 'event_allocator')
+              AND acl.grantee = 0
+              AND acl.privilege_type IN ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')
+            """
+        )
+        if int(cursor.fetchone()[0]) != 0:
+            raise MigrationApplyError("stream_contract_invalid", "PUBLIC holds write privilege on stream authority")
+        cursor.execute(
+            """
+            SELECT column_name FROM information_schema.columns
+             WHERE table_schema = 'v29_cordis' AND table_name = 'run_stream_producers'
+               AND column_name IN ('claim_attempt', 'claim_fence')
+            """
+        )
+        columns = {str(row[0]) for row in cursor.fetchall()}
+        if columns != {"claim_attempt", "claim_fence"}:
+            raise MigrationApplyError("stream_contract_invalid", "model-text producer claim columns are absent")
+    connection.rollback()
+
+
+def _assert_terminal_seal_contract_loaded(connection) -> None:
+    """Assert the applied G8S-NEXT S5 terminal-seal contract.
+
+    Proves three things at the catalog level, not just from the step bytes:
+
+    * the single ``runs_terminal_stream_seal`` trigger is attached to
+      ``v29_cordis.runs`` as an ``AFTER UPDATE OF status`` row trigger whose
+      ``WHEN`` clause names exactly the four frozen terminal statuses and
+      requires a status change;
+    * its function is a fixed-``search_path`` SECURITY DEFINER function owned by
+      the Cordis executor and executable by nobody through a direct EXECUTE
+      grant, so the only path to a seal is the trigger;
+    * migration 17's ``seal_run_stream`` grant was not widened and no role or
+      PUBLIC gained direct DML on the stream authority tables.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT pg_get_triggerdef(t.oid), t.tgenabled, p.prosecdef,
+                   pg_get_userbyid(p.proowner), p.proconfig,
+                   pg_get_function_identity_arguments(p.oid)
+              FROM pg_trigger AS t
+              JOIN pg_class AS c ON c.oid = t.tgrelid
+              JOIN pg_namespace AS n ON n.oid = c.relnamespace
+              JOIN pg_proc AS p ON p.oid = t.tgfoid
+             WHERE n.nspname = 'v29_cordis' AND c.relname = 'runs' AND NOT t.tgisinternal
+               AND t.tgname = %s
+            """,
+            (G8S_TERMINAL_SEAL_TRIGGER,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger is absent")
+        definition, enabled, security_definer, owner, config, arguments = row
+        lowered = str(definition).lower()
+        if enabled not in ("O", "A"):
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger is disabled")
+        if "after update of status on v29_cordis.runs" not in lowered:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger is not a status trigger")
+        for status in G8S_TERMINAL_SEAL_TERMINAL_STATUSES:
+            if "'" + status + "'" not in lowered:
+                raise MigrationApplyError(
+                    "terminal_seal_contract_invalid", f"terminal-seal trigger does not name {status}"
+                )
+        if "'blocked_unknown'" in lowered:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger seals blocked_unknown")
+        if "when" not in lowered or "old.status is distinct from new.status" not in lowered:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal trigger fires on repeated writes")
+        if security_definer is not True or owner != "v29_cordis_executor":
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal function is not a definer")
+        if tuple(config or ()) != ("search_path=pg_catalog, v29_cordis, pg_temp",):
+            raise MigrationApplyError(
+                "terminal_seal_contract_invalid", f"terminal-seal search_path differs: {config}"
+            )
+        if arguments != "":
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal function takes arguments")
+        cursor.execute(
+            """
+            SELECT p.oid::regprocedure::text, p.prorettype = 'trigger'::regtype,
+                   (SELECT count(*) FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+                     WHERE acl.grantee = 0)
+              FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)
+            """,
+            (G8S_TERMINAL_SEAL_FUNCTION,),
+        )
+        function_row = cursor.fetchone()
+        if function_row is None:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal function is absent")
+        signature, returns_trigger, public_grants = function_row
+        if signature != G8S_TERMINAL_SEAL_FUNCTION or not returns_trigger:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal function signature differs")
+        if int(public_grants) != 0:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal function grants PUBLIC")
+        cursor.execute(
+            """
+            SELECT has_function_privilege('v29_runtime', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_loader_admin', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_operator', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_readonly', p.oid, 'EXECUTE')
+              FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)
+            """,
+            (G8S_TERMINAL_SEAL_FUNCTION,),
+        )
+        if any(bool(value) for value in cursor.fetchone()):
+            raise MigrationApplyError(
+                "terminal_seal_contract_invalid", "terminal-seal function is directly executable by a role"
+            )
+        cursor.execute(
+            """
+            SELECT has_function_privilege('v29_runtime', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_loader_admin', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_operator', p.oid, 'EXECUTE'),
+                   has_function_privilege('v29_readonly', p.oid, 'EXECUTE'),
+                   (SELECT count(*) FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+                     WHERE acl.grantee = 0)
+              FROM pg_proc AS p WHERE p.oid = to_regprocedure('v29_cordis.seal_run_stream(uuid)')
+            """
+        )
+        seal_acl = cursor.fetchone()
+        if seal_acl is None:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "seal_run_stream is absent")
+        if any(bool(value) for value in seal_acl[:4]) or int(seal_acl[4]) != 0:
+            raise MigrationApplyError(
+                "terminal_seal_contract_invalid", "step 30 widened the step-17 seal_run_stream grant"
+            )
+        cursor.execute(
+            "SELECT pg_get_functiondef(p.oid) FROM pg_proc AS p "
+            "WHERE p.oid = to_regprocedure(%s)",
+            (G8S_TERMINAL_SEAL_FUNCTION,),
+        )
+        body_row = cursor.fetchone()
+        if body_row is None:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal function body is absent")
+        body = str(body_row[0])
+        if "pg_advisory_xact_lock" in body:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal takes the advisory lock")
+        if body.count("seal_run_stream(") != 1 or "seal_run_stream(NEW.run_id)" not in body:
+            raise MigrationApplyError("terminal_seal_contract_invalid", "terminal-seal body is not the single seal call")
+        for role in ("v29_runtime", "v29_loader_admin", "v29_operator", "v29_readonly"):
+            for table in (
+                "v29_cordis.events",
+                "v29_cordis.run_stream_entries",
+                "v29_cordis.run_stream_producers",
+                "v29_cordis.run_stream_state",
+                "v29_cordis.event_allocator",
+            ):
+                for privilege in ("INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+                    cursor.execute("SELECT has_table_privilege(%s, %s, %s)", (role, table, privilege))
+                    if cursor.fetchone()[0] is not False:
+                        raise MigrationApplyError(
+                            "terminal_seal_contract_invalid", f"{role} holds {privilege} on {table}"
+                        )
+    connection.rollback()
+
+
+def _assert_native_service_contract_loaded(connection) -> None:
+    """Assert the applied G10 N1 native_service contract on the live catalog."""
+
+    with connection.cursor() as cursor:
+        _validate_native_service_marked_catalog(cursor, MIGRATION_CATALOG[G8S_NATIVE_SERVICE_STEP_VERSION])
+    connection.rollback()
+
+
 def _assert_harness_contract_loaded(connection, registry: StepRegistry) -> None:
     step = registry.steps.get(18)
     if step is None:
@@ -11953,7 +12825,7 @@ def _accept_g7_registry() -> int:
                 _assert_host_import_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -11963,7 +12835,7 @@ def _accept_g7_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 29 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 32 was accepted")
                 connection.rollback()
             finally:
                 connection.close()
@@ -12008,7 +12880,7 @@ def _accept_g7_registry() -> int:
         print(f"g7_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g7_accept=pass applied={applied} probe=29 cleanup=pass started={started}".format(
+        "g7_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -12123,7 +12995,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -12133,7 +13005,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 29 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 32 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -12145,7 +13017,120 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=29 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
+            applied=",".join(str(version) for version in expected),
+            started=started_at,
+        )
+    )
+    return 0
+
+
+def _accept_g8_local_agent_registry() -> int:
+    """Apply the g8-local-agent chain on a scratch cluster, check probe 32, and prove cleanup."""
+    started_at = _utc_now()
+    run_id = str(uuid.uuid4())
+    try:
+        registry = _load_step_registry(profile="g8-local-agent")
+    except MigrationConfigurationError as exc:
+        print(f"g8_local_agent_accept=fail reason=registry:{exc}")
+        return 1
+    expected = list(G8_LOCAL_AGENT_REQUIRED_VERSIONS)
+    try:
+        with ScratchCluster.create(run_id, "g8-local-agent-registry") as cluster:
+            _stage_g5_executor_extension(cluster.install_dir)
+            connection = cluster.connect()
+            try:
+                _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != expected:
+                    raise MigrationApplyError("apply_incomplete", f"g8-local-agent applied versions were {applied}")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g8-local-agent replay applied versions")
+                _assert_g5_executor_extension_loaded(connection)
+                _assert_model_text_contract_loaded(connection)
+                _assert_terminal_seal_contract_loaded(connection)
+                _assert_native_service_contract_loaded(connection)
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                        ("0" * 64,),
+                    )
+                connection.commit()
+                try:
+                    _apply_registered_steps(connection, registry)
+                except MigrationApplyError as exc:
+                    if exc.reason != "unknown_higher_version":
+                        raise
+                else:
+                    raise MigrationApplyError("probe_not_rejected", "g8-local-agent unknown probe 32 was accepted")
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g8-local-agent scratch cluster cleanup proof failed")
+    except PostgreSQLUnavailable as exc:
+        print(f"g8_local_agent_accept=not_run reason={exc}")
+        return 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        print(f"g8_local_agent_accept=fail {_failure_evidence(exc)}")
+        return 1
+    print(
+        "g8_local_agent_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
+            applied=",".join(str(version) for version in expected),
+            started=started_at,
+        )
+    )
+    return 0
+
+
+def _accept_g8s_next_registry() -> int:
+    """Apply the g8s-next chain on a scratch cluster, check probe 32, and prove cleanup."""
+    started_at = _utc_now()
+    run_id = str(uuid.uuid4())
+    try:
+        registry = _load_step_registry(profile="g8s-next")
+    except MigrationConfigurationError as exc:
+        print(f"g8s_next_accept=fail reason=registry:{exc}")
+        return 1
+    expected = list(G8S_NEXT_REQUIRED_VERSIONS)
+    try:
+        with ScratchCluster.create(run_id, "g8s-next-registry") as cluster:
+            _stage_g5_executor_extension(cluster.install_dir)
+            connection = cluster.connect()
+            try:
+                _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != expected:
+                    raise MigrationApplyError("apply_incomplete", f"g8s-next applied versions were {applied}")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g8s-next replay applied versions")
+                _assert_g5_executor_extension_loaded(connection)
+                _assert_model_text_contract_loaded(connection)
+                _assert_terminal_seal_contract_loaded(connection)
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                        ("0" * 64,),
+                    )
+                connection.commit()
+                try:
+                    _apply_registered_steps(connection, registry)
+                except MigrationApplyError as exc:
+                    if exc.reason != "unknown_higher_version":
+                        raise
+                else:
+                    raise MigrationApplyError("probe_not_rejected", "g8s-next unknown probe 32 was accepted")
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g8s-next scratch cluster cleanup proof failed")
+    except PostgreSQLUnavailable as exc:
+        print(f"g8s_next_accept=not_run reason={exc}")
+        return 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        print(f"g8s_next_accept=fail {_failure_evidence(exc)}")
+        return 1
+    print(
+        "g8s_next_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -12181,7 +13166,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -12191,7 +13176,7 @@ def _accept_g5h_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 29 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 32 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -12203,7 +13188,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=29 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -12213,6 +13198,10 @@ def _accept_g5h_registry() -> int:
 
 def accept(profile: str = "g1") -> int:
     """Run the migration conformance acceptance path.  This is never invoked on import."""
+    if profile == "g8-local-agent":
+        return _accept_g8_local_agent_registry()
+    if profile == "g8s-next":
+        return _accept_g8s_next_registry()
     if profile == "g7":
         return _accept_g7_registry()
     if profile == "g5h":
@@ -12224,7 +13213,7 @@ def accept(profile: str = "g1") -> int:
     if profile == "g2":
         return _accept_g2_registry()
     if profile not in {"g1", "g1-r"}:
-        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7]", file=sys.stderr)
+        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7|g8s-next|g8-local-agent]", file=sys.stderr)
         return 2
     started_at = _utc_now()
     try:
@@ -12424,7 +13413,11 @@ def main(argv: list[str] | None = None) -> int:
         return accept("g5h")
     if args == ["accept", "--profile", "g7"] or args == ["accept", "--profile=g7"]:
         return accept("g7")
-    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7]", file=sys.stderr)
+    if args == ["accept", "--profile", "g8s-next"] or args == ["accept", "--profile=g8s-next"]:
+        return accept("g8s-next")
+    if args == ["accept", "--profile", "g8-local-agent"] or args == ["accept", "--profile=g8-local-agent"]:
+        return accept("g8-local-agent")
+    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7|g8s-next|g8-local-agent]", file=sys.stderr)
     return 2
 
 

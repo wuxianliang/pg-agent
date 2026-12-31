@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from v29.contracts import sql_canonical
+
 RESPONSE_MAX_BYTES = 64 * 1024
 
 
@@ -25,7 +27,16 @@ def sha256_hex(data: bytes) -> str:
 
 
 def canonical_json_bytes(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    """Bytes of the exact SQL/Rust canonical domain used by the projection.
+
+    The tool-result projection is compared byte-for-byte against Rust
+    ``process_executor::tool_result_projection_bytes`` and its digest is stored
+    as ``response_digest`` / ``tool_result_records.response_digest``.  That
+    digest is owned by SQL/Rust, so this helper delegates to the frozen-domain
+    codec instead of a locally invented serializer.  Control-free values are
+    byte-identical to the previous ``json.dumps`` form.
+    """
+    return sql_canonical.encode(value)
 
 
 def deterministic_tool_result_id(execution_id: str, attempt: int, effect_id: str) -> str:

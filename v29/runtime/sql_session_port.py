@@ -15,6 +15,8 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from v29.contracts import sql_canonical
+from v29.contracts.envelope import canonical_json_bytes
 from v29.cordis.sql_port_boundary import (
     MAX_WIRE_BYTES,
     TRANSACTION_STATUS_IDLE,
@@ -26,7 +28,6 @@ from v29.cordis.sql_port_boundary import (
     connection_is_open,
     ensure_idle_connection,
     parse_wire_bytes,
-    reject_sql_canonical_divergence,
     require_exact_keys,
     require_int_range,
     require_object,
@@ -222,7 +223,14 @@ def _validate_payload(method: str, payload: Any) -> None:
 
 
 def parse_session_request(request_canonical: bytes) -> dict[str, Any]:
-    """Validate the closed outer wire and the original per-verb basic shapes."""
+    """Validate the closed outer wire and the original per-verb basic shapes.
+
+    The caller's bytes are the frozen Python envelope domain and are validated
+    as such.  Admission into the SQL boundary additionally requires the value to
+    have SQL canonical bytes; this is a translation check, not a second accepted
+    public representation.  U+0000 is rejected here because ``jsonb`` cannot
+    represent it.
+    """
     request = parse_wire_bytes(request_canonical, operation=SESSION_OPERATION)
     require_object(request, operation=SESSION_OPERATION)
     require_exact_keys(request, REQUEST_KEYS, operation=SESSION_OPERATION)
@@ -232,14 +240,16 @@ def parse_session_request(request_canonical: bytes) -> dict[str, Any]:
     if type(method) is not str or method not in SESSION_METHODS:
         raise _invalid()
     _validate_payload(method, request["payload"])
-    reject_sql_canonical_divergence(request, operation=SESSION_OPERATION)
+    try:
+        sql_canonical.encode(request)
+    except sql_canonical.SqlCanonicalError:
+        raise _invalid() from None
     return request
 
 
-def validate_session_response(raw: bytes, request: dict[str, Any]) -> None:
-    """Validate frozen G4 envelope and request/response identity before commit."""
+def _validate_session_response_value(response: Any, request: dict[str, Any]) -> None:
+    """Validate the frozen G4 envelope and request/response identity."""
     try:
-        response = parse_wire_bytes(raw, operation=SESSION_OPERATION, error_code="invalid_reply")
         validate_response_envelope(response)
     except PortError:
         raise
@@ -304,6 +314,34 @@ def validate_session_response(raw: bytes, request: dict[str, Any]) -> None:
                 raise _invalid_reply()
         if events and cursor["after_event_seq"] != max(event["global_seq"] for event in events):
             raise _invalid_reply()
+
+
+def validate_session_response(raw: bytes, request: dict[str, Any]) -> dict[str, Any]:
+    """Strictly decode and validate one SQL-canonical session response.
+
+    Both the frozen SQL writer and this adapter speak the SQL canonical domain
+    on this side of the boundary.  The returned value is a semantic object; the
+    public bytes are produced separately by :func:`encode_session_response`.
+    """
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_WIRE_BYTES:
+        raise _invalid_reply()
+    try:
+        response = sql_canonical.decode(raw)
+    except sql_canonical.SqlCanonicalError:
+        raise _invalid_reply() from None
+    _validate_session_response_value(response, request)
+    return response
+
+
+def encode_session_response(response: dict[str, Any]) -> bytes:
+    """Public canonical response bytes published only after COMMIT."""
+    try:
+        raw = canonical_json_bytes(response)
+    except Exception:
+        raise _invalid_reply() from None
+    if not 0 < len(raw) <= MAX_WIRE_BYTES:
+        raise _invalid_reply()
+    return raw
 
 
 def _probe_failure(exc: BaseException) -> PortError:
@@ -508,6 +546,16 @@ class SqlSessionPort:
 
     def send(self, request_canonical: bytes) -> bytes:
         request = parse_session_request(request_canonical)
+        # The frozen SQL functions require their own canonical bytes as the
+        # request identity.  Translation happens once, here, before any
+        # statement, lock or receipt write: the SQL request bytes are the
+        # unique replay identity and are never derived from the response.
+        try:
+            sql_request = sql_canonical.encode(request)
+        except sql_canonical.SqlCanonicalError:
+            raise _invalid() from None
+        if not 0 < len(sql_request) <= MAX_WIRE_BYTES:
+            raise _invalid()
         method = request["method"]
         # A digest is bounded and safe even for the ABI's 512-character keys;
         # never echo caller key/text into the stable error surface.
@@ -515,30 +563,44 @@ class SqlSessionPort:
         if not self._invocation_lock.acquire(blocking=False):
             raise PortError("connection_not_idle", SESSION_OPERATION, correlation=correlation)
 
+        converted: list[bytes] = []
+
         def validate(raw: bytes) -> None:
+            # Decode from the SQL domain, validate the complete public result
+            # and re-encode into the public domain all before COMMIT.  A reply
+            # that cannot be translated is a pre-commit invalid_reply.
             try:
-                validate_session_response(raw, request)
+                response = validate_session_response(raw, request)
+                converted.append(encode_session_response(response))
             except PortError as exc:
                 raise PortError(
                     exc.code, SESSION_OPERATION, correlation=correlation,
+                ) from None
+            except Exception:
+                raise PortError(
+                    "invalid_reply", SESSION_OPERATION, correlation=correlation,
                 ) from None
 
         try:
             # Exactly one SELECT and one owned transaction.  No sleep, retries,
             # implicit reconnection, connection acquisition or caller transaction.
-            return self._runner.execute_session_bytea(
+            self._runner.execute_session_bytea(
                 sql=SESSION_SQL[method],
-                params=(request_canonical,),
+                params=(sql_request,),
                 validate_reply=validate,
                 correlation=correlation,
                 read_only=method in {"poll", "wait"},
             )
         finally:
             self._invocation_lock.release()
+        if len(converted) != 1:
+            raise PortError("invalid_reply", SESSION_OPERATION, correlation=correlation)
+        return converted[0]
 
 
 __all__ = [
     "SESSION_OPERATION", "SESSION_METHODS", "SESSION_SQL", "SESSION_STATEMENTS",
     "SESSION_AUTHORITY_PROBE_SQL", "PAYLOAD_KEYS", "parse_session_request",
-    "validate_session_response", "verify_session_writer", "SqlSessionPort",
+    "validate_session_response", "encode_session_response", "verify_session_writer",
+    "SqlSessionPort",
 ]

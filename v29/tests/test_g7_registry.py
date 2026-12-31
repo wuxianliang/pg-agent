@@ -116,9 +116,10 @@ def check_catalog_and_profiles() -> None:
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
-    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 29 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 29, "unknown probe is max(catalog)+1 == 29")
-    check(migrations.MIGRATION_CATALOG[max(migrations.MIGRATION_CATALOG)].version == 28, "27 is the newest step")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 32 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 32, "unknown probe is max(catalog)+1 == 32")
+    check(migrations.MIGRATION_CATALOG[28].step_name == "0028_wasm_host_identity", "28 is the newest g7 step")
+    check(max(migrations.G7_REQUIRED_VERSIONS) == 28, "g7 chain still ends at 28")
 
     check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_G5H, "g5h keeps its exact historical set")
     check(
@@ -1034,15 +1035,15 @@ def check_live() -> None:
                     raise AssertionError(f"{label} succeeded on an append-only catalog relation")
                 connection.rollback()
 
-            # 7. Unknown-version probe: 28 is refused by the ledger.
+            # 7. Unknown-version probe: 30 is refused by the ledger.
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (29, '0029_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
                     (ZERO_DIGEST,),
                 )
             connection.commit()
             _expect_apply_error(
-                "the unknown probe 29 is rejected",
+                "the unknown probe 32 is rejected",
                 "unknown_higher_version",
                 lambda: migrations._apply_registered_steps(connection, base),
             )
@@ -1050,7 +1051,7 @@ def check_live() -> None:
 
             # 8. A present marker with a wrong digest is rejected before DDL.
             with connection.cursor() as cursor:
-                cursor.execute("DELETE FROM v29_migrations.schema_migrations WHERE version = 29")
+                cursor.execute("DELETE FROM v29_migrations.schema_migrations WHERE version = 32")
                 cursor.execute(
                     "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (26, '0026_wasm_host_import', %s)",
                     (ZERO_DIGEST,),
@@ -1213,7 +1214,7 @@ def check_live() -> None:
         line = buffer.getvalue().strip()
         check(code == 0, f"accept --profile g7 exited {code}: {line}")
         check(line.startswith("g7_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28 "), f"accept g7 line {line}")
-        check("probe=29" in line, "accept g7 proves the 28 probe")
+        check("probe=32" in line, "accept g7 proves the unregistered probe above the newest step")
         check("cleanup=pass" in line, "accept g7 proves cleanup")
     else:
         check(extension_state.startswith("not_run"), "the extension-backed accept is recorded as not_run")

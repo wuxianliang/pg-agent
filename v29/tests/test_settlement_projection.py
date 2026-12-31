@@ -22,10 +22,12 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 
 import cordis_b5_fixture as fx
 import v29.migrations as migrations
+from v29.contracts import sql_canonical
 from v29.contracts.envelope import canonical_json_bytes
+from v29.exec.tool_result import project_process_response
 from v29.runtime.cordis_sql_driver import CordisSqlDriver
 from v29.runtime.session import SessionAPI
-from v29.runtime.gateway import FakeProviderGateway, GatewayDispatch
+from v29.runtime.gateway import ExecutionResult, FakeProviderGateway, GatewayDispatch
 from v29.runtime.settlement_projection import SettlementProjectionWriter
 from v29.runtime.worker import RuntimeWorker, settlement_envelope
 import test_agent_loop as agent_loop
@@ -178,7 +180,7 @@ def seed_v25_settlement(world: Any, effect: Mapping[str, Any], outcome: str, *,
              ticket, outcome, outcome_digest),
         )
         if include_tool_record and record_body is not None:
-            exact = canonical_json_bytes(dict(record_body))
+            exact = sql_canonical.encode(dict(record_body))
             response_digest = hashlib.sha256(exact).hexdigest()
         cursor.execute(
             "INSERT INTO v29_exec.outcome_receipts "
@@ -205,7 +207,7 @@ def seed_v25_settlement(world: Any, effect: Mapping[str, Any], outcome: str, *,
              "resolved_not_sent" if outcome == "known_not_sent" else "settled", POLICY),
         )
         if include_tool_record and record_body is not None:
-            exact = canonical_json_bytes(dict(record_body))
+            exact = sql_canonical.encode(dict(record_body))
             normalized_json = json.dumps(dict(record_body), sort_keys=True, separators=(",", ":")) if record_normalized else None
             exact_bytes = None if record_normalized else exact
             cursor.execute(
@@ -401,6 +403,367 @@ def run_real_process_projection_lane(world: Any, case: str) -> None:
                   f"{label} repeated projection is idempotent replay without double terminal writes: {replay}")
         finally:
             owner_connection.close()
+
+def newline_settlement_checks(world: Any) -> None:
+    """C5: control-bearing settlement stays one identity and one fact.
+
+    A real model/tool settlement whose text contains a real newline must commit
+    through the frozen writer, be re-readable by projection from the SQL
+    canonical preimage, replay with zero new facts, and refuse a single changed
+    newline.  ``probe_checks`` above is intentionally left untouched.
+    """
+    text = "第一行\n第二行"
+
+    def model_body(value_text: str) -> dict[str, Any]:
+        return {"kind": "model_call", "result": {
+            "text": value_text, "tool_calls": [], "interaction": None,
+            "final": True, "usage": None}}
+
+    def fact_counts() -> tuple[int, int]:
+        with world.bootstrap.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM v29_cordis.requests")
+            requests_count = int(cursor.fetchone()[0])
+            cursor.execute("SELECT count(*) FROM v29_cordis.events")
+            events_count = int(cursor.fetchone()[0])
+        world.bootstrap.rollback()
+        return requests_count, events_count
+
+    # 1) The legacy production driver settles a newline model result through
+    # the real frozen writer; SQL computes the terminal digest over the same
+    # SQL-domain preimage projection will re-derive.
+    run_id, _api = start_run(world)
+    driver, step = claim_step(world, run_id)
+    result = ExecutionResult("responded_ok", value=model_body(text)["result"], wall_ms=5)
+    outcome = settlement_envelope(step, result)
+    receipt = driver.settle(run_id, step.effect_id, step.token, outcome)
+    check(receipt.get("disposition") == "committed",
+          f"a newline model settlement commits through the real driver: {receipt}")
+    settled = effect_row(world.bootstrap, step.effect_id)
+    check(settled["status"] == "succeeded" and settled["outcome"] == outcome,
+          "the stored outcome is the exact control-bearing settlement envelope")
+    check(settled["outcome"]["body"]["result"]["text"] == text,
+          "the two-line model text round-trips through SQL jsonb unchanged")
+    check(settled["outcome_digest"] == sql_canonical.digest(outcome),
+          "the SQL terminal digest is sha256 over the SQL canonical envelope")
+    check(sql_canonical.digest(outcome) != hashlib.sha256(
+        canonical_json_bytes(outcome)).hexdigest(),
+        "the wrong-domain envelope digest is a different value")
+
+    # Matching V25 facts make projection re-read that exact terminal digest: it
+    # must be a pure replay with zero new facts, never a second settlement.
+    seed_v25_settlement(world, settled, "responded_ok",
+                        record_body=model_body(text), include_tool_record=True)
+    writer = SettlementProjectionWriter(driver)
+    before_facts = fact_counts()
+    replayed = writer.project_effect(run_id, step.effect_id, step.token)
+    check(replayed.disposition == "replay" and replayed.reason == "terminal_response",
+          f"projection re-reads the newline terminal digest exactly: {replayed}")
+    check(fact_counts() == before_facts and effect_row(world.bootstrap, step.effect_id) == settled,
+          "newline terminal replay writes no request, event or effect fact")
+
+    # 2) One changed newline in the historical record is a different preimage.
+    run2, _api2 = start_run(world)
+    driver2, step2 = claim_step(world, run2)
+    result2 = ExecutionResult("responded_ok", value=model_body(text)["result"], wall_ms=5)
+    outcome2 = settlement_envelope(step2, result2)
+    check(driver2.settle(run2, step2.effect_id, step2.token, outcome2).get("disposition") == "committed",
+          "the second newline settlement commits")
+    effect2 = effect_row(world.bootstrap, step2.effect_id)
+    changed = text.replace("\n", "\r", 1)
+    seed_v25_settlement(world, effect2, "responded_ok",
+                        record_body=model_body(changed), include_tool_record=True)
+    tampered = SettlementProjectionWriter(driver2).project_effect(run2, step2.effect_id, step2.token)
+    check(tampered.disposition == "refused" and tampered.reason == "terminal_outcome_digest_mismatch",
+          f"changing one newline is a digest conflict, never a replay: {tampered}")
+    check(effect_row(world.bootstrap, step2.effect_id) == effect2,
+          "a tampered newline leaves the settled effect untouched")
+
+    # 3) Projection-first settlement of a claimed effect with a control-bearing
+    # exact tool-result record still reaches the frozen writer once.
+    run3, _api3 = start_run(world)
+    driver3, step3 = claim_step(world, run3)
+    effect3 = effect_row(world.bootstrap, step3.effect_id)
+    seed_v25_settlement(world, effect3, "responded_ok",
+                        record_body=model_body(text), include_tool_record=True)
+    writer3 = SettlementProjectionWriter(driver3)
+    projected = writer3.project_effect(run3, step3.effect_id, step3.token)
+    check(projected.disposition == "committed",
+          f"a newline exact record projects through the frozen writer: {projected}")
+    after3 = effect_row(world.bootstrap, step3.effect_id)
+    check(after3["status"] == "succeeded"
+          and after3["outcome"]["body"] == model_body(text)
+          and after3["outcome_digest"] == sql_canonical.digest(after3["outcome"]),
+          "the projection writes the newline body with the SQL terminal digest")
+    after_projection_facts = fact_counts()
+    replay3 = writer3.project_effect(run3, step3.effect_id, step3.token)
+    check(replay3.disposition == "replay" and fact_counts() == after_projection_facts,
+          "projection replay of the newline settlement adds no fact")
+
+    # 4) The same proof for a real tool_call effect whose output spans lines.
+    tool_text = "tool line one\ntool line two"
+    tool_body = {"kind": "tool_call", "result": {
+        "output": {"text": tool_text, "tab": "a\tb"}, "status": "ok", "usage": None}}
+    tool_run, tool_driver, tool_step = claim_tool_step(world, tool_args={"text": tool_text})
+    tool_effect = effect_row(world.bootstrap, tool_step.effect_id)
+    check(tool_effect["input"].get("args") == {"text": tool_text},
+          "the real tool effect input stores the newline arguments")
+    seed_v25_settlement(world, tool_effect, "responded_ok",
+                        record_body=tool_body, include_tool_record=True)
+    tool_writer = SettlementProjectionWriter(tool_driver)
+    tool_projected = tool_writer.project_effect(tool_run, tool_step.effect_id, tool_step.token)
+    check(tool_projected.disposition == "committed",
+          f"a newline tool settlement projects once: {tool_projected}")
+    tool_after = effect_row(world.bootstrap, tool_step.effect_id)
+    check(tool_after["status"] == "succeeded"
+          and tool_after["outcome"]["body"] == tool_body
+          and tool_after["outcome_digest"] == sql_canonical.digest(tool_after["outcome"]),
+          "the tool outcome keeps the newline output and the SQL digest")
+    before_tool_facts = fact_counts()
+    tool_replay = tool_writer.project_effect(tool_run, tool_step.effect_id, tool_step.token)
+    check(tool_replay.disposition == "replay" and fact_counts() == before_tool_facts,
+          "tool settlement replay adds no fact")
+
+
+NEWLINE_CHILD_SCRIPT = r"""
+import json
+import os
+import sys
+
+raw = sys.stdin.buffer.read()
+try:
+    request = json.loads(raw.decode("utf-8"))
+    input_value = request.get("args", {}).get("input", {})
+except Exception:
+    input_value = {}
+if not isinstance(input_value, dict):
+    input_value = {}
+count_path = input_value.get("count_path")
+if count_path:
+    with open(count_path, "a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"keys": sorted(os.environ.keys())}, separators=(",", ":")) + "\n")
+if input_value.get("case") == "newline":
+    text = "第一行\n第二行"
+else:
+    text = "fallback"
+frame = {"v": 2, "ok": True, "result": {"value": {
+    "text": text, "tab": "a\tb", "literal": "\\n", "crlf": "c\r\nd",
+}}}
+sys.stdout.write(json.dumps(frame, ensure_ascii=False, separators=(",", ":")) + "\n")
+"""
+
+
+def run_real_process_newline_vector(world: Any) -> None:
+    """C3: a real Rust process projection of control-bearing output.
+
+    The child prints a strict-JSON frame whose value contains a newline, tab,
+    literal backslash-n and CRLF.  Rust ``tool_result_projection_bytes`` owns
+    the resulting ``response_digest``; Python's ``project_process_response``
+    must reproduce the exact bytes, the stored record must decode back to the
+    same value, and projection must settle the real effect without redispatch.
+    """
+    interpreter = process_wire.gc06_fd_capable_python()
+    text = "第一行\n第二行"
+    with tempfile.TemporaryDirectory() as tmp:
+        trusted = str(Path(tmp, "trusted-root").resolve())
+        os.makedirs(os.path.join(trusted, "private"), mode=0o700, exist_ok=True)
+        os.makedirs(os.path.join(trusted, "evidence"), mode=0o700, exist_ok=True)
+        artifact_path = os.path.join(trusted, "g8-newline-tool.py")
+        Path(artifact_path).write_text(NEWLINE_CHILD_SCRIPT)
+        os.chmod(artifact_path, 0o600)
+        artifact_bytes = Path(artifact_path).read_bytes()
+        count_path = os.path.join(trusted, "private", "g8-newline.count")
+        # The v29_exec owner seam has its own long-escape strict contract and
+        # rejects control characters in its *request*; the newline exercised
+        # here lives in the child's response body, which is the Rust projection
+        # preimage this vector proves.
+        process_args = {"input": {"case": "newline", "count_path": count_path}}
+        tool_key = "gc08.process"
+        descriptor = process.make_process_descriptor(
+            artifact_path=artifact_path, argv0=interpreter, cwd=trusted,
+            approval_id="g8-newline-approval", tool=tool_key,
+            timeout_ms=350, max_action_deadline_ms=500, cleanup_margin_ms=300)
+        trusted_roots = process.trusted_root_entries([trusted, str(Path(interpreter).parent)])
+
+        def spawn_count() -> int:
+            if not os.path.exists(count_path):
+                return 0
+            return len(Path(count_path).read_text().splitlines())
+
+        run_id, driver, tool_step = claim_tool_step(world, process_args, tool_key=tool_key)
+        initial_effect = effect_row(world.bootstrap, tool_step.effect_id)
+        check(initial_effect["status"] == "claimed"
+              and initial_effect["input"].get("args") == process_args,
+              "the newline vector claims a real Cordis tool effect on the process args")
+
+        execution_id = "exec-g8-newline-" + uuid.uuid4().hex[:10]
+        owner = f"g8-newline-owner-{uuid.uuid4().hex[:8]}"
+        fence = "fence-g8-newline-" + uuid.uuid4().hex[:8]
+        invocation = process.make_process_invocation(descriptor, process_args)
+        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+        record = process.bind_process_record(record, descriptor, artifact_bytes, process_args)
+        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+        envelope["payload"].update({
+            "effect_id": str(initial_effect["effect_id"]),
+            "run_id": str(initial_effect["run_id"]),
+            "episode_id": str(initial_effect["episode_id"]),
+            "fiber_id": str(initial_effect["fiber_id"]),
+        })
+        envelope = process.attach_process_invocation(envelope, invocation)
+        evidence_dir = os.path.join(trusted, "evidence", execution_id)
+        os.mkdir(evidence_dir, 0o700)
+
+        owner_connection = open_exec_owner_login(world.cluster, owner, fence)
+        try:
+            auth = native.make_auth(owner, fence)
+            transport = native.PermitAuthorityTransport(owner_connection)
+            execute_owner = native.NativeOwnerExecute(transport, trusted_roots=trusted_roots)
+            before = spawn_count()
+            code, report = execute_owner.execute(record, auth, evidence_dir, envelope)
+            check(code == 0 and report.get("stage") == "settled"
+                  and report.get("outcome") == "responded_ok"
+                  and report.get("action_attempted") is True and spawn_count() == before + 1,
+                  f"the real Rust process lane commits once: {code} {report}")
+
+            buffered = sorted(Path(evidence_dir).glob("tool-result-*.bin"))
+            check(len(buffered) == 1, "the exact guard-local response frame is durable once")
+            payload = buffered[0].read_bytes()
+            python_body, python_exact, python_digest = project_process_response(payload)
+            check(python_body["result"]["output"]["text"] == text,
+                  "Python decodes the newline child output without loss")
+
+            with owner_connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT response_digest, normalized_value, exact_response_bytes, "
+                    "       settlement_state, effect_id::text "
+                    "FROM v29_exec.tool_result_records "
+                    "WHERE external_execution_id=%s AND attempt=1",
+                    (execution_id,),
+                )
+                tool_record = cursor.fetchone()
+                cursor.execute(
+                    "SELECT input_bytes_sha256 FROM v29_exec.execution_records "
+                    "WHERE execution_id=%s AND attempt=1",
+                    (execution_id,),
+                )
+                execution_input_digest = cursor.fetchone()[0]
+            owner_connection.rollback()
+            check(tool_record is not None and tool_record[0] == python_digest,
+                  "the Rust response_digest equals the Python SQL-domain projection digest")
+            check(tool_record[1] == python_body and tool_record[4] == str(initial_effect["effect_id"]),
+                  "the normalized record is the exact semantic body Rust projected")
+            check(tool_record[3] == "settled",
+                  "the tool result record is settled")
+            check(initial_effect["input_digest"] != execution_input_digest,
+                  "the effect input digest is not the process input digest (fallback path)")
+            effect_after_execute = effect_row(world.bootstrap, str(initial_effect["effect_id"]))
+            check(effect_after_execute["status"] == "claimed",
+                  "the real effect stays claimed until projection runs")
+
+            before_requests = request_rows(world.bootstrap, str(initial_effect["effect_id"]))
+            projected = SettlementProjectionWriter(driver).project_effect(
+                run_id, str(initial_effect["effect_id"]), dict(tool_step.token))
+            check(projected.disposition == "committed",
+                  f"the Rust-projected newline tool result terminates the real effect: {projected}")
+            terminal = effect_row(world.bootstrap, str(initial_effect["effect_id"]))
+            check(terminal["status"] == "succeeded"
+                  and terminal["outcome"]["body"] == python_body
+                  and terminal["outcome_digest"] == sql_canonical.digest(terminal["outcome"]),
+                  "the projected outcome keeps the exact newline body and SQL digest")
+            check(request_rows(world.bootstrap, str(initial_effect["effect_id"])) == before_requests
+                  and spawn_count() == before + 1 == 1,
+                  "projection neither respawns the process nor writes an extra request")
+            replay = SettlementProjectionWriter(driver).project_effect(
+                run_id, str(initial_effect["effect_id"]), dict(tool_step.token))
+            check(replay.disposition == "replay" and spawn_count() == 1,
+                  "a second projection is replay with no respawn")
+        finally:
+            owner_connection.close()
+
+
+def probe_checks(world: Any) -> None:
+    """G8-A read-only probe: absent only before any durable fact, otherwise in doubt."""
+
+    def event_count() -> int:
+        with world.bootstrap.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM v29_cordis.events")
+            value = cursor.fetchone()[0]
+        world.bootstrap.rollback()
+        return int(value)
+
+    absent_run, _api = start_run(world)
+    absent_driver, absent_step = claim_step(world, absent_run)
+    absent_writer = SettlementProjectionWriter(absent_driver)
+    absent_events = event_count()
+    absent = absent_writer.probe(absent_run, absent_step.effect_id)
+    check(absent["status"] == "absent" and absent["reason"] == "no_obligation"
+          and absent["effect_status"] == "claimed",
+          f"probe is absent only for a claimed effect without durable facts: {absent}")
+    check(absent.get("execution_id") is None, "absent probe carries no execution identity")
+    check(event_count() == absent_events, "probe allocates no event")
+
+    committed_run, _api = start_run(world)
+    committed_driver, committed_step = claim_step(world, committed_run)
+    committed_effect = effect_row(world.bootstrap, committed_step.effect_id)
+    body = {"kind": "model_call", "result": {
+        "text": "probe", "tool_calls": [], "interaction": None, "final": True, "usage": None}}
+    seed_v25_settlement(world, committed_effect, "responded_ok", record_body=body,
+                        include_tool_record=True)
+    committed_writer = SettlementProjectionWriter(committed_driver)
+    before_requests = request_rows(world.bootstrap, str(committed_step.effect_id))
+    committed_events = event_count()
+    committed = committed_writer.probe(committed_run, committed_step.effect_id)
+    check(committed["status"] == "committed" and committed["effect_status"] == "claimed",
+          f"probe is committed while the Cordis effect is still claimed: {committed}")
+    check(request_rows(world.bootstrap, str(committed_step.effect_id)) == before_requests,
+          "probe writes no writer receipt")
+    check(event_count() == committed_events, "probe allocates no event after a committed fact")
+    projected = committed_writer.project_effect(committed_run, committed_step.effect_id,
+                                                dict(committed_step.token))
+    check(projected.disposition == "committed", "seeded committed fact projects")
+    replayed = committed_writer.probe(committed_run, committed_step.effect_id)
+    check(replayed["status"] == "replay" and replayed["effect_status"] in {"succeeded", "failed"},
+          f"probe is replay after the exact terminal projection: {replayed}")
+
+    doubt_run, _api = start_run(world)
+    doubt_driver, doubt_step = claim_step(world, doubt_run)
+    doubt_effect = effect_row(world.bootstrap, doubt_step.effect_id)
+    doubt_execution = "probe-doubt-" + uuid.uuid4().hex[:10]
+    with world.bootstrap.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.external_obligations "
+            "(obligation_id, external_execution_id, origin_execution_id, effect_id, run_id, episode_id, "
+            " fiber_id, attribution_state, state, generation, compensation_policy_id, compensation_parameters) "
+            "VALUES (%s::uuid, %s, %s, %s::uuid, %s::uuid, %s::uuid, %s::uuid, 'adopted', 'executing', 1, %s, '{}'::jsonb)",
+            (str(uuid.uuid4()), doubt_execution, "origin-" + doubt_execution,
+             doubt_effect["effect_id"], doubt_effect["run_id"], doubt_effect["episode_id"],
+             doubt_effect["fiber_id"], POLICY),
+        )
+    world.bootstrap.commit()
+    doubt = SettlementProjectionWriter(doubt_driver).probe(doubt_run, doubt_step.effect_id)
+    check(doubt["status"] == "in_doubt" and doubt["reason"] == "settle_receipt_absent_or_ambiguous",
+          f"an obligation without settlement is in doubt, never absent: {doubt}")
+
+    ambiguous_run, _api = start_run(world)
+    ambiguous_driver, ambiguous_step = claim_step(world, ambiguous_run)
+    ambiguous_effect = effect_row(world.bootstrap, ambiguous_step.effect_id)
+    with world.bootstrap.cursor() as cursor:
+        for _ in range(2):
+            execution_id = "probe-ambiguous-" + uuid.uuid4().hex[:10]
+            cursor.execute(
+                "INSERT INTO v29_exec.external_obligations "
+                "(obligation_id, external_execution_id, origin_execution_id, effect_id, run_id, episode_id, "
+                " fiber_id, attribution_state, state, generation, compensation_policy_id, compensation_parameters) "
+                "VALUES (%s::uuid, %s, %s, %s::uuid, %s::uuid, %s::uuid, %s::uuid, 'adopted', 'executing', 1, %s, '{}'::jsonb)",
+                (str(uuid.uuid4()), execution_id, "origin-" + execution_id,
+                 ambiguous_effect["effect_id"], ambiguous_effect["run_id"], ambiguous_effect["episode_id"],
+                 ambiguous_effect["fiber_id"], POLICY),
+            )
+    world.bootstrap.commit()
+    ambiguous = SettlementProjectionWriter(ambiguous_driver).probe(
+        ambiguous_run, ambiguous_step.effect_id)
+    check(ambiguous["status"] == "in_doubt" and ambiguous["reason"] == "obligation_ambiguous",
+          f"two obligations on one effect are never absent: {ambiguous}")
+
 
 def request_rows(connection: Any, effect_id: str) -> list[dict[str, Any]]:
     with connection.cursor() as cursor:
@@ -687,6 +1050,15 @@ def live_checks() -> None:
         # typed error both terminate exactly once; projection replay cannot respawn or double-write.
         run_real_process_projection_lane(world, "success")
         run_real_process_projection_lane(world, "error")
+
+        # G8-A: the read-only probe is the only pre-send absence proof used by the
+        # per-effect lane router; it must never confuse doubt with absence.
+        probe_checks(world)
+
+        # Canonical boundary: real newlines in model/tool settlements and a real
+        # Rust process projection whose response_digest must equal Python's.
+        newline_settlement_checks(world)
+        run_real_process_newline_vector(world)
 
         # The runtime role cannot write authority tables directly; the production path
         # therefore cannot bypass the writers even if compromised code tries.

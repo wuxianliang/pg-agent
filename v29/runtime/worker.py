@@ -118,9 +118,12 @@ class RuntimeWorker:
     def __init__(self, driver: DriverPort, gateway: Any = None, *,
                  max_steps: int = 16, terminal_barrier: Any = None,
                  barrier_port: Any = None, settlement_projection: Any = None,
-                 harness_opt_in: bool = False) -> None:
+                 harness_opt_in: bool = False,
+                 effect_lanes: Any = None) -> None:
         if type(max_steps) is not int or max_steps < 1:
             raise ValueError("max_steps")
+        if effect_lanes is not None and harness_opt_in:
+            raise ValueError("effect_lanes_harness_opt_in_conflict")
         self.driver = driver
         self.gateway = gateway if gateway is not None else FakeProviderGateway()
         self.max_steps = max_steps
@@ -131,6 +134,10 @@ class RuntimeWorker:
         # fails closed rather than falling back to a fabricated outcome.
         self.settlement_projection = settlement_projection
         self.harness_opt_in = bool(harness_opt_in)
+        # Optional per-effect settlement router (G8-A).  ``None`` keeps the
+        # frozen legacy control flow byte-for-byte; a trusted composition
+        # supplies it only for runs whose pins/config already chose a lane.
+        self.effect_lanes = effect_lanes
         self._owners: dict[str, ProviderOwner] = {}
 
     def _owner(self, run_id: str) -> ProviderOwner:
@@ -164,6 +171,131 @@ class RuntimeWorker:
             value = getattr(projected, "receipt", None)
         return dict(value) if isinstance(value, Mapping) else {"disposition": RuntimeWorker._projection_disposition(projected)}
 
+    def _probe(self, run_id: str, effect_id: str) -> Mapping[str, Any]:
+        probe = getattr(self.settlement_projection, "probe", None)
+        if probe is None:
+            return {"status": "in_doubt", "reason": "projection_probe_unavailable"}
+        try:
+            result = probe(run_id, effect_id)
+        except Exception as exc:  # noqa: BLE001 - a failed probe is never absence
+            return {"status": "in_doubt", "reason": "probe_exception",
+                    "error_type": type(exc).__name__}
+        if not isinstance(result, Mapping):
+            return {"status": "in_doubt", "reason": "probe_shape"}
+        return result
+
+    def _dispatch(self, run_id: str, step: DriverStep, *, lane: bool) -> ExecutionResult:
+        owner = self._owner(run_id)
+        dispatch_context = dict(step.context)
+        token = step.token if isinstance(step.token, Mapping) else {}
+        for name in ("attempt", "fence", "owner"):
+            if name in token:
+                dispatch_context[name] = token[name]
+        dispatch = GatewayDispatch(
+            effect_id=step.effect_id, run_id=run_id, kind=step.kind,
+            input=dict(step.input), context=dispatch_context,
+        )
+        try:
+            result = self.gateway.send(owner, dispatch)
+            if not isinstance(result, ExecutionResult):
+                raise ValueError("gateway result shape")
+            return result
+        except Exception as exc:  # noqa: BLE001 - external boundary stays unknown
+            withheld = lane or self.harness_opt_in
+            return ExecutionResult(
+                "send_uncertain", cleanup="unknown",
+                residual_debt={"reason": "send_exception",
+                               "error_type": type(exc).__name__},
+                settlement="withheld" if withheld else "eligible",
+                driver_decision="stop_recovery" if withheld else None,
+            )
+
+    def _drive_v25_model(self, run_id: str, step: DriverStep,
+                         trail: list[dict[str, Any]]) -> str:
+        """Route one model effect through the V25 owner + projection lane.
+
+        Projection is the only path from committed V25 facts into Cordis.  A
+        send is allowed only after the projection reports no fact *and* the
+        read-only probe proves ``absent``; every other observation stops with
+        zero send.  The worker never settles this effect itself.
+        """
+        base = {"effect_id": step.effect_id, "kind": step.kind, "lane": "v25_model"}
+        if self.settlement_projection is None:
+            trail.append(dict(base, disposition="lane_projection_missing"))
+            return "stop"
+        if step.context.get("projection_recovery_only"):
+            trail.append(dict(base, disposition="projection_recovery_not_run"))
+            return "stop"
+        projected = self._project(run_id, step)
+        disposition = self._projection_disposition(projected)
+        if disposition in {"committed", "replay"}:
+            trail.append(dict(base, disposition="projection_recovery",
+                              projection=disposition,
+                              receipt=self._projection_receipt(projected)))
+            return "continue"
+        if disposition == "refused":
+            trail.append(dict(base, disposition="projection_refused",
+                              projection=disposition,
+                              receipt=self._projection_receipt(projected)))
+            return "stop"
+        probe = self._probe(run_id, step.effect_id)
+        probe_status = probe.get("status") if isinstance(probe, Mapping) else None
+        if probe_status != "absent":
+            trail.append(dict(base, disposition="projection_in_doubt",
+                              probe=probe_status,
+                              probe_reason=(probe.get("reason") if isinstance(probe, Mapping) else None)))
+            return "stop"
+        result = self._dispatch(run_id, step, lane=True)
+        if result.settlement != "withheld":
+            trail.append(dict(base, disposition="lane_non_withheld",
+                              settlement=result.settlement))
+            return "stop"
+        projected = self._project(run_id, step)
+        disposition = self._projection_disposition(projected)
+        if disposition in {"committed", "replay"}:
+            trail.append(dict(base, disposition=result.disposition,
+                              projection=disposition,
+                              receipt=self._projection_receipt(projected)))
+            return "continue"
+        trail.append(dict(base, disposition="projection_missing_after_send",
+                          projection=disposition or "not_run",
+                          receipt=self._projection_receipt(projected)))
+        return "stop"
+
+    def _drive_native_tool(self, run_id: str, step: DriverStep,
+                           trail: list[dict[str, Any]]) -> str:
+        """Route one tool effect through the G10 fenced native settlement."""
+        base = {"effect_id": step.effect_id, "kind": step.kind, "lane": "native_tool"}
+        if step.context.get("projection_recovery_only"):
+            trail.append(dict(base, disposition="projection_recovery_not_run"))
+            return "stop"
+        result = self._dispatch(run_id, step, lane=True)
+        trail.append(dict(base, disposition=result.disposition,
+                          settlement=result.settlement,
+                          driver_decision=result.driver_decision))
+        if result.settlement == "withheld" and result.driver_decision == "continue":
+            return "continue"
+        return "stop"
+
+    def _drive_lane_step(self, run_id: str, step: DriverStep,
+                         trail: list[dict[str, Any]]) -> str:
+        try:
+            lane = self.effect_lanes.resolve(run_id, step)
+        except Exception as exc:  # noqa: BLE001 - unresolved lane is never a default
+            trail.append({"effect_id": step.effect_id, "kind": step.kind,
+                          "disposition": "lane_resolution_failed",
+                          "error_type": type(exc).__name__})
+            return "stop"
+        if lane not in {"legacy", "v25_model", "native_tool"}:
+            trail.append({"effect_id": step.effect_id, "kind": step.kind,
+                          "disposition": "lane_invalid", "lane": lane})
+            return "stop"
+        if lane == "legacy":
+            return "legacy"
+        if lane == "v25_model":
+            return self._drive_v25_model(run_id, step, trail)
+        return self._drive_native_tool(run_id, step, trail)
+
     def drive(self, run_id: str, *, run_barrier: bool = False) -> dict[str, Any]:
         run_id = str(run_id)
         trail: list[dict[str, Any]] = []
@@ -183,6 +315,14 @@ class RuntimeWorker:
             step = self.driver.step(run_id)
             if step is None:
                 break
+            if self.effect_lanes is not None:
+                decision = self._drive_lane_step(run_id, step, trail)
+                if decision == "continue":
+                    count += 1
+                    continue
+                if decision == "stop":
+                    break
+                # ``legacy`` keeps the unchanged frozen body below.
             # Crash recovery first: if V25 settlement is already committed for
             # this claimed effect, project that durable fact and never resend
             # the external action.  Projection itself performs no external IO.
@@ -213,28 +353,7 @@ class RuntimeWorker:
                 })
                 break
 
-            owner = self._owner(run_id)
-            dispatch_context = dict(step.context)
-            token = step.token if isinstance(step.token, Mapping) else {}
-            for name in ("attempt", "fence", "owner"):
-                if name in token:
-                    dispatch_context[name] = token[name]
-            dispatch = GatewayDispatch(
-                effect_id=step.effect_id, run_id=run_id, kind=step.kind,
-                input=dict(step.input), context=dispatch_context,
-            )
-            try:
-                result = self.gateway.send(owner, dispatch)
-                if not isinstance(result, ExecutionResult):
-                    raise ValueError("gateway result shape")
-            except Exception as exc:  # noqa: BLE001 - external boundary stays unknown
-                result = ExecutionResult(
-                    "send_uncertain", cleanup="unknown",
-                    residual_debt={"reason": "send_exception",
-                                   "error_type": type(exc).__name__},
-                    settlement="withheld" if self.harness_opt_in else "eligible",
-                    driver_decision="stop_recovery" if self.harness_opt_in else None,
-                )
+            result = self._dispatch(run_id, step, lane=False)
 
             # Opt-in Harness results settle inside T2 and must never be settled
             # a second time here.  continue means "refresh/observe again";

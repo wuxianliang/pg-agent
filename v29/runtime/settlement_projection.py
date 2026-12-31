@@ -9,11 +9,10 @@ closed as ``not_run``/``refused`` rather than fabricating success.
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json
+from v29.contracts import sql_canonical
 
 PROJECTION_REQUEST_PREFIX = "cordis/settlement-projection/v1/"
 TERMINAL_EFFECT_STATUSES = frozenset({"succeeded", "failed", "unknown", "not_sent", "cancelled"})
@@ -22,6 +21,13 @@ PROCESS_INPUT_DOMAIN = b"v25.input.v1\0"
 
 
 def _process_input_digest(execution_id: str, attempt: int, tool: str, args: Any) -> str:
+    """Re-derive the Rust-owned process input digest for a tool effect.
+
+    ``v29_exec.execution_records.input_bytes_sha256`` is produced by the
+    Rust/Python process wire (``v25.input.v1`` domain over the strict-JSON
+    ``invoke`` frame), so the re-encoded fallback preimage belongs to the
+    SQL/Rust canonical domain, not the public envelope domain.
+    """
     frame = {
         "args": args,
         "operation": "invoke",
@@ -29,7 +35,7 @@ def _process_input_digest(execution_id: str, attempt: int, tool: str, args: Any)
         "tool": tool,
         "v": 2,
     }
-    return _hex_bytes(PROCESS_INPUT_DOMAIN + canonical_json_bytes(frame) + b"\n")
+    return _hex_bytes(PROCESS_INPUT_DOMAIN + sql_canonical.encode(frame) + b"\n")
 
 
 @dataclass(frozen=True)
@@ -46,7 +52,18 @@ def _hex_bytes(data: bytes) -> str:
 
 
 def _canonical_digest(value: Any) -> str:
-    return _hex_bytes(canonical_json_bytes(value))
+    """SHA-256 over the SQL/Rust canonical bytes of a SQL-owned preimage.
+
+    Both call sites use this for values whose digest is produced by the frozen
+    SQL writer (``tool_result_records.response_digest`` /
+    ``outcome_receipts.response_digest``) or by Rust
+    (``tool_result_projection_bytes``): the normalized tool result and the
+    terminal settlement envelope (``effects.outcome_digest`` is
+    ``sha256(canonical_json(p_outcome - 'receipt_key'))`` in SQL).  A
+    control-free value has the same bytes in both frozen domains; a
+    control-bearing value only matches here in the SQL domain.
+    """
+    return sql_canonical.digest(value)
 
 
 def _json_bytes(value: Any) -> bytes | None:
@@ -85,7 +102,7 @@ class SettlementProjectionWriter:
             pass
         return found
 
-    def _obligation_row(self, effect_id: str) -> tuple[Any, ...] | None:
+    def _obligation_rows(self, effect_id: str) -> list[tuple[Any, ...]]:
         with self.driver.observer.cursor() as cursor:
             cursor.execute(
                 "SELECT external_execution_id, obligation_id::text, run_id::text, effect_id::text, "
@@ -99,7 +116,26 @@ class SettlementProjectionWriter:
             self.driver.observer.rollback()
         except Exception:
             pass
+        return list(rows)
+
+    def _obligation_row(self, effect_id: str) -> tuple[Any, ...] | None:
+        rows = self._obligation_rows(effect_id)
         return rows[0] if len(rows) == 1 else None
+
+    def _effect_row(self, effect_id: str) -> dict[str, Any] | None:
+        with self.driver.observer.cursor() as cursor:
+            cursor.execute(
+                "SELECT run_id::text, kind, status FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+                (effect_id,),
+            )
+            row = cursor.fetchone()
+        try:
+            self.driver.observer.rollback()
+        except Exception:
+            pass
+        if row is None:
+            return None
+        return {"run_id": str(row[0]), "kind": str(row[1]), "status": str(row[2])}
 
     def _facts(self, effect_id: str) -> tuple[dict[str, Any] | None, str]:
         obligation = self._obligation_row(effect_id)
@@ -156,7 +192,7 @@ class SettlementProjectionWriter:
         return facts, "ok"
 
     def _validate_facts(self, facts: Mapping[str, Any], run_id: str, effect_id: str,
-                        token: Mapping[str, Any]) -> str | None:
+                        token: Mapping[str, Any] | None) -> str | None:
         outcome = facts["outcome"]
         receipt = facts["outcome_receipt"]
         execution = facts["execution"]
@@ -189,6 +225,8 @@ class SettlementProjectionWriter:
         if not input_aligned:
             return "input_digest_mismatch"
         if effect["status"] == "claimed":
+            if token is None:
+                return None
             if effect["attempt"] != token.get("attempt") or effect["fence"] != token.get("fence") or effect["claim_owner"] != token.get("owner"):
                 return "claim_token_mismatch"
         elif effect["status"] not in TERMINAL_EFFECT_STATUSES:
@@ -199,7 +237,12 @@ class SettlementProjectionWriter:
         key = str(envelope.get("body", {}).get("request_key", ""))
         if not key:
             return None
-        request = canonical_json_bytes(dict(envelope))
+        # The stored request row's ``request_canonical_bytes`` holds the exact
+        # bytes the frozen ``advance_v2`` writer received and re-checked, i.e.
+        # SQL canonical bytes.  Rebuild that same identity in the same domain;
+        # the exact same semantic envelope must also be the exact same receipt
+        # identity.
+        request = sql_canonical.encode(dict(envelope))
         with self.driver.observer.cursor() as cursor:
             cursor.execute(
                 "SELECT response_envelope FROM v29_cordis.requests "
@@ -236,7 +279,9 @@ class SettlementProjectionWriter:
             if raw is None:
                 return None, "tool_result_bytes_absent"
             try:
-                payload = parse_canonical_json(raw)
+                # Exact tool-result bytes are Rust ``tool_result_projection_bytes``
+                # (SQL canonical domain), never the public envelope domain.
+                payload = sql_canonical.decode(raw)
             except Exception:
                 return None, "tool_result_bytes_noncanonical"
             digest = _hex_bytes(raw)
@@ -260,8 +305,64 @@ class SettlementProjectionWriter:
 
     @staticmethod
     def _terminal_digest_matches(facts: Mapping[str, Any], envelope: Mapping[str, Any]) -> bool:
+        """Compare against the SQL-computed terminal ``effects.outcome_digest``.
+
+        The frozen writer stores ``sha256(canonical_json(p_outcome -
+        'receipt_key'))``; ``envelope`` here is exactly that receipt object
+        without ``receipt_key``, so the comparison must use the SQL domain.
+        """
         expected = _canonical_digest(dict(envelope))
         return facts["effect"].get("outcome_digest") == expected
+
+    def probe(self, run_id: str, effect_id: str) -> dict[str, Any]:
+        """Read-only answer to "may this effect still be sent?".
+
+        ``absent`` is returned only when the effect is non-terminal and the
+        external obligation row -- the only durable effect-to-execution link in
+        this schema -- is missing, so no settlement fact can be attributed to
+        it; ``in_doubt`` whenever an obligation exists but its facts are
+        missing, ambiguous or unreconcilable; ``committed`` when a committed
+        settlement fact exists and the Cordis effect is still claimed
+        (projection pending); ``replay`` when the effect is already terminal on
+        facts that validate.  An orphaned execution record that no obligation
+        references cannot be attributed to this effect and is not treated as a
+        fact.  No write, no sequence allocation, no transaction beyond the
+        observer's read.
+        """
+        run_id = str(run_id)
+        effect_id = str(effect_id)
+        effect = self._effect_row(effect_id)
+        if effect is None:
+            return {"status": "in_doubt", "reason": "effect_absent",
+                    "effect_id": effect_id, "execution_id": None}
+        obligations = self._obligation_rows(effect_id)
+        if not obligations:
+            if effect["status"] in TERMINAL_EFFECT_STATUSES:
+                return {"status": "in_doubt", "reason": "terminal_without_obligation",
+                        "effect_id": effect_id, "execution_id": None,
+                        "effect_status": effect["status"]}
+            return {"status": "absent", "reason": "no_obligation",
+                    "effect_id": effect_id, "execution_id": None,
+                    "effect_status": effect["status"]}
+        if len(obligations) != 1:
+            return {"status": "in_doubt", "reason": "obligation_ambiguous",
+                    "effect_id": effect_id, "execution_id": None,
+                    "effect_status": effect["status"]}
+        facts, fact_status = self._facts(effect_id)
+        if facts is None:
+            return {"status": "in_doubt", "reason": fact_status,
+                    "effect_id": effect_id, "execution_id": str(obligations[0][0]),
+                    "effect_status": effect["status"]}
+        invalid = self._validate_facts(facts, run_id, effect_id, None)
+        if invalid is not None:
+            return {"status": "in_doubt", "reason": invalid,
+                    "effect_id": effect_id, "execution_id": str(facts["execution_id"]),
+                    "effect_status": effect["status"]}
+        status = "replay" if effect["status"] in TERMINAL_EFFECT_STATUSES else "committed"
+        reason = "terminal_fact" if status == "replay" else "committed_fact"
+        return {"status": status, "reason": reason, "effect_id": effect_id,
+                "execution_id": str(facts["execution_id"]),
+                "effect_status": effect["status"]}
 
     def project_effect(self, run_id: str, effect_id: str, token: Mapping[str, Any]) -> ProjectionResult:
         run_id = str(run_id)

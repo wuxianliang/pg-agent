@@ -22,6 +22,7 @@ for path in (str(ROOT), str(TEST_DIR)):
 
 import test_agent_loop as ag  # noqa: E402
 import test_m2_port_boundary as boundary  # noqa: E402
+from v29.contracts import sql_canonical  # noqa: E402
 from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json  # noqa: E402
 from v29.cordis.sql_port_boundary import PortError  # noqa: E402
 from v29.runtime.session import Cursor, SessionAPI, derive_session_id, validate_response_envelope  # noqa: E402
@@ -290,11 +291,30 @@ def check_static_request_closure() -> None:
         expect_error("invalid_request", lambda raw=raw: port.send(raw), "closed outer wire")
         check(connection.execute_log == [] and connection.commit_count == connection.rollback_count == 0,
               "outer rejection occurs before SQL/transaction")
-    for char in ("\x00", "\b", "\t", "\n", "\f", "\r"):
+    # NUL cannot be represented in jsonb, so it remains a local refusal before
+    # any statement exists.
+    port, connection = static_port()
+    expect_error("invalid_request", lambda: port.send(canonical_json_bytes(
+        request("start", input={"text": "bad\x00"}))), "NUL cannot be admitted to jsonb")
+    check(not connection.execute_log, "NUL input rejected locally without touching SQL")
+    # The five JSON short-escape characters are translated into the frozen SQL
+    # canonical domain at this adapted port (Oracle decision (a)); the public
+    # parser is unchanged and still rejects SQL canonical bytes, and only this
+    # port performs the translation.  The request that participates in replay
+    # identity is the SQL-domain byte string, never the public one.
+    for char in ("\b", "\t", "\n", "\f", "\r"):
         port, connection = static_port()
-        expect_error("invalid_request", lambda char=char: port.send(canonical_json_bytes(
-            request("start", input={"text": "bad" + char}))), f"control {ord(char):02x}")
-        check(not connection.execute_log, "canonical-divergent SQL input rejected locally")
+        public = canonical_json_bytes(request("start", input={"text": "bad" + char}))
+        raw = port.send(public)
+        check(len(connection.execute_log) == 1,
+              f"control {ord(char):02x} reaches exactly one session statement")
+        _sql, params = connection.execute_log[0]
+        sql_request = bytes(params[0])
+        check(sql_request == sql_canonical.encode(parse_canonical_json(public)),
+              f"control {ord(char):02x} is sent as SQL canonical request bytes")
+        check(sql_request != public,
+              f"control {ord(char):02x} SQL identity differs from the public canonical bytes")
+        check(raw == start_reply(), f"control {ord(char):02x} returns public canonical bytes")
     port, connection = static_port()
     port.send(canonical_json_bytes(request("start", input={"text": "☃ \\ backslash"})))
     check(connection.commit_count == 1, "unicode sorting and ordinary backslash remain supported")

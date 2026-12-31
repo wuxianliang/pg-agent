@@ -1,0 +1,72 @@
+{
+  "schema": "v29-native-host-manifest/v1",
+  "generated_by": "v29/tests/test_native_service_protocol.py --emit-manifest",
+  "artifact": {
+    "name": "repoprompt-tool-host",
+    "path": "build/repoprompt-tool-host",
+    "platform": "macos-arm64",
+    "sha256": "sha256:52069b753e85a7c18ee4ba0cf6f7fe5eabcc02a724b0d183e0ef307f7fb86218",
+    "size_bytes": 227464
+  },
+  "protocol": {
+    "id": "repoprompt-tool-framed-json@1",
+    "version": 1,
+    "digest": "sha256:bb2fd1d951d7d1f22583f5c6a1626424efd9af33bad572711f6b4c0e817906f2",
+    "limits": {
+      "max_content_bytes": 196608,
+      "max_file_bytes": 4194304,
+      "max_request_bytes": 65536,
+      "max_response_bytes": 262144,
+      "max_symbols": 200,
+      "max_wall_ms": 30000
+    }
+  },
+  "implemented_catalog_digest": "sha256:e9103ad907fd27441d66bdd381f5945304b98443f5d331e43fd93432fa702c97",
+  "tools": [
+    {
+      "name": "read_file",
+      "slot": "slot:tools:repo_read_file",
+      "side_effect": "none",
+      "schema_digest": "sha256:8dbce16644f8df706d131509cbffeedee7f3f58f32a4667a0c775b1b33a05bf3"
+    },
+    {
+      "name": "get_code_structure",
+      "slot": "slot:tools:repo_get_code_structure",
+      "side_effect": "none",
+      "schema_digest": "sha256:9d05f41710578ae47f533961b211f72bd7544b07ba5da74e98aa4d29c739f5a3"
+    }
+  ],
+  "launch": {
+    "argv": ["build/repoprompt-tool-host", "--root", "<absolute fixture root>"],
+    "env_allowlist": ["LC_ALL", "LANG", "TZ"],
+    "stdin": "frames",
+    "stdout": "frames_only",
+    "stderr": "diagnostic_codes_only_max_4096_bytes"
+  },
+  "build": {
+    "script": "build.sh",
+    "compiler": "/usr/bin/swiftc",
+    "swift_version": "6.3.2",
+    "flags": "-O -swift-version 5 -module-name RepoPromptToolHost",
+    "path_resolution": "absolute_tools_only",
+    "network": "none",
+    "reproducible": true,
+    "clean_build_digests": [
+      "sha256:52069b753e85a7c18ee4ba0cf6f7fe5eabcc02a724b0d183e0ef307f7fb86218",
+      "sha256:52069b753e85a7c18ee4ba0cf6f7fe5eabcc02a724b0d183e0ef307f7fb86218"
+    ],
+    "source_digest": "sha256:e9817d9b05acf146ef3a81c1ae5218da47fd4368dc7d889df43610ea15a5705b"
+  },
+  "qualification": {
+    "n0_test": "v29/tests/test_native_service_protocol.py",
+    "artifact_kind": "minimal_host_not_repoprompt_port",
+    "not_proven": [
+      "code_signing_and_staging",
+      "sandbox_or_cross_uid_isolation",
+      "supervised_spawn_fd_env_inheritance",
+      "preemptive_call_deadline",
+      "runtime_network_deny_beyond_static_symbols",
+      "cordis_install_pin_binding_settlement"
+    ]
+  }
+}

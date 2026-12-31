@@ -1,0 +1,6 @@
+V29 G10 N0 escape decoy.
+This file lives OUTSIDE the fixture workspace root (v29/tests/fixtures/g10_workspace).
+It exists so the protocol harness can prove that absolute paths, `..` traversal
+and symlinks pointing here are all refused by the host.
+
+sentinel: 4f9ac1d2-outside-root-decoy

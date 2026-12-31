@@ -12,7 +12,7 @@ import ctypes
 import pathlib
 import subprocess
 import threading
-from typing import Callable
+from typing import Callable, Protocol
 
 CRATE_DIR = pathlib.Path(__file__).resolve().parent / "native"
 LIBRARY = CRATE_DIR / "target/release/libv29_exec_native.dylib"
@@ -178,6 +178,48 @@ LEDGER_CALL = ctypes.CFUNCTYPE(
     ctypes.c_int64, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t,
     ctypes.c_void_p, ctypes.c_size_t,
 )
+
+# ---------------------------------------------------------------------------
+# B3-M model action lane (default off).
+#
+# The owner entry `v29_owner_execute_model_v1` keeps the frozen owner custody and swaps
+# only its single action slot for this callback.  The callback runs in the parent
+# process, synchronously, on the caller's thread; it owns HTTP/SSE/sink work and
+# nothing else.  A zero return means it wrote the canonical
+# `v29-model-action-response/v1` document into `response`; any nonzero return means the
+# callback could not classify its own send, so the owner records `send_uncertain` and
+# never resends.
+# ---------------------------------------------------------------------------
+
+MODEL_ACTION_OK = 0
+MODEL_ACTION_ERROR = 1
+MODEL_ACTION_RESPONSE_TOO_LARGE = 2
+MODEL_ACTION_RESPONSE_INVALID = 3
+MODEL_ACTION_RESPONSE_MISSING = 4
+
+MODEL_ACTION_REQUEST_MAX_BYTES = 64 * 1024
+MODEL_ACTION_RESPONSE_MAX_BYTES = 64 * 1024
+MODEL_OWNER_EXECUTE_SCHEMA = "v29-owner-execute-model/v1"
+OWNER_EXECUTE_REPORT_SCHEMA = "v29-owner-execute-report/v1"
+
+# int32 (void *ctx, const uint8_t *req, size_t req_len, uint64_t remaining_ms,
+#         uint8_t *resp, size_t resp_cap, size_t *resp_len)
+MODEL_ACTION_ABI = ctypes.CFUNCTYPE(
+    ctypes.c_int32, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
+    ctypes.c_uint64, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t),
+)
+
+
+class ModelActionCallback(Protocol):
+    """Trusted, synchronous, parent-process model action (B3-M).
+
+    `request` is the opaque canonical JSON bytes supplied by A4; `remaining_ms` is the
+    validated action budget at the owner action edge.  The return value must be the
+    canonical `v29-model-action-response/v1` bytes.  Raising is allowed and becomes
+    `send_uncertain`, never a success.
+    """
+
+    def __call__(self, request: bytes, remaining_ms: int) -> bytes: ...
 
 LEGACY_WIRE_SCHEMA = "v29-exec-legacy-ledger/v1"
 
@@ -366,6 +408,7 @@ class OwnerRuntime:
 import json
 
 from v29.exec import ledger as permit_ledger
+from v29.exec import model_result as permit_model_result
 
 OP_CLAIM_CORE = 20
 OP_BOUNDARY_CORE = 21
@@ -530,17 +573,24 @@ def validate_typed_request(op: int, request) -> None:
         require_exact_object(request, {"schema", "op", "envelope"}, "request")
     elif op == OP_RECORD_OUTCOME:
         keys = {"schema", "op", "evidence_id", "evidence", "outcome", "obligation_generation"}
-        if "tool_result" in request:
-            keys.add("tool_result")
+        # The two durable-result sources are mutually exclusive: a tool result is a v25
+        # process frame, a model result is a canonical model action body.  The closed set
+        # admits at most one of them, and each keeps the exact same five fields.
+        result_sources = [name for name in ("tool_result", "model_result") if name in request]
+        if len(result_sources) > 1:
+            raise ValueError("multiple_result_sources")
+        if result_sources:
+            keys.add(result_sources[0])
         require_exact_object(request, keys, "request")
         validate_evidence(request["evidence"])
-        if "tool_result" in request:
-            metadata = request["tool_result"]
+        if result_sources:
+            source = result_sources[0]
+            metadata = request[source]
             require_exact_object(metadata, {"effect_id", "local_buffer_digest", "outcome", "path",
-                                            "response_digest"}, "tool_result")
+                                            "response_digest"}, source)
             for field in ("effect_id", "local_buffer_digest", "outcome", "path", "response_digest"):
                 if not isinstance(metadata[field], str) or not metadata[field]:
-                    raise ValueError(f"invalid_tool_result_{field}")
+                    raise ValueError(f"invalid_{source}_{field}")
     elif op == OP_APPROVAL_CHECKPOINT:
         require_exact_object(request, {"schema", "op", "approval_ref", "boundary_ref", "obligation_id", "run_id",
                                        "compensation_policy_id"}, "request")
@@ -1080,6 +1130,144 @@ class NativeOwnerExecute:
         raw = _json_bytes(request)
         buffer = ctypes.create_string_buffer(65536)
         code = self._lib.v29_owner_execute(self.transport.callback, raw, len(raw), buffer, len(buffer))
+        body_raw = buffer.value
+        try:
+            body = json.loads(body_raw.decode("utf-8")) if body_raw else {}
+        except Exception:
+            body = {"unparsed": body_raw.decode("utf-8", "replace")}
+        return int(code), body
+
+
+def validate_model_action_request(request: bytes) -> bytes:
+    """Re-check the opaque A4 model request before it crosses the C boundary.
+
+    The Rust entry performs the same closed checks; doing them here as well keeps a
+    malformed request a zero-send local refusal instead of a typed owner failure.
+    """
+    if not isinstance(request, (bytes, bytearray, memoryview)):
+        raise ValueError("model_request_not_bytes")
+    raw = bytes(request)
+    if not raw or len(raw) > MODEL_ACTION_REQUEST_MAX_BYTES:
+        raise ValueError("malformed_model_request")
+    try:
+        value = strict_json_loads(raw)
+    except Exception as exc:  # noqa: BLE001 - malformed input is a typed refusal
+        raise ValueError("malformed_model_request") from exc
+    if canonical_response(value) != raw:
+        raise ValueError("model_request_not_canonical")
+    return raw
+
+
+class NativeOwnerModelExecute:
+    """Driver for the B3-M owner entry: frozen owner custody, one model action slot.
+
+    The frozen Python call seam is::
+
+        owner = NativeOwnerModelExecute(transport)
+        code, report = owner.execute_model(
+            record=..., auth=..., evidence_dir=..., obligation_envelope=...,
+            model_request=<opaque canonical JSON bytes>, callback=<ModelActionCallback>)
+
+    This layer holds no network client, reads no environment variable, and never
+    accepts or prints a credential.  `callback` owns HTTP/SSE/sink work; every exception
+    it raises is converted to a nonzero C return here, so nothing crosses the C boundary
+    as a silent success.  Model requests are canonical JSON of at most 64 KiB and are
+    not interpreted by this layer.
+    """
+
+    def __init__(self, transport: PermitAuthorityTransport) -> None:
+        build(with_custody=True)
+        self._lib = _library()
+        self.transport = transport
+        self.callback_invocations = 0
+        self.callback_error = ""
+        self.response_error = ""
+        self.last_request = b""
+        self.last_response = b""
+        self._action_callback = None
+        self._lib.v29_owner_execute_model_v1.restype = ctypes.c_int64
+        self._lib.v29_owner_execute_model_v1.argtypes = [
+            LEDGER_CALL, MODEL_ACTION_ABI, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t,
+            ctypes.c_void_p, ctypes.c_size_t,
+        ]
+
+    def _bind_callback(self, callback: "ModelActionCallback") -> None:
+        owner = self
+
+        def invoke(_context, request_ptr, request_len, remaining_ms,
+                   response_ptr, response_cap, response_len_ptr) -> int:
+            # Nothing may propagate across the C boundary: ctypes would swallow a
+            # Python exception and the owner would see a silent success.
+            try:
+                owner.callback_invocations += 1
+                raw_request = ctypes.string_at(request_ptr, request_len) if request_ptr else b""
+                owner.last_request = raw_request
+                result = callback(raw_request, int(remaining_ms))
+                if not isinstance(result, (bytes, bytearray, memoryview)):
+                    owner.response_error = "model_response_not_bytes"
+                    return MODEL_ACTION_RESPONSE_INVALID
+                payload = bytes(result)
+                owner.last_response = payload
+                if not payload:
+                    owner.response_error = "model_response_empty"
+                    return MODEL_ACTION_RESPONSE_MISSING
+                capacity = min(int(response_cap), MODEL_ACTION_RESPONSE_MAX_BYTES)
+                if len(payload) > capacity:
+                    owner.response_error = "model_response_too_large"
+                    return MODEL_ACTION_RESPONSE_TOO_LARGE
+                try:
+                    permit_model_result.validate_model_action_response_bytes(payload)
+                except ValueError as exc:
+                    owner.response_error = str(exc)
+                    return MODEL_ACTION_RESPONSE_INVALID
+                ctypes.memmove(response_ptr, payload, len(payload))
+                response_len_ptr[0] = len(payload)
+                return MODEL_ACTION_OK
+            except BaseException as exc:  # noqa: BLE001 - the boundary must return a code
+                owner.callback_error = f"{type(exc).__name__}: {exc}"
+                return MODEL_ACTION_ERROR
+
+        self._action_callback = MODEL_ACTION_ABI(invoke)
+
+    def execute_model(self, *, record: dict, auth: dict, evidence_dir: str,
+                      obligation_envelope: dict, model_request: bytes,
+                      callback: "ModelActionCallback") -> tuple[int, dict]:
+        """Run one owner flow whose only external action is `callback`."""
+        self.callback_invocations = 0
+        self.callback_error = ""
+        self.response_error = ""
+        self.last_request = b""
+        self.last_response = b""
+        def refusal(reason: str) -> tuple[int, dict]:
+            return 1, {
+                "action_attempted": False,
+                "reason": reason,
+                "schema": OWNER_EXECUTE_REPORT_SCHEMA,
+                "stage": "input",
+            }
+        try:
+            request_bytes = validate_model_action_request(model_request)
+        except ValueError as exc:
+            return refusal(str(exc))
+        if not callable(callback):
+            return refusal("model_callback_not_callable")
+        request = {
+            "schema": MODEL_OWNER_EXECUTE_SCHEMA,
+            "record": record,
+            "auth": auth,
+            "evidence_dir": evidence_dir,
+            "obligation_envelope": obligation_envelope,
+            "model_request": request_bytes.decode("utf-8"),
+        }
+        try:
+            raw = _json_bytes(request)
+        except (TypeError, ValueError):
+            return refusal("malformed_model_request")
+        self._bind_callback(callback)
+        buffer = ctypes.create_string_buffer(65536)
+        code = self._lib.v29_owner_execute_model_v1(
+            self.transport.callback, self._action_callback, None, raw, len(raw),
+            buffer, len(buffer))
         body_raw = buffer.value
         try:
             body = json.loads(body_raw.decode("utf-8")) if body_raw else {}

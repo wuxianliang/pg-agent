@@ -1,0 +1,31 @@
+# NOTICE — `v29/native/repoprompt_host`
+
+This directory contains a **minimal host written for V29 G10 N0**. It is not a
+copy, port or build of RepoPrompt, and it does not vendor any third-party
+source.
+
+* No third-party code, grammar, model, dataset or binary is included or
+  downloaded. `build.sh` runs `/usr/bin/swiftc` locally with `env -i`; there is
+  no package manager, no network client and no dependency lockfile to resolve.
+* The only runtime dependencies are the platform libraries that every macOS
+  process links: `libSystem`, `libswiftCore`, `libswiftDarwin` (see
+  `otool -L build/repoprompt-tool-host`).
+* RepoPrompt (Apache-2.0, `~/Projects/repoprompt-ce`) was **read** during the
+  2026-12-29 spike as design input. No file from that repository is copied into
+  this directory, and no code from it is compiled here. Reusing
+  `MCPDomainCanonicalWorkspaceService` / `RepoPromptCodeMapCore` would require
+  an explicitly authorised, digest-pinned source coordinate and is **out of
+  scope for N0**; the structural scanner here is an independent, line-oriented
+  heuristic (`Sources/Codemap.swift`), not tree-sitter and not RepoPrompt's
+  CodeMap.
+* `testsupport/escape_decoy.txt` is synthetic test data, authored here.
+
+If this artifact is ever rebuilt against an external, pinned source tree, that
+source's licence and NOTICE terms must be reproduced in this file before the
+artifact may be used as qualification evidence.
+
+N0 evidence scope: a real Swift executable, compiled by the local toolchain,
+speaking the real framed protocol against a synthetic fixture. Code signing,
+notarisation, protected immutable staging, sandbox/seatbelt isolation, FD and
+environment inheritance across a production spawn, and same-UID threat
+containment are **not** proven by N0 and remain N2.

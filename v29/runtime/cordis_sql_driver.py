@@ -16,7 +16,8 @@ import weakref
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json, validate_json_value
+from v29.contracts import sql_canonical
+from v29.contracts.envelope import canonical_json_bytes, validate_json_value
 from v29.cordis.sql_port_boundary import (
     MAX_WIRE_BYTES,
     SQL_BODY_MAX_DEPTH,
@@ -27,8 +28,6 @@ from v29.cordis.sql_port_boundary import (
     connection_is_open,
     ensure_idle_connection,
     json_depth,
-    parse_wire_bytes,
-    reject_sql_canonical_divergence,
     require_exact_keys,
     require_int_range,
     require_object,
@@ -72,7 +71,13 @@ class CordisSqlDriver:
     def _call_bytes(self, function: str, effect_id: str, envelope: Mapping[str, Any], *, commit: bool = True) -> tuple[bytes, dict[str, Any], bytes]:
         if function not in {"advance", "advance_v2"}:
             raise ValueError("unsupported writer")
-        request = canonical_json_bytes(dict(envelope))
+        # ``advance``/``advance_v2`` require their own canonical bytes as the
+        # request identity, so the wire request uses the SQL codec.  The
+        # returned ``raw`` stays the exact bytes the database produced.
+        try:
+            request = sql_canonical.encode(dict(envelope))
+        except sql_canonical.SqlCanonicalError as exc:
+            raise ValueError(f"settlement envelope is outside the SQL canonical domain: {exc}") from None
         with self.connection.cursor() as cursor:
             cursor.execute(
                 f"SELECT v29_cordis.{function}(%s::uuid, %s::bytea)",
@@ -82,9 +87,10 @@ class CordisSqlDriver:
         if row is None:
             raise RuntimeError(f"{function} returned no row")
         raw = _bytes(row[0])
-        response = parse_canonical_json(raw)
-        if raw != canonical_json_bytes(response):
-            raise RuntimeError(f"{function} returned non-canonical bytes")
+        try:
+            response = sql_canonical.decode(raw)
+        except sql_canonical.SqlCanonicalError as exc:
+            raise RuntimeError(f"{function} returned non-canonical bytes: {exc}") from None
         if commit:
             self.connection.commit()
         return raw, response, request
@@ -507,10 +513,10 @@ def _parse_reply(raw: Any, *, operation: str) -> dict[str, Any]:
     if not 0 < len(value) <= MAX_WIRE_BYTES:
         raise _driver_error("invalid_reply", operation)
     try:
-        reply = parse_wire_bytes(value, operation=operation, error_code="invalid_reply")
+        # The frozen writer returns its own canonical bytes; verifying them
+        # requires the SQL codec, not the public envelope encoder.
+        reply = sql_canonical.decode(value)
         require_object(reply, operation=operation, error_code="invalid_reply")
-        if canonical_json_bytes(reply) != value:
-            raise _driver_error("invalid_reply", operation)
         return reply
     except PortError:
         raise
@@ -801,6 +807,13 @@ def _verify_driver_identity(connection: Any, observer: Any, *, operation: str) -
 
 
 def _check_payload(value: Any, *, operation: str, error_code: str = "invalid_request") -> None:
+    """Validate a settlement payload before any SQL statement is prepared.
+
+    The payload crosses into the frozen SQL writer, so its exact wire form is
+    the SQL canonical domain.  Encoding it here rejects values that ``jsonb``
+    cannot admit (notably U+0000) before a transaction exists, while the public
+    ``validate_json_value`` check keeps the adapter's JSON-shape contract.
+    """
     try:
         validate_json_value(value)
     except BaseException:
@@ -808,7 +821,9 @@ def _check_payload(value: Any, *, operation: str, error_code: str = "invalid_req
     require_object(value, operation=operation, error_code=error_code)
     try:
         require_sql_body_limits(value, operation=operation)
-        reject_sql_canonical_divergence(value, operation=operation)
+        encoded = sql_canonical.encode(value)
+        if len(encoded) > MAX_WIRE_BYTES:
+            raise PortError(error_code, operation)
     except PortError:
         raise _driver_error(error_code, operation) from None
     except BaseException:
@@ -819,10 +834,12 @@ def _check_driver_context_payload(value: Any) -> None:
     """Validate assembled dispatch context without the Command-body key ceiling.
 
     The context is provider-facing structured data, not a SQL command body.  It
-    therefore retains JSON validity, canonical-divergence, aggregate-depth and
-    aggregate-byte bounds, while the explicit history-row bound is enforced by
-    ``_context`` and the Command-specific cumulative object-key ceiling is not
-    applied.
+    therefore retains JSON validity, aggregate-depth and aggregate-byte bounds,
+    while the explicit history-row bound is enforced by ``_context`` and the
+    Command-specific cumulative object-key ceiling is not applied.  The context
+    is read from SQL ``jsonb`` and carried as SQL-domain text, so control
+    characters are legal here and only values that cannot be re-admitted
+    (U+0000) fail.
     """
     error_code = "invalid_reply"
     try:
@@ -831,9 +848,10 @@ def _check_driver_context_payload(value: Any) -> None:
         raise _driver_error(error_code) from None
     require_object(value, operation=DRIVER_OPERATION, error_code=error_code)
     try:
-        if json_depth(value) > SQL_BODY_MAX_DEPTH or len(canonical_json_bytes(value)) > MAX_WIRE_BYTES:
+        if json_depth(value) > SQL_BODY_MAX_DEPTH:
             raise PortError(error_code, DRIVER_OPERATION)
-        reject_sql_canonical_divergence(value, operation=DRIVER_OPERATION)
+        if len(sql_canonical.encode(value)) > MAX_WIRE_BYTES:
+            raise PortError(error_code, DRIVER_OPERATION)
     except PortError:
         raise _driver_error(error_code) from None
     except BaseException:
@@ -850,8 +868,16 @@ def _finish_require(condition: bool) -> None:
 
 
 def _finish_digest(value: Any) -> str:
+    """Digest exactly as the frozen SQL writer stores it (SQL canonical domain).
+
+    Every use compares against a SQL-computed column: ``effects.input_digest``,
+    ``effects.outcome_digest`` (``sha256(canonical_json(p_outcome -
+    'receipt_key'))``), ``contract_digest``/``handler_digest`` and successor
+    ``input_digest``.  A control-bearing preimage only matches in the SQL
+    domain.
+    """
     try:
-        return hashlib.sha256(canonical_json_bytes(value)).hexdigest()
+        return sql_canonical.digest(value)
     except Exception:
         _finish_invalid()
     raise AssertionError("unreachable")
@@ -1217,8 +1243,14 @@ class SqlCordisDriverPort:
     def _advance(self, effect_id: str, envelope: Mapping[str, Any], run_id: str, operation: str,
                  *, settlement_class: str | None = None) -> dict[str, Any]:
         require_object(dict(envelope), operation=operation)
-        reject_sql_canonical_divergence(envelope, operation=operation)
-        request = canonical_json_bytes(envelope)
+        # The frozen writer's request identity is its own canonical byte form.
+        # Reject an untranslatable envelope before any statement/lock exists.
+        try:
+            request = sql_canonical.encode(dict(envelope))
+        except sql_canonical.SqlCanonicalError:
+            raise _driver_error("invalid_request", operation) from None
+        if not 0 < len(request) <= MAX_WIRE_BYTES:
+            raise _driver_error("invalid_request", operation)
         with self.connection.cursor() as cursor:
             cursor.execute(ADVANCE_V2_SQL, (effect_id, request))
             description = getattr(cursor, "description", None)
@@ -1518,7 +1550,15 @@ class SqlCordisDriverPort:
                                       or type(usage["wall_ms"]) is not int or usage["wall_ms"] < 0):
                 raise _driver_error("invalid_request", FINISH_OPERATION)
         require_sql_body_limits(outcome, operation=FINISH_OPERATION)
-        reject_sql_canonical_divergence(outcome, operation=FINISH_OPERATION)
+        # Admission into the frozen writer is SQL canonical; a value jsonb
+        # cannot hold (U+0000) is refused while no transaction is open.
+        try:
+            if len(sql_canonical.encode(outcome)) > MAX_WIRE_BYTES:
+                raise PortError("invalid_request", FINISH_OPERATION)
+        except PortError:
+            raise _driver_error("invalid_request", FINISH_OPERATION) from None
+        except BaseException:
+            raise _driver_error("invalid_request", FINISH_OPERATION) from None
         with self.connection.cursor() as cursor:
             self._require_writer_read_committed(cursor, FINISH_OPERATION)
             cursor.execute(CLAIM_LOCK_SQL)

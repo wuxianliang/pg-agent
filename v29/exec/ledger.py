@@ -15,6 +15,7 @@ import json
 import uuid
 from typing import Any, Protocol
 
+from v29.exec.model_result import load_validated_model_result
 from v29.exec.tool_result import (
     GuardLocalToolResultBuffer,
     deterministic_tool_result_id,
@@ -900,12 +901,26 @@ class PermitSqlAdapter:
         execution_id = evidence["execution_id"]
         attempt = int(evidence["attempt"])
         tool_projection = None
+        model_projection = None
+        if "tool_result" in request and "model_result" in request:
+            return _reply("Conflict", reason="result_source_conflict")
         if "tool_result" in request:
             if outcome not in ("responded_ok", "responded_error"):
                 return _reply("Conflict", reason="tool_result_outcome_invalid")
             try:
                 tool_projection = load_validated_tool_result(
                     request["tool_result"], outcome, response_digest, execution_id, attempt)
+            except ValueError as exc:
+                return _reply("Conflict", reason=str(exc))
+        elif "model_result" in request:
+            # B3-M additive branch: the model action lane reuses the same record table and
+            # the same pending->settled promotion, but validates canonical model bytes
+            # instead of the v25 process frame.  Mutually exclusive with `tool_result`.
+            if outcome not in ("responded_ok", "responded_error"):
+                return _reply("Conflict", reason="model_result_outcome_invalid")
+            try:
+                model_projection = load_validated_model_result(
+                    request["model_result"], outcome, response_digest, execution_id, attempt)
             except ValueError as exc:
                 return _reply("Conflict", reason=str(exc))
         with self_connection_cursor(self) as cursor:
@@ -965,21 +980,22 @@ class PermitSqlAdapter:
                 "VALUES ('outcome-' || gen_random_uuid()::text, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, true, %s)",
                 (execution_id, attempt, outcome, digest, response_digest, manual, residual,
                  canonical_json_bytes([str(request["evidence_id"])]).decode(), now_ms))
-            if tool_projection is not None:
+            result_projection = tool_projection if tool_projection is not None else model_projection
+            if result_projection is not None:
                 normalized_json = None
                 exact_bytes = None
                 if outcome == "responded_ok":
-                    normalized_json = canonical_json_bytes(tool_projection["normalized_value"]).decode()
+                    normalized_json = canonical_json_bytes(result_projection["normalized_value"]).decode()
                 else:
-                    exact_bytes = tool_projection["exact_response_bytes"]
+                    exact_bytes = result_projection["exact_response_bytes"]
                 cursor.execute(
                     "INSERT INTO v29_exec.tool_result_records "
                     "(tool_result_id, external_execution_id, attempt, effect_id, normalized_value, exact_response_bytes, "
                     " response_digest, local_buffer_digest, promoted_from_buffer, settlement_state) "
                     "VALUES (%s::uuid, %s, %s, %s::uuid, %s::jsonb, %s::bytea, %s, %s, true, 'pending')",
-                    (tool_projection["tool_result_id"], execution_id, attempt, tool_projection["effect_id"],
-                     normalized_json, exact_bytes, tool_projection["response_digest"],
-                     tool_projection["local_buffer_digest"]))
+                    (result_projection["tool_result_id"], execution_id, attempt, result_projection["effect_id"],
+                     normalized_json, exact_bytes, result_projection["response_digest"],
+                     result_projection["local_buffer_digest"]))
             if outcome != "known_not_sent":
                 cursor.execute(
                     "UPDATE v29_exec.execution_records SET core_state = 'RECEIPTED', outcome = %s, outcome_digest = %s, updated_at_ms = %s "

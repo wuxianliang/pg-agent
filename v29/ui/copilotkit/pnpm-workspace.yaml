@@ -1,0 +1,16 @@
+# Local workspace root for the V29 G8-A/A2 CopilotKit probe. Keeps dependency
+# resolution, the lockfile and the pnpm store local to v29/ui/copilotkit.
+packages:
+  - "."
+
+# One physical copy per dependency: the probe compares the runtime's own
+# @ag-ui/client classes against the ones it imports, so peer-variant
+# duplication must not split them.
+dedupePeerDependents: true
+
+# @scarf/scarf is an install-time telemetry hook pulled in transitively by
+# @copilotkit/{react-core,runtime}. It is explicitly denied: the probe must not
+# emit telemetry or contact anything except the npm registry.
+allowBuilds:
+  "@scarf/scarf": false
+  "esbuild": true

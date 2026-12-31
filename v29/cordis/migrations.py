@@ -93,6 +93,42 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7,),
     ),
+    # G8-S S1/S2: additive model-text append entrypoint.  Version 29 depends on
+    # the G8-S stream contract (17) and the G5H stream initialization/identity
+    # prereqs (22), which in turn close over the frozen Cordis kernel (7) and the
+    # G4 run authority (9).  It edits no earlier step byte, adds no second event
+    # authority and adds no second global allocator.
+    MigrationStep(
+        version=29,
+        step_name="0029_cordis_model_text",
+        schema_filename="schema_v11_model_text.sql",
+        domain="cordis",
+        depends_on=(7, 9, 17, 22),
+    ),
+    # G8-S S5: additive terminal seal wiring.  Version 30 depends on the frozen
+    # Cordis kernel (7), the G4 run authority (9), the G8-S stream contract (17)
+    # and the G5H stream initialization prerequisite (22).  It adds one trigger
+    # and one trigger function, edits no earlier step byte, takes no new grant
+    # and creates no table.
+    MigrationStep(
+        version=30,
+        step_name="0030_cordis_terminal_seal",
+        schema_filename="schema_v12_terminal_seal.sql",
+        domain="cordis",
+        depends_on=(7, 9, 17, 22),
+    ),
+    # G10 N1: additive Cordis install/pin/RuntimeBinding surface for the
+    # host-owned native_service artifact lane.  Version 31 depends on the frozen
+    # Cordis kernel (7) and the GC-08 settlement projection (12).  It adds six
+    # tables, one settlement guard trigger, a strict-superset artifact-kind CHECK
+    # and a set of narrow SECURITY DEFINER entries; it never edits a frozen step.
+    MigrationStep(
+        version=31,
+        step_name="0031_cordis_native_service_v1",
+        schema_filename="schema_native_service_v1.sql",
+        domain="cordis",
+        depends_on=(7, 12),
+    ),
     # G5H R2 (owner choice A): additive install artifact binding.  Version 23
     # depends on the runtime prerequisites (22) and never edits an earlier file.
     MigrationStep(

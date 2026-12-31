@@ -1,0 +1,374 @@
+{
+  "schema": "v29-g8-a2-e2e/v2",
+  "generated_at": "2026-12-31T03:30:26.336Z",
+  "verdict": "GO",
+  "pin": {
+    "dependencies": {
+      "@ag-ui/client": "1.0.5",
+      "@ag-ui/core": "1.0.5",
+      "@ag-ui/encoder": "1.0.5",
+      "@copilotkit/core": "1.93.1",
+      "@copilotkit/react-core": "1.93.1",
+      "@copilotkit/react-ui": "1.93.1",
+      "@copilotkit/runtime": "1.93.1"
+    },
+    "devDependencies": {
+      "esbuild": "0.25.12",
+      "react": "19.2.0",
+      "react-dom": "19.2.0",
+      "rxjs": "7.8.1",
+      "typescript": "5.9.3"
+    }
+  },
+  "runtime": {
+    "node": "v24.23.0",
+    "platform": "darwin-arm64",
+    "telemetry_disabled": true,
+    "provider_key_present": false
+  },
+  "cases": [
+    {
+      "name": "start renders a live committed chunk while the run is still open",
+      "status": "pass"
+    },
+    {
+      "name": "every committed entry is exactly one content event (no merge, no split)",
+      "status": "pass"
+    },
+    {
+      "name": "terminal is only mapped after the seal and after visible entries drain",
+      "status": "pass"
+    },
+    {
+      "name": "refresh reconnects on the saved cursor with no second start",
+      "status": "pass"
+    },
+    {
+      "name": "with and without a local UI snapshot the rebuilt view is identical",
+      "status": "pass"
+    },
+    {
+      "name": "a cursor from another generation is refused before any stream read",
+      "status": "pass"
+    },
+    {
+      "name": "wrong origin and wrong session token are refused before any upstream call",
+      "status": "pass"
+    },
+    {
+      "name": "disconnect and BFF restart never start a second run or cancel",
+      "status": "pass"
+    },
+    {
+      "name": "debt, blocked_unknown and non-success terminals are explicit errors",
+      "status": "pass"
+    },
+    {
+      "name": "an expired cursor surfaces its resync hint instead of guessing",
+      "status": "pass"
+    },
+    {
+      "name": "a non-text entry becomes an identifier-only tool card",
+      "status": "pass"
+    },
+    {
+      "name": "the BFF never exposes control credentials or model wiring",
+      "status": "pass"
+    },
+    {
+      "name": "the pinned versions are exact and resolved",
+      "status": "pass"
+    },
+    {
+      "name": "real Python A1 transports behind the BFF: start, chunk, cursor reconnect, terminal",
+      "status": "pass"
+    },
+    {
+      "name": "real browser: committed chunk renders, reload reconnects, no second start",
+      "status": "pass"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "start_live_chunk",
+      "rendered": [
+        [
+          "msg-1",
+          "第一块"
+        ],
+        [
+          "msg-2",
+          "第二块"
+        ]
+      ],
+      "start_calls": 1,
+      "connect_calls": 3,
+      "bff_paths": [
+        "GET /api/copilotkit/info",
+        "POST /api/copilotkit/agent/v29/run"
+      ]
+    },
+    {
+      "scenario": "one_entry_one_content",
+      "contents": 3,
+      "cursors": 3,
+      "rendered": [
+        [
+          "msg-1",
+          "ab"
+        ],
+        [
+          "msg-2",
+          "c"
+        ]
+      ]
+    },
+    {
+      "scenario": "terminal_after_seal",
+      "finished": 1,
+      "rendered": [
+        [
+          "msg-1",
+          "正文"
+        ]
+      ]
+    },
+    {
+      "scenario": "refresh_with_cursor",
+      "rendered": [
+        [
+          "msg-1",
+          "第一块"
+        ],
+        [
+          "msg-2",
+          "第二块"
+        ]
+      ],
+      "cursor_present": true,
+      "start_calls": 1,
+      "stream_cursors": [
+        null,
+        "eyJhZnRlcl9nbG9iYWxfc2VxIjoxLCJiaW5kaW5nX2dlbmVyYXRpb24iOjEsInJ1bl9pZCI6ImJiYmJiYmJiLTIyMjItNDIyMi04MjIyLWJiYmJiYmJiYmJiYiIsInNjaGVtYSI6InYyOS1zdHJlYW0tY3Vyc29yL3YxIiwic2Vzc2lvbl9pZCI6ImFhYWFhYWFhLTExMTEtNDExMS04MTExLWFhYWFhYWFhYWFhYSJ9",
+        "eyJhZnRlcl9nbG9iYWxfc2VxIjoxLCJiaW5kaW5nX2dlbmVyYXRpb24iOjEsInJ1bl9pZCI6ImJiYmJiYmJiLTIyMjItNDIyMi04MjIyLWJiYmJiYmJiYmJiYiIsInNjaGVtYSI6InYyOS1zdHJlYW0tY3Vyc29yL3YxIiwic2Vzc2lvbl9pZCI6ImFhYWFhYWFhLTExMTEtNDExMS04MTExLWFhYWFhYWFhYWFhYSJ9",
+        null
+      ],
+      "attach_trace": {
+        "mode": "connect",
+        "thread_id": "v29r.aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa.bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb.1",
+        "cursor_present": true,
+        "cursor_valid": true,
+        "cursor_after_global_seq": 1,
+        "pages": 1,
+        "entries": 2,
+        "terminal": "finished",
+        "aborted": false,
+        "error_code": null
+      }
+    },
+    {
+      "scenario": "snapshot_equivalence",
+      "without_snapshot": [
+        [
+          "msg-1",
+          "第一块"
+        ],
+        [
+          "msg-2",
+          "第二块"
+        ]
+      ],
+      "with_snapshot": [
+        [
+          "msg-1",
+          "第一块"
+        ],
+        [
+          "msg-2",
+          "第二块"
+        ]
+      ],
+      "start_calls": 1
+    },
+    {
+      "scenario": "stale_cursor",
+      "error_codes": [
+        "V29_CURSOR_INVALID"
+      ],
+      "stream_calls": 2
+    },
+    {
+      "scenario": "auth_refusals",
+      "cross_origin": 403,
+      "no_session": 401,
+      "wrong_session": 401,
+      "missing_origin": 403,
+      "control_counts": {
+        "startCalls": 0,
+        "startCommitted": 0,
+        "startReplay": 0,
+        "startConflicts": 0,
+        "snapshotCalls": 0,
+        "streamCalls": 0,
+        "denied": 0,
+        "invalidCursor": 0,
+        "expired": 0,
+        "cancels": 0
+      }
+    },
+    {
+      "scenario": "restart_and_disconnect",
+      "rendered": [
+        [
+          "msg-1",
+          "第一块"
+        ],
+        [
+          "msg-2",
+          "第二块"
+        ]
+      ],
+      "start_calls": 1,
+      "cancels": 0,
+      "fresh_bff": {
+        "connect_calls": 1,
+        "run_calls": 0
+      }
+    },
+    {
+      "scenario": "non_success_terminals",
+      "observed": [
+        {
+          "name": "debt",
+          "code": "V29_PAUSED_DEBT_PENDING",
+          "finished": 0
+        },
+        {
+          "name": "blocked",
+          "code": "V29_PAUSED_BLOCKED_UNKNOWN",
+          "finished": 0
+        },
+        {
+          "name": "cancelled",
+          "code": "V29_TERMINAL_CANCELLED",
+          "finished": 0
+        },
+        {
+          "name": "cleanup",
+          "code": "V29_TERMINAL_CLEANUP_PENDING",
+          "finished": 0
+        }
+      ]
+    },
+    {
+      "scenario": "cursor_expired",
+      "error_code": "V29_CURSOR_EXPIRED",
+      "hint": 1,
+      "control_counts": {
+        "expired": 1,
+        "starts": 0
+      }
+    },
+    {
+      "scenario": "tool_card",
+      "card": {
+        "v": 1,
+        "kind": "tool_receipt/v1",
+        "message_id": null,
+        "effect_id": "effect-tool-1",
+        "attempt": 1,
+        "fence": 1,
+        "after_global_seq": 2
+      },
+      "rendered": [
+        [
+          "msg-1",
+          "调用工具前"
+        ]
+      ]
+    },
+    {
+      "scenario": "no_credentials",
+      "info_keys": [],
+      "upstream_requests": 1
+    },
+    {
+      "scenario": "real_python_backend",
+      "rendered": [
+        [
+          "msg-1",
+          "第一块"
+        ],
+        [
+          "msg-2",
+          "第二块"
+        ]
+      ],
+      "cursor_present": true,
+      "control": {
+        "start_calls": 1,
+        "snapshot_calls": 2,
+        "drive_calls": 0,
+        "pending_wakes": 1
+      },
+      "stream": {
+        "reads": 6,
+        "stats": {
+          "requests": 5,
+          "authorized": 5,
+          "denied": 0,
+          "pages": 5,
+          "disconnects": 0,
+          "timeouts": 0,
+          "errors": 0,
+          "active_handlers": 1
+        }
+      },
+      "attach_trace": {
+        "mode": "connect",
+        "thread_id": "v29r.aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa.bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb.1",
+        "cursor_present": true,
+        "cursor_valid": true,
+        "cursor_after_global_seq": 1,
+        "pages": 2,
+        "entries": 2,
+        "terminal": "finished",
+        "aborted": false,
+        "error_code": null
+      }
+    },
+    {
+      "scenario": "browser_ui",
+      "deep_link_render": true,
+      "reload_render": true,
+      "terminal_phase": true,
+      "cursor_saved": true,
+      "start_calls": 1,
+      "start_proxy_calls": 1,
+      "connect_calls": 2,
+      "driver": "cdp"
+    }
+  ],
+  "not_run": [
+    {
+      "check": "CopilotChat component tree from @copilotkit/react-ui",
+      "blocking": false,
+      "reason": "A2 v1 renders a minimal custom chat on the pinned client class (allowed by the plan). The CopilotChat component tree, its CSS and tool-render hooks are the W2 upgrade and are not exercised here."
+    },
+    {
+      "check": "live Python A1-start/A1-read behind the BFF",
+      "blocking": false,
+      "reason": "The BFF is written against the frozen wire DTOs and driven by a mock that implements them; wiring the real Python service (and the S6 sink) is the integration step, not this slice."
+    },
+    {
+      "check": "real DeepSeek model or any provider socket",
+      "blocking": false,
+      "reason": "Out of scope for A2; the e2e must prove the browser never holds a provider key."
+    },
+    {
+      "check": "cross-principal denial through the control plane",
+      "blocking": false,
+      "reason": "The mock has a single principal; the BFF-level token/origin gates are covered, while control-plane principal isolation belongs to the A1 tests."
+    }
+  ]
+}

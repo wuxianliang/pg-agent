@@ -1504,16 +1504,16 @@ def check_sparse_migration_registry_policy() -> None:
                 profile=profile,
             )
 
-        # Versions 13 through 26 are real steps; the probe uses a version no catalog names.
+        # Versions 13 through 29 are real steps; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 29 rejected in current profile",
-            "unknown version 29",
-            lambda: load_with((step7._replace(version=29),) + base_cordis[1:]),
+            "unknown registrar version 32 rejected in current profile",
+            "unknown version 32",
+            lambda: load_with((step7._replace(version=32),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 29 rejected in frozen G1 profile",
-            "unknown version 29",
-            lambda: load_with((step7._replace(version=29),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 32 rejected in frozen G1 profile",
+            "unknown version 32",
+            lambda: load_with((step7._replace(version=32),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1563,11 +1563,11 @@ def check_sparse_migration_registry_policy() -> None:
         )
 
         unknown_version = max(migrations.MIGRATION_CATALOG) + 1
-        check(unknown_version == 29, "unknown version is max(catalog)+1 == 29")
+        check(unknown_version == 32, "unknown version is max(catalog)+1 == 32")
 
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(29, "0029_unknown", "0" * 64)]
+        unknown_probe.rows = [(32, "0032_unknown", "0" * 64)]
         expect_apply_rejection(
             "ledger version 27 remains unknown and rejected",
             "unknown_higher_version",
@@ -1654,7 +1654,8 @@ def check_g4r_successor_ready_policy() -> None:
             and 23 in current.steps
             and 24 in current.steps
             and 25 in current.steps
-            and tuple(sorted(current.steps)) == migrations.G7_REQUIRED_VERSIONS
+            and tuple(sorted(current.steps))
+            == tuple(sorted(set(migrations.G7_REQUIRED_VERSIONS) | {29, 30, 31}))
             and current.declarations[14].domain == "wasm"
             and current.declarations[15].domain == "wasm"
             and current.declarations[15].depends_on == (14,)
@@ -1670,7 +1671,7 @@ def check_g4r_successor_ready_policy() -> None:
             and current.declarations[25].depends_on == (14,)
             and current.declarations[26].domain == "wasm"
             and current.declarations[26].depends_on == (15, 22, 23, 24, 25),
-            "current profile discovers version 13 through the G7 host import step 26",
+            "current profile discovers version 13 through the G7 host import step 26 plus the G8-S additions",
         )
     elif 19 in current.steps:
         check(

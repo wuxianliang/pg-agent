@@ -656,11 +656,23 @@ pub unsafe extern "C" fn v29_owner_session_reread_boundary(
     session_reread(handle, execution_ptr, execution_len, attempt, true, out, out_cap)
 }
 
+
 // ---------------------------------------------------------------------------
-// D-G3-01 real owner entry: create-before-claim -> permit boundary -> visibility
-// reread -> revalidate/obligation executing -> IDLE gate -> exactly one offline
-// fixture action -> durable evidence/outcome -> settle.  Unknown, replay, doubt,
-// or a non-IDLE connection means no fixture action and no automatic retry.
+// Owner execute lanes.
+//
+// One implementation serves both exported entries:
+//
+//   * `v29_owner_execute`          – `v29-owner-execute/v1`
+//     (deterministic offline fixture, or one guarded child process)
+//   * `v29_owner_execute_model_v1` – `v29-owner-execute-model/v1`
+//     (B3-M: the same custody with one parent-process model callback action)
+//
+// The frozen sequence is create-before-claim -> claim -> boundary -> visibility
+// reread -> trusted clock sample -> revalidate/obligation executing -> IDLE gate ->
+// approval checkpoint -> exactly one action -> durable evidence -> op31 outcome ->
+// settle.  Only the action slot differs.  Every gate, callback op, ordering, and
+// report field is shared, so the legacy entry keeps its schema, call sequence, and
+// observable behaviour.
 // ---------------------------------------------------------------------------
 
 #[cfg(feature = "v29_custody")]
@@ -700,70 +712,46 @@ fn owner_envelope(op: u32, entries: Vec<(&str, v25_core::strict_json::JsonValue)
     wire_object(fields).canonical_string()
 }
 
-/// Execute one owner flow from a strict JSON request.
-///
-/// Request shape: `schema=v29-owner-execute/v1`, canonical `record`, canonical `auth`,
-/// `evidence_dir`, and `obligation_envelope` for the existing obligation_create service.
-/// Every stage's continuation decision is derived from a validated typed outcome; no
-/// raw transport text is reparsed for status, and the export code is nonzero unless
-/// each validated stage succeeded in order.
-///
-/// # Safety
-/// All input/output pointers must be valid for their stated lengths; the callback must
-/// remain valid for this call.
+/// Write one owner report into `out` and return `code` (`-1` when it cannot fit).
 #[cfg(feature = "v29_custody")]
-#[no_mangle]
-pub unsafe extern "C" fn v29_owner_execute(
-    callback: pg_ledger::LedgerCall,
-    request_ptr: *const u8,
-    request_len: usize,
-    out: *mut u8,
-    out_cap: usize,
-) -> i64 {
-    use v25_core::ports::{BoundaryCommitResult, ClaimResult, RevalidateResult, SettleResult};
+fn owner_report_at(stage: &str, action_attempted: bool, reason: &str, code: i64,
+                   extra: Vec<(&str, v25_core::strict_json::JsonValue)>, out: *mut u8, out_cap: usize) -> i64 {
+    let body = owner_report(stage, action_attempted, reason, extra);
+    if write_bytes(out, out_cap, body.as_bytes()) < 0 { -1 } else { code }
+}
+
+/// Closed, validated fields both owner entries share after their own schema check.
+#[cfg(feature = "v29_custody")]
+struct OwnerRequestParts {
+    record: v25_core::types::ExecutionRecord,
+    auth: v25_core::types::CurrentAuth,
+    evidence_dir: String,
+    envelope_value: v25_core::strict_json::JsonValue,
+    expected_obligation_id: String,
+    expected_effect_id: String,
+    approval_binding: Option<(String, String, String)>,
+    process_invocation_value: Option<v25_core::strict_json::JsonValue>,
+}
+
+/// Validate `record`, `auth`, and the caller-supplied `obligation_envelope` exactly
+/// as the frozen owner entry always did.  The envelope must name this record's
+/// execution identity and the exact obligation whose acknowledgement authorises
+/// continuing; a generated or foreign obligation id is not a binding.
+///
+/// `approval_ref` is the only optional payload addition: when present it selects the
+/// OA-EXPIRY-002 action-edge checkpoint while leaving all other payload shape and
+/// permit/custody semantics unchanged.  `process_invocation` is passed through to the
+/// legacy lane only; the model lane refuses it before any ledger mutation.
+#[cfg(feature = "v29_custody")]
+fn parse_owner_request_parts(
+    root: &v25_core::strict_json::JsonObject,
+) -> Result<OwnerRequestParts, (&'static str, &'static str)> {
     use v25_core::strict_json::JsonValue;
-    use v25_core::types::{EvidenceRecord, ExternalOutcome, OutcomeRecord};
 
-    fn report(stage: &str, action_attempted: bool, reason: &str, code: i64,
-              extra: Vec<(&str, JsonValue)>, out: *mut u8, out_cap: usize) -> i64 {
-        let body = owner_report(stage, action_attempted, reason, extra);
-        if write_bytes(out, out_cap, body.as_bytes()) < 0 { -1 } else { code }
-    }
-    macro_rules! fail {
-        ($stage:expr, $reason:expr) => {
-            return report($stage, false, $reason, 1, vec![], out, out_cap)
-        };
-    }
-    macro_rules! fail_after_action {
-        ($stage:expr, $reason:expr) => {
-            return report($stage, true, $reason, 3, vec![], out, out_cap)
-        };
-    }
-
-    if callback as usize == 0 || request_ptr.is_null() {
-        fail!("input", "malformed_request");
-    }
-    let request_bytes = std::slice::from_raw_parts(request_ptr, request_len);
-    let Ok(request_value) = v25_core::strict_json::parse_bytes_with_limits(
-        request_bytes,
-        v25_core::strict_json::ParseLimits::process_invoke_v1(),
-    ) else {
-        fail!("input", "malformed_request");
-    };
-    let JsonValue::Object(root) = request_value else {
-        fail!("input", "malformed_request");
-    };
-    let has_process_context = root.contains_key("process_context");
-    if !(root.len() == 5 || (root.len() == 6 && has_process_context))
-        || root.get("schema") != Some(&wire_string("v29-owner-execute/v1"))
-    {
-        fail!("input", "malformed_request");
-    }
-    let process_context_value = root.get("process_context").cloned();
     let (Some(record_value), Some(auth_value), Some(JsonValue::String(evidence_dir)), Some(envelope_value)) = (
         root.get("record"), root.get("auth"), root.get("evidence_dir"), root.get("obligation_envelope"),
     ) else {
-        fail!("input", "malformed_request");
+        return Err(("input", "malformed_request"));
     };
     let record_bytes = record_value.canonical_bytes();
     let auth_bytes = auth_value.canonical_bytes();
@@ -771,15 +759,9 @@ pub unsafe extern "C" fn v29_owner_execute(
         pg_owner_ledger::parse_execution_record_bytes(&record_bytes),
         pg_owner_ledger::parse_auth_bytes(&auth_bytes),
     ) else {
-        fail!("input", "malformed_record_or_auth");
+        return Err(("input", "malformed_record_or_auth"));
     };
 
-    // The obligation create envelope is caller-supplied but must name this record's
-    // execution identity and the exact obligation identity whose acknowledgement can
-    // authorize continuing.  A generated or foreign obligation id is not a binding.
-    // `approval_ref` is the only optional payload addition: when present it selects
-    // the OA-EXPIRY-002 action-edge checkpoint while leaving all other payload shape
-    // and permit/custody semantics unchanged.
     let (expected_obligation_id, expected_effect_id, approval_binding, process_invocation_value) = match envelope_value {
         JsonValue::Object(envelope) => {
             let envelope_shape = envelope.len() == 6
@@ -792,7 +774,7 @@ pub unsafe extern "C" fn v29_owner_execute(
                 && matches!(envelope.get("principal"), Some(JsonValue::String(value)) if !value.is_empty())
                 && matches!(envelope.get("request_key"), Some(JsonValue::String(value)) if !value.is_empty());
             if !envelope_shape {
-                fail!("input", "obligation_envelope_mismatch");
+                return Err(("input", "obligation_envelope_mismatch"));
             }
             match envelope.get("payload") {
                 Some(JsonValue::Object(payload)) => {
@@ -815,88 +797,548 @@ pub unsafe extern "C" fn v29_owner_execute(
                     let approval_valid = !has_approval
                         || matches!(payload.get("approval_ref"), Some(JsonValue::String(value)) if !value.is_empty());
                     if !(exact_payload && strings_valid && identity_matches && parameters_valid && approval_valid) {
-                        fail!("input", "obligation_envelope_mismatch");
+                        return Err(("input", "obligation_envelope_mismatch"));
                     }
                     let obligation_id = match payload.get("obligation_id") {
                         Some(JsonValue::String(value)) => value.clone(),
-                        _ => fail!("input", "obligation_envelope_mismatch"),
+                        _ => return Err(("input", "obligation_envelope_mismatch")),
                     };
                     let effect_id = match payload.get("effect_id") {
                         Some(JsonValue::String(value)) => value.clone(),
-                        _ => fail!("input", "obligation_envelope_mismatch"),
+                        _ => return Err(("input", "obligation_envelope_mismatch")),
                     };
                     let binding = if has_approval {
                         match (payload.get("approval_ref"), payload.get("run_id"), payload.get("compensation_policy_id")) {
                             (Some(JsonValue::String(approval_ref)), Some(JsonValue::String(run_id)), Some(JsonValue::String(policy_id))) => {
                                 Some((approval_ref.clone(), run_id.clone(), policy_id.clone()))
                             }
-                            _ => fail!("input", "obligation_envelope_mismatch"),
+                            _ => return Err(("input", "obligation_envelope_mismatch")),
                         }
                     } else {
                         None
                     };
                     (obligation_id, effect_id, binding, payload.get("process_invocation").cloned())
                 }
-                _ => fail!("input", "obligation_envelope_mismatch"),
+                _ => return Err(("input", "obligation_envelope_mismatch")),
             }
         }
-        _ => fail!("input", "obligation_envelope_mismatch"),
+        _ => return Err(("input", "obligation_envelope_mismatch")),
     };
 
+    Ok(OwnerRequestParts {
+        record,
+        auth,
+        evidence_dir: evidence_dir.clone(),
+        envelope_value: envelope_value.clone(),
+        expected_obligation_id,
+        expected_effect_id,
+        approval_binding,
+        process_invocation_value,
+    })
+}
 
-    let prepared_process = match process_invocation_value {
-        Some(invocation) => {
-            let Some(context_value) = process_context_value.as_ref() else {
-                fail!("input", "missing_process_context");
-            };
-            let root_specs = match process_executor::parse_process_context(context_value) {
-                Ok(specs) => specs,
-                Err(error) => fail!(error.stage, error.code),
-            };
-            match process_executor::PreparedProcessInvocation::new(&invocation, &record) {
-                Ok(prepared) => Some((prepared, root_specs)),
-                Err(error) => fail!(error.stage, error.code),
-            }
+/// Durable local metadata handed to op31 as `tool_result` or `model_result`.
+#[cfg(feature = "v29_custody")]
+enum OwnerMetadata {
+    Tool { path: String, local_buffer_digest: String, response_digest: String },
+    Model { path: String, local_buffer_digest: String, response_digest: String },
+}
+
+#[cfg(feature = "v29_custody")]
+struct OwnerActionDone {
+    facts: process_executor::ProcessEvidenceFacts,
+    action_attempted: bool,
+    legacy_fixture: bool,
+    metadata: Option<OwnerMetadata>,
+    /// Stage name used by the frozen known_not_sent refusal branch.
+    action_stage: &'static str,
+}
+
+#[cfg(feature = "v29_custody")]
+struct OwnerActionRefusal {
+    stage: &'static str,
+    action_attempted: bool,
+    reason: String,
+    code: i64,
+    extra: Vec<(&'static str, v25_core::strict_json::JsonValue)>,
+}
+
+/// One-shot model action callback (B3-M frozen ABI).
+///
+/// `remaining_ms` is the validated action budget at the action edge.  A zero return
+/// means the callback produced a canonical `v29-model-action-response/v1` document in
+/// `response`; any nonzero return means the callback could not classify its own send
+/// and is treated as `send_uncertain`.
+#[cfg(feature = "v29_custody")]
+pub type ModelActionV1 = unsafe extern "C" fn(
+    context: *mut std::ffi::c_void,
+    request: *const u8,
+    request_len: usize,
+    remaining_ms: u64,
+    response: *mut u8,
+    response_cap: usize,
+    response_len: *mut usize,
+) -> i32;
+
+/// Canonical model-action response cap, shared with the Python adapter.
+#[cfg(feature = "v29_custody")]
+pub const MODEL_ACTION_RESPONSE_MAX_BYTES: usize = 64 * 1024;
+
+/// Opaque A4 model request cap.
+#[cfg(feature = "v29_custody")]
+pub const MODEL_ACTION_REQUEST_MAX_BYTES: usize = 64 * 1024;
+
+/// Domain separator used for `wire_sha256` when no callback bytes exist at all, so the
+/// evidence row still carries a well-formed 64-hex digest without claiming a wire one.
+#[cfg(feature = "v29_custody")]
+const MODEL_WIRE_ABSENT_DOMAIN: &[u8] = b"v29-model-action-response/absent\0";
+
+#[cfg(feature = "v29_custody")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ModelActionStatus {
+    RespondedOk,
+    RespondedError,
+    SendUncertain,
+    KnownNotSent,
+}
+
+#[cfg(feature = "v29_custody")]
+impl ModelActionStatus {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::RespondedOk => "responded_ok",
+            Self::RespondedError => "responded_error",
+            Self::SendUncertain => "send_uncertain",
+            Self::KnownNotSent => "known_not_sent",
         }
-        None => {
-            if process_context_value.is_some() {
-                fail!("input", "process_context_without_invocation");
-            }
-            None
+    }
+
+    fn from_wire(value: &str) -> Option<Self> {
+        match value {
+            "responded_ok" => Some(Self::RespondedOk),
+            "responded_error" => Some(Self::RespondedError),
+            "send_uncertain" => Some(Self::SendUncertain),
+            "known_not_sent" => Some(Self::KnownNotSent),
+            _ => None,
         }
+    }
+
+    fn outcome(self) -> v25_core::types::ExternalOutcome {
+        match self {
+            Self::RespondedOk => v25_core::types::ExternalOutcome::RespondedOk,
+            Self::RespondedError => v25_core::types::ExternalOutcome::RespondedError,
+            Self::SendUncertain => v25_core::types::ExternalOutcome::SendUncertain,
+            Self::KnownNotSent => v25_core::types::ExternalOutcome::KnownNotSent,
+        }
+    }
+}
+
+#[cfg(feature = "v29_custody")]
+struct ModelActionResult {
+    status: ModelActionStatus,
+    response_digest: Option<String>,
+    wire_sha256: Option<String>,
+    residual_debt: Option<String>,
+}
+
+/// Validate one canonical `v29-model-action-response/v1` document.
+///
+/// Closed set: `{schema,v,status,body,error,wire_sha256,residual_debt}`.  Bytes must be
+/// canonical JSON, so a hostile or buggy producer cannot smuggle two encodings of the
+/// same document past the owner.  `response_digest` is `sha256(canonical body bytes)`
+/// for the two definite response statuses and absent for the non-response statuses.
+#[cfg(feature = "v29_custody")]
+fn parse_model_action_response(bytes: &[u8]) -> Result<ModelActionResult, &'static str> {
+    use v25_core::strict_json::{JsonValue, ParseLimits};
+
+    let Ok(value) = v25_core::strict_json::parse_bytes_with_limits(bytes, ParseLimits::process_invoke_v1()) else {
+        return Err("model_response_malformed");
     };
+    let JsonValue::Object(root) = &value else { return Err("model_response_malformed") };
+    const RESPONSE_KEYS: [&str; 7] = ["schema", "v", "status", "body", "error", "wire_sha256", "residual_debt"];
+    if root.len() != RESPONSE_KEYS.len() || !RESPONSE_KEYS.iter().all(|key| root.contains_key(*key)) {
+        return Err("model_response_shape");
+    }
+    if value.canonical_bytes() != bytes {
+        return Err("model_response_not_canonical");
+    }
+    if root.get("schema") != Some(&wire_string("v29-model-action-response/v1")) {
+        return Err("model_response_schema");
+    }
+    match root.get("v") {
+        Some(JsonValue::Integer(version)) if i64::from(*version) == 1 => {}
+        _ => return Err("model_response_version"),
+    }
+    let Some(JsonValue::String(status_text)) = root.get("status") else {
+        return Err("model_response_status");
+    };
+    let Some(status) = ModelActionStatus::from_wire(status_text) else {
+        return Err("model_response_status");
+    };
+    match root.get("wire_sha256") {
+        Some(JsonValue::Null) => {}
+        Some(JsonValue::String(digest))
+            if digest.len() == 64 && digest.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')) => {}
+        _ => return Err("model_response_wire_digest"),
+    }
+    match root.get("residual_debt") {
+        Some(JsonValue::Null) | Some(JsonValue::Object(_)) => {}
+        _ => return Err("model_response_residual_debt"),
+    }
+    let body = root.get("body").expect("closed response key set");
+    let error = root.get("error").expect("closed response key set");
+    let response_digest = match (status, body, error) {
+        (ModelActionStatus::RespondedOk, JsonValue::Object(body_object), JsonValue::Null) => {
+            if body_object.len() != 2
+                || body_object.get("kind") != Some(&wire_string("model_call"))
+                || !matches!(body_object.get("result"), Some(JsonValue::Object(_)))
+            {
+                return Err("model_response_body");
+            }
+            Some(v25_core::digest::sha256_hex(&body.canonical_bytes()))
+        }
+        (ModelActionStatus::RespondedError, JsonValue::Object(body_object), JsonValue::Null) => {
+            if body_object.len() != 2
+                || body_object.get("kind") != Some(&wire_string("model_call"))
+                || !matches!(body_object.get("error"), Some(JsonValue::Object(_)))
+            {
+                return Err("model_response_body");
+            }
+            Some(v25_core::digest::sha256_hex(&body.canonical_bytes()))
+        }
+        (ModelActionStatus::SendUncertain | ModelActionStatus::KnownNotSent, JsonValue::Null, JsonValue::Null)
+        | (ModelActionStatus::SendUncertain | ModelActionStatus::KnownNotSent, JsonValue::Null, JsonValue::Object(_)) => None,
+        _ => return Err("model_response_body"),
+    };
+    Ok(ModelActionResult {
+        status,
+        response_digest,
+        wire_sha256: match root.get("wire_sha256") {
+            Some(JsonValue::String(digest)) => Some(digest.clone()),
+            _ => None,
+        },
+        residual_debt: match root.get("residual_debt") {
+            Some(JsonValue::Object(_)) => root.get("residual_debt").map(|value| value.canonical_string()),
+            _ => None,
+        },
+    })
+}
+
+#[cfg(feature = "v29_custody")]
+struct OwnerActionContext<'a> {
+    boundary: &'a v25_core::types::BoundaryReceipt,
+    record: &'a v25_core::types::ExecutionRecord,
+    buffer: &'a tool_result::ToolResultBuffer,
+    action_deadline_ms: u64,
+}
+
+/// The only slot that differs between the two owner profiles.
+#[cfg(feature = "v29_custody")]
+enum OwnerAction {
+    /// Legacy entry without a process invocation: the deterministic offline fixture.
+    OfflineFixture,
+    /// Legacy entry with one guarded child process.
+    Process {
+        prepared: process_executor::PreparedProcessInvocation,
+        root_specs: Vec<process_executor::TrustedRootSpec>,
+    },
+    /// B3-M entry: one parent-process model callback.
+    Model {
+        callback: ModelActionV1,
+        context: *mut std::ffi::c_void,
+        request: Vec<u8>,
+    },
+}
+
+#[cfg(feature = "v29_custody")]
+impl OwnerAction {
+    fn perform(self, context: &OwnerActionContext<'_>) -> Result<OwnerActionDone, OwnerActionRefusal> {
+        use v25_core::types::ExternalOutcome;
+        let boundary = context.boundary;
+        let record = context.record;
+        let buffer = context.buffer;
+        let action_deadline_ms = context.action_deadline_ms;
+        match self {
+            OwnerAction::OfflineFixture => {
+                let response_seed = [boundary.boundary_id.as_bytes(), record.canonical_bytes().as_slice()].concat();
+                let response_digest = v25_core::digest::sha256_hex(&response_seed);
+                Ok(OwnerActionDone {
+                    facts: process_executor::ProcessEvidenceFacts {
+                        outcome: ExternalOutcome::RespondedOk,
+                        observation: "responded_ok".to_owned(),
+                        response_digest: Some(response_digest),
+                        wire_sha256: String::new(),
+                        exit_code: Some(0),
+                        signal: None,
+                        timed_out: Some(false),
+                        stderr_truncated: Some(false),
+                        cleanup_status: "verified_clean".to_owned(),
+                        manual_debt: false,
+                        residual_debt: None,
+                        external_io_count: 0,
+                    },
+                    action_attempted: true,
+                    legacy_fixture: true,
+                    metadata: None,
+                    action_stage: "process_action",
+                })
+            }
+            OwnerAction::Process { prepared, root_specs } => match prepared.execute_once(boundary, record, &root_specs) {
+                Ok(result) => {
+                    let mut facts = process_executor::evidence_facts(&result);
+                    let attempted = facts.external_io_count > 0;
+                    let mut metadata = None;
+                    if matches!(facts.outcome, ExternalOutcome::RespondedOk | ExternalOutcome::RespondedError) {
+                        let Some(response) = result.report.response.as_ref() else {
+                            return Err(OwnerActionRefusal {
+                                stage: "tool_result_buffer",
+                                action_attempted: true,
+                                reason: "process_response_unvalidated".to_owned(),
+                                code: 3,
+                                extra: vec![],
+                            });
+                        };
+                        // The vendored observation's raw-frame digest has already been
+                        // validated inside execute_once.  The public V29 outcome digest
+                        // instead authenticates the deterministic semantic ToolResultRecord
+                        // body consumed by settlement projection; the raw frame remains
+                        // exact guard-local evidence authenticated by local_buffer_digest.
+                        let projection_bytes = process_executor::tool_result_projection_bytes(response);
+                        let response_digest = v25_core::digest::sha256_hex(&projection_bytes);
+                        facts.response_digest = Some(response_digest.clone());
+                        let buffered = match buffer.write_exact_once(&result.report.stdout) {
+                            Ok(buffered) => buffered,
+                            Err(error) => {
+                                return Err(OwnerActionRefusal {
+                                    stage: "tool_result_buffer",
+                                    action_attempted: true,
+                                    reason: error.code().to_owned(),
+                                    code: 3,
+                                    extra: vec![],
+                                });
+                            }
+                        };
+                        let Some(path) = buffered.path.to_str().map(str::to_owned) else {
+                            return Err(OwnerActionRefusal {
+                                stage: "tool_result_buffer",
+                                action_attempted: true,
+                                reason: "tool_result_path_not_utf8".to_owned(),
+                                code: 3,
+                                extra: vec![],
+                            });
+                        };
+                        metadata = Some(OwnerMetadata::Tool {
+                            path,
+                            local_buffer_digest: buffered.digest,
+                            response_digest,
+                        });
+                    }
+                    Ok(OwnerActionDone {
+                        facts,
+                        action_attempted: attempted,
+                        legacy_fixture: false,
+                        metadata,
+                        action_stage: "process_action",
+                    })
+                }
+                Err(error) => {
+                    let mut extra = Vec::new();
+                    if let Some(detail) = error.detail.as_deref() {
+                        extra.push(("detail", wire_string(detail)));
+                    }
+                    let validation_after_spawn = matches!(
+                        error.code,
+                        "process_report_missing" | "process_response_unvalidated"
+                    );
+                    Err(OwnerActionRefusal {
+                        stage: error.stage,
+                        action_attempted: validation_after_spawn,
+                        reason: error.code.to_owned(),
+                        code: 1,
+                        extra,
+                    })
+                }
+            },
+            OwnerAction::Model { callback, context: model_context, request } => {
+                let mut response_buffer = vec![0u8; MODEL_ACTION_RESPONSE_MAX_BYTES];
+                let mut response_len: usize = 0;
+                // Safety: the callback pointer was supplied by the caller for this call,
+                // the request slice lives for the call, and the response buffer is owned
+                // here for exactly `MODEL_ACTION_RESPONSE_MAX_BYTES` bytes.
+                let callback_code = unsafe {
+                    callback(
+                        model_context,
+                        request.as_ptr(),
+                        request.len(),
+                        action_deadline_ms,
+                        response_buffer.as_mut_ptr(),
+                        response_buffer.len(),
+                        &mut response_len,
+                    )
+                };
+                let response = if callback_code == 0 && response_len > 0 && response_len <= response_buffer.len() {
+                    response_buffer.truncate(response_len);
+                    Some(response_buffer)
+                } else {
+                    None
+                };
+                // A callback failure, an empty/oversize length, or a document that fails
+                // the closed schema can only mean "not a definite response": it is
+                // `send_uncertain`, never a success and never a resend.
+                let parsed = response.as_deref().and_then(|bytes| parse_model_action_response(bytes).ok());
+                let status = parsed.as_ref().map_or(ModelActionStatus::SendUncertain, |value| value.status);
+                let wire_sha256 = match parsed.as_ref().and_then(|value| value.wire_sha256.clone()) {
+                    Some(digest) => digest,
+                    None => match response.as_deref() {
+                        Some(bytes) => v25_core::digest::sha256_hex(bytes),
+                        None => v25_core::digest::sha256_hex(MODEL_WIRE_ABSENT_DOMAIN),
+                    },
+                };
+                let facts = process_executor::ProcessEvidenceFacts {
+                    outcome: status.outcome(),
+                    observation: status.as_str().to_owned(),
+                    response_digest: parsed.as_ref().and_then(|value| value.response_digest.clone()),
+                    wire_sha256,
+                    exit_code: None,
+                    signal: None,
+                    timed_out: None,
+                    stderr_truncated: None,
+                    cleanup_status: match status {
+                        ModelActionStatus::SendUncertain => "unknown".to_owned(),
+                        _ => "not_applicable".to_owned(),
+                    },
+                    manual_debt: false,
+                    residual_debt: parsed.as_ref().and_then(|value| value.residual_debt.clone()),
+                    external_io_count: u32::from(status != ModelActionStatus::KnownNotSent),
+                };
+                match status {
+                    ModelActionStatus::RespondedOk | ModelActionStatus::RespondedError => {
+                        let Some(bytes) = response.as_deref() else {
+                            return Err(OwnerActionRefusal {
+                                stage: "model_action",
+                                action_attempted: true,
+                                reason: "model_response_missing".to_owned(),
+                                code: 3,
+                                extra: vec![],
+                            });
+                        };
+                        let Some(response_digest) = parsed.as_ref().and_then(|value| value.response_digest.clone()) else {
+                            return Err(OwnerActionRefusal {
+                                stage: "model_action",
+                                action_attempted: true,
+                                reason: "model_response_digest_missing".to_owned(),
+                                code: 3,
+                                extra: vec![],
+                            });
+                        };
+                        let buffered = match buffer.write_exact_once(bytes) {
+                            Ok(buffered) => buffered,
+                            Err(error) => {
+                                return Err(OwnerActionRefusal {
+                                    stage: "model_result_buffer",
+                                    action_attempted: true,
+                                    reason: error.code().to_owned(),
+                                    code: 3,
+                                    extra: vec![],
+                                });
+                            }
+                        };
+                        let Some(path) = buffered.path.to_str().map(str::to_owned) else {
+                            return Err(OwnerActionRefusal {
+                                stage: "model_result_buffer",
+                                action_attempted: true,
+                                reason: "model_result_path_not_utf8".to_owned(),
+                                code: 3,
+                                extra: vec![],
+                            });
+                        };
+                        Ok(OwnerActionDone {
+                            facts,
+                            action_attempted: true,
+                            legacy_fixture: false,
+                            metadata: Some(OwnerMetadata::Model {
+                                path,
+                                local_buffer_digest: buffered.digest,
+                                response_digest,
+                            }),
+                            action_stage: "model_action",
+                        })
+                    }
+                    ModelActionStatus::SendUncertain => Ok(OwnerActionDone {
+                        facts,
+                        action_attempted: true,
+                        legacy_fixture: false,
+                        metadata: None,
+                        action_stage: "model_action",
+                    }),
+                    ModelActionStatus::KnownNotSent => Ok(OwnerActionDone {
+                        facts,
+                        action_attempted: false,
+                        legacy_fixture: false,
+                        metadata: None,
+                        action_stage: "model_action",
+                    }),
+                }
+            }
+        }
+    }
+}
+
+/// Shared owner flow: every gate and handoff both entries use.
+#[cfg(feature = "v29_custody")]
+fn owner_execute_flow(
+    callback: pg_ledger::LedgerCall,
+    parts: OwnerRequestParts,
+    action: OwnerAction,
+    out: *mut u8,
+    out_cap: usize,
+) -> i64 {
+    use v25_core::ports::{BoundaryCommitResult, ClaimResult, RevalidateResult, SettleResult};
+    use v25_core::strict_json::JsonValue;
+    use v25_core::types::{EvidenceRecord, ExternalOutcome, OutcomeRecord};
+
+    let OwnerRequestParts {
+        record,
+        auth,
+        evidence_dir,
+        envelope_value,
+        expected_obligation_id,
+        expected_effect_id,
+        approval_binding,
+        ..
+    } = parts;
 
     let action_deadline_ms = {
         let JsonValue::Object(deadline) = record.deadline() else {
-            fail!("input", "missing_action_deadline");
+            return owner_report_at("input", false, "missing_action_deadline", 1, vec![], out, out_cap);
         };
         if deadline.len() != 1 {
-            fail!("input", "missing_action_deadline");
+            return owner_report_at("input", false, "missing_action_deadline", 1, vec![], out, out_cap);
         }
         match deadline.get("action_deadline_ms") {
             Some(JsonValue::Integer(value)) => match u64::try_from(i64::from(*value)) {
                 Ok(number) => number,
-                Err(_) => fail!("input", "missing_action_deadline"),
+                Err(_) => return owner_report_at("input", false, "missing_action_deadline", 1, vec![], out, out_cap),
             },
-            _ => fail!("input", "missing_action_deadline"),
+            _ => return owner_report_at("input", false, "missing_action_deadline", 1, vec![], out, out_cap),
         }
     };
 
-    // A durable local tool result for this exact execution/attempt is proof that a
+    // A durable local action result for this exact execution/attempt is proof that a
     // response production already occurred.  Startup must close into recovery before
-    // any ledger mutation or spawn; it must never overwrite the slot or run again.
+    // any ledger mutation or action; it must never overwrite the slot or run again.
     let tool_result_buffer = tool_result::ToolResultBuffer::new(
-        evidence_dir,
+        &evidence_dir,
         record.execution_id(),
         record.attempt(),
     );
     match tool_result_buffer.inspect() {
-        Ok(Some(_)) => fail!("tool_result_recovery", "durable_tool_result_exists"),
+        Ok(Some(_)) => return owner_report_at("tool_result_recovery", false, "durable_tool_result_exists", 1, vec![], out, out_cap),
         Ok(None) => {}
         Err(tool_result::BufferError::Corrupt { .. }) => {
-            fail!("tool_result_recovery", "durable_tool_result_corrupt");
+            return owner_report_at("tool_result_recovery", false, "durable_tool_result_corrupt", 1, vec![], out, out_cap);
         }
-        Err(_) => fail!("tool_result_recovery", "tool_result_probe_failed"),
+        Err(_) => return owner_report_at("tool_result_recovery", false, "tool_result_probe_failed", 1, vec![], out, out_cap),
     }
 
     // Create-before-claim uses the existing canonical service entrypoint. Only a
@@ -926,27 +1368,27 @@ pub unsafe extern "C" fn v29_owner_execute(
         _ => false,
     };
     if !create_valid {
-        fail!("create_obligation", "obligation_create_not_committed");
+        return owner_report_at("create_obligation", false, "obligation_create_not_committed", 1, vec![], out, out_cap);
     }
 
     let mut ledger = pg_owner_ledger::PgOwnerLedger::with_obligation(callback, Some(1));
     let (claim_result, claim_export) = ledger.claim_with_export(&record, &auth);
     let mut permit = match claim_result {
         ClaimResult::Claimed(permit) if claim_export.reason.is_none() => permit,
-        ClaimResult::Claimed(_) => fail!("claim", "claim_response_unvalidated"),
-        ClaimResult::Invalid(reason) => fail!("claim", reason),
-        ClaimResult::Unknown(reason) => fail!("claim", reason),
+        ClaimResult::Claimed(_) => return owner_report_at("claim", false, "claim_response_unvalidated", 1, vec![], out, out_cap),
+        ClaimResult::Invalid(reason) => return owner_report_at("claim", false, reason, 1, vec![], out, out_cap),
+        ClaimResult::Unknown(reason) => return owner_report_at("claim", false, reason, 1, vec![], out, out_cap),
     };
     let (boundary_result, _) = ledger.commit_boundary_with_export(&mut permit);
     let boundary = match boundary_result {
         BoundaryCommitResult::Committed(receipt) => receipt,
-        BoundaryCommitResult::Replay(_) => fail!("boundary", "boundary_replay_no_action"),
-        BoundaryCommitResult::Conflict(reason) => fail!("boundary", reason),
-        BoundaryCommitResult::Unknown(reason) => fail!("boundary", reason),
+        BoundaryCommitResult::Replay(_) => return owner_report_at("boundary", false, "boundary_replay_no_action", 1, vec![], out, out_cap),
+        BoundaryCommitResult::Conflict(reason) => return owner_report_at("boundary", false, reason, 1, vec![], out, out_cap),
+        BoundaryCommitResult::Unknown(reason) => return owner_report_at("boundary", false, reason, 1, vec![], out, out_cap),
     };
     match ledger.reread_boundary_with_export(record.execution_id(), record.attempt()).0 {
         Ok(Some(stored)) if stored == boundary => {}
-        _ => fail!("boundary_visibility", "boundary_visibility_doubt"),
+        _ => return owner_report_at("boundary_visibility", false, "boundary_visibility_doubt", 1, vec![], out, out_cap),
     }
 
     // Trusted DB clock sample, bracketed in one owner-local monotonic domain.  The
@@ -970,13 +1412,13 @@ pub unsafe extern "C" fn v29_owner_execute(
                 Some(JsonValue::String(value)) if !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit()) => {
                     match value.parse::<u64>() {
                         Ok(number) if number <= i64::MAX as u64 => number,
-                        _ => fail!("clock_sample", "clock_response_unvalidated"),
+                        _ => return owner_report_at("clock_sample", false, "clock_response_unvalidated", 1, vec![], out, out_cap),
                     }
                 }
-                _ => fail!("clock_sample", "clock_response_unvalidated"),
+                _ => return owner_report_at("clock_sample", false, "clock_response_unvalidated", 1, vec![], out, out_cap),
             }
         }
-        _ => fail!("clock_sample", "clock_response_unvalidated"),
+        _ => return owner_report_at("clock_sample", false, "clock_response_unvalidated", 1, vec![], out, out_cap),
     };
 
     let (revalidate_result, revalidate_export) = ledger.revalidate_with_export(&auth, &record);
@@ -986,19 +1428,19 @@ pub unsafe extern "C" fn v29_owner_execute(
         }) if authorization_expiry_ms == fact_expiry && *fact_expiry == boundary.authorization_expiry_ms => {
             (*max_action_deadline_ms, *cleanup_margin_ms)
         }
-        (RevalidateResult::Valid { .. }, _) => fail!("revalidate", "authorization_expiry_mismatch"),
-        (RevalidateResult::Invalid(reason), _) => fail!("revalidate", reason),
-        (RevalidateResult::Unknown(reason), _) => fail!("revalidate", reason),
+        (RevalidateResult::Valid { .. }, _) => return owner_report_at("revalidate", false, "authorization_expiry_mismatch", 1, vec![], out, out_cap),
+        (RevalidateResult::Invalid(reason), _) => return owner_report_at("revalidate", false, reason, 1, vec![], out, out_cap),
+        (RevalidateResult::Unknown(reason), _) => return owner_report_at("revalidate", false, reason, 1, vec![], out, out_cap),
     };
     if action_deadline_ms > max_action_deadline_ms {
-        fail!("clock_check", "action_deadline_exceeds_limit");
+        return owner_report_at("clock_check", false, "action_deadline_exceeds_limit", 1, vec![], out, out_cap);
     }
 
     // Actual IDLE check. The legacy callback contract returns 0 only when Python can
     // prove the controlled connection is idle.
     let idle = callback(pg_ledger::OP_TXN_OPEN, std::ptr::null(), 0, std::ptr::null_mut(), 0);
     if idle != 0 {
-        fail!("idle_guard", "non_idle_connection");
+        return owner_report_at("idle_guard", false, "non_idle_connection", 1, vec![], out, out_cap);
     }
 
     let clock_input = pg_clock::ActionEdgeClockInput {
@@ -1013,22 +1455,22 @@ pub unsafe extern "C" fn v29_owner_execute(
     match pg_clock::evaluate_action_edge_clock(clock_input) {
         Ok(_decision) => {}
         Err(pg_clock::ClockBoundError::StaleClockSample) => {
-            fail!("clock_check", "stale_clock_sample");
+            return owner_report_at("clock_check", false, "stale_clock_sample", 1, vec![], out, out_cap);
         }
         Err(pg_clock::ClockBoundError::AuthorizationExpired) => {
-            fail!("clock_check", "authorization_expired");
+            return owner_report_at("clock_check", false, "authorization_expired", 1, vec![], out, out_cap);
         }
         Err(pg_clock::ClockBoundError::InsufficientLease) => {
-            fail!("lease_check", "insufficient_lease");
+            return owner_report_at("lease_check", false, "insufficient_lease", 1, vec![], out, out_cap);
         }
         Err(pg_clock::ClockBoundError::IntervalOverflow) => {
-            fail!("clock_check", "clock_interval_overflow");
+            return owner_report_at("clock_check", false, "clock_interval_overflow", 1, vec![], out, out_cap);
         }
     }
 
     // OA-EXPIRY-002 additive checkpoint.  No approval reference means the historical
     // flow is bit-for-bit unchanged; a supplied reference must validate immediately
-    // before the fixture action.  The callback's short SQL transaction must itself be
+    // before the action.  The callback's short SQL transaction must itself be
     // entered and left while the controlled connection is IDLE.
     if let Some((approval_ref, run_id, compensation_policy_id)) = approval_binding.as_ref() {
         match pg_owner_ledger::approval_checkpoint(
@@ -1040,79 +1482,30 @@ pub unsafe extern "C" fn v29_owner_execute(
             compensation_policy_id,
         ) {
             pg_owner_ledger::ApprovalCheckpointResult::Valid { .. } => {}
-            pg_owner_ledger::ApprovalCheckpointResult::Invalid(reason) => fail!("approval_checkpoint", reason),
-            pg_owner_ledger::ApprovalCheckpointResult::Unknown(reason) => fail!("approval_checkpoint", reason),
+            pg_owner_ledger::ApprovalCheckpointResult::Invalid(reason) => return owner_report_at("approval_checkpoint", false, reason, 1, vec![], out, out_cap),
+            pg_owner_ledger::ApprovalCheckpointResult::Unknown(reason) => return owner_report_at("approval_checkpoint", false, reason, 1, vec![], out, out_cap),
         }
         let idle_after_checkpoint = callback(pg_ledger::OP_TXN_OPEN, std::ptr::null(), 0, std::ptr::null_mut(), 0);
         if idle_after_checkpoint != 0 {
-            fail!("approval_checkpoint", "non_idle_connection");
+            return owner_report_at("approval_checkpoint", false, "non_idle_connection", 1, vec![], out, out_cap);
         }
     }
 
-    // Exactly one action. Without an internal process invocation this remains the
-    // deterministic offline fixture; with one, the vendored one-shot executor performs
-    // the only real child-process external IO after every ledger/IDLE/clock gate above.
-    let mut tool_result_metadata: Option<(String, String, String)> = None;
-    let (facts, action_attempted, legacy_fixture) = if let Some((prepared, root_specs)) = prepared_process {
-        match prepared.execute_once(&boundary, &record, &root_specs) {
-            Ok(result) => {
-                let mut facts = process_executor::evidence_facts(&result);
-                let attempted = facts.external_io_count > 0;
-                if matches!(facts.outcome, ExternalOutcome::RespondedOk | ExternalOutcome::RespondedError) {
-                    let Some(response) = result.report.response.as_ref() else {
-                        return report("tool_result_buffer", true, "process_response_unvalidated", 3, vec![], out, out_cap);
-                    };
-                    // The vendored observation's raw-frame digest has already been
-                    // validated inside execute_once.  The public V29 outcome digest
-                    // instead authenticates the deterministic semantic ToolResultRecord
-                    // body consumed by settlement projection; the raw frame remains
-                    // exact guard-local evidence authenticated by local_buffer_digest.
-                    let projection_bytes = process_executor::tool_result_projection_bytes(response);
-                    let response_digest = v25_core::digest::sha256_hex(&projection_bytes);
-                    facts.response_digest = Some(response_digest.clone());
-                    let buffered = match tool_result_buffer.write_exact_once(&result.report.stdout) {
-                        Ok(buffered) => buffered,
-                        Err(error) => {
-                            return report("tool_result_buffer", true, error.code(), 3, vec![], out, out_cap);
-                        }
-                    };
-                    let Some(path) = buffered.path.to_str().map(str::to_owned) else {
-                        return report("tool_result_buffer", true, "tool_result_path_not_utf8", 3, vec![], out, out_cap);
-                    };
-                    tool_result_metadata = Some((path, buffered.digest, response_digest));
-                }
-                (facts, attempted, false)
-            }
-            Err(error) => {
-                let mut extra = Vec::new();
-                if let Some(detail) = error.detail.as_deref() {
-                    extra.push(("detail", wire_string(detail)));
-                }
-                let validation_after_spawn = matches!(
-                    error.code,
-                    "process_report_missing" | "process_response_unvalidated"
-                );
-                return report(error.stage, validation_after_spawn, error.code, 1, extra, out, out_cap);
-            }
-        }
-    } else {
-        let response_seed = [boundary.boundary_id.as_bytes(), record.canonical_bytes().as_slice()].concat();
-        let response_digest = v25_core::digest::sha256_hex(&response_seed);
-        (process_executor::ProcessEvidenceFacts {
-            outcome: ExternalOutcome::RespondedOk,
-            observation: "responded_ok".to_owned(),
-            response_digest: Some(response_digest),
-            wire_sha256: String::new(),
-            exit_code: Some(0),
-            signal: None,
-            timed_out: Some(false),
-            stderr_truncated: Some(false),
-            cleanup_status: "verified_clean".to_owned(),
-            manual_debt: false,
-            residual_debt: None,
-            external_io_count: 0,
-        }, true, true)
+    // Exactly one action.  Both profiles reach this point only after every
+    // ledger/IDLE/clock/approval gate above.
+    let action_context = OwnerActionContext {
+        boundary: &boundary,
+        record: &record,
+        buffer: &tool_result_buffer,
+        action_deadline_ms,
     };
+    let done = match action.perform(&action_context) {
+        Ok(done) => done,
+        Err(refusal) => {
+            return owner_report_at(refusal.stage, refusal.action_attempted, &refusal.reason, refusal.code, refusal.extra, out, out_cap);
+        }
+    };
+    let OwnerActionDone { facts, action_attempted, legacy_fixture, metadata, action_stage } = done;
 
     let evidence_seed = format!("{}:{}", record.execution_id(), record.attempt());
     let evidence_hex = v25_core::digest::sha256_hex(evidence_seed.as_bytes());
@@ -1150,28 +1543,28 @@ pub unsafe extern "C" fn v29_owner_execute(
         evidence.wire_sha256 = v25_core::digest::sha256_hex(&evidence.canonical_bytes());
     }
     let payload = evidence.canonical_bytes();
-    let mut store = match evidence_store::EvidenceStore::open(evidence_dir) {
+    let mut store = match evidence_store::EvidenceStore::open(&evidence_dir) {
         Ok(store) => store,
         Err(_) => {
             if action_attempted && !legacy_fixture {
-                return report("evidence_store", true, "evidence_store_open_failed", 3, vec![], out, out_cap);
+                return owner_report_at("evidence_store", true, "evidence_store_open_failed", 3, vec![], out, out_cap);
             }
-            fail!("evidence_store", "evidence_store_open_failed");
+            return owner_report_at("evidence_store", false, "evidence_store_open_failed", 1, vec![], out, out_cap);
         }
     };
     if store.append(&evidence_id, &payload).is_err() {
         if action_attempted && !legacy_fixture {
-            return report("evidence_store", true, "evidence_append_failed", 3, vec![], out, out_cap);
+            return owner_report_at("evidence_store", true, "evidence_append_failed", 3, vec![], out, out_cap);
         }
-        fail!("fixture_action", "evidence_append_failed");
+        return owner_report_at("fixture_action", false, "evidence_append_failed", 1, vec![], out, out_cap);
     }
 
-    // A visible boundary plus a known-not-sent process proof cannot be represented by
-    // the frozen ledger transition (that transition is reserved for pre-dispatch
+    // A visible boundary plus a known-not-sent proof cannot be represented by the
+    // frozen ledger transition (that transition is reserved for pre-dispatch
     // no-boundary evidence). Keep the local report evidence durable but fail closed
-    // before outcome publication; there is no automatic retry or second spawn.
+    // before outcome publication; there is no automatic retry or second action.
     if facts.outcome == ExternalOutcome::KnownNotSent {
-        return report("process_action", action_attempted, &facts.observation, 1, vec![
+        return owner_report_at(action_stage, action_attempted, &facts.observation, 1, vec![
             ("outcome", wire_string(facts.outcome.as_str())),
         ], out, out_cap);
     }
@@ -1193,14 +1586,29 @@ pub unsafe extern "C" fn v29_owner_execute(
         ("obligation_generation", generation.map_or(JsonValue::Null, |value| wire_string(&value.to_string()))),
         ("outcome", wire_string(outcome.as_str())),
     ];
-    if let Some((path, local_buffer_digest, response_digest)) = tool_result_metadata.as_ref() {
-        outcome_entries.push(("tool_result", wire_object(vec![
-            ("effect_id", wire_string(&expected_effect_id)),
-            ("local_buffer_digest", wire_string(local_buffer_digest)),
-            ("outcome", wire_string(outcome.as_str())),
-            ("path", wire_string(path)),
-            ("response_digest", wire_string(response_digest)),
-        ])));
+    match metadata.as_ref() {
+        Some(OwnerMetadata::Tool { path, local_buffer_digest, response_digest }) => {
+            outcome_entries.push(("tool_result", wire_object(vec![
+                ("effect_id", wire_string(&expected_effect_id)),
+                ("local_buffer_digest", wire_string(local_buffer_digest)),
+                ("outcome", wire_string(outcome.as_str())),
+                ("path", wire_string(path)),
+                ("response_digest", wire_string(response_digest)),
+            ])));
+        }
+        Some(OwnerMetadata::Model { path, local_buffer_digest, response_digest }) => {
+            // Same field set as `tool_result`, published under its own key so the
+            // persistence adapter can pick the model validator instead of the v25
+            // process-frame one.
+            outcome_entries.push(("model_result", wire_object(vec![
+                ("effect_id", wire_string(&expected_effect_id)),
+                ("local_buffer_digest", wire_string(local_buffer_digest)),
+                ("outcome", wire_string(outcome.as_str())),
+                ("path", wire_string(path)),
+                ("response_digest", wire_string(response_digest)),
+            ])));
+        }
+        None => {}
     }
     let outcome_request = owner_envelope(31, outcome_entries);
     let outcome_reply = pg_owner_ledger::call(callback, 31, &outcome_request);
@@ -1225,7 +1633,7 @@ pub unsafe extern "C" fn v29_owner_execute(
         _ => false,
     };
     if !outcome_valid {
-        fail_after_action!("record_outcome", "outcome_handoff_unvalidated");
+        return owner_report_at("record_outcome", true, "outcome_handoff_unvalidated", 3, vec![], out, out_cap);
     }
     if let Ok(ref reply) = outcome_reply {
         if let Some(JsonValue::String(generation_text)) = reply.facts().get("obligation_generation") {
@@ -1236,18 +1644,21 @@ pub unsafe extern "C" fn v29_owner_execute(
     }
 
     // Settlement is the point at which the PostgreSQL row becomes visible as a
-    // settled tool result.  Re-authenticate the exact guard-local bytes before that
+    // settled result.  Re-authenticate the exact guard-local bytes before that
     // callback, outside every database transaction; corruption in the op31/settle
     // window must leave pending/quarantine recovery work, never a settled success.
-    if let Some((_path, local_buffer_digest, _response_digest)) = tool_result_metadata.as_ref() {
+    if let Some(local_buffer_digest) = metadata.as_ref().map(|value| match value {
+        OwnerMetadata::Tool { local_buffer_digest, .. } => local_buffer_digest,
+        OwnerMetadata::Model { local_buffer_digest, .. } => local_buffer_digest,
+    }) {
         match tool_result_buffer.inspect() {
             Ok(Some(current)) if &current.digest == local_buffer_digest => {}
-            Ok(Some(_)) => fail_after_action!("tool_result_validation", "tool_result_digest_mismatch"),
-            Ok(None) => fail_after_action!("tool_result_validation", "tool_result_file_missing"),
+            Ok(Some(_)) => return owner_report_at("tool_result_validation", true, "tool_result_digest_mismatch", 3, vec![], out, out_cap),
+            Ok(None) => return owner_report_at("tool_result_validation", true, "tool_result_file_missing", 3, vec![], out, out_cap),
             Err(tool_result::BufferError::Corrupt { .. }) => {
-                fail_after_action!("tool_result_validation", "tool_result_corrupt");
+                return owner_report_at("tool_result_validation", true, "tool_result_corrupt", 3, vec![], out, out_cap);
             }
-            Err(_) => fail_after_action!("tool_result_validation", "tool_result_probe_failed"),
+            Err(_) => return owner_report_at("tool_result_validation", true, "tool_result_probe_failed", 3, vec![], out, out_cap),
         }
     }
 
@@ -1264,11 +1675,275 @@ pub unsafe extern "C" fn v29_owner_execute(
             }
             extra.push(("outcome_digest", wire_string(&outcome_digest)));
             extra.push(("settle_receipt_id", wire_string(&receipt.receipt_id)));
-            report("settled", action_attempted, "committed", 0, extra, out, out_cap)
+            owner_report_at("settled", action_attempted, "committed", 0, extra, out, out_cap)
         }
-        SettleResult::Replay(_) => fail_after_action!("settle", "settle_replay_after_action"),
-        SettleResult::Conflict(reason) => fail_after_action!("settle", reason),
-        SettleResult::StaleOwner(reason) => fail_after_action!("settle", reason),
-        SettleResult::Unknown(reason) => fail_after_action!("settle", reason),
+        SettleResult::Replay(_) => owner_report_at("settle", true, "settle_replay_after_action", 3, vec![], out, out_cap),
+        SettleResult::Conflict(reason) => owner_report_at("settle", true, reason, 3, vec![], out, out_cap),
+        SettleResult::StaleOwner(reason) => owner_report_at("settle", true, reason, 3, vec![], out, out_cap),
+        SettleResult::Unknown(reason) => owner_report_at("settle", true, reason, 3, vec![], out, out_cap),
+    }
+}
+
+/// Execute one owner flow from a strict JSON request.
+///
+/// Request shape: `schema=v29-owner-execute/v1`, canonical `record`, canonical `auth`,
+/// `evidence_dir`, and `obligation_envelope` for the existing obligation_create service.
+/// Every stage's continuation decision is derived from a validated typed outcome; no
+/// raw transport text is reparsed for status, and the export code is nonzero unless
+/// each validated stage succeeded in order.
+///
+/// # Safety
+/// All input/output pointers must be valid for their stated lengths; the callback must
+/// remain valid for this call.
+#[cfg(feature = "v29_custody")]
+#[no_mangle]
+pub unsafe extern "C" fn v29_owner_execute(
+    callback: pg_ledger::LedgerCall,
+    request_ptr: *const u8,
+    request_len: usize,
+    out: *mut u8,
+    out_cap: usize,
+) -> i64 {
+    use v25_core::strict_json::JsonValue;
+
+    if callback as usize == 0 || request_ptr.is_null() {
+        return owner_report_at("input", false, "malformed_request", 1, vec![], out, out_cap);
+    }
+    let request_bytes = std::slice::from_raw_parts(request_ptr, request_len);
+    let Ok(request_value) = v25_core::strict_json::parse_bytes_with_limits(
+        request_bytes,
+        v25_core::strict_json::ParseLimits::process_invoke_v1(),
+    ) else {
+        return owner_report_at("input", false, "malformed_request", 1, vec![], out, out_cap);
+    };
+    let JsonValue::Object(root) = request_value else {
+        return owner_report_at("input", false, "malformed_request", 1, vec![], out, out_cap);
+    };
+    let has_process_context = root.contains_key("process_context");
+    if !(root.len() == 5 || (root.len() == 6 && has_process_context))
+        || root.get("schema") != Some(&wire_string("v29-owner-execute/v1"))
+    {
+        return owner_report_at("input", false, "malformed_request", 1, vec![], out, out_cap);
+    }
+    let process_context_value = root.get("process_context").cloned();
+    let mut parts = match parse_owner_request_parts(&root) {
+        Ok(parts) => parts,
+        Err((stage, reason)) => return owner_report_at(stage, false, reason, 1, vec![], out, out_cap),
+    };
+
+    let action = match parts.process_invocation_value.take() {
+        Some(invocation) => {
+            let Some(context_value) = process_context_value.as_ref() else {
+                return owner_report_at("input", false, "missing_process_context", 1, vec![], out, out_cap);
+            };
+            let root_specs = match process_executor::parse_process_context(context_value) {
+                Ok(specs) => specs,
+                Err(error) => return owner_report_at(error.stage, false, error.code, 1, vec![], out, out_cap),
+            };
+            match process_executor::PreparedProcessInvocation::new(&invocation, &parts.record) {
+                Ok(prepared) => OwnerAction::Process { prepared, root_specs },
+                Err(error) => return owner_report_at(error.stage, false, error.code, 1, vec![], out, out_cap),
+            }
+        }
+        None => {
+            if process_context_value.is_some() {
+                return owner_report_at("input", false, "process_context_without_invocation", 1, vec![], out, out_cap);
+            }
+            OwnerAction::OfflineFixture
+        }
+    };
+
+    owner_execute_flow(callback, parts, action, out, out_cap)
+}
+
+/// Execute one owner flow whose single external action is a parent-process model
+/// callback (B3-M, default off).
+///
+/// Request shape: `schema=v29-owner-execute-model/v1`, canonical `record`, canonical
+/// `auth`, `evidence_dir`, `obligation_envelope` (same closed create-only shape and
+/// identity/approval validation as the frozen entry), and `model_request` — the opaque
+/// canonical JSON bytes A4 hands to the callback, supplied as a JSON string of at most
+/// `MODEL_ACTION_REQUEST_MAX_BYTES` UTF-8 bytes.  The envelope must not carry
+/// `process_invocation`: this lane never spawns a child.
+///
+/// The callback owns only HTTP/SSE/sink work.  Claim, boundary, visibility, clock,
+/// revalidation, IDLE, approval, evidence, outcome, and settle remain owner custody.
+/// A callback failure or an invalid/oversize/non-canonical response is
+/// `send_uncertain`; it can never become a success and is never retried here.
+///
+/// # Safety
+/// All input/output pointers must be valid for their stated lengths; both callbacks must
+/// remain valid for this call.
+#[cfg(feature = "v29_custody")]
+#[no_mangle]
+pub unsafe extern "C" fn v29_owner_execute_model_v1(
+    callback: pg_ledger::LedgerCall,
+    model_callback: ModelActionV1,
+    model_context: *mut std::ffi::c_void,
+    request_ptr: *const u8,
+    request_len: usize,
+    out: *mut u8,
+    out_cap: usize,
+) -> i64 {
+    use v25_core::strict_json::JsonValue;
+
+    if callback as usize == 0 || request_ptr.is_null() {
+        return owner_report_at("input", false, "malformed_request", 1, vec![], out, out_cap);
+    }
+    let request_bytes = std::slice::from_raw_parts(request_ptr, request_len);
+    let Ok(request_value) = v25_core::strict_json::parse_bytes_with_limits(
+        request_bytes,
+        v25_core::strict_json::ParseLimits::process_invoke_v1(),
+    ) else {
+        return owner_report_at("input", false, "malformed_request", 1, vec![], out, out_cap);
+    };
+    let JsonValue::Object(root) = request_value else {
+        return owner_report_at("input", false, "malformed_request", 1, vec![], out, out_cap);
+    };
+    if root.len() != 6 || root.get("schema") != Some(&wire_string("v29-owner-execute-model/v1")) {
+        return owner_report_at("input", false, "malformed_request", 1, vec![], out, out_cap);
+    }
+    let Some(JsonValue::String(model_request_text)) = root.get("model_request") else {
+        return owner_report_at("input", false, "malformed_model_request", 1, vec![], out, out_cap);
+    };
+    let model_request = model_request_text.as_bytes();
+    if model_request.is_empty() || model_request.len() > MODEL_ACTION_REQUEST_MAX_BYTES {
+        return owner_report_at("input", false, "malformed_model_request", 1, vec![], out, out_cap);
+    }
+    // The layer does not interpret the model request, but it refuses non-canonical
+    // bytes so the callback always sees the one encoding A4 committed to.
+    match v25_core::strict_json::parse_bytes_with_limits(
+        model_request,
+        v25_core::strict_json::ParseLimits::process_invoke_v1(),
+    ) {
+        Ok(value) if value.canonical_bytes() == model_request => {}
+        _ => return owner_report_at("input", false, "malformed_model_request", 1, vec![], out, out_cap),
+    }
+    let parts = match parse_owner_request_parts(&root) {
+        Ok(parts) => parts,
+        Err((stage, reason)) => return owner_report_at(stage, false, reason, 1, vec![], out, out_cap),
+    };
+    if parts.process_invocation_value.is_some() {
+        return owner_report_at("input", false, "process_invocation_not_allowed", 1, vec![], out, out_cap);
+    }
+    let action = OwnerAction::Model {
+        callback: model_callback,
+        context: model_context,
+        request: model_request.to_vec(),
+    };
+    owner_execute_flow(callback, parts, action, out, out_cap)
+}
+
+#[cfg(all(test, feature = "v29_custody"))]
+mod model_action_response_tests {
+    use super::*;
+    use v25_core::strict_json::JsonValue;
+
+    fn object(entries: Vec<(&str, JsonValue)>) -> JsonValue {
+        v25_core::strict_json::JsonValue::Object(
+            entries.into_iter().map(|(key, value)| (key.to_owned(), value)).collect(),
+        )
+    }
+
+    fn response(status: &str, body: JsonValue, error: JsonValue) -> Vec<u8> {
+        object(vec![
+            ("schema", wire_string("v29-model-action-response/v1")),
+            ("v", JsonValue::Integer(1.try_into().expect("safe integer"))),
+            ("status", wire_string(status)),
+            ("body", body),
+            ("error", error),
+            ("wire_sha256", JsonValue::Null),
+            ("residual_debt", JsonValue::Null),
+        ])
+        .canonical_bytes()
+    }
+
+    fn model_body() -> JsonValue {
+        object(vec![
+            ("kind", wire_string("model_call")),
+            ("result", object(vec![("text", wire_string("hello"))])),
+        ])
+    }
+
+    #[test]
+    fn definite_responses_are_digested_from_the_canonical_body() {
+        let bytes = response("responded_ok", model_body(), JsonValue::Null);
+        let parsed = parse_model_action_response(&bytes).expect("valid responded_ok");
+        assert_eq!(parsed.status, ModelActionStatus::RespondedOk);
+        assert_eq!(
+            parsed.response_digest.as_deref(),
+            Some(v25_core::digest::sha256_hex(&model_body().canonical_bytes()).as_str())
+        );
+        let error_body = object(vec![
+            ("kind", wire_string("model_call")),
+            ("error", object(vec![("code", wire_string("provider_rate_limited"))])),
+        ]);
+        let parsed = parse_model_action_response(&response("responded_error", error_body, JsonValue::Null))
+            .expect("valid responded_error");
+        assert_eq!(parsed.status, ModelActionStatus::RespondedError);
+        assert!(parsed.response_digest.is_some());
+    }
+
+    #[test]
+    fn non_response_statuses_have_no_body_digest() {
+        for status in ["send_uncertain", "known_not_sent"] {
+            let parsed = parse_model_action_response(&response(status, JsonValue::Null, JsonValue::Null))
+                .expect("valid non-response status");
+            assert!(parsed.response_digest.is_none());
+        }
+    }
+
+    #[test]
+    fn noncanonical_or_malformed_documents_are_refused() {
+        let canonical = response("responded_ok", model_body(), JsonValue::Null);
+        let mut spaced = canonical.clone();
+        spaced.insert(1, b' ');
+        assert_eq!(parse_model_action_response(&spaced).err(), Some("model_response_not_canonical"));
+        assert!(parse_model_action_response(b"not json").is_err());
+        assert!(parse_model_action_response(b"").is_err());
+    }
+
+    #[test]
+    fn status_body_and_error_must_agree() {
+        assert_eq!(
+            parse_model_action_response(&response("unknown_status", JsonValue::Null, JsonValue::Null)).err(),
+            Some("model_response_status")
+        );
+        assert_eq!(
+            parse_model_action_response(&response("responded_ok", JsonValue::Null, JsonValue::Null)).err(),
+            Some("model_response_body")
+        );
+        assert_eq!(
+            parse_model_action_response(&response("send_uncertain", model_body(), JsonValue::Null)).err(),
+            Some("model_response_body")
+        );
+        // A definite response status never carries the diagnostic error object.
+        assert_eq!(
+            parse_model_action_response(&response(
+                "responded_ok",
+                model_body(),
+                object(vec![("code", wire_string("unexpected"))]),
+            )).err(),
+            Some("model_response_body")
+        );
+        // A dropped closed-set key is a shape refusal.
+        let missing = object(vec![
+            ("schema", wire_string("v29-model-action-response/v1")),
+            ("v", JsonValue::Integer(1.try_into().expect("safe integer"))),
+            ("status", wire_string("responded_ok")),
+            ("body", model_body()),
+            ("error", JsonValue::Null),
+            ("wire_sha256", JsonValue::Null),
+        ])
+        .canonical_bytes();
+        assert_eq!(parse_model_action_response(&missing).err(), Some("model_response_shape"));
+        let wrong_wire = String::from_utf8(response("responded_ok", model_body(), JsonValue::Null))
+            .expect("utf8")
+            .replace("\"wire_sha256\":null", "\"wire_sha256\":\"zz\"");
+        assert_eq!(parse_model_action_response(wrong_wire.as_bytes()).err(), Some("model_response_wire_digest"));
+        let residual = String::from_utf8(response("known_not_sent", JsonValue::Null, JsonValue::Null))
+            .expect("utf8")
+            .replace("\"residual_debt\":null", "\"residual_debt\":\"debt\"");
+        assert_eq!(parse_model_action_response(residual.as_bytes()).err(), Some("model_response_residual_debt"));
     }
 }

@@ -1,0 +1,11 @@
+node_modules/
+.pnpm-store/
+test-results/
+playwright-report/
+tests/browser/.build/
+dist/
+__pycache__/
+*.pyc
+*.log
+.env*
+!.env.example
