@@ -420,7 +420,8 @@ def model_lane_crash_vectors(world: Any) -> None:
            crash_commit_ordinal=1, child_exit_code=child["exit_code"],
            probe_status=probe["status"], provider_sends=0,
            provider_sends_source="no gateway invocation (offline seam)",
-           resends=0, new_attempts=0,
+           resends=0, resends_source="no external send path in this offline window",
+           new_attempts=0,
            restart_reads=1, settle_receipts_delta=0)
 
     # F1-CR-002: sent but the outcome is unknown; facts committed, no projection.
@@ -466,7 +467,9 @@ def model_lane_crash_vectors(world: Any) -> None:
            crash_commit_ordinal=2, child_exit_code=child["exit_code"],
            probe_status=probe["status"], provider_sends=1,
            provider_sends_source="durable V25 send_uncertain fact (offline; no socket)",
-           gateway_sends_in_window=0, resends=0, duplicate_receipts=0, debt_ids=1)
+           gateway_sends_in_window=0, resends=0,
+           resends_source="no external send path in this offline window",
+           duplicate_receipts=0, debt_ids=1)
 
     # F1-CR-003: definite outcome committed, projection pending, then death.
     run_id, _api = sp.start_run(world)
@@ -501,6 +504,7 @@ def model_lane_crash_vectors(world: Any) -> None:
     record("F1-CR-003", "pass", lane="v25_model", crash_point="after_outcome_before_projection",
            crash_commit_ordinal=2, child_exit_code=child["exit_code"],
            probe_status=probe["status"], driver_settle_calls=0,
+           driver_settle_calls_source="worker/driver settle never invoked; only projection ran",
            duplicate_receipts=0, projection="committed+replay")
 
 
