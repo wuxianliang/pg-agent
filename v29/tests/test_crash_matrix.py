@@ -391,7 +391,7 @@ def model_lane_crash_vectors(world: Any) -> None:
     marker_path = _marker_path("cr-001")
     child = _run_crash_child({
         "cluster": _cluster_fields(world.cluster), "login": world.runtime_login,
-        "run_id": run_id, "mode": "claim_only", "lease_ms": 500,
+        "run_id": run_id, "mode": "claim_only", "lease_ms": 30000,
         "claim_owner": "g8f-cr001", "marker": str(marker_path),
         "crash_at": 0,
     })
@@ -411,7 +411,7 @@ def model_lane_crash_vectors(world: Any) -> None:
     check(after["settle_receipts"] == before["settle_receipts"],
           "F1-CR-001 the crash window wrote no settle receipt")
     gateway = _CountingGateway()
-    recovery = CordisSqlDriver(world.bootstrap, world.bootstrap, lease_ms=500,
+    recovery = CordisSqlDriver(world.runtime, world.runtime, lease_ms=30000,
                                claim_owner="g8f-cr001-recovery")
     blocked = recovery.step(run_id)
     check(blocked is None, "F1-CR-001 the live lease blocks an immediate re-claim (zero resend)")
