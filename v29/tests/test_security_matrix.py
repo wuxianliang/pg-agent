@@ -239,8 +239,10 @@ def mode_matrix() -> None:
                mode_bits="group/world-write gate (0o022), not an exact 0600/0700 gate",
                deviation=("the plan's 'non-0700 dir / non-0600 script must be refused' does not "
                           "match the frozen implementation; the actual rule is owner match + "
-                          "no group/world write"),
-               native_artifact_half="not_run: launch_admission_not_exposed_to_python")
+                          "no group/world write"))
+        record("F2-SEC-003N", "not_run", reason="launch_admission_not_exposed_to_python", cases=0,
+               detail=("the native artifact/launch path is admitted by Rust admit_launch_path, which"
+                       " has no Python binding; not counted as a PASS for the artifact half"))
 
 
 # ---------------------------------------------------------------------------
@@ -329,6 +331,7 @@ def credential_scan() -> None:
     if private.is_dir():
         own = list((private / "f0-gates").rglob("*")) if (private / "f0-gates").is_dir() else []
         own += list(private.glob("oracle-chat-2026-12-31-*.md"))
+        own += list(private.glob("g8f-round*"))
         loose = [str(path.relative_to(ROOT)) for path in own
                  if path.is_file() and stat.S_IMODE(path.stat().st_mode) & 0o077]
         check(not loose, f"SEC-CRED this track's raw evidence is 0600: {loose[:5]}")
@@ -408,8 +411,17 @@ def agent_loop_budget() -> None:
               f"RES-005 one send per served effect at max_steps={max_steps}: {gateway.sends}")
         check(driver.steps_served == max_steps,
               f"RES-005 the loop asks for no extra effect after the bound: {driver.steps_served}")
+        check(result["terminal"] is False,
+              f"RES-005 exhausting the run bound is not a terminal success: {result['terminal']}")
+        check(result["status"] == "running",
+              f"RES-005 the run stays non-terminal instead of fabricating success: {result['status']}")
     record("F2-RES-005", "pass", run_level_bound="max_steps", step_level_bound="reused F2-RES-001",
-           separation="run bound never consumes wasm fuel; the wasm budget is per step")
+           separation="run bound never consumes wasm fuel; the wasm budget is per step",
+           terminal_claim="none (budget exhaustion is not success)")
+    record("F2-RES-005T", "not_run", reason="token_and_wall_clock_budget_absent", cases=0,
+           detail="this profile carries only budget={'steps':N}; no token or wall-clock run budget exists")
+    record("F2-RES-005R", "not_run", reason="loop_budget_stop_recovery_not_emitted", cases=0,
+           detail="worker stops at max_steps without a stop_recovery marker; not claimed as covered")
 
 
 # ---------------------------------------------------------------------------

@@ -419,7 +419,7 @@ def model_lane_crash_vectors(world: Any) -> None:
     record("F1-CR-001", "pass", lane="v25_model", crash_point="after_claim_boundary",
            crash_commit_ordinal=1, child_exit_code=child["exit_code"],
            probe_status=probe["status"], provider_sends=0,
-           provider_sends_source="no gateway invocation (offline seam)",
+           provider_sends_source="gateway.send counter == 0 (never invoked)",
            resends=0, resends_source="no external send path in this offline window",
            new_attempts=0,
            restart_reads=1, settle_receipts_delta=0)
@@ -465,8 +465,10 @@ def model_lane_crash_vectors(world: Any) -> None:
           "F1-CR-002 no gateway send happens in this offline window")
     record("F1-CR-002", "pass", lane="v25_model", crash_point="after_send_before_projection",
            crash_commit_ordinal=2, child_exit_code=child["exit_code"],
-           probe_status=probe["status"], provider_sends=1,
-           provider_sends_source="durable V25 send_uncertain fact (offline; no socket)",
+           probe_status=probe["status"], provider_send_facts=1,
+           provider_send_facts_source=(
+               "durable V25 send_uncertain outcome/settle facts seeded for this offline vector;"
+               " the gateway was never invoked"),
            gateway_sends_in_window=0, resends=0,
            resends_source="no external send path in this offline window",
            duplicate_receipts=0, debt_ids=1)
@@ -620,7 +622,7 @@ def stream_crash_vectors(world: Any) -> None:
           "F1-CR-008 the replay writes no second entry")
     record("F1-CR-008", "pass", lane="stream", crash_point="append_committed_reader_behind",
            crash_commit_ordinal=1, child_exit_code=child["exit_code"],
-           entries_delta=1, post_terminal_appends=0)
+           entries_delta=1, terminal=False)
 
 
 def _stream_run(world: Any) -> str:
@@ -661,7 +663,8 @@ def concurrency_vectors(world: Any) -> None:
           f"F1-CONC-001 the duplicate start is idempotent: {second.get('disposition')}")
     check(runs_after == runs_before + 1,
           f"F1-CONC-001 exactly one run exists after the duplicate start: {runs_before} -> {runs_after}")
-    record("F1-CONC-001", "pass", lane="session", duplicate_runs=0, requests_delta=0)
+    record("F1-CONC-001", "pass", lane="session", duplicate_runs=0, requests_delta=0,
+           derived_from="run row count + identical request key")
 
     # F1-CONC-002: two claimers race one effect; exactly one wins.
     run_id, _api = sp.start_run(world)
@@ -736,6 +739,7 @@ def concurrency_vectors(world: Any) -> None:
     check(_requests_for(observer, effect_id, "settlement_not_sent") == receipts_before + 1,
           "F1-CONC-003 exactly one projection receipt is written")
     record("F1-CONC-003", "pass", lane="v25_model", duplicate_receipts=0,
+           duplicate_receipts_source="v29_cordis.requests rows with verb settlement_not_sent",
            outcomes=sorted(outcomes))
 
     # F1-CONC-005: negative shapes must fail closed.
@@ -899,8 +903,9 @@ def reuse_rows() -> None:
            "dispatch committed then revoke before send: release confirmed, native_sends=0")
     reused("F1-CR-007", "test_stream_terminal.py + test_harness_crash.py CR-10",
            "seal committed then reader behind: marker unchanged, post_terminal_appends=0 (272 cases)")
-    reused("F1-CONC-004", "test_cordis_role_audit.py + test_observer_isolation.py",
-           "observer DML refused with 42501 and an empty snapshot diff (4565 cases)")
+    reused("F1-CONC-004", "test_cordis_role_audit.py",
+           "observer DML refused with 42501 and an empty snapshot diff (4565 cases); the F1b gate"
+           " owns the dedicated observer-isolation proof and is recorded in matrix section 6")
     reused("F1-LATE-001", "test_native_service_live.py",
            "cached response after revoke never becomes a new success")
     reused("F1-LATE-002", "test_harness_crash.py CR-10",

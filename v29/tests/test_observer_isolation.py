@@ -39,6 +39,8 @@ not a pytest suite: exit code 0 means passed.
 """
 from __future__ import annotations
 
+import json
+
 import sys
 import uuid
 from pathlib import Path
@@ -80,6 +82,7 @@ from v29.runtime.sql_session_port import SqlSessionPort  # noqa: E402
 
 GATE = "v29 g8f observer isolation"
 CASES = 0
+VECTOR_CASES: dict[str, int] = {}
 LIVE_READ_REPEATS = 5
 
 COUNTER_SQL = {
@@ -735,12 +738,17 @@ def run_gate() -> None:
     worlds.append(world_g4)
     try:
         fixture = build_fixture(world_g4v2)
-        vector_001_observer_authority(world_g4v2)
-        vector_002_read_only_reread(world_g4v2, fixture)
-        vector_003_observer_cannot_drive(world_g4v2, fixture)
-        vector_004_reconnect_counters(world_g4v2, fixture)
-        vector_005_repeat_reads(world_g4v2, fixture)
-        vector_006_seams(world_g4v2, world_g4)
+        for name, call in (
+            ("F1-OBS-001", lambda: vector_001_observer_authority(world_g4v2)),
+            ("F1-OBS-002", lambda: vector_002_read_only_reread(world_g4v2, fixture)),
+            ("F1-OBS-003", lambda: vector_003_observer_cannot_drive(world_g4v2, fixture)),
+            ("F1-OBS-004", lambda: vector_004_reconnect_counters(world_g4v2, fixture)),
+            ("F1-OBS-005", lambda: vector_005_repeat_reads(world_g4v2, fixture)),
+            ("F1-OBS-006", lambda: vector_006_seams(world_g4v2, world_g4)),
+        ):
+            before = CASES
+            call()
+            VECTOR_CASES[name] = CASES - before
     finally:
         # Cleanup is itself a gate step.  When the body already failed, keep the
         # original error visible instead of overwriting it with a cleanup error.
@@ -762,6 +770,8 @@ def main() -> int:
         detail = " ".join(str(exc).split()) or type(exc).__name__
         print(f"[failed] {GATE}; cases={CASES}; error={detail}", file=sys.stderr)
         return 1
+    print(json.dumps({"slice": "g8f-observer-isolation", "cases": CASES,
+                      "vector_cases": VECTOR_CASES}, sort_keys=True, separators=(",", ":")))
     print(f"[passed] {GATE}; cases={CASES}; live=true")
     return 0
 

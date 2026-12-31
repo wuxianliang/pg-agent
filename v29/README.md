@@ -1423,11 +1423,11 @@ cursor/scheduler 权威。
 - **F1b** `v29/tests/test_observer_isolation.py`（141 cases）：`v29_readonly` 只读登录对 5 张
   `DRIVER_TABLES` 仅 SELECT、18 项写权限全 false、所有 DML/advance 42501、重连零增量、快照差分恒空；
   精确类型 seam（dispose/lifecycle）拒绝 duck-typed 替身的事实被显式记录。
-- **F2a** `v29/tests/test_security_matrix.py`（56 cases）：信任根 11 场景重跑、实测 mode 语义
+- **F2a** `v29/tests/test_security_matrix.py`（62 cases，4 条 `not_run` 子项不计 cases）：信任根 11 场景重跑、实测 mode 语义
   （owner + 无 group/world 写）、凭据/推理/续传 token 公开面清零、子进程 env allowlist、
   agent-loop `max_steps` 与 wasm step 预算分离、截断 CAS fail-closed。`F2-SEC-002`（使用点替换窗口）
   为 `NOT_RUN: use_point_not_observable`，不计 PASS。
-- **F2b** `v29/tests/test_restore.py`（159 cases）：cold-copy restore drill 下 RR-001…007 与两个正例；
+- **F2b** `v29/tests/test_restore.py`（159 cases，RR-002/RR-004 为 scoped）：cold-copy restore drill 下 RR-001…007 与两个正例；
   恢复前 `dispatch_open=false`、五项对账全过才 reopen、缺字节只 quarantine + debt、零重发；
   PITR/生产恢复点 `not_run: pitr_unavailable`。
 - **F3**：`docs/reviews/v29-{conformance-matrix,deviation-ledger,final-review}.md`、

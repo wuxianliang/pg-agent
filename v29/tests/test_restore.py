@@ -532,7 +532,8 @@ def _record_vector(vector_id: str, *, run_label: str, restore_method: str, epoch
                    dispatch_open: bool, not_sent_claims: int, new_dispatches: int,
                    quarantine_count: int, debt_ids: list[str], resends: int,
                    checklist: dict[str, bool], append_delta: int = 0,
-                   stop_reason: str | None = None, note: str = "") -> None:
+                   stop_reason: str | None = None, note: str = "",
+                   extra: dict[str, object] | None = None) -> None:
     global EXECUTED
     EXECUTED += 1
     VECTORS_BY_ID[vector_id] = (
@@ -556,6 +557,7 @@ def _record_vector(vector_id: str, *, run_label: str, restore_method: str, epoch
             "stop_reason": stop_reason,
             "checklist_items": {key: bool(checklist[key]) for key in CHECKLIST_KEYS},
             "note": note,
+            **(extra or {}),
         }
     )
 
@@ -844,6 +846,15 @@ def main() -> int:
                 resends=counts_a0["attempt_sum"] - pre_restore_counts[run_a]["attempt_sum"],
                 checklist=obs["items"],
                 note="same-point cold copy; no PITR; absence is never not-sent",
+                extra={
+                    "scope": "same_point_cold_copy",
+                    "older_point_restore": "not_run: pitr_unavailable",
+                    "missing_row_scenario": (
+                        "not_run: no_missing_row_constructed "
+                        "(a same-point copy loses no row; the boundary classifier never emits not_sent"
+                        " for the restored rows)"
+                    ),
+                },
             )
 
             # ---------------------------------------------------------------
@@ -1226,6 +1237,14 @@ def main() -> int:
                 stop_reason=gap.stop_reason,
                 checklist=obs["items"],
                 note="truncated R2 chunk; fail-closed prefix; zero resend",
+                extra={
+                    "cas_surface": "run_stream_payloads R2 text chunk (stream lane)",
+                    "external_response_cas": "not_run: external_response_cas_not_exercised",
+                    "debt_source": (
+                        "restore-drill operator INSERT into v29_cordis.debts; no production"
+                        " delivery-debt writer seam exists in this profile"
+                    ),
+                },
             )
 
             # ---------------------------------------------------------------

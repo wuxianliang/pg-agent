@@ -849,7 +849,7 @@ G8-F F0 → F1a/F1b → F2a → F2b → F3
 | F0 | complete | 本文 §1.6.1–§1.6.6：S-1…S-7 逐项 delivered；Q1/Q3/Q4/Q6 结论；15 个冻结 step 的 interior sha256/bytes 实测＝guard 常量；18 个复用 gate 全绿（含 `test_g5_executor_trust_chain` 133、`budget` 264、`firewall` 221、`trust_chain_matrix --live` 92、`dispatch_live` 18） |
 | F1a | complete | `v29/tests/test_crash_matrix.py`：80 cases、12 executed vectors + 6 reuse；全部崩溃为 `os._exit(17)` 于编号 commit |
 | F1b | complete | `v29/tests/test_observer_isolation.py`：141 cases、6 vectors（g4v2 主链 + 精确 g4 对照） |
-| F2a | complete（1 行 NOT_RUN） | `v29/tests/test_security_matrix.py`：56 cases、5 pass + `F2-SEC-002 NOT_RUN: use_point_not_observable`（0 cases）+ 8 reuse |
+| F2a | complete（4 条 NOT_RUN 子项） | `v29/tests/test_security_matrix.py`：62 cases、5 pass + `F2-SEC-002`/`F2-SEC-003N`/`F2-RES-005T`/`F2-RES-005R`（均 0 cases）+ 8 reuse |
 | F2b | complete | `v29/tests/test_restore.py`：159 cases、9 vectors（`RR-001…007` + `F2-RR-POS-001/002`）、`restore_method=cold_copy` |
 | F3 | complete（见 §13） | `docs/reviews/v29-{conformance-matrix,deviation-ledger,final-review}.md`、`docs/tutorials/v29-plugin-authoring.md`、`docs/runbooks/v29-operations.md`、`v29/README.md`、两轮 clean |
 
@@ -857,6 +857,6 @@ G8-F F0 → F1a/F1b → F2a → F2b → F3
 
 ## 13. F3 收尾（2026-12-31）
 
-- 冻结输入：F1/F2 四个新 gate + §1.6.4 的复用面 + G8-S matrix 的 11 个 stream gate + 三个 `accept` profile，共 38 条 argv；两轮串行、同一候选。
+- 冻结输入：F1/F2 四个新 gate + §1.6.4 的复用面 + G8-S matrix 的 11 个 stream gate + 三个 `accept` profile，共 37 条 argv；两轮串行、同一候选。
 - 判定：见 `docs/reviews/v29-conformance-matrix.md` §11 与 `docs/reviews/v29-final-review.md`；`F2-SEC-002` 的 `NOT_RUN` 与 PITR `not_run: pitr_unavailable` 不折算 PASS。
 - 本计划不覆盖 G9 / G10 正式 Gate / 生产启用。

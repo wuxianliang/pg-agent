@@ -17,7 +17,7 @@
 | F0 | 只读事实确认 + 计划 §1.6 回写 | complete | plan §1.6.1–§1.6.6；S-1…S-7、Q1/Q3/Q4/Q6、15 个冻结 step、18 个复用 gate 实测 |
 | F1a | crash / concurrency 矩阵 | complete | `v29/tests/test_crash_matrix.py`；80 cases、12 executed vectors + 6 reuse rows |
 | F1b | observer 隔离 | complete | `v29/tests/test_observer_isolation.py`；141 cases、6 vectors（g4v2 + g4 两个真实 scratch chain） |
-| F2a | 安全 / 资源矩阵 | complete（1 行 NOT_RUN） | `v29/tests/test_security_matrix.py`；56 cases、5 pass + 1 NOT_RUN + 8 reuse rows |
+| F2a | 安全 / 资源矩阵 | complete（1 行 NOT_RUN） | `v29/tests/test_security_matrix.py`；62 cases、5 pass + 4 NOT_RUN 子项 + 8 reuse rows |
 | F2b | 恢复矩阵 | complete | `v29/tests/test_restore.py`；159 cases、9 vectors（RR-001…007 + POS-001/002），`restore_method=cold_copy` |
 | F3 | 独立复核与冻结 | 本文 + ledger + final-review + 两轮 clean | §4、§11 |
 
@@ -72,10 +72,10 @@
 | 向量 | 场景 | verdict | 关键机器值 |
 |---|---|---|---|
 | `F1-CR-001` | v25_model：claim/boundary 已提交、外呼前进程死亡 | PASS | `crash_commit_ordinal=1`、`child_exit_code=17`、`probe_status=absent`、`provider_sends=0`、`resends=0`、`new_attempts=0`、lease 阻止立即重领 |
-| `F1-CR-002` | v25_model：已发送但结果未知、V25 facts 已提交、未投影即死亡 | PASS | `crash_commit_ordinal=2`、`probe_status=committed`、`provider_sends=1`、`status=unknown`、`debt=1`、`resends=0`、`duplicate_receipts=0` |
+| `F1-CR-002` | v25_model：已发送但结果未知、V25 facts 已提交、未投影即死亡 | PASS | `crash_commit_ordinal=2`、`probe_status=committed`、`provider_send_facts=1`（持久 V25 unknown 事实，**不是** gateway 计数）、`gateway_sends_in_window=0`、`status=unknown`、`debt=1`、`duplicate_receipts=0` |
 | `F1-CR-003` | v25_model：确定结果已提交、投影未提交即死亡 | PASS | `probe_status=committed`、`projection=committed+replay`、`driver_settle_calls=0`、`duplicate_receipts=0` |
 | `F1-CR-006` | stream：R2 字节已落盘、append 未提交即死亡 | PASS | `entries_delta=0`、`orphan_bytes=11`（只记录不回收）、同 digest 重写通过、异字节拒绝 |
-| `F1-CR-008` | stream：append 已提交、reader 未读即死亡 | PASS | `entries_delta=1`、同请求 `replay`、`post_terminal_appends=0` |
+| `F1-CR-008` | stream：append 已提交、reader 未读即死亡 | PASS | `entries_delta=1`、同请求 `replay`、`terminal=False`（本向量不涉及 terminal） |
 | `F1-CONC-001` | 同 request key 两次 start | PASS | 同 `run_id`、`duplicate_runs=0`、`requests_delta=0` |
 | `F1-CONC-002` | 两连接争同一 effect 的 claim/boundary | PASS | 恰好 1 个赢家、`attempts` +1、`duplicate_effects=0` |
 | `F1-CONC-003` | 两 writer 投影同一 claim | PASS | `committed` + `replay`、投影收据恰好 1 张、`duplicate_receipts=0` |
@@ -109,15 +109,18 @@
 
 ## 7. F2a 向量（安全 / 资源）
 
-`v29/tests/test_security_matrix.py`：56 cases，5 pass + 1 NOT_RUN + 8 reuse。
+`v29/tests/test_security_matrix.py`：62 cases，5 pass + 4 NOT_RUN 子项（`F2-SEC-002`、`F2-SEC-003N`、`F2-RES-005T`、`F2-RES-005R`，均 `cases=0`）+ 8 reuse。
 
 | 向量 | 场景 | verdict | 关键机器值 |
 |---|---|---|---|
 | `F2-SEC-001` | 信任根 11 个编号场景 | PASS | 6 个拒绝码 + `PermissionError` 逐条命中（本 gate 重跑 13 checks） |
 | `F2-SEC-002` | admission 通过后替换目标（使用点窗口） | **NOT_RUN** | `reason=use_point_not_observable`、`cases=0`；Python 只导出一次性 `admit()`，`open_admitted` 无调用者，真实启动路径 `admit_launch_path` 无 Python 观测面；per-call 重新判定仅作补充证据，不计 PASS |
-| `F2-SEC-003` | 权限位 / 所有权 | PASS | `0o600/0o640/0o644/0o700/0o750/0o755` 通过；`0o602/0o606/0o620/0o660/0o666/0o777` 拒绝；wrong owner → `wrong_owner`；**实测语义是 0o022（group/world 写）门，不是"必须 0600/0700"**（见 ledger `D-G8F-SEC-003`） |
-| `F2-CRED-001` | 凭据/推理/续传 token 不泄漏 | PASS | 公开证据面 9 个文件扫描 0 命中；tracked 集合无 key 类文件；子进程 env 为 `{LANG,PATH,PYTHONIOENCODING}` allowlist；`prompt-exports/` 本轨证据 0600 + gitignored |
-| `F2-RES-005` | agent-loop 级预算 | PASS | `max_steps ∈ {1,2,5}` 精确约束步数/发送/结算；与 wasm step 级预算分离（引用 `F2-RES-001`） |
+| `F2-SEC-003` | 权限位 / 所有权（Python 准入面） | PASS | `0o600/0o640/0o644/0o700/0o750/0o755` 通过；`0o602/0o606/0o620/0o660/0o666/0o777` 拒绝；wrong owner → `wrong_owner`；**实测语义是 0o022（group/world 写）门，不是"必须 0600/0700"**（见 ledger `D-G8F-SEC-003`） |
+| `F2-SEC-003N` | native artifact / launch 路径准入 | **NOT_RUN** | `reason=launch_admission_not_exposed_to_python`、`cases=0`：`admit_launch_path` 无 Python 绑定，不计入 SEC-003 的 PASS |
+| `F2-CRED-001` | 凭据/推理/续传 token 不泄漏 | PASS | 公开证据面 14 个文件扫描 0 命中；tracked 集合无 key 类文件；子进程 env 为 `{LANG,PATH,PYTHONIOENCODING}` allowlist；本轨证据（`f0-gates/**`、`oracle-chat-2026-12-31-*`、`g8f-round*`）0600 + gitignored |
+| `F2-RES-005` | agent-loop 级预算（steps） | PASS | `max_steps ∈ {1,2,5}` 精确约束步数/发送/结算；`terminal=False`、`status=running`（耗尽预算不伪造成功）；与 wasm step 级预算分离（引用 `F2-RES-001`） |
+| `F2-RES-005T` | token / wall-clock run 预算 | **NOT_RUN** | `reason=token_and_wall_clock_budget_absent`、`cases=0`：本 profile 只有 `budget={"steps":N}` |
+| `F2-RES-005R` | 预算耗尽的 `stop_recovery` 标记 | **NOT_RUN** | `reason=loop_budget_stop_recovery_not_emitted`、`cases=0`：worker 到 `max_steps` 直接停，不写该标记 |
 | `F2-RES-007` | 截断 CAS 字节 | PASS | 截断后 `PayloadIntegrityError` fail-closed，零部分字节、零合成正文、零重发；stream 级引用 `G8S-RR-003`/`G8S-RESTORE-001` |
 | `F2-SEC-004` | 伪造 principal / run / generation / binding | reuse | `test_g8_read_http.py`（300）：拒绝且零 drive |
 | `F2-SEC-005` | role 越权回归 | reuse | `test_cordis_role_audit.py` 4565、`test_g5_role_audit.py --live` 542、`test_g5_executor_role_audit.py` 114、`test_g3_sql_role_audit.py` |
@@ -136,7 +139,7 @@
 
 | 向量 | 场景 | verdict | 关键机器值 |
 |---|---|---|---|
-| `RR-002` | PG 同点 cold-copy 恢复 | PASS | `pg_is_in_recovery()=false`；entries 3→3、marker/run_status/outcome 全保留；`not_sent_claims=0`；epoch 未记录 → `dispatch_open=false`；missing effect rows=0 |
+| `RR-002` | PG 同点 cold-copy 恢复（scoped） | PASS (scoped) | `pg_is_in_recovery()=false`；entries 3→3、marker/run_status/outcome 全保留；`not_sent_claims=0`；epoch 未记录 → `dispatch_open=false`；`missing effect rows=0`。**未测**更旧时间点（`not_run: pitr_unavailable`）与真实缺行（`not_run: no_missing_row_constructed`） |
 | `RR-001` | 同世代 crash 后重读 | PASS | 同 cursor 重读 0 entry 落在 terminal marker；真实 boundary 分类：无 boundary → `same_generation_retryable`，有 boundary（attempt=2 而 producer generation=1）→ `unknown_quarantine`；分类器从不产出 not_sent；entries 3→3 |
 | `F2-RR-POS-001` | 同 generation 正确重读（正例） | PASS | `entries_delta=0`、`new_attempts=0`、producer watermark 不变、cursor token 字节相同 |
 | `RR-007` | projection 丢失 | PASS | `v29_obs` 四张投影表对本 run 0 行、`run_stream_model_final` 0 行；用 entries+events+store 精确字节重建文本 == 原文；DELETE 后 read/cursor/marker 不变；`SQL_STREAM_PAGE` 不含 `v29_obs` |
@@ -144,7 +147,7 @@
 | `RR-005` | owner generation 不连续 | PASS | 真实 reclaim attempt 1→2；恢复后 effect attempt=2 而 producer generation=1 → dispatch 关闭；旧 generation append 被拒（conflict，0 新增 entry/watermark 不动）；新 generation 显式接管后 producer 记 `(2,2)`、pending 清零、`append_delta=1` |
 | `F2-RR-POS-002` | 可信根 + 五项对账后才 reopen（正例） | PASS | trusted-root digest 稳定 + 五项全真 → `dispatch_open=true`（顶层 `dispatch_open_at_reopen=true`） |
 | `RR-003` | JSONL/stream 高水位断档（截断 R2） | PASS | 仅返回前 1 条，`stop_reason=payload_unavailable`（∈`STOP_REASONS`；并断言 `{payload_unavailable,payload_quarantine} ⊆ STOP_REASONS`）；cursor 停在最后好条目、零合成、0 append/0 attempt；CAS item false → dispatch 重新关闭；修复字节后 3 条原样读回 |
-| `RR-004` | CAS 缺外部响应字节 | PASS | 返回前 2 条 + `payload_unavailable`；effects 行完全不变（status=succeeded、outcome/outcome_digest/文本保留）；追加 1 条真实 open debt（delivery / payload_unavailable / 绑定 published effect），reader `debt_summary.delivery=1`；0 resend、0 新 dispatch/effect |
+| `RR-004` | stream CAS 缺字节（scoped） | PASS (scoped) | 返回前 2 条 + `payload_unavailable`；effects 行完全不变（status=succeeded、outcome/outcome_digest/文本保留）；追加 1 条 open debt（delivery / payload_unavailable / 绑定 published effect），reader `debt_summary.delivery=1`；0 resend、0 新 dispatch/effect。**未测**外部响应字节 CAS（`not_run: external_response_cas_not_exercised`）；debt 由 drill operator INSERT，非生产 writer seam |
 
 **判据来源**：`entries/marker/effects/debt/dispatch` 全部来自 `run_stream_state|entries|events|producers|effects|debts` 的 SQL；`restore_method`/耗时来自 `ColdCopyRestore.drill()`；`new_dispatches` = effects `ready|claimed` 计数差；`resends` = attempts 差；`quarantine_count` = 该 run open 且 reason 属 quarantine 的 debt 数 + 本次 read 是否停在 quarantine（JSON 内含 `quarantine_count_rule`）。`dispatch_open_final=false` 是 RR-003/004 在正例 reopen 后故意破坏字节、新 epoch 因 CAS 失败保持关闭的 fail-closed 表现，不是回归。
 
@@ -186,6 +189,11 @@ G8-F **不重跑** G8-S 的向量；它们的编号、verdict 与 cases 仍以 [
 | dispose/lifecycle 只读观察者仅 g2/g4 链 | residual（见 ledger `D-G8F-OBS-002`） | `sql_query_port.py:97-100` 精确链表 |
 | restore epoch 生产持久化 | residual（见 ledger `D-G8F-RESTORE-001`） | `restore_epoch_record_check` 只回 `{recorded:true}`、不写表（`exec/schema_v2.sql:496-524`）；F2b 的 dispatch 门是 gate 内状态机 |
 | `NativeGatewayStats.resends` 无自增点 | pre-existing dead counter，不作判据 | ledger `D-G8F-EVID-002` |
+| native artifact / launch 路径准入 | `launch_admission_not_exposed_to_python` | `F2-SEC-003N` |
+| token / wall-clock run 预算 | `token_and_wall_clock_budget_absent` | `F2-RES-005T` |
+| 预算耗尽的 `stop_recovery` 标记 | `loop_budget_stop_recovery_not_emitted` | `F2-RES-005R` |
+| 更旧时间点恢复 / 真实缺行 | `pitr_unavailable` / `no_missing_row_constructed` | `RR-002`（scoped） |
+| 外部响应字节 CAS | `external_response_cas_not_exercised` | `RR-004`（scoped） |
 
 ---
 
