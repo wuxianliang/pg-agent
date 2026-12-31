@@ -2,7 +2,7 @@
 
 - 日期：2026-12-31
 - 基线：本地 `main` = `9aaa0acb`（V29 G8-A + B3-M 已交付并 push）
-- 状态：**实施计划**。不含实现、不含 Gate PASS 声明、不含生产启用。
+- 状态：**已实施并收口（2026-12-31）**。S0/S4-full/S6-final-only/S7 按 [conformance matrix](../reviews/v29-g8s-conformance-matrix.md) 收口；G8-F 仍未执行。
 - 上游权威（本计划不覆盖，只消费）：
   - [共同合同](../designs/v29-g8-g10-common-contract.md) §1/§2（G8-S 权威表、时序、seal/reader 不变量）
   - [G8-S Deep Plan §16](v29-g8-durable-run-streams-deep-plan-2026-12-26.md#16-f73faab2-重审首版与完整矩阵)（首版/完整矩阵拆分、WP0–WP7 派工）
@@ -99,7 +99,7 @@ G8-S 首版（S1/S2/S3/S4-min/S5/S6 除 final-only）已在 `9aaa0acb` 落地并
 - `run_stream_state`（`:86-101`）：`PK(run_id)`、**`closed=false ⟺ terminal_global_seq IS NULL`**（`:99`）与 `closed_at` 配对（`:100`）。
 - `run_stream_payloads`（`:106-121`）：`PK(payload_ref)`、**digest 索引非唯一**（`:124`）。
 - `run_stream_retention`（`:126-139`）：`PK(run_id,stream_id,retention_class)`、`earliest<=latest`（`:138`）。
-- 函数：`run_stream_closed_payload_valid`（IMMUTABLE/INVOKER，`:143-155`）、`run_stream_is_sealed`（STABLE/INVOKER，无 state 行即 false，`:157-163`）、`seal_run_stream`（DEFINER，锁 run→state，**不取 advisory**，幂等，已 sealed 返回既有值，`:165-221`）、`run_stream_append`（DEFINER，**先 `pg_advisory_xact_lock(24,1)` 再 run→producer→state**，返回 `committed/replay/conflict/gap/sealed/refused`，`EXECUTE` 不给任何角色，`:223-432`）、`run_stream_project_entry`（DEFINER，分配 0 个 `global_seq`，**`GRANT EXECUTE TO v29_runtime`**，`:434-644`）。
+- 函数：`run_stream_closed_payload_valid`（IMMUTABLE/INVOKER，`:143-155`）、`run_stream_is_sealed`（STABLE/INVOKER，无 state 行即 false，`:157-163`）、`seal_run_stream`（DEFINER，锁 run→state，**不取 advisory**，幂等，已 sealed 返回既有值，`:165-221`）、`run_stream_append`（DEFINER，**先 `pg_advisory_xact_lock(24,1)` 再 run→producer→state**，返回 `committed/replay/conflict/gap/sealed/refused`，`EXECUTE` 不给任何角色，`:223-432`）、`run_stream_project_entry`（DEFINER，分配 0 个 `global_seq`，**`GRANT EXECUTE TO v29_runtime`**，函数 `:434-644`；`GRANT` 实在 `:644`，r4 的 `:645` 经 HEAD 复核为 off-by-one）。
 - ACL：6 表 `GRANT SELECT` 给 `v29_runtime, v29_readonly`（`:646-651`）；**无任何表 DML grant**；owner 统一 `v29_cordis_executor`（`:20/:60/:83/:102/:122/:140`）。
 
 **step 29**（`schema_v11_model_text.sql`）：注册 `model_text_chunk/v1`（`:58-59`）；给 producer 加 `claim_attempt/claim_fence` 与三约束（`:61-75`）；索引 `(run_id,stream_id,claim_attempt,claim_fence)`（`:80-81`）；`model_text_chunk_payload_valid` 强制 `1≤byte_length≤16384` 且**永不接受正文**（`:83-103`）；`append_model_text`（DEFINER，`:105-346`）：强制 `message_id=effect_id`、派生 `stream_id=model:<effect_id>` 与 `producer_id=model:<effect>:<attempt>:<fence>`、要求 `effects.status='claimed'` 且 `kind='model_call'`、`delta_index` 即 producer seq、**先 advisory `(24,1)` 再行锁**、退休 producer 拒绝、`EXECUTE` 仅 `v29_runtime`（`:346`）。
@@ -192,9 +192,9 @@ G8-S 先于 G8-F。依据 [路线图 §1](v29-g8-g10-roadmap.md) DAG 第 5 行�
 
 ```
 W1 S0（文书裁决 + 编号真值）
-   ├─→ W2a S4-full ──────────────────────────→ W3 S6-final-only（占迁移号，单写人）─┐
-   └─→ W2b S7a restore 原语 ────────────────────────────────────────────────┐      │
-                                                                             ▼      ▼
+   ├─→ W2a S4-full ──────────────────────────→ W3 S6-final-only（占迁移号，单写人）────┐
+   └─→ W2b S7a restore 原语 ───────────────────────────────────────────────────┤
+                                                                             ▼
                                                               W4 S7b faults + restore + S7c performance
                                                                              └─→ W5 S7d closeout + 交接包 → G8-F
 ```
@@ -447,7 +447,7 @@ uv run --frozen python -m v29.migrations accept --profile g8-local-agent
 2. 截断 R2 字节后自该条起 quarantine，坏条目之前正常返回；
 3. 旧连接不复活、新 reader 用原 cursor 能重连；
 4. 明确 fixture API：`stop()/copy_datadir()/start()/reconnect()`，使用 `ScratchCluster.install_dir`、`data_dir`、`socket_dir`、`port`、`database`（connect 校验依赖 socket_dir/database），不改 `ScratchCluster.create` 语义；probe 用 `pg_ctl -m fast`，`ScratchCluster.close()` 的 `-m immediate` 只用于测试收尾，不能当作 restore drill 的 stop 语义。
-**gate argv**：本片先跑 `uv run --frozen python v29/tests/stream_restore_fixture.py`（fixture 自检）；S7b 的 `test_stream_restore.py` 再引用。
+**gate argv**：本片先跑 `uv run --frozen python v29/tests/stream_restore_fixture.py`（fixture 自检）；fixture 文件必须自带 `if __name__ == "__main__": raise SystemExit(main())` 自检入口，否则该 argv 无输出；S7b 的 `test_stream_restore.py` 再引用。
 **证据字段**：`restore_method`（cold_copy / prefix_replay）、`restore_elapsed_ms`、`entries_before/after`、`marker_unchanged`、`quarantine_count`、`resends`（0）、`dispatches_after_restore`（0）。
 **not_run 规则**：cold-copy 不可得 → `not_run: pitr_unavailable`，只用 prefix_replay 口径，且不得宣称"PG 恢复点已验"。
 
@@ -564,12 +564,12 @@ uv run --frozen python v29/tests/test_g8_joint.py
 | `v29/tests/test_episode_snapshot.py` | 267：只有 `+1 not in catalog` | 只需保持 `not in`（无需 `+1==33`） |
 | `v29/tests/test_cleanup_debt_registry.py` | 82-83、417 | `+1==33`、`0033_unknown` |
 | `v29/tests/test_g2_successor_ready.py` | 358：label `unknown_probe_30`（实际检查 `max+1`） | label 更新为 `unknown_probe_33`；断言随 `max+1` 自动为 33 |
-| `v29/tests/fv2_final_migration_revalidation_harness.py` | 184 | `+1==33` |
+| `v29/tests/fv2_final_migration_revalidation_harness.py` | 184：`unknown_version = max(catalog)+1`（动态，无等式断言） | 无需改；随 `max+1` 自动为 33 |
 
-**绝对不要动（与 probe 无关的同值数字）**：`test_cordis_inverse.py:576,585,952`（seq/pin 计数）、`test_harness_protocol.py:1694`（`MAX_DEPTH==32`）、`test_m2_port_boundary.py:321`（JSON 深度）、`test_stream_cursor.py:1227`（分页 `limit==32`）、`test_g2_successor_binding.py:259,284,436`（M8R 32 lanes）、`a2_m8c_successor_matrix.py:237`、`v29/migrations.py:1514`（reference 函数计数 32）、`v29/runtime/harness_protocol.py`（`MAX_DEPTH==32` 等）、`v29/migrations.py:2233/2439/2474`、`test_native_service_registry.py:450`（step 31 版本）。
+**绝对不要动（与 probe 无关的同值数字）**：`test_cordis_inverse.py:585,952`（seq/pin 计数；`:576` 不命中该 grep，已移除）、`test_harness_protocol.py:1694`（`MAX_DEPTH==32`）、`test_m2_port_boundary.py:321`（JSON 深度）、`test_stream_cursor.py:1227`（分页 `limit==32`）、`test_g2_successor_binding.py:259,284`（M8R 32 lanes；`:436` 不命中该 grep，已移除）、`a2_m8c_successor_matrix.py:237`、`v29/migrations.py:1514`（reference 函数计数 32）、`v29/runtime/harness_protocol.py`（`MAX_DEPTH==32` 等）、`v29/migrations.py:2233/2439/2474`、`test_native_service_registry.py:450`（step 31 版本）、`test_stream_terminal.py:201`（`dataclasses.replace(real, version=32)` 是 step 30 guard 的负例，不是 probe；guard 要求 `version == 30`，32/33/34 都仍被拒，**不要改**）。
 
 > 单写人必须先 `grep -rn "0032_unknown\|MIGRATION_CATALOG) + 1\|== 31\|== 32\|probe=32\|version *= *32\|_replace(version=32)\|32 not in"` 全量列出、逐条判定“真 probe / 无关”（`== 31` 是 max 断言，`version *= *32` 是探针行清理（含 g7:1054 的 `DELETE … WHERE version = 32`），`_replace(version=32)` 是 unknown 案构造），把清单写进当次提交说明；**不得** `sed -i 's/32/33/g'`。
-> 若 W2a 的 wake 也走 SQL，会连续登记两个新 step（32、33）：必须先把两个 step 都登记完，再一次性翻到 34；或每登记一个就完整翻一次。不允许只翻一次就登记第二个。
+> W2a 的 wake 已裁决走 SQL（W1，见 authority addendum）：step 32 = wake、step 33 = final-only。必须逐波完整翻（W2a: 32→33；W3: 33→34），每跳都逐站点改；不允许只翻一次就登记第二个。
 
 ### 5.3 新 step 的 profile/registry 镜像（B2/N1）
 
@@ -580,10 +580,13 @@ uv run --frozen python v29/tests/test_g8_joint.py
 | 中央 profile | `G8S_NEXT_REQUIRED_VERSIONS`、`G8_LOCAL_AGENT_REQUIRED_VERSIONS`、`REGISTRY_PROFILE_REQUIRED_VERSIONS/ALLOWED_VERSIONS`、`accept()` 分派 | `g8s-next = g5h ∪ {29,30,32}`（若 wake 也占 step 则 `{29,30,32,33}`）；`g8-local-agent = g8s-next ∪ {31}` |
 | 全 registry 断言 | `test_contracts.py:1657-1658` `G7 ∪ {29,30,31}` | `G7 ∪ {29,30,31,32}`（含 wake 时再 ∪{33}） |
 | g8s-next 镜像 | `test_stream_model_append.py:73/129/131/135/139/164/169/176/182/989-990`；`test_stream_terminal.py:70/126/128/132/136/164/170/177/183/896-897`；**`test_stream_payload.py:477`、`test_stream_provider.py:306`**（`applied[-1] == 30`） | `EXPECTED_PROFILE` 加 32；`set(G8S_NEXT)-set(G5H)=={29,30,32}`；`applied[-1] == 32`（wake 先占则 33）；`applied.count(29/30/32)==1` |
-| g8-local-agent 尾部 | `test_g8_joint.py:136`、`:138`（`32 not in REQUIRED_VERSIONS`）、`:308` `[-3:] == (29,30,31)`；`g8_joint_fixture.py:4` 文档 | 改为 `[-4:] == (29,30,31,32)`（含 wake 再 `33`，slice 相应改 `[-5:]`）；fixture 文档同步 |
+| `applied[-1]` 消息串 | `test_stream_payload.py:477`、`test_stream_provider.py:306`（`"g8s-next chain applies through step 30"`）；`test_stream_model_append.py:990`、`test_stream_terminal.py:897`（`"step 30 is the last applied step"`） | W2a（wake 占 32）改 `32` + 文案 "through step 32" / "step 32 is the last applied step"；W3（final-only 占 33）再改 `33` + 对应文案；断言值与消息串必须同次改 |
+| g8-local-agent 尾部 | `test_g8_joint.py:136` `[-3:] == (29,30,31)`、`:138` `32 not in`、`:308` `[-3:] == (29,30,31)`；`g8_joint_fixture.py:4` 文档 | W2a（wake 32）：`:136`/`:308` 改 `[-4:] == (29,30,31,32)`，`:138` 改 `33 not in`；W3（final-only 33）：`[-5:] == (29,30,31,32,33)`，`:138` 改 `34 not in`；fixture 文档同步 |
 | native 注册 | `test_native_service_registry.py` / `test_native_service_live.py` 用 `G8_LOCAL_AGENT_REQUIRED_VERSIONS` 动态取值 | 通常无需改；若硬编码尾部则同步 |
 
 **顺序**：先由单写人登记新 step + 改 profile + 改上述镜像 + 翻 probe，四件事同一次提交；否则 `accept` 与 registry 回归必红。`v29/migrations.py:11283` 的注释仍写旧 probe，登记时一并更正。
+
+**本轮编号裁决（W1）**：wake 走 SQL，step 32 = wake，step 33 = final-only；W2a 先完整翻到 33，W3 再完整翻到 34。每跳都要逐站点改；不允许只翻一次就登记第二个。
 
 ---
 
@@ -697,3 +700,14 @@ G8-S 必须在 F1 开始前交付下列**可复用工件**，否则 F1/F2 对应
 - [交付证据台账](../reviews/v29-g8-delivery-ledger-2026-12-31.md) §1/§2/§3b/§4/§5
 - [保留/恢复底线](../designs/v29-retention-restore.md)：R1/R2（`:55-56`）、RR-003/RR-004（`:69-70`）、restore 检查单（`:77`）
 - 实现坐标：`v29/cordis/{schema_v3_streams,schema_v11_model_text,schema_v12_terminal_seal}.sql`、`v29/cordis/{stream_reader,stream_writer}.py`、`v29/streams/{contracts,producer,cursor,retention,subscriptions,payload_store,sink}.py`、`v29/runtime/{local_stream_http,provider_stream}.py`、`v29/migrations.py`
+
+---
+
+## 13. W5 收口记录（2026-12-31）
+
+- 切片：S0、S4-full、S6-final-only、S7a/S7b/S7c/S7d 已交付；G8-F 仍未执行。
+- 迁移：step 32（wake）、step 33（final-only）additive 登记；`max=33`、probe `34`；`g8s-next = 1..25,29,30,32,33`、`g8-local-agent = g8s-next + 31`。
+- 证据：[conformance matrix](../reviews/v29-g8s-conformance-matrix.md)、[deviation ledger](../reviews/v29-g8s-deviation-ledger.md)、[authority addendum](../reviews/v29-g8s-authority-addendum.md)、[retention addendum](../reviews/v29-g8s-retention-addendum.md)、`v29/README.md`。
+- 两轮 clean：`accept --profile g8s / g8s-next / g8-local-agent` 各两轮；全 gate set 两轮 exit 0；同候选 `9212a40e`（工作树未提交候选）。
+- 合法 not_run：真实 provider 网络/A3 重跑、真实删除、PITR/生产恢复点、G8-F/G10/G9、跨进程 wake；RR-002 同点 cold-copy residual 已披露。
+- 本文件不改变 G8-F 的 F0/F1/F2/F3 分母；F0 必须重读实际 `max+1`、profile 集合与 S-1…S-7 交付面。

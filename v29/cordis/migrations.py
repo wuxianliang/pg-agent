@@ -129,6 +129,28 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(7, 12),
     ),
+    # G8-S S4-full: additive lossy wake hint.  Version 32 depends on the frozen
+    # stream contract (17), the G4 run authority (9) and the G4R readiness step
+    # (13).  It attaches one AFTER INSERT trigger on run_stream_entries and adds
+    # no table, authority, grant or lock.
+    MigrationStep(
+        version=32,
+        step_name="0032_cordis_stream_wake",
+        schema_filename="schema_v13_stream_wake.sql",
+        domain="cordis",
+        depends_on=(7, 9, 13, 17),
+    ),
+    # G8-S S6 final-only: additive R1 replacement descriptor.  Version 33
+    # depends on the frozen stream contract (17), the model-text writer (29) and
+    # the terminal seal (30).  It adds one table, one trigger function and one
+    # trigger; it stores no second text, entry, producer seq or global seq.
+    MigrationStep(
+        version=33,
+        step_name="0033_cordis_model_text_final",
+        schema_filename="schema_v14_model_text_final.sql",
+        domain="cordis",
+        depends_on=(7, 9, 13, 17, 29, 30),
+    ),
     # G5H R2 (owner choice A): additive install artifact binding.  Version 23
     # depends on the runtime prerequisites (22) and never edits an earlier file.
     MigrationStep(

@@ -22,9 +22,10 @@ What is proven
 * a sink failure (store or append) is reported as a frozen producer with the
   committed prefix intact, and the model result is still a normal success rather
   than a fabricated uncertain send;
-* the S5 final-only text-replacement marker is not part of this slice: that
-  behaviour is recorded as ``not_run`` (``final_only_marker_absent``) instead of
-  being simulated.
+* a degraded run (delta 2's sink append fails) still settles the real final
+  text; the step-33 deferred terminal trigger writes exactly one replacement
+  descriptor and the reader projects ``model_text_final/v1`` with
+  ``render=replace``.  A normal complete prefix writes no replacement row.
 
 Exit 0 on success.  Run as ``uv run --frozen python v29/tests/test_stream_provider.py``.
 """
@@ -49,10 +50,16 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 import cordis_b5_fixture as fx  # noqa: E402
 import v29.migrations as migrations  # noqa: E402
 import test_stream_model_append as mt  # noqa: E402
+from v29.cordis.stream_reader import (  # noqa: E402
+    ReadPrincipal,
+    SqlStreamPageSource,
+    StreamReader,
+)
 from v29.cordis.stream_writer import ModelTextWriter  # noqa: E402
 from v29.runtime.deepseek_adapter import PROVIDER_MODEL  # noqa: E402
 from v29.runtime.provider_stream import ProviderStreamOutcome, ProviderTextStream, build_provider_stream  # noqa: E402
 from v29.streams import contracts as wire  # noqa: E402
+from v29.streams import cursor as stream_cursor  # noqa: E402
 from v29.streams import producer as producer_mod  # noqa: E402
 from v29.streams.payload_store import ImmutableByteStore  # noqa: E402
 from v29.streams.sink import (  # noqa: E402
@@ -69,17 +76,6 @@ TEXT_ONE = "provider delta one ✓"
 TEXT_TWO = "provider delta two 世界"
 REASONING_SECRET = "reasoning-secret-must-never-reach-r2"
 
-NOT_RUN: dict[str, str] = {
-    "case": "sink_degraded_final_only_replacement",
-    "status": "not_run",
-    "reason": "final_only_marker_absent",
-    "detail": (
-        "S5 ships the terminal run_stream_closed marker only. No final-only or replace-text "
-        "marker exists in steps 17/29/30, so 'same message id, final text replaces the committed "
-        "prefix' cannot be exercised without inventing a second marker authority. The sink keeps "
-        "the committed prefix and freezes new chunks; the replacement behaviour stays not_run."
-    ),
-}
 
 
 def check(value: bool, detail: str) -> None:
@@ -180,7 +176,7 @@ def _producer() -> producer_mod.ModelTextProducer:
 
 
 # ---------------------------------------------------------------------------
-# Offline: callback wiring, duplicate delivery, degradation, not_run record
+# Offline: callback wiring, duplicate delivery, degradation
 # ---------------------------------------------------------------------------
 
 
@@ -251,11 +247,8 @@ def check_offline_contract(root: Path) -> None:
           "a frozen provider stream appends nothing further")
     check(len(fail_writer.calls) == 2, "a frozen provider stream never retries")
 
-    # The final-only replacement case is explicitly not implemented here.
     check(not hasattr(fail_sink, "replace_final") and not hasattr(stream, "replace_final"),
           "no fabricated final-only replacement API is exposed")
-    check(NOT_RUN["status"] == "not_run" and NOT_RUN["reason"] == "final_only_marker_absent",
-          "the final-only replacement case is recorded as not_run")
 
 
 # ---------------------------------------------------------------------------
@@ -303,7 +296,7 @@ def check_live_provider_stream() -> None:
             _version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version_num}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied[-1] == 30, "g8s-next chain applies through step 30")
+            check(applied[-1] == 33, "g8s-next chain applies through step 33")
             migrations._assert_model_text_contract_loaded(bootstrap)
         finally:
             bootstrap.close()
@@ -379,6 +372,139 @@ def check_live_provider_stream() -> None:
             check(server_replay.disposition == DISPOSITION_REPLAY, "a restarted sink receives the server replay")
             check(_entry_count(world.bootstrap, run_id) == 2, "a restarted sink adds no entry")
             check(store.usage() == len(TEXT_ONE.encode()) + len(TEXT_TWO.encode()), "a restarted sink adds no bytes")
+
+            # Settle the normal run: the committed prefix is complete, so the
+            # final-only trigger must write no replacement fact.
+            normal_text = TEXT_ONE + TEXT_TWO
+            _raw, normal_settle, _request = fx.advance(
+                world.runtime, effect_id,
+                fx.success({"kind": "model_call",
+                            "result": {"text": normal_text, "tool_calls": [], "interaction": None,
+                                       "final": True, "usage": None}}, claim),
+                label="provider normal settle",
+            )
+            check(normal_settle.get("disposition") in {"committed", "replay"},
+                  f"normal model settlement committed: {normal_settle}")
+            with world.bootstrap.cursor() as cursor:
+                cursor.execute(
+                    "SELECT count(*) FROM v29_cordis.run_stream_model_final WHERE run_id=%s::uuid",
+                    (run_id,),
+                )
+                normal_final_rows = int(cursor.fetchone()[0])
+            world.bootstrap.rollback()
+            check(normal_final_rows == 0, "a complete committed prefix writes no final-only fact")
+
+            # Degraded run: delta 1 commits, delta 2's sink append fails, and the
+            # model still settles the real final text.  The deferred terminal
+            # trigger writes one replacement descriptor in the terminal commit.
+            degraded = mt._start_run(world)
+            degraded_run = degraded["run_id"]
+            mt._ensure_stream(world.runtime, degraded_run)
+            degraded_effect = mt._ready_model_effect(world.bootstrap, degraded_run)
+            degraded_claim = mt._claim_effect(world.runtime, degraded_effect)
+            degraded_producer = producer_mod.ModelTextProducer(
+                run_id=degraded_run, effect_id=degraded_effect,
+                claim=wire.ClaimToken.from_mapping(degraded_claim),
+            )
+            degraded_store = ImmutableByteStore(root, run_id=degraded_run)
+
+            class FailSecondWriter:
+                def __init__(self, writer: Any) -> None:
+                    self.writer = writer
+                    self.calls = 0
+
+                def append(self, request: Mapping[str, Any]):
+                    self.calls += 1
+                    if self.calls == 2:
+                        raise RuntimeError("injected sink append failure")
+                    return self.writer.append(request)
+
+            degraded_real_writer = ModelTextWriter(world.runtime)
+            fail_writer = FailSecondWriter(degraded_real_writer)
+            degraded_sink = ModelTextSink(
+                store=degraded_store, writer=fail_writer, producer=degraded_producer,
+            )
+            first_emission = degraded_sink.emit(1, TEXT_ONE)
+            check(first_emission.disposition == DISPOSITION_COMMITTED, "degraded run commits delta 1")
+            second_emission = degraded_sink.emit(2, TEXT_TWO)
+            check(second_emission.disposition == DISPOSITION_REFUSED, "degraded run refuses delta 2")
+            check(degraded_sink.frozen_reason is not None
+                  and degraded_sink.frozen_reason.startswith(REASON_WRITE),
+                  "degraded run freezes on the injected append failure")
+            check(fail_writer.calls == 2, "the failed append is attempted exactly once")
+            degraded_final_text = TEXT_ONE + TEXT_TWO
+            _raw, degraded_settle, _request = fx.advance(
+                world.runtime, degraded_effect,
+                fx.success({"kind": "model_call",
+                            "result": {"text": degraded_final_text, "tool_calls": [],
+                                       "interaction": None, "final": True, "usage": None}},
+                           degraded_claim),
+                label="provider degraded settle",
+            )
+            check(degraded_settle.get("disposition") in {"committed", "replay"},
+                  f"degraded model settlement committed: {degraded_settle}")
+
+            with world.bootstrap.cursor() as cursor:
+                cursor.execute(
+                    "SELECT message_id::text, settled_model_effect::text, replaces_through_seq,"
+                    "       outcome_digest, terminal_global_seq"
+                    "  FROM v29_cordis.run_stream_model_final WHERE run_id=%s::uuid",
+                    (degraded_run,),
+                )
+                final_rows = cursor.fetchall()
+                cursor.execute(
+                    "SELECT session_id::text, binding_generation, terminal_global_seq"
+                    "  FROM v29_cordis.run_stream_state WHERE run_id=%s::uuid",
+                    (degraded_run,),
+                )
+                session_id, binding_generation, degraded_marker = cursor.fetchone()
+                cursor.execute(
+                    "SELECT outcome_digest FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+                    (degraded_effect,),
+                )
+                effect_digest = cursor.fetchone()[0]
+            world.bootstrap.rollback()
+            check(len(final_rows) == 1, f"degraded run writes exactly one final-only fact: {final_rows}")
+            message_id, settled_effect, replaces_seq, outcome_digest, final_marker = final_rows[0]
+            check(message_id == degraded_effect and settled_effect == degraded_effect,
+                  "final-only fact names the degraded model effect/message")
+            check(replaces_seq == 1, "final-only fact replaces the one committed chunk")
+            check(outcome_digest == effect_digest, "final-only fact binds the settled outcome digest")
+            check(final_marker == degraded_marker, "final-only fact uses the terminal marker")
+
+            page_source = SqlStreamPageSource(
+                lambda: cluster.connect(login=world.runtime_login)
+            )
+            reader = StreamReader(page_source, degraded_store)
+            principal = ReadPrincipal(
+                principal_id=world.runtime_login,
+                session_id=session_id,
+                run_id=degraded_run,
+                binding_generation=binding_generation,
+            )
+            cursor = stream_cursor.StreamCursor(
+                session_id=session_id, run_id=degraded_run,
+                binding_generation=binding_generation,
+                after_global_seq=degraded_marker,
+            )
+            final_page = reader.read(principal, cursor=cursor)
+            check(final_page.tail_state == "terminal", "degraded read reaches the terminal marker")
+            check(final_page.final is not None, "degraded read projects the final-only frame")
+            assert final_page.final is not None
+            check(final_page.final["kind"] == "model_text_final/v1"
+                  and final_page.final["render"] == "replace",
+                  "final-only projection is model_text_final/v1 replace")
+            check(final_page.final["message_id"] == degraded_effect,
+                  "final-only projection keeps the same message id")
+            check(final_page.final["text"] == degraded_final_text,
+                  "final-only projection reads the real final text")
+            check(final_page.final["replaces_through_seq"] == 1,
+                  "final-only projection replaces through the committed prefix")
+            wire_final = final_page.to_wire()["final"]
+            check(wire_final["render"] == "replace" and wire_final["terminal_global_seq"] == degraded_marker,
+                  "final-only wire frame carries the marker")
+            reread = reader.read(principal, cursor=cursor)
+            check(reread.final == final_page.final, "re-reading the same cursor returns the same final frame")
         finally:
             world.close()
             shutil.rmtree(root, ignore_errors=True)
@@ -395,7 +521,6 @@ def main() -> int:
     check(not root.exists(), "offline provider scratch store removed")
     check_live_provider_stream()
     print(f"[passed] v29 g8s provider stream; cases={CASES}; live=true")
-    print("not_run={case} reason={reason}".format(**NOT_RUN))
     return 0
 
 

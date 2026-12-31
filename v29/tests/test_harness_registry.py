@@ -81,8 +81,8 @@ def check_static() -> None:
     check(entry.deferred is False, "version 18 is executable")
     check(entry.g1_required is False, "version 18 is not a G1 requirement")
     check(20 in migrations.MIGRATION_CATALOG, "version 20 is registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 32 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 32, "unknown probe is max(catalog)+1")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 34 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 34, "unknown probe is max(catalog)+1")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(migrations.G5H_REQUIRED_VERSIONS == EXPECTED_VERSIONS, "g5h required versions exact")
@@ -1095,16 +1095,16 @@ def check_live() -> None:
             connection.rollback()
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
                     ("0" * 64,),
                 )
             connection.commit()
             try:
                 migrations._apply_registered_steps(connection, registry)
             except migrations.MigrationApplyError as exc:
-                check(exc.reason == "unknown_higher_version", f"probe 32 reason {exc.reason}")
+                check(exc.reason == "unknown_higher_version", f"probe 34 reason {exc.reason}")
             else:
-                raise AssertionError("probe 32 was accepted")
+                raise AssertionError("probe 34 was accepted")
             connection.rollback()
         finally:
             connection.close()

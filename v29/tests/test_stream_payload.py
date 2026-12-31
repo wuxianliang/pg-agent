@@ -474,7 +474,7 @@ def check_live_payload_seam() -> None:
             _version, version_num = migrations._check_server_version(bootstrap)
             check(version_num == 180004, f"server version {version_num}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
-            check(applied[-1] == 30, "g8s-next chain applies through step 30")
+            check(applied[-1] == 33, "g8s-next chain applies through step 33")
             migrations._assert_model_text_contract_loaded(bootstrap)
         finally:
             bootstrap.close()

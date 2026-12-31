@@ -1,8 +1,8 @@
 """V29 G8-A A3 joint-acceptance fixture (Phase 2, always offline).
 
 This module builds **one** joint world for the A3 qualification on the registered
-``g8-local-agent`` profile (G5H closure + S1/S2 step 29 + S5 step 30 + the G10
-native service step 31):
+``g8-local-agent`` profile (G5H closure + S1/S2 step 29 + S5 step 30 + the G8-S
+stream wake step 32 + final-only step 33 + the G10 native service step 31):
 
 * A1 provisioning order: root, a model contribution (``slot:model:main``), the
   N1 native service install contributing the two pinned tool slots, and a runner

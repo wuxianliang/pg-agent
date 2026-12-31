@@ -1535,9 +1535,14 @@ def check_static_guards() -> None:
         )
     reader_names, _reader_imports = _module_shape(sr.__file__)
     check("after_event_seq" not in reader_names, "reader has no G4 cursor identifier")
-    for label, source in (("reader", reader_source), ("subscriptions", subs_source)):
-        for token in ("NOTIFY ", "LISTEN ", "pg_notify", "pg_notify(", "NOTIFY("):
-            check(token not in source, f"{label} has no {token.strip()}")
+    for token in ("NOTIFY ", "LISTEN ", "pg_notify", "pg_notify(", "NOTIFY("):
+        check(token not in reader_source, f"reader has no {token.strip()}")
+    for token in ("NOTIFY ", "NOTIFY(", "pg_notify", "pg_notify("):
+        check(token not in subs_source, f"subscriptions never publishes {token.strip()}")
+    check('LISTEN "' in subs_source, "subscriptions has the dedicated LISTEN wake source")
+    check("v29_stream_entry" in subs_source, "subscriptions listens on the frozen wake channel")
+    for token in ("INSERT INTO", "UPDATE v29_cordis", "DELETE FROM", "pg_advisory", "FOR UPDATE"):
+        check(token not in subs_source, f"subscriptions has no {token.strip()}")
     sql = sr.SQL_STREAM_PAGE
     for token in FORBIDDEN_WRITE_SQL:
         check(token not in sql.upper(), f"page SQL has no {token.strip()}")

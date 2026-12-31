@@ -131,6 +131,22 @@ SNAPSHOT_KEYS = frozenset(
         "cleanup_status",
         "debt_summary",
         "entries",
+        "final",
+    }
+)
+SNAPSHOT_REQUIRED_KEYS = SNAPSHOT_KEYS - {"final"}
+FINAL_KIND = "model_text_final/v1"
+FINAL_RENDER = "replace"
+FINAL_KEYS = frozenset(
+    {
+        "kind",
+        "render",
+        "message_id",
+        "settled_model_effect",
+        "replaces_through_seq",
+        "outcome_digest",
+        "terminal_global_seq",
+        "text",
     }
 )
 BINDING_KEYS = frozenset({"principal_id", "session_id", "binding_generation"})
@@ -352,6 +368,7 @@ class StreamRead:
     watermark_proven: bool
     limit: int
     max_bytes: int
+    final: Mapping[str, Any] | None = None
 
     @property
     def terminal(self) -> bool:
@@ -389,6 +406,7 @@ class StreamRead:
             "cleanup_status": self.cleanup_status,
             "debt_summary": dict(self.debt_summary),
             "entries": [chunk.to_wire() for chunk in self.chunks],
+            "final": dict(self.final) if self.final is not None else None,
             "has_more": self.has_more,
             "paused": self.paused,
             "terminal": self.terminal,
@@ -412,16 +430,62 @@ class _Snapshot:
     cleanup_status: str
     debt_summary: dict[str, int]
     entries: tuple[Mapping[str, Any], ...]
+    final: dict[str, Any] | None
 
 
 def _contract() -> StreamReaderError:
     return StreamReaderError("reader_contract")
 
 
+def _normalise_final(value: Any, terminal_global_seq: int | None) -> dict[str, Any] | None:
+    """Validate the optional final-only projection; absent means normal stream."""
+
+    if value is None:
+        return None
+    if not isinstance(value, Mapping) or set(value) != FINAL_KEYS:
+        raise _contract()
+    if value["kind"] != FINAL_KIND or value["render"] != FINAL_RENDER:
+        raise _contract()
+    message_id = _uuid_text(value["message_id"], "page.final.message_id", contract=True)
+    settled = _uuid_text(
+        value["settled_model_effect"], "page.final.settled_model_effect", contract=True
+    )
+    if message_id != settled:
+        raise _contract()
+    replaces = _uint(
+        value["replaces_through_seq"], "page.final.replaces_through_seq",
+        minimum=1, contract=True,
+    )
+    marker = _uint(
+        value["terminal_global_seq"], "page.final.terminal_global_seq",
+        minimum=1, contract=True,
+    )
+    if terminal_global_seq is None or marker != terminal_global_seq:
+        raise _contract()
+    digest = value["outcome_digest"]
+    if type(digest) is not str or _HEX64.fullmatch(digest) is None:
+        raise _contract()
+    text = value["text"]
+    if type(text) is not str or not text:
+        raise _contract()
+    return {
+        "kind": FINAL_KIND,
+        "render": FINAL_RENDER,
+        "message_id": message_id,
+        "settled_model_effect": settled,
+        "replaces_through_seq": replaces,
+        "outcome_digest": digest,
+        "terminal_global_seq": marker,
+        "text": text,
+    }
+
+
 def _normalise_snapshot(value: Any) -> _Snapshot:
     """Validate the page-source contract; unknown drift fails closed."""
 
-    if not isinstance(value, Mapping) or set(value) != SNAPSHOT_KEYS:
+    if not isinstance(value, Mapping) or not (
+        set(value) == SNAPSHOT_KEYS or set(value) == SNAPSHOT_REQUIRED_KEYS
+    ):
         raise _contract()
     if type(value["stream_present"]) is not bool:
         raise _contract()
@@ -478,6 +542,7 @@ def _normalise_snapshot(value: Any) -> _Snapshot:
         raise _contract()
     if high_watermark < 0:  # pragma: no cover - guarded by _uint
         raise _contract()
+    final = _normalise_final(value.get("final"), terminal_global_seq)
     return _Snapshot(
         stream_present=value["stream_present"],
         principal_id=principal_id,
@@ -491,6 +556,7 @@ def _normalise_snapshot(value: Any) -> _Snapshot:
         cleanup_status=cleanup_status,
         debt_summary=normalised_debt,
         entries=tuple(entries),
+        final=final,
     )
 
 
@@ -636,6 +702,7 @@ class StreamReader:
         else:
             tail_state = "paused"
 
+        final = snapshot.final if tail_state == "terminal" else None
         return StreamRead(
             principal=principal,
             from_global_seq=from_global_seq,
@@ -652,6 +719,7 @@ class StreamReader:
             watermark_proven=watermark_proven,
             limit=limit,
             max_bytes=max_bytes,
+            final=final,
         )
 
     def _verified_chunk(
@@ -852,6 +920,34 @@ WITH stream_state AS (
               FROM v29_cordis.run_stream_entries AS e
              WHERE e.run_id = %(run_id)s),
            0::bigint) AS high_watermark
+), final_row AS (
+  SELECT f.message_id::text AS message_id,
+         f.settled_model_effect::text AS settled_model_effect,
+         f.replaces_through_seq,
+         f.outcome_digest,
+         f.terminal_global_seq,
+         r.result->'output'->>'text' AS final_text
+    FROM v29_cordis.run_stream_model_final AS f
+    JOIN v29_cordis.runs AS r ON r.run_id = f.run_id
+    JOIN v29_cordis.effects AS e
+      ON e.effect_id = f.settled_model_effect
+     AND e.run_id = f.run_id
+     AND e.kind = 'model_call'
+     AND e.status = 'succeeded'
+     AND e.outcome_digest = f.outcome_digest
+    JOIN LATERAL (
+      SELECT max(x.global_seq) AS prefix_global_seq
+        FROM v29_cordis.run_stream_entries AS x
+       WHERE x.run_id = f.run_id
+         AND x.stream_id = 'model:' || f.message_id::text
+         AND x.kind = 'model_text_chunk/v1'
+    ) AS prefix ON true
+   WHERE f.run_id = %(run_id)s
+     AND (SELECT stream_state.closed FROM stream_state)
+     AND %(after_global_seq)s >= prefix.prefix_global_seq
+     AND r.result->'output'->>'text' IS NOT NULL
+   ORDER BY f.terminal_global_seq DESC
+   LIMIT 1
 ), page_entries AS (
   SELECT e.global_seq, e.stream_id, e.producer_id, e.producer_seq, e.kind,
          e.payload_ref AS entry_payload_ref,
@@ -905,6 +1001,17 @@ SELECT jsonb_build_object(
   'debt_summary',
     COALESCE((SELECT jsonb_object_agg(open_debt.kind, open_debt.open_count)
                 FROM open_debt), '{}'::jsonb),
+  'final',
+    (SELECT jsonb_build_object(
+              'kind', 'model_text_final/v1',
+              'render', 'replace',
+              'message_id', final_row.message_id,
+              'settled_model_effect', final_row.settled_model_effect,
+              'replaces_through_seq', final_row.replaces_through_seq,
+              'outcome_digest', final_row.outcome_digest,
+              'terminal_global_seq', final_row.terminal_global_seq,
+              'text', final_row.final_text)
+       FROM final_row),
   'entries',
     COALESCE((SELECT jsonb_agg(jsonb_build_object(
                 'global_seq', page_entries.global_seq,

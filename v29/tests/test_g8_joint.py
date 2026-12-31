@@ -6,7 +6,7 @@ every case passed.  Nothing here opens a provider socket: the model lane is the
 real V25/B3-M owner custody with a scripted SSE transport, and every other seam
 is real:
 
-* ``g8-local-agent`` scratch PostgreSQL (steps 1–25, 29, 30, 31);
+* ``g8-local-agent`` scratch PostgreSQL (steps 1–25, 29, 30, 31, 32, 33);
 * the N1 native service install (approve -> enable -> install -> activate) and
   the real ``repoprompt-tool-host`` Swift child over the synthetic read-only
   ``g10_workspace``;
@@ -133,9 +133,9 @@ def _static() -> None:
     check(fx.PROFILE == "g8-local-agent", "the joint world runs the g8-local-agent profile")
     check(tuple(fx.REQUIRED_VERSIONS) == migrations.G8_LOCAL_AGENT_REQUIRED_VERSIONS,
           "the joint world requires the frozen g8-local-agent version set")
-    check(fx.REQUIRED_VERSIONS[-3:] == (29, 30, 31),
+    check(fx.REQUIRED_VERSIONS[-5:] == (29, 30, 31, 32, 33),
           "the joint chain ends with model-text, terminal-seal and native service")
-    check(32 not in fx.REQUIRED_VERSIONS, "the unknown probe 32 is not part of the profile")
+    check(34 not in fx.REQUIRED_VERSIONS, "the unknown probe 34 is not part of the profile")
     check(dict(fx.RUN_BUDGET) == {"steps": 8}, "the joint run uses the frozen steps budget")
 
     manifest = json.loads(fx.NATIVE_MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -305,7 +305,7 @@ def _happy_run() -> dict[str, Any]:
               "the HTTP control surface was never asked to start a run")
         check(status["run_status"] == "running", "the run is open before driving")
         check(live.counters()["starts"] == 1, "exactly one run exists")
-        check(live.world.applied[-3:] == (29, 30, 31),
+        check(live.world.applied[-5:] == (29, 30, 31, 32, 33),
               "the live world applied the model-text, seal and native steps")
         ready = live.bindings()
         check(ready == [], "no native binding exists before the first dispatch")

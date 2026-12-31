@@ -249,6 +249,14 @@ MIGRATION_CATALOG_ENTRIES = (
     # strict-superset artifact-kind CHECK and narrow SECURITY DEFINER entries; it
     # edits no frozen step and grants no direct table DML.
     MigrationCatalogEntry(31, "0031_cordis_native_service_v1", "cordis", "registrar_file", ("schema_native_service_v1.sql",), (7, 12), True, False, False),
+    # G8-S S4-full additive lossy wake hint.  Version 32 attaches one AFTER
+    # INSERT trigger on run_stream_entries; it adds no table, no business grant,
+    # no advisory lock and no second authority.
+    MigrationCatalogEntry(32, "0032_cordis_stream_wake", "cordis", "registrar_file", ("schema_v13_stream_wake.sql",), (7, 9, 13, 17), True, False, False),
+    # G8-S S6 final-only additive R1 replacement descriptor.  Version 33 adds
+    # one SELECT-only table, one trigger function and one trigger; it stores no
+    # second text, entry, producer seq or global seq.
+    MigrationCatalogEntry(33, "0033_cordis_model_text_final", "cordis", "registrar_file", ("schema_v14_model_text_final.sql",), (7, 9, 13, 17, 29, 30), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -292,11 +300,12 @@ G5H_REQUIRED_VERSIONS = tuple(sorted(set(G8S_REQUIRED_VERSIONS) | {18, 19, 20, 2
 # complete G5H chain.  Versions 1..25 and the permanent version-6 hole are
 # unchanged; g1..g5h keep their exact historical sets.
 G7_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {26, 27, 28}))
-# G8-S S1/S2 (next) adds the additive model-text append entrypoint (29) and the
-# S5 terminal seal wiring (30) on top of the complete G5H chain, which already
-# owns 17 and 22.  It is a distinct registry/accept profile: g8s, g5h, g7 and
-# every legacy profile keep their exact version sets and never gain 29 or 30.
-G8S_NEXT_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {29, 30}))
+# G8-S S1/S2 (next) adds the additive model-text append entrypoint (29), the
+# S5 terminal seal wiring (30), the S4-full wake hint (32) and the S6 final-only
+# replacement fact (33) on top of the complete G5H chain, which already owns 17
+# and 22.  It is a distinct registry/accept profile: g8s, g5h, g7 and every
+# legacy profile keep their exact version sets and never gain 29, 30, 32 or 33.
+G8S_NEXT_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {29, 30, 32, 33}))
 # G8-LOCAL-AGENT is the A3 joint profile: the complete g8s-next chain plus the
 # G10 N1 native_service step (31).  It deliberately excludes the G7 host-import
 # successors 26/27/28: the native lane is not the wasm host-import lane.
@@ -2443,6 +2452,18 @@ def _apply_one_step(
                     # trigger, the strict-superset install CHECK and the frozen
                     # controlled-role grant matrix.
                     _validate_native_service_guarded_step(step)
+                elif step.version == 32:
+                    # Step 32 owns the additive lossy stream wake hint. It is
+                    # guarded unconditionally against the fixed byte pin: one
+                    # fail-open trigger function, one AFTER INSERT trigger on
+                    # run_stream_entries, no lock, no table write, no grant.
+                    _validate_stream_wake_guarded_step(step)
+                elif step.version == 33:
+                    # Step 33 owns the additive final-only R1 replacement fact.
+                    # It is guarded unconditionally against the fixed byte pin:
+                    # one SELECT-only table, one same-transaction trigger and no
+                    # second text/entry/sequence.
+                    _validate_model_text_final_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -2473,6 +2494,10 @@ def _apply_one_step(
                     _validate_terminal_seal_marked_catalog(cursor, step)
                 if step.version == 31:
                     _validate_native_service_marked_catalog(cursor, step)
+                if step.version == 32:
+                    _validate_stream_wake_marked_catalog(cursor, step)
+                if step.version == 33:
+                    _validate_model_text_final_marked_catalog(cursor, step)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
                 cursor.execute(
@@ -8821,6 +8846,336 @@ def _validate_terminal_seal_marked_catalog(cursor: Any, step: Any) -> None:
         )
 
 
+G8S_STREAM_WAKE_STEP_VERSION = 32
+G8S_STREAM_WAKE_STEP_NAME = "0032_cordis_stream_wake"
+G8S_STREAM_WAKE_STEP_SHA256 = "e3fff76e7575688b223e2f9e23372a0dc2ae01ca0173766ccc28ca2ecdb78a35"
+G8S_STREAM_WAKE_STEP_BYTES = 3360
+G8S_STREAM_WAKE_FUNCTION = "v29_cordis.run_stream_entry_wake()"
+G8S_STREAM_WAKE_TRIGGER = "run_stream_entries_wake"
+G8S_STREAM_WAKE_CHANNEL = "v29_stream_entry"
+_G8S_STREAM_WAKE_REQUIRED_TOKENS = (
+    "CREATE FUNCTION v29_cordis.run_stream_entry_wake() RETURNS trigger",
+    "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,v29_cordis,pg_temp AS $$",
+    "PERFORM pg_notify('v29_stream_entry',",
+    "NEW.run_id::text || ':' || NEW.global_seq::text",
+    "EXCEPTION WHEN others THEN",
+    "RETURN NULL",
+    "ALTER FUNCTION v29_cordis.run_stream_entry_wake() OWNER TO v29_cordis_executor",
+    "REVOKE ALL ON FUNCTION v29_cordis.run_stream_entry_wake() FROM PUBLIC",
+    "CREATE TRIGGER run_stream_entries_wake",
+    "AFTER INSERT ON v29_cordis.run_stream_entries",
+    "FOR EACH ROW",
+    "EXECUTE FUNCTION v29_cordis.run_stream_entry_wake()",
+)
+_G8S_STREAM_WAKE_FORBIDDEN_TOKENS = (
+    "pg_advisory",
+    "FOR UPDATE",
+    "FOR NO KEY UPDATE",
+    "FOR SHARE",
+    "FOR KEY SHARE",
+    "INSERT INTO",
+    "UPDATE v29_cordis.",
+    "DELETE FROM",
+    "CREATE TABLE",
+    "ALTER TABLE",
+    "DROP ",
+    "GRANT ",
+    "CREATE OR REPLACE FUNCTION",
+    "RETURN NEW",
+    "SECURITY INVOKER",
+)
+
+
+def _validate_stream_wake_guarded_step(step: Any) -> None:
+    """Closed guard for migration 32 (additive lossy stream wake hint).
+
+    The step owns exactly one trigger function and one AFTER INSERT row trigger
+    on ``run_stream_entries``.  The function must publish one ``pg_notify`` hint,
+    swallow notification failures (fail-open), take no lock, read or write no
+    table, and grant nothing.  Any wider shape is refused before the step runs.
+    """
+
+    if step.version != G8S_STREAM_WAKE_STEP_VERSION or step.name != G8S_STREAM_WAKE_STEP_NAME:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream-wake step identity is unsupported")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream-wake buffer or digest is malformed")
+    raw = step.buffer.encode("utf-8")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream-wake digest does not cover its exact buffer")
+    if len(raw) != G8S_STREAM_WAKE_STEP_BYTES or actual != G8S_STREAM_WAKE_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded stream-wake bytes differ from the fixed pin")
+    sql = step.buffer
+    for token in _G8S_STREAM_WAKE_REQUIRED_TOKENS:
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 32 lacks {token}")
+    for token in _G8S_STREAM_WAKE_FORBIDDEN_TOKENS:
+        if token in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 32 contains forbidden {token}")
+    if sql.count("CREATE FUNCTION ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 32 must create exactly one function")
+    if sql.count("CREATE TRIGGER ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 32 must create exactly one trigger")
+    if sql.count("PERFORM pg_notify(") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 32 must publish exactly one wake hint")
+    if sql.count("EXCEPTION WHEN others THEN") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 32 must make the wake hint fail-open")
+    if sql.count("RETURN NULL") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 32 trigger function must return NULL")
+    if sql.count("AFTER INSERT ON v29_cordis.run_stream_entries") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 32 must attach one AFTER INSERT trigger")
+    if sql.count("EXECUTE FUNCTION v29_cordis.run_stream_entry_wake()") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 32 must execute the wake function exactly once")
+
+
+def _validate_stream_wake_marked_catalog(cursor: Any, step: Any) -> None:
+    """Prove a marked step 32 attached its wake trigger and kept it non-callable."""
+
+    if step.version != G8S_STREAM_WAKE_STEP_VERSION:
+        raise MigrationApplyError("stream_wake_contract_invalid", "marked stream-wake version is unsupported")
+    cursor.execute(
+        """
+        SELECT t.tgname, t.tgenabled, pg_get_triggerdef(t.oid),
+               p.prosecdef, pg_get_userbyid(p.proowner), p.proconfig,
+               p.prorettype = 'trigger'::regtype
+          FROM pg_trigger AS t
+          JOIN pg_class AS c ON c.oid = t.tgrelid
+          JOIN pg_namespace AS n ON n.oid = c.relnamespace
+          JOIN pg_proc AS p ON p.oid = t.tgfoid
+         WHERE n.nspname = 'v29_cordis' AND c.relname = 'run_stream_entries' AND t.tgname = %s
+        """,
+        (G8S_STREAM_WAKE_TRIGGER,),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake trigger is absent")
+    trigger_name, enabled, definition, security_definer, owner, config, returns_trigger = row
+    lowered = str(definition).lower()
+    if trigger_name != G8S_STREAM_WAKE_TRIGGER or enabled not in ("O", "A"):
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake trigger is not enabled")
+    if "after insert on v29_cordis.run_stream_entries" not in lowered:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake trigger is not an AFTER INSERT entry trigger")
+    if "for each row" not in lowered:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake trigger is not row-scoped")
+    if security_definer is not True or owner != "v29_cordis_executor" or returns_trigger is not True:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake function is not an executor-owned definer")
+    if list(config or ()) != ["search_path=pg_catalog, v29_cordis, pg_temp"]:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake function search_path is not fixed")
+    cursor.execute(
+        """
+        SELECT has_function_privilege('v29_runtime', p.oid, 'EXECUTE'),
+               has_function_privilege('v29_loader_admin', p.oid, 'EXECUTE'),
+               has_function_privilege('v29_operator', p.oid, 'EXECUTE'),
+               has_function_privilege('v29_readonly', p.oid, 'EXECUTE'),
+               (SELECT count(*) FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+                 WHERE acl.grantee = 0)
+          FROM pg_proc AS p
+         WHERE p.oid = to_regprocedure(%s)
+        """,
+        (G8S_STREAM_WAKE_FUNCTION,),
+    )
+    runtime_execute, loader_execute, operator_execute, readonly_execute, public_grants = cursor.fetchone()
+    if any(bool(value) for value in (runtime_execute, loader_execute, operator_execute, readonly_execute)):
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake function is directly executable")
+    if int(public_grants) != 0:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake function grants PUBLIC")
+    cursor.execute("SELECT pg_get_functiondef(p.oid) FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)", (G8S_STREAM_WAKE_FUNCTION,))
+    function_row = cursor.fetchone()
+    if function_row is None:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake function is absent")
+    body = str(function_row[0]).lower()
+    if "pg_notify" not in body or "exception when others" not in body:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake function is not a fail-open hint")
+    if "pg_advisory" in body or "for update" in body or "insert into" in body or "update v29_cordis." in body:
+        raise MigrationApplyError("stream_wake_contract_invalid", "stream-wake function takes a lock or writes a table")
+
+
+G8S_MODEL_TEXT_FINAL_STEP_VERSION = 33
+G8S_MODEL_TEXT_FINAL_STEP_NAME = "0033_cordis_model_text_final"
+G8S_MODEL_TEXT_FINAL_STEP_SHA256 = "4f078e4b29d641ae8e5bcf87200b31132a991e79b372302fa1ea6b21a213cf1a"
+G8S_MODEL_TEXT_FINAL_STEP_BYTES = 6857
+G8S_MODEL_TEXT_FINAL_TABLE = "v29_cordis.run_stream_model_final"
+G8S_MODEL_TEXT_FINAL_FUNCTION = "v29_cordis.run_stream_terminal_final()"
+G8S_MODEL_TEXT_FINAL_TRIGGER = "runs_terminal_stream_final"
+_G8S_MODEL_TEXT_FINAL_REQUIRED_TOKENS = (
+    "CREATE TABLE v29_cordis.run_stream_model_final",
+    "PRIMARY KEY (run_id, message_id, terminal_global_seq)",
+    "message_id = settled_model_effect",
+    "replaces_through_seq bigint NOT NULL",
+    "outcome_digest text NOT NULL",
+    "terminal_global_seq bigint NOT NULL",
+    "GRANT SELECT ON v29_cordis.run_stream_model_final TO v29_runtime, v29_readonly",
+    "CREATE FUNCTION v29_cordis.run_stream_terminal_final() RETURNS trigger",
+    "IF NEW.status <> 'terminal_success' THEN",
+    "NEW.result->>'reason' IS DISTINCT FROM 'final'",
+    "v_marker := v29_cordis.seal_run_stream(NEW.run_id)",
+    "e.outcome->'body'->'result'->>'text' = v_text",
+    "v_bytes >= octet_length(v_text)",
+    "INSERT INTO v29_cordis.run_stream_model_final",
+    "ON CONFLICT (run_id, message_id, terminal_global_seq) DO NOTHING",
+    "CREATE CONSTRAINT TRIGGER runs_terminal_stream_final",
+    "AFTER UPDATE ON v29_cordis.runs",
+    "DEFERRABLE INITIALLY DEFERRED",
+    "WHEN (NEW.status = 'terminal_success'",
+    "EXECUTE FUNCTION v29_cordis.run_stream_terminal_final()",
+)
+_G8S_MODEL_TEXT_FINAL_FORBIDDEN_TOKENS = (
+    "pg_advisory",
+    "FOR UPDATE",
+    "FOR NO KEY UPDATE",
+    "FOR SHARE",
+    "FOR KEY SHARE",
+    "DROP ",
+    "GRANT INSERT",
+    "GRANT UPDATE",
+    "GRANT DELETE",
+    "GRANT TRUNCATE",
+    "GRANT ALL",
+    "TO PUBLIC",
+    "GRANT EXECUTE",
+    "CREATE OR REPLACE FUNCTION",
+)
+
+
+def _validate_model_text_final_guarded_step(step: Any) -> None:
+    """Closed guard for migration 33 (additive final-only replacement fact)."""
+
+    if step.version != G8S_MODEL_TEXT_FINAL_STEP_VERSION or step.name != G8S_MODEL_TEXT_FINAL_STEP_NAME:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded final-only step identity is unsupported")
+    if type(step.buffer) is not str or type(step.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded final-only buffer or digest is malformed")
+    raw = step.buffer.encode("utf-8")
+    actual = _sha256_text(step.buffer)
+    if step.digest != actual:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded final-only digest does not cover its exact buffer")
+    if len(raw) != G8S_MODEL_TEXT_FINAL_STEP_BYTES or actual != G8S_MODEL_TEXT_FINAL_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded final-only bytes differ from the fixed pin")
+    sql = step.buffer
+    for token in _G8S_MODEL_TEXT_FINAL_REQUIRED_TOKENS:
+        if token not in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 33 lacks {token}")
+    for token in _G8S_MODEL_TEXT_FINAL_FORBIDDEN_TOKENS:
+        if token in sql:
+            raise MigrationApplyError("guard_artifact_invalid", f"step 33 contains forbidden {token}")
+    if sql.count("CREATE TABLE ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 33 must create exactly one table")
+    if sql.count("CREATE FUNCTION ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 33 must create exactly one function")
+    if sql.count("CREATE CONSTRAINT TRIGGER ") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 33 must create exactly one constraint trigger")
+    if "DEFERRABLE INITIALLY DEFERRED" not in sql:
+        raise MigrationApplyError("guard_artifact_invalid", "step 33 constraint trigger must be deferred")
+    if sql.count("INSERT INTO v29_cordis.run_stream_model_final") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 33 must insert one replacement row")
+    if sql.count("seal_run_stream(NEW.run_id)") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 33 must seal exactly once")
+    if sql.count("GRANT SELECT ON v29_cordis.run_stream_model_final") != 1:
+        raise MigrationApplyError("guard_artifact_invalid", "step 33 must grant exactly one SELECT surface")
+    if "TO v29_runtime, v29_readonly" not in sql:
+        raise MigrationApplyError("guard_artifact_invalid", "step 33 SELECT grantees differ")
+
+
+def _validate_model_text_final_marked_catalog(cursor: Any, step: Any) -> None:
+    """Prove a marked step 33 created its table/trigger and kept text out."""
+
+    if step.version != G8S_MODEL_TEXT_FINAL_STEP_VERSION:
+        raise MigrationApplyError("model_text_final_contract_invalid", "marked final-only version is unsupported")
+    cursor.execute(
+        """
+        SELECT c.relowner::regrole::text, c.relacl,
+               has_table_privilege('v29_runtime', c.oid, 'SELECT'),
+               has_table_privilege('v29_runtime', c.oid, 'INSERT'),
+               has_table_privilege('v29_runtime', c.oid, 'UPDATE'),
+               has_table_privilege('v29_runtime', c.oid, 'DELETE'),
+               has_table_privilege('v29_readonly', c.oid, 'SELECT')
+          FROM pg_class AS c
+          JOIN pg_namespace AS n ON n.oid = c.relnamespace
+         WHERE n.nspname = 'v29_cordis' AND c.relname = 'run_stream_model_final'
+        """,
+    )
+    table_row = cursor.fetchone()
+    if table_row is None:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only table is absent")
+    owner, _acl, runtime_select, runtime_insert, runtime_update, runtime_delete, readonly_select = table_row
+    if str(owner) != "v29_cordis_executor":
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only table owner differs")
+    if not runtime_select or not readonly_select:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only table is not readable")
+    if runtime_insert or runtime_update or runtime_delete:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only table has direct DML")
+    cursor.execute(
+        """
+        SELECT column_name FROM information_schema.columns
+         WHERE table_schema = 'v29_cordis' AND table_name = 'run_stream_model_final'
+        """
+    )
+    columns = {str(row[0]) for row in cursor.fetchall()}
+    if columns != {
+        "run_id", "message_id", "settled_model_effect", "replaces_through_seq",
+        "outcome_digest", "terminal_global_seq", "created_at",
+    }:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only table columns differ")
+    cursor.execute(
+        """
+        SELECT t.tgname, t.tgenabled, pg_get_triggerdef(t.oid),
+               p.prosecdef, pg_get_userbyid(p.proowner), p.proconfig
+          FROM pg_trigger AS t
+          JOIN pg_class AS c ON c.oid = t.tgrelid
+          JOIN pg_namespace AS n ON n.oid = c.relnamespace
+          JOIN pg_proc AS p ON p.oid = t.tgfoid
+         WHERE n.nspname = 'v29_cordis' AND c.relname = 'runs' AND t.tgname = %s
+        """,
+        (G8S_MODEL_TEXT_FINAL_TRIGGER,),
+    )
+    trigger_row = cursor.fetchone()
+    if trigger_row is None:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only trigger is absent")
+    trigger_name, enabled, definition, security_definer, function_owner, config = trigger_row
+    lowered = str(definition).lower()
+    if trigger_name != G8S_MODEL_TEXT_FINAL_TRIGGER or enabled not in ("O", "A"):
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only trigger is not enabled")
+    if "constraint trigger" not in lowered or "after update on v29_cordis.runs" not in lowered:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only trigger is not a deferred run trigger")
+    if "deferrable initially deferred" not in lowered:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only trigger is not deferred")
+    if "new.status = 'terminal_success'" not in lowered:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only trigger does not target success")
+    if "old.status is distinct from new.status" not in lowered:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only trigger lacks first-transition guard")
+    if security_definer is not True or str(function_owner) != "v29_cordis_executor":
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only function is not executor-owned definer")
+    if list(config or ()) != ["search_path=pg_catalog, v29_cordis, pg_temp"]:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only function search_path is not fixed")
+    cursor.execute(
+        """
+        SELECT has_function_privilege('v29_runtime', p.oid, 'EXECUTE'),
+               has_function_privilege('v29_loader_admin', p.oid, 'EXECUTE'),
+               has_function_privilege('v29_operator', p.oid, 'EXECUTE'),
+               has_function_privilege('v29_readonly', p.oid, 'EXECUTE'),
+               (SELECT count(*) FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+                 WHERE acl.grantee = 0)
+          FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)
+        """,
+        (G8S_MODEL_TEXT_FINAL_FUNCTION,),
+    )
+    runtime_execute, loader_execute, operator_execute, readonly_execute, public_grants = cursor.fetchone()
+    if any(bool(value) for value in (runtime_execute, loader_execute, operator_execute, readonly_execute)):
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only function is directly executable")
+    if int(public_grants) != 0:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only function grants PUBLIC")
+    cursor.execute("SELECT pg_get_functiondef(p.oid) FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)", (G8S_MODEL_TEXT_FINAL_FUNCTION,))
+    function_row = cursor.fetchone()
+    if function_row is None:
+        raise MigrationApplyError("model_text_final_contract_invalid", "final-only function is absent")
+    body = str(function_row[0]).lower()
+    for token in ("seal_run_stream", "octet_length", "run_stream_model_final", "on conflict"):
+        if token not in body:
+            raise MigrationApplyError("model_text_final_contract_invalid", f"final-only function lacks {token}")
+    for token in ("pg_advisory", "for update", "insert into v29_cordis.events"):
+        if token in body:
+            raise MigrationApplyError("model_text_final_contract_invalid", f"final-only function contains {token}")
+
+
 G8S_NATIVE_SERVICE_STEP_VERSION = 31
 G8S_NATIVE_SERVICE_STEP_NAME = "0031_cordis_native_service_v1"
 G8S_NATIVE_SERVICE_STEP_SHA256 = "505ec736b804b39bc70f31e0899bfecee12c04ea1e5afe025fd336fb177bd842"
@@ -11280,8 +11635,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-31 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                # Versions 10-33 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -12796,7 +13151,7 @@ def _cleanup_debt_contract_probe_request() -> bytes:
 
 
 def _accept_g7_registry() -> int:
-    """Apply the g7 chain on a scratch cluster, check probe 27, and prove cleanup.
+    """Apply the g7 chain on a scratch cluster, check probe 34, and prove cleanup.
 
     This path installs the default-closed host import catalog only.  It does not
     install a host native symbol, does not publish an enable policy, and claims
@@ -12825,7 +13180,7 @@ def _accept_g7_registry() -> int:
                 _assert_host_import_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -12835,7 +13190,7 @@ def _accept_g7_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 32 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 34 was accepted")
                 connection.rollback()
             finally:
                 connection.close()
@@ -12880,7 +13235,7 @@ def _accept_g7_registry() -> int:
         print(f"g7_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g7_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
+        "g7_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -12971,7 +13326,7 @@ def _assert_host_import_contract_loaded(connection, registry: StepRegistry) -> N
 
 
 def _accept_g8s_registry() -> int:
-    """Apply the g8s chain on a scratch cluster, check probe 27, and prove cleanup."""
+    """Apply the g8s chain on a scratch cluster, check probe 34, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -12995,7 +13350,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13005,7 +13360,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 32 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 34 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13017,7 +13372,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13026,7 +13381,7 @@ def _accept_g8s_registry() -> int:
 
 
 def _accept_g8_local_agent_registry() -> int:
-    """Apply the g8-local-agent chain on a scratch cluster, check probe 32, and prove cleanup."""
+    """Apply the g8-local-agent chain on a scratch cluster, check probe 34, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13052,7 +13407,7 @@ def _accept_g8_local_agent_registry() -> int:
                 _assert_native_service_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13062,7 +13417,7 @@ def _accept_g8_local_agent_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8-local-agent unknown probe 32 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8-local-agent unknown probe 34 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13074,7 +13429,7 @@ def _accept_g8_local_agent_registry() -> int:
         print(f"g8_local_agent_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8_local_agent_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
+        "g8_local_agent_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13083,7 +13438,7 @@ def _accept_g8_local_agent_registry() -> int:
 
 
 def _accept_g8s_next_registry() -> int:
-    """Apply the g8s-next chain on a scratch cluster, check probe 32, and prove cleanup."""
+    """Apply the g8s-next chain on a scratch cluster, check probe 34, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13108,7 +13463,7 @@ def _accept_g8s_next_registry() -> int:
                 _assert_terminal_seal_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13118,7 +13473,7 @@ def _accept_g8s_next_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s-next unknown probe 32 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s-next unknown probe 34 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13130,7 +13485,7 @@ def _accept_g8s_next_registry() -> int:
         print(f"g8s_next_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_next_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
+        "g8s_next_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13139,7 +13494,7 @@ def _accept_g8s_next_registry() -> int:
 
 
 def _accept_g5h_registry() -> int:
-    """Apply the g5h chain on a scratch cluster, check probe 27, and prove cleanup."""
+    """Apply the g5h chain on a scratch cluster, check probe 34, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13166,7 +13521,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (32, '0032_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13176,7 +13531,7 @@ def _accept_g5h_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 32 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 34 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13188,7 +13543,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=32 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )

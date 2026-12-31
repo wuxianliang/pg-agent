@@ -67,7 +67,7 @@ from v29.streams import producer as producer_mod  # noqa: E402
 
 CASES = 0
 PROFILE = "g8s-next"
-EXPECTED_PROFILE = tuple(sorted(set(migrations.G5H_REQUIRED_VERSIONS) | {29, 30}))
+EXPECTED_PROFILE = tuple(sorted(set(migrations.G5H_REQUIRED_VERSIONS) | {29, 30, 32, 33}))
 TERMINAL = frozenset(
     {"terminal_success", "terminal_failure", "terminal_cancelled", "terminal_blocked"}
 )
@@ -118,12 +118,12 @@ def check_static() -> None:
     check(entry.sparse is True, "version 30 is sparse")
     check(entry.deferred is False, "version 30 is executable")
     check(entry.g1_required is False, "version 30 is not a G1 requirement")
-    check(max(migrations.MIGRATION_CATALOG) == 31, "catalog max is 31")
-    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 32 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 32, "unknown probe is max(catalog)+1 == 32")
+    check(max(migrations.MIGRATION_CATALOG) == 33, "catalog max is 33")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 34 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 34, "unknown probe is max(catalog)+1 == 34")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
-    check(migrations.G8S_NEXT_REQUIRED_VERSIONS == EXPECTED_PROFILE, "g8s-next is g5h plus 29 and 30")
+    check(migrations.G8S_NEXT_REQUIRED_VERSIONS == EXPECTED_PROFILE, "g8s-next is g5h plus 29, 30, 32 and 33")
     check(
         migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS[PROFILE] == EXPECTED_PROFILE,
         "g8s-next required profile exact",
@@ -133,8 +133,8 @@ def check_static() -> None:
         "g8s-next allowed profile exact",
     )
     check(
-        set(migrations.G8S_NEXT_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {29, 30},
-        "g8s-next differs from g5h by exactly versions 29 and 30",
+        set(migrations.G8S_NEXT_REQUIRED_VERSIONS) - set(migrations.G5H_REQUIRED_VERSIONS) == {29, 30, 32, 33},
+        "g8s-next differs from g5h by exactly versions 29, 30, 32 and 33",
     )
     # Historical profiles keep their exact sets and never gain 29 or 30.
     for name in ("g8s", "g5h", "g7", "g5", "g4r"):
@@ -161,7 +161,7 @@ def check_static() -> None:
     check(cordis[30].depends_on == (7, 9, 17, 22), "cordis registrar dependencies")
 
     registry = migrations._load_step_registry(profile=PROFILE)
-    check(tuple(sorted(registry.steps)) == EXPECTED_PROFILE, "g8s-next loads exactly the g5h chain plus 29 and 30")
+    check(tuple(sorted(registry.steps)) == EXPECTED_PROFILE, "g8s-next loads exactly the g5h chain plus 29, 30, 32 and 33")
     check(registry.steps[30].name == "0030_cordis_terminal_seal", "g8s-next loads step 30")
     check(registry.steps[30].digest == migrations.G8S_TERMINAL_SEAL_STEP_SHA256, "step 30 digest pin")
     check(len(registry.steps[30].buffer) == migrations.G8S_TERMINAL_SEAL_STEP_BYTES, "step 30 byte pin")
@@ -327,8 +327,8 @@ def check_terminal_write_paths() -> None:
                 if "AFTER UPDATE OF status" in body:
                     status_triggers.append((version, name))
     check(
-        sorted(run_triggers) == [(7, "runs_graph"), (7, "runs_immutable"), (9, "runs_g4_runtime"), (30, migrations.G8S_TERMINAL_SEAL_TRIGGER)],
-        f"run trigger inventory is the frozen set plus the seal trigger, saw {sorted(run_triggers)}",
+        sorted(run_triggers) == [(7, "runs_graph"), (7, "runs_immutable"), (9, "runs_g4_runtime"), (30, migrations.G8S_TERMINAL_SEAL_TRIGGER), (33, migrations.G8S_MODEL_TEXT_FINAL_TRIGGER)],
+        f"run trigger inventory is the frozen set plus the seal/final triggers, saw {sorted(run_triggers)}",
     )
     check(
         status_triggers == [(30, migrations.G8S_TERMINAL_SEAL_TRIGGER)],
@@ -894,7 +894,7 @@ def check_live() -> None:
             check(version_num == 180004, f"server version {version_num}")
             applied = migrations._apply_registered_steps(bootstrap, registry)
             check(applied == list(EXPECTED_PROFILE), f"g8s-next applied {applied}")
-            check(applied[-1] == 30 and applied.count(30) == 1, "step 30 is the last applied step")
+            check(applied[-1] == 33 and applied.count(30) == 1 and applied.count(32) == 1 and applied.count(33) == 1, "step 33 is the last applied step")
             check(migrations._apply_registered_steps(bootstrap, registry) == [], "replay applied nothing")
             migrations._assert_g5_executor_extension_loaded(bootstrap)
             migrations._assert_model_text_contract_loaded(bootstrap)

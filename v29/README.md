@@ -859,6 +859,53 @@ uv run --frozen python v29/tests/test_g3_registry_catalog.py
 scratch PostgreSQL 18.4 cluster, proves replay, verifies the stream contract
 and registry rows, proves unknown probe 22 rejection, and records cleanup.
 
+## G8-S durable run streams — S0/S4/S6/S7 completion
+
+The G8-S remaining matrix is closed on the same `v29_cordis.events` +
+`event_allocator` authority: migration 29 (model text), 30 (terminal seal),
+32 (lossy wake hint) and 33 (final-only replacement descriptor). The current
+profiles are:
+
+```text
+g8s-next        = 1..5,7..25,29,30,32,33
+g8-local-agent  = g8s-next + 31
+unknown probe   = 34
+```
+
+- **S4-full.** `v29/streams/subscriptions.py` adds the shared poller, the
+  per-listener 64-frame queue (overflow disconnects instead of blocking the
+  writer), and an optional `PostgresWakeSource` on `v29_stream_entry`. The
+  step-32 trigger is a fail-open hint: `pg_notify` failures are swallowed and
+  the reader always has a poll fallback.
+- **S6 final-only.** The step-33 deferred constraint trigger writes one
+  `run_stream_model_final` row only when the committed chunk byte sum is
+  shorter than the real `runs.result.output.text`. It stores no second text,
+  entry, producer sequence or global sequence; the reader projects
+  `model_text_final/v1` with `render=replace` together with the terminal marker.
+- **S7.** `test_stream_faults.py`, `test_stream_restore.py` and
+  `test_stream_performance.py` cover the §9 vectors, cold-copy restore and the
+  §10 budgets. `stream_restore_fixture.py` owns the `stop -> copy -> start`
+  primitive; `test_stream_cursor.py`'s old S4-min static guard now allows the
+  dedicated LISTEN source while still forbidding any publish/write path.
+
+Non-goals remain: no real deletion/R4 reclamation, no PITR/production restore,
+no second stream authority or scheduler, no HTTP/SSE/front-end change, no
+production enablement and no G8-F claim.
+
+```bash
+uv run --frozen python -m v29.migrations accept --profile g8s-next
+uv run --frozen python -m v29.migrations accept --profile g8-local-agent
+uv run --frozen python v29/tests/test_stream_backpressure.py
+uv run --frozen python v29/tests/test_stream_faults.py
+uv run --frozen python v29/tests/test_stream_restore.py
+uv run --frozen python v29/tests/test_stream_performance.py
+uv run --frozen python v29/tests/test_stream_provider.py
+```
+
+The closeout matrix and deviation ledger are
+`docs/reviews/v29-g8s-conformance-matrix.md` and
+`docs/reviews/v29-g8s-deviation-ledger.md`.
+
 ## G5H Harness event schema (H1-01 registration)
 
 G5H H1-01 registers version 18 (`0018_cordis_harness_attempts`). Version 6
