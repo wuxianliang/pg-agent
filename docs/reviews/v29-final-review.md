@@ -90,6 +90,8 @@
 | 契约判断 | 允许同 run 内不同 effect 独立执行/结算（common contract `:18`、`:13`）；25/25 run 的产品谓词「撤销后的缓存响应不得结算」成立 → **测试范围缺陷，非产品缺陷** |
 | 过度断言 | `:615-619`（run-wide `all(tool_call != succeeded)`）、`:620-621`（gateway 全局 `settle_committed==0`）、`:624-628`（run-wide receipts==0）；`:622-623` 在失败 run 里因 bind 拒绝而通过，不是 settle guard |
 | Oracle 裁决 | 采用 **F2+F1**（hook 发布 in-flight slot 并以其 generation 为 revoke 目标；断言收窄到目标 effect / frozen identity；保留两个 tool_calls、hook 位置、revoke→release 顺序与安全谓词）；F1-only / F2-only / F3（改共享 driver 排序）均被拒 |
-| 授权状态 | **pending**：`CC-G8F-002-01`。Oracle 明确「要求给出解决方案」不等于修改既有 frozen gate 的授权；未授权前 `test_native_service_live.py` 保持原样 |
+| 授权状态 | **approved**：用户 2026-12-31 明示授权 `CC-G8F-002-01`（单文件、F2+F1、不弱化安全谓词、允许 50 次验证与新候选两轮 clean） |
+| 实施 | pre `f99e39b2…`/43086 B → post `7c88afda…`；patch `e31bb416…`（168 行，+88/−17）；仅 `test_native_service_live.py` |
+| 50 次验证 | **50/50 exit 0**；`guard_reached=50`、`target_settle_refused=50`、`target_settle_committed=0`、`target_succeeded=0`、`slot_mismatch=0`；首暂停 slot：read_file 26 / get_code_structure 24 |
 | 验证门槛（获授权后） | 该测试独立运行 50 次全绿；两种「首个暂停 slot」各 ≥10 次；`target_settle_guard_reached/refused` 50/50；目标无成功 outcome/receipt；`target_bind_refused=0`；随后在新 candidate/digest 上重跑两轮完整 clean + 独立复核 |
 | `F1-LATE-001` 状态 | 保持 `reuse (narrow, not PASS)`；只有上表全部满足并归属同一新 `candidate/digest` 后才可改 `PASS` |

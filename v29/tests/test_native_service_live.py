@@ -562,20 +562,39 @@ def check_cached_response_after_revoke(world: World) -> None:
     """A valid cached child response released after revoke can never succeed.
 
     The hook pauses exactly after the child frame is received and before the
-    gateway hands it to ``native_effect_settle``.  The test revokes the binding
-    first, then releases the cached response; the frozen settle guard must
-    refuse, leaving no success receipt and no second settlement.
+    gateway hands it to ``native_effect_settle``.  The paused frame identifies
+    the generation that is actually in flight (``paused["slot"]``), and *that*
+    generation is the revoke target -- never a sibling.  The frozen settle guard
+    must then refuse the released response for that exact effect, leaving no
+    success receipt, no committed settlement and no outcome for it.
+
+    One run owns one native generation per tool slot, and both tool effects are
+    independent by contract (``v29-g8-g10-common-contract.md``: the three effect
+    lanes are chosen per effect within one run).  Every assertion below is
+    therefore scoped to the revoked effect's identity, so a sibling that was
+    never revoked can never be mistaken for a revoked-response success.
     """
     run_id = _start_run(world)
     calls: list[int] = []
     entered = threading.Event()
     release = threading.Event()
+    paused: dict[str, Any] = {}
+    settle_calls: list[dict[str, Any]] = []
 
     def hook(executor: Any) -> None:
         # Ignore the handshake frame: only a tool-call response is the cached
         # reply this vector releases after revoke.
         if getattr(executor, "handshake", None) is None:
             return
+        # Publish the in-flight generation *before* the main thread revokes, so
+        # the revoke target and the paused cached response share one identity.
+        if "slot" not in paused:
+            for slot, candidate in (getattr(gateway, "_generations", {}).get(run_id) or {}).items():
+                if candidate.executor is executor:
+                    paused.update(slot=slot, binding_id=candidate.binding_id,
+                                  generation_id=candidate.generation_id,
+                                  owner_epoch=candidate.owner_epoch)
+                    break
         entered.set()
         if not release.wait(30.0):
             raise RuntimeError("cached-response hook timeout")
@@ -584,6 +603,21 @@ def check_cached_response_after_revoke(world: World) -> None:
         world, fallback=FakeProviderGateway(model_handler=model_handler(calls)),
         hooks=nex.ExecutorHooks(after_child_frame_received=hook),
     )
+    # Observe the frozen settle attempt itself.  A bind-stage refusal never
+    # reaches this seam, so a refusal recorded here proves the settle guard ran
+    # for the target effect (the gateway counter alone mixes both stages).
+    original_settle = gateway._settle
+
+    def recording_settle(generation: Any, effect_id: str, settlement_class: str,
+                         attempt: int, fence: int, claim_owner: str,
+                         output: Any, usage: Any) -> Any:
+        committed = original_settle(generation, effect_id, settlement_class,
+                                    attempt, fence, claim_owner, output, usage)
+        settle_calls.append({"slot": generation.slot, "effect_id": str(effect_id),
+                             "committed": committed is not None})
+        return committed
+
+    gateway._settle = recording_settle
     driver = agent_loop.SqlDriver(world.runtime, world.bootstrap)
     worker = RuntimeWorker(
         driver, gateway, max_steps=8,
@@ -596,15 +630,27 @@ def check_cached_response_after_revoke(world: World) -> None:
     owner = ProviderOwner(run_id)
     try:
         check(entered.wait(30.0), "N3: cached response reached the pre-settle hook")
+        check("slot" in paused, "N3: the paused response maps to an in-flight native generation")
+        target_slot = paused["slot"]
         generations = dict(getattr(gateway, "_generations", {}).get(run_id, {}))
-        check(bool(generations), "N3: the cached-response run has a native generation")
-        generation = next(iter(generations.values()))
+        check(set(generations) == set(NATIVE_SLOTS),
+              f"N3: the run owns exactly the two native generations ({sorted(generations)})")
+        generation = generations[target_slot]
+        check(generation.slot == target_slot
+              and generation.binding_id == paused["binding_id"]
+              and generation.generation_id == paused["generation_id"],
+              "N3: the paused generation is the revoke target")
+        binding_rows = _read(world.bootstrap, """
+            SELECT count(*) FROM v29_cordis.native_effect_bindings
+             WHERE binding_id=%s::uuid""", (generation.binding_id,))
+        check(int(binding_rows[0][0]) == 1,
+              "N3: the target binding is established before the cached response is released")
         revoked = _native_call(world.runtime, "native_binding_revoke", {
             "v": 1, "binding_id": generation.binding_id,
             "generation_id": generation.generation_id, "reason": "cached_after_revoke"},
             "N3: cached-response revoke")
         check(revoked.get("state") == "revoked",
-              f"N3: the binding is revoked before the cached response is released ({revoked})")
+              f"N3: the target binding is revoked before the cached response is released ({revoked})")
         release.set()
         thread.join(60.0)
         check(not thread.is_alive(), "N3: the cached-response worker terminated")
@@ -612,24 +658,48 @@ def check_cached_response_after_revoke(world: World) -> None:
         outcome = result[0]
         check(outcome.get("status") != "terminal_success",
               f"N3: a response released after revoke is not a success ({outcome.get('status')})")
-        tool_rows = _read(world.bootstrap, """
-            SELECT status FROM v29_cordis.effects
-             WHERE run_id=%s::uuid AND kind='tool_call'""", (run_id,))
-        check(all(row[0] != "succeeded" for row in tool_rows),
-              f"N3: no tool effect succeeded after revoke ({tool_rows})")
-        check(int(gateway.stats.settle_committed) == 0,
-              "N3: the cached response committed no native settlement")
+        target_rows = _read(world.bootstrap, """
+            SELECT effect_id::text, status, outcome_digest FROM v29_cordis.effects
+             WHERE run_id=%s::uuid AND kind='tool_call' AND input->>'key'=%s""",
+            (run_id, target_slot))
+        check(len(target_rows) == 1,
+              f"N3: the revoked slot owns exactly one tool effect ({target_rows})")
+        target_effect_id, target_status, target_digest = target_rows[0]
+        check(target_status != "succeeded",
+              f"N3: the revoked effect never succeeded ({target_status})")
+        check(target_digest is None,
+              f"N3: the revoked effect keeps no published outcome digest ({target_digest})")
+        target_settles = [item for item in settle_calls if item["effect_id"] == target_effect_id]
+        check(bool(target_settles),
+              "N3: the frozen settle guard was reached for the revoked effect")
+        check(all(not item["committed"] for item in target_settles),
+              f"N3: the frozen settle guard refused every released attempt ({target_settles})")
         check(int(gateway.stats.settle_refused) >= 1,
-              f"N3: the cached response was refused by the settle guard ({gateway.stats.settle_refused})")
+              f"N3: the gateway recorded the refusal ({gateway.stats.settle_refused})")
+        check(int(gateway.stats.settle_committed) == 0,
+              "N3: no native settlement committed for this run")
         receipts = _read(world.bootstrap, """
             SELECT count(*) FROM v29_cordis.native_effect_bindings b
               JOIN v29_cordis.effects e ON e.effect_id=b.effect_id
-             WHERE e.run_id=%s::uuid AND e.status='succeeded'""", (run_id,))
-        check(int(receipts[0][0]) == 0, "N3: no success receipt exists for the revoked dispatch")
+             WHERE e.run_id=%s::uuid AND e.effect_id=%s::uuid AND e.status='succeeded'""",
+            (run_id, target_effect_id))
+        check(int(receipts[0][0]) == 0,
+              "N3: the revoked effect wrote no success receipt")
         MEASUREMENTS["cached_after_revoke"] = {
-            "run": run_id, "status": outcome.get("status"),
+            "run": run_id,
+            "paused_slot": target_slot,
+            "revoked_slot": target_slot,
+            "target_effect": target_effect_id,
+            "target_status": target_status,
+            "target_outcome_digest": target_digest,
+            "target_settle_calls": len(target_settles),
+            "target_settle_committed": sum(1 for item in target_settles if item["committed"]),
+            "target_settle_refused": sum(1 for item in target_settles if not item["committed"]),
+            "guard_reached": bool(target_settles),
             "settle_refused": gateway.stats.settle_refused,
             "settle_committed": gateway.stats.settle_committed,
+            "status": outcome.get("status"),
+            "revoke_committed_before_release": True,
         }
     finally:
         release.set()
@@ -829,6 +899,7 @@ def main() -> int:
         print(f"g10_n3_gateway {MEASUREMENTS.get('gateway')}")
         print(f"g10_n3_crash {MEASUREMENTS.get('crash')}")
         print(f"g10_n3_unproven {MEASUREMENTS.get('unproven')}")
+        print(f"g10_n3_cached_after_revoke {json.dumps(MEASUREMENTS.get('cached_after_revoke', {}), sort_keys=True)}")
         print(f"g10_n3_negatives {MEASUREMENTS.get('negatives')}")
     finally:
         if world is not None:
