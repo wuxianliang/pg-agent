@@ -1,7 +1,7 @@
 # V29 G9：异步多语言插件 Gate 定义（WASI 0.3）
 
 **日期：** 2026-12-29
-**状态：** **Gate 定义候选，未实施，未运行任何 gate，不构成生产批准。**
+**状态：** Gate 定义候选，未实施，不构成生产批准。执行顺序、WIT 约束、现状与派工以 [§14 基线重审](#14-f73faab2-重审和可派工切片) 优先；原 P1–P10 全量口径保留。
 **用户裁决（2026-12-29）：** 新增 G9；G7 保持同步不变；G7-X 并入 G9；异步以 **WASI 0.3** 为 ABI 形状来源；语言范围 C17 + Rust + MoonBit；wasm body + process/external 经 V25。
 **基线：** `main` / `95678b93`（G7-2 已交付，G7-3/4/5 未做）。
 **上游依据：**
@@ -181,7 +181,7 @@ world fiber {
 - `v29/wasm/pgagent_wasm/contracts/pgagent-fiber-async-1.0.0-fiber/{expected.wit,contract.json,provenance.md}`
 - `v29/wasm/pgagent_wasm/{async_runtime_manifest.json,async_expected_contract_manifest.json}`
 - `v29/wasm/pgagent_wasm/src/{async_executor,async_import,async_reentry,async_continuation}.rs`
-- `v29/wasm/pgagent_wasm/sql/schema_v7_async.sql`、`pgagent_wasm--1.2.0.sql`、升级脚本
+- `v29/wasm/pgagent_wasm/sql/schema_v8_async.sql`（文件版本后缀与迁移号分别登记）、`pgagent_wasm--1.2.0.sql`、升级脚本
 - `v29/wasm/languages/{c17,rust,moonbit}/async/**`
 - `v29/wasm/vectors/{g9-async.json,g9-continuation.json,g9-manifest.json}`
 - `v29/tests/{test_g9_async_static.py,test_g9_async_live.py,test_g9_continuation.py,test_g9_registry.py}`
@@ -196,7 +196,7 @@ world fiber {
 
 **Forbidden（不得改）：**
 
-- G5/G6/G7 的冻结 SQL（step 14/25/26/27）、core/host expected.wit、`resolver_manifest.json`、`runtime_manifest.json`、`host_runtime_manifest.json` 的既有字节
+- G5/G6/G7 的冻结 SQL（包括 step 14/25/26/27/28）、core/host expected.wit、`resolver_manifest.json`、`runtime_manifest.json`、`host_runtime_manifest.json` 的既有字节
 - G5/G6/G7 的 conformance matrix / deviation ledger / 历史 receipt
 - `fiber-core@1.0.0`、`fiber-host@1.1.0` 的 admission/profile/approval 语义
 
@@ -280,3 +280,39 @@ uv run --frozen python -m v29.migrations accept --profile g9
 | G8 | 不受影响；G9 不替代 G8 的故障/冻结/最终 review |
 
 **结论：** G9 是「WASI 0.3 形状的异步多语言插件」的独立 Gate。它关闭的是 L1 async + L2 调度 + L3 跨事务续接三件事；不关闭生产启用、JS/TS、WASI I/O、持久栈或 G8 整体验收。
+
+## 14. f73faab2 重审和可派工切片
+
+[共同合同](../designs/v29-g8-g10-common-contract.md)定义 L1/L2/L3 边界；[路线图](v29-g8-g10-roadmap.md)只给依赖与排期。同步 G7 已完成限域资格验收，26/27/28 已注册；**不改 G7 的 WIT、approval、migration、历史证据、关闭范围或默认**。G7-X 的 X01 只证明同步目标被截断，2026-12-29 草案把剩余 post-commit 行为转给 G9-5，不能把 G7-X 再当成必先完成的另一个 Gate，也不能把它当作已验收依赖。
+
+**入口口径。** [G9-0 原计划](v29-g9-0-toolchain-spike-plan-2026-12-29.md)为历史计划；[spike 报告](../reviews/v29-g9-0-toolchain-spike-report-2026-12-29.md)的 Rust async export/import、C17 export、MoonBit bytes export/异步标量 import 是宿主实验；不是 PG、guest→PG host→另一个真实 guest、future/stream、cancel/backpressure 或字节隔离闭合。当前生效依赖仍以锁为准，`52.0.1` 有 async feature 不代表当前扩展已配置使用。缺 vendor/工具链、原 scratch 或锁不能复验，就记 `BLOCKED/not_run`；不能从未执行推断语言不可行。用户选择：若有可复现 NO-GO（或者经时间盒后有具名阻断及明确限定）且公共 in-PG 出口为 GO，可先发布独立 **G9-S1 资格范围**的计划，明确列出支持语言/能力、被排除 P 项与矩阵；只有该子范围全部实跑才可标其 PASS。不能重标三语言通过，也不能在仅一门语言时声称跨语言 parity；如果 L1 本身 NO-GO，所有 G9 实施停在 spike。
+
+**额外硬边界：解析器与写集。** 冻结 [core resolver](../../v29/wasm/pgagent_wasm/resolver/src/main.rs#L1012) 的 v1 profile 拒 `future`/`stream`，不能只翻 Wasmtime feature 就宣称准入。保留 async 的 future/stream 目标，选 **独立钉 digest 的 async resolver 构建/工具 + 新 profile**（计划 `v29/wasm/pgagent_wasm/async_resolver/**`，同一 admission/loader 权威按 profile 选择；旧 resolver 字节、默认、旧调用及 pin 不动）。G9-1 增补 `pgagent_wasm.control` / 安装与逐版本升级脚本 / async DDL guard manifest / Wasm registrar；现行 27 的 contract/profile 闭集只能用 additive successor，不能编辑历史 SQL。G9-2 写集包含 native `Cargo.toml`/`Cargo.lock`、`src/lib.rs` 的新入口和需要的新 guard（优先隔离实现，保留同步入口）；离线 vendor 必须覆盖 async dependencies，clean rebuild 固定构建坐标/路径 remap 并独立记录 engine fingerprint。G9-4 既有 Harness step 18/协议/teardown 的 `s1_wasm/s3_process`、`g5/v25` 是闭集；如需进入现有 attempt 账本，由 additive Cordis successor 加受限 async lane，不能伪装 g5 或绕过 `advance`。`harness_protocol.py`、`harness_teardown.py` 和受影响 registry tests 由单写人同步改动，保留旧闭集回归。
+
+### 14.1 G9-0 补证（并行、只建未来 scratch 探针）
+
+这明确扩展旧 G9-0 计划 §6 的 host-only 约束，仅允许**下一实施轮**在 disposable scratch 副本建 in-PG probe，不改仓库生产路径。缺可复现输入则保持 `not_run`。
+
+| ID | 目标、写集与依赖 | 入口（待建）、必测、出口 |
+|---|---|---|
+| 0E 引擎与 resolver | 独占 `v29/.scratch/g9-0-followup/engine/**`；Wasmtime 52.0.1 精确 lock + 可离线 vendor 与两轮 clean build，保留 core/host 字节；不用临时 path patch 当生产坐标。 | scratch `run_engine_probe.py`，对同一 Wasmtime 52 async import/export 含真实 suspension；负：feature 关闭/错 component 类型/同一 WIT 回归；对比冻结 resolver clean build bytes、旧 core/host fingerprint 和实际 linker。若 resolver/engine identity 漂移，隔离 crate/profile 或走 A3 再资格化，不能仅靠“无依赖边”判生产成功。记录 lock、工具链、offline 构建输出、精确 digest。 |
+| 0P in-PG / cancel / pressure | 独占 `v29/.scratch/g9-0-followup/pg/**`；先可写 harness，运行需 0E 坐标和 disposable PostgreSQL，复用 G7 C guard 纪律；无 product SQL、本地或网络 I/O callback、无外部 reactor/后台 PG 操作。 | scratch `run_pg_probe.py`：真实 backend PID 和事务 ID、guest→host→guest、`future<u32>` 与两块 `stream<u8>`，容量边界可观测为 pending 后消费再继续，按序零丢失。负：永久 pending / 超界拒绝/typed error/PG `ERROR`；协作取消、宿主 deadline/fuel 与独立连接 `pg_cancel_backend` 三路都不成功发布，检查回滚、同 backend 后续查询健康、无 handle/Store 存活。若永远要 reactor 或 PG longjmp 穿 Rust/Wasmtime、不能证明 bounded cancel/pressure，记 NO-GO，不进 G9-1。记录 PID、xid、yield 次数、queue peak、取消延迟、帧/settlement 差分。 |
+| 0C C17 async import | 独占 `v29/.scratch/g9-0-followup/c17/**`，0E 锁，合成 callback 与 Rust 参考 component；试真实 canonical waitable/task/subtask glue 与 bounded allocator，不只看 raw lowering。 | scratch `run_c17_probe.py`：执行立即完成和至少一次 WAIT→resume 的 import，结果与 Rust 双向对照；覆盖 future/stream 一种往返、cancel/close、subtask 错或重复关闭不成功、资源回到基线；两 clean builds 对比。若只能 sync/host 串两次 step 或无法受控释放，记录 CONDITIONAL/NO-GO 与可复现原因。 |
+| 0M MoonBit ABI | 独占 `v29/.scratch/g9-0-followup/moonbit/**`，0E 锁；以相同可复现工具链做 Rust ↔ MoonBit 对照，优先 bytes 合同而不是改 upstream generator。 | scratch `run_moonbit_probe.py`：导出与导入，错误 bytes 的字面量/拼接/非 ASCII/嵌入 NUL 逐字节一致，至少一种 future/stream 往返与取消，提供两个 clean build digest；复现旧 `string` 错误作为回归反例，另拒绝 malformed/oversized bytes。若仍有 ABI 类型含 string、失败路径损坏或只有 core，不把 MoonBit 纳入。 |
+
+冻结 **async-only** 新 WIT：替换 §5 草案里的全部 `string`（不仅错误，含 `invoke.op`），使用注册枚举/受控编号或有长度与版本的字节载荷，跨 guest error 采用有界 `list<u8>` 协议（若内部要求 UTF-8，再单独校验）。按探针证实的 `async func / future / stream` 类型、架构与 allowlist 锁住 ABI；WASI I/O、线程、共享内存、跨 suspension 的 resource、跨事务句柄一律禁止，不以 `async-only` 表示完整 WASI 0.3。Swift native 属于 G10；[语言调查](../reviews/v29-g9-0-language-expansion-2026-12-29.md#4-swift)的 Swift 观察不代表其 WASI 组件 async 工具链可用。上游版本/语言研究只作方向，不代替锁和 live 结果。
+
+### 14.2 实施包（未来入口均待建）
+
+G9-5 先交可单独评审的 L3 子合同：分别编号 parent guest attempt、V25 execution/attempt 与 resumed guest attempt，说明各自 fence、唯一写者、稳定幂等键和关联引用；不是把外部回执身份重用为 fresh guest。必须定义 committed-intent scan/claim、obligation commit、boundary、外部 outcome、resume-ready 的各崩溃窗口与不允许 fallback 的表格。只有写完这一子合同与实际 V25 输入齐备才能实现，不把旧 G7-X 的一张边界表当详细设计。
+
+以下入口沿用 §12 命令；路径按 §7 及本表收敛，实际 SQL 文件号交单写人，不把 29 现 probe 当已占 migration，也不改 28。共享 runtime/registry files 不并写。先做 1、2；3（语言）与 4（Cordis L2）在 L1 稳定后可并行。5 的 V25 接缝设计可提前开始，不抢 4 的集成或产品化；6 才收总分母。
+
+| 工作包 / 目标和非目标 | 依赖与写集 | 验收入口、正负例、停止 / 证据 |
+|---|---|---|
+| G9-1 world/admission/default-off（不执行 guest） | 0E+0P 与选定语言 0C/0M 或具名有限范围判定；§7 `contracts/…/expected.wit`、async manifests/profile、SQL successor、`test_g9_async_static.py`、`test_g9_registry.py`。 | W01–W04、P7/R05：exact world/provenance 可资格准入；额外 import、错误 profile/approval、撤销、直接 SQL 或 cross-world 全拒，entered=0；两轮 apply/replay/cleanup、ACL/老 hashes；一旦老 world drift/default enabled 停。 |
+| G9-2 L1 executor 与参考 guest | G9-1、0P 及可锁定的 Rust async 参考 guest（0E/0P 实跑；若 Rust 也 NO-GO，先停参考实现，不用纯宿主 callback 替代）；§7 async executor/import/reentry、Rust 新 async 树、`g9-async.json`、`test_g9_async_live.py`；不碰冻结 core/host linker 和 runner。 | A01–A10，真实 PG 下的 future/stream 多块、受控 query/invoke、同 PID/xid、父子 snapshot/预算、鲜实例；非法 target/RLS、取消/溢出、回滚/不可重复句柄不得伪成功；超限、backend 不健康或出现外部 IO 停。已有 `test_host_import.py`、`test_reentry.py`、`test_g7_query.py`、`test_g7_integrated.py` 是同步回归，不作 async 证据。 |
+| G9-3 各语言 parity 与发布包 | G9-2 可用 ABI、选定语言 GO；`v29/wasm/languages/{c17,moonbit}/async/**`、语言 build locks/`build.json`、新 `g9-parity.json`、`test_g9_async_languages.py`。 | B01–B06：选定方向使用真实组件和同一步骤身份，双向 digest 一致，两轮构建；把旧 core/host 或独立 host 步骤冒充 async、错字节/只测试 echo 皆拒；任一未过保留原三语言分母不满。 |
+| G9-4 L2 Cordis 调度与 recoverable settlement | G9-2、实际消费的 G2/G5H 身份/claim binding 可用；新增 `v29/runtime/g9_scheduler.py`、`test_g9_scheduler.py`，§7 runtime 接线列共享；与 G9-3 可并行。 | D01–D05：原 attempt/fence 映射到 L1 子 frame，单 receipt；取消后不能新 step、陈旧/重复 settle 拒绝或重读，unknown/debt 不自动重放；合格事实未绑定到同一身份，保持默认关闭。 |
+| G9-5 L3 续接（承接原 G7-X） | G9-4 + B3/B5/B7/C2 的实际 V25 受管输入；`async_continuation.rs` 仅构造有界 intent，不保留 guest；新 `v29/runtime/g9_continuation.py`、`g9-continuation.json`、`test_g9_continuation.py`，共享外部接缝单写。 | C01–C08：先完成父事务（rollback 零 obligation/claim/boundary）；由本包明确设计义务、lineage、恢复/补偿语义（G7 原文只给边界，非完整实现合同），首套同 run 新 attempt 不创建 terminal successor；若将来消费 successor，先加 A2 对应的当前候选证据。幂等消费已提交 intent，ExternalObligation 先独立 durable，才允许新 V25 尝试。记录 `(parent attempt, step_execution_id, intent digest)`、pinned profile、授权/预算，结果结算后重验 lineage/资格，fresh guest 与新的 attempt/step，显式外部目标/原 receipt 绑定；补偿不是全树回滚。两事务间 crash、ACK 丢失、重复消费、伪 lineage、恢复/unknown 都不重发；同步 G7 拒绝外部目标只够作 X01 回归。V25 输入或 restore 缺失则 L3 `not_run`，不是用 G10 或 fake 证明 G9-5。 |
+| G9-6 集成、回归与收尾 | 所声明的 1–5 及最小 evidence I/O；`g9-manifest.json`、§7 matrix/ledger/final review、README 单写；`python -m v29.migrations accept --profile g9` 两轮。 | R01–R05、P1–P10 状态逐项、两轮独立只读 review 和 clean 构建/运行记录。旧 G5 core / G6 B / G7 同步/registry/roles 实跑，限定 profile 仍拒普通调用；不得用计划、stub 或现有 G7 证据代替，任何全量未跑项不得报 G9 PASS。 |

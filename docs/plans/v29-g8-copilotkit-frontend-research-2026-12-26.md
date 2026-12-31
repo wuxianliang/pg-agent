@@ -1,7 +1,7 @@
 # V29 G8 CopilotKit 前端与 Provider 配置方案研究
 
 - 日期：2026-12-26
-- 状态：设计提案 / research，不是实施计划，不表示任何 G8 gate 已通过
+- 状态：历史 research，不是实施计划，不表示任何 G8 gate 已通过。当前首版按 [G8-A / G8-F 交付计划](v29-g8-agent-delivery.md)：CopilotKit 纳入首版，但以只读 cursor bridge + 预置 Cordis 配置实现；本研究的 ProviderProfile/AgentProfile CRUD 和原 §10 序列不作首版派工；真实 DeepSeek Flash adapter 与联验按当前 G8-A 计划。
 - 上游权威：
   - `docs/designs/v29-multilang-cordis-agent-2026-12-09.md`
   - `docs/designs/v29-threat-model.md`
