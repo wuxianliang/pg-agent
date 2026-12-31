@@ -51,8 +51,6 @@ for _path in (str(ROOT), str(TEST_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-import psycopg2  # noqa: E402
-import psycopg2.errors  # noqa: E402
 
 import cordis_b5_fixture as fx  # noqa: E402
 import v29.migrations as migrations  # noqa: E402
@@ -141,12 +139,12 @@ def expect_sqlstate_42501(connection: Any, statement: str, label: str,
     try:
         with connection.cursor() as cursor:
             cursor.execute(statement, params)
-    except psycopg2.errors.InsufficientPrivilege as exc:
-        check(sqlstate_of(exc) == "42501", f"{label} (sqlstate 42501)")
     except BaseException as exc:  # noqa: BLE001 - a different error is a gate failure
-        raise AssertionError(
-            f"{label}: expected SQLSTATE 42501, got {type(exc).__name__}: {exc}"
-        ) from None
+        if sqlstate_of(exc) != "42501":
+            raise AssertionError(
+                f"{label}: expected SQLSTATE 42501, got {type(exc).__name__}: {exc}"
+            ) from None
+        check(sqlstate_of(exc) == "42501", f"{label} (sqlstate 42501)")
     else:
         raise AssertionError(f"{label}: observer statement unexpectedly succeeded")
     finally:
@@ -511,13 +509,13 @@ def vector_003_observer_cannot_drive(world: SimpleNamespace,
           "003: plain CordisSqlDriver aliases the observer session")
     try:
         plain.advance(str(uuid.uuid4()), {"v": 1})
-    except psycopg2.errors.InsufficientPrivilege as exc:
+    except BaseException as exc:  # noqa: BLE001 - a different error is a gate failure
+        if sqlstate_of(exc) != "42501":
+            raise AssertionError(
+                f"003: aliased driver write raised {type(exc).__name__}: {exc}"
+            ) from None
         check(sqlstate_of(exc) == "42501",
               "003: a write through the aliased driver is denied by ACL (42501)")
-    except BaseException as exc:  # noqa: BLE001 - a different error is a gate failure
-        raise AssertionError(
-            f"003: aliased driver write raised {type(exc).__name__}: {exc}"
-        ) from None
     else:
         raise AssertionError("003: aliased driver write unexpectedly succeeded")
     finally:
