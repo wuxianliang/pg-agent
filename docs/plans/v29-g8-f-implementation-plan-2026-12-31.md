@@ -138,14 +138,102 @@ F1/F2 的绝大多数向量应当**复用**下列已实跑 gate，F 的新增文
 ### 1.6 F0 记录（开工时回写）
 
 > 本节由 F0 执行者（单写人）填写；未填写的行不得视为已确认。
+>
+> **F0 执行记录（2026-12-31，HEAD=`ed1b9f9b`，只读实测）**：下列值全部来自本机实跑，不是引用旧基线；G8-S 的 `9212a40e` 基线、`max=31/probe=32`、Q1“未裁决”等过期值已按本表替换。
 
-| 项 | 结论 | 证据（argv / exit / cases / 文件 sha256） |
+### 1.6.1 S-1 … S-7 逐项 verdict
+
+| 硬输入 | verdict | 实测证据 |
 |---|---|---|
-| S-1 … S-7 | 待确认 | — |
-| Q1 / Q3 / Q4 / Q6 | 待确认 | — |
-| 冻结面 15 个 step | 待确认 | — |
-| §1.4 复用面 | 待确认 | — |
-| path delta | 待确认（预置：`v29/tests/fault_child.py`） | — |
+| **S-1** stream 向量矩阵 | delivered | `docs/reviews/v29-g8s-conformance-matrix.md` 143 行 / 9033 B / sha256 `7d34bc4b…`；含 `G8S-APP/CUR/BP/TERM/RR/SEC/RESTORE` 全组 35 行，每行有 verdict 与来源 gate；`test_stream_faults.py` 实跑 35 vectors |
+| **S-2** restore drill 收据 + RR 映射 | delivered | `v29/tests/stream_restore_fixture.py` 6296 B / `8040d4cd…`（`ColdCopyRestore.drill()` 返回 `restore_method=cold_copy`）+ `v29/tests/test_stream_restore.py` 10144 B / `2cc91a1c…`（28 cases）；matrix 的 `G8S-RR-001/002/003`、`G8S-RESTORE-001` 行 |
+| **S-3** 故障注入 hook（默认关闭） | delivered（形态确认） | `v29/streams/sink.py:55-77` `ChunkLatch`（`before_append`/`after_commit` 缺省 `None`，docstring 明示不改 delta 边界与字节）；`v29/streams/subscriptions.py:313-330` `NullWakeSource`、`:354-447` `BoundedFrameQueue.overflowed/backpressure`；`v29/native/executor.py:108-113` `ExecutorHooks` 三个回调缺省 `None`。全 `v29/tests/` 无 `V29_*`/`*_FAULT` 环境开关（`grep` 零命中） |
+| **S-4** 证据字段与脱敏格式 | delivered，一致 | G8-S 计划 §6 字段表未改；F 的 §6 与之一一对应（`restore_method/entries_before/after/marker_unchanged`、`payload_digest/byte_length`、`start_calls/attempts_delta/sends_delta/settle_receipts` 等同名同义） |
+| **S-5** 声明范围文书 | delivered | `v29-g8s-authority-addendum.md` 29530 B / `5b7c8a69…`（§0 一页裁决 A1–A6+N）、`v29-g8s-retention-addendum.md` 15452 B / `eee9fb9c…`（R-1…R-7）、`v29-g8s-deviation-ledger.md` 6086 B / `1daaeefd…`；三份均含“只做已声明语义/不宣称生产恢复”明文 |
+| **S-6** 四条最小故障判据锚点 | delivered | 见 §1.6.4 的真实计数器清单：`provider_sends`（gateway 自增）、同身份重读次数（`requests` 行数）、native `settle_committed`（`NativeGatewayStats`）、`start_calls`（`v29_cordis.requests` 实表）。矩阵 `G8S-BP-003/004/005`、`G8S-SEC-004` 已用其锚点 |
+| **S-7** 两轮 clean 复现记录 | delivered | matrix §4：两轮 `candidate_sha=9212a40e`、code digest `275785af…` 相同；`accept --profile g8s/g8s-next/g8-local-agent` 各两轮 exit 0、probe 34 |
+
+### 1.6.2 Q1 / Q3 / Q4 / Q6 的当前结论
+
+| 问题 | verdict | 实测结论与证据 |
+|---|---|---|
+| **Q1** wake 形态 | 已裁决 → 可复现 | 选 additive `pg_notify` trigger（step 32，`AFTER INSERT ON run_stream_entries`，`EXCEPTION WHEN others` fail-open，fallback poll 兜底）。证据：authority addendum §5/§5.2；`G8S-BP-003` 丢 100% wake 后 fallback `<1s`（实测 ≈23.7ms）；`test_stream_backpressure.py` 102 cases |
+| **Q3** terminal 旁路 | 已裁决 → 无旁路 | terminal 状态写者只有 frozen `run_seal`(step 7) 与 `session_refresh_run`(step 9)，两者都不触碰 step-17/29 append seam；`test_stream_terminal.py` 静态枚举 + 272 cases（含两连接同事务可见性）。F1a 的“seal 覆盖全部 terminal 路径”按 PASS 消费，不另造枚举 |
+| **Q4** restore 原语 | 已裁决 → cold-copy 可得、PITR 不可得 | `stream_restore_fixture` 实测 `restore_method=cold_copy`、`restore_elapsed_ms≈622`；`ScratchCluster` 仍无 basebackup/archive → PITR/生产恢复点 `not_run: pitr_unavailable`（继承 `D-G8S-RESTORE-002`），**不得**宣称 PG 恢复点已验 |
+| **Q6** 性能噪声 | 已裁决 → 噪声可接受 | `test_stream_performance.py` 671 cases：`env_noise_pct≈10.1%`（<20%），control p95≈1.1ms、read p95≈10.7ms；G8-F 不自持性能门，F2a 只用相对判据 |
+
+**消费规则**：Q1/Q3/Q4/Q6 已闭，F1/F2 不再写 `wake_mechanism_undecided`/`pitr_unavailable` 之外的 Q 类 not_run；`pitr_unavailable` 仅用于“生产恢复点/PITR”措辞，不用于 cold-copy 本身。
+
+### 1.6.3 冻结面 15 个 step 的实测 interior sha256 / bytes
+
+复算方法：`migrations._load_step_registry(profile="current")` → `step.buffer` 的 `sha256(utf-8)` 与字节数；同时与模块内 guard 常量逐一比对。**全部相等，无 STOP**。
+
+| step | name | interior sha256 | bytes | 对照 pin |
+|---|---|---|---:|---|
+| 14 | `0014_wasm_admission` | `57e1f9fbfd4ed98b2920c1ab42141f0ec627f86b07816a7b8c4715faaa985a8d` | 91581 | guard/token（本步无独立 sha 常量） |
+| 17 | `0017_cordis_durable_run_streams` | `e33d4136e46f8ab5ac6e6d80113a6a022aa0eb9e15ee2e08256d714c81705bdc` | 32832 | `G8S_STREAM_GUARDED_STEP_SHA256` = `stream_ddl_manifest.json` ✓ |
+| 18 | `0018_cordis_harness_attempts` | `0b9ae9f92e4ee0dbbacb6a4ad623e230f8083632195affbe1cf54e0349fa5621` | 56686 | `G5H_HARNESS_GUARDED_STEP_SHA256` ✓ |
+| 19 | `0019_cordis_episode_snapshots` | `7e62d003883d8e48193d7e3102fc9181b8273f44ffbd895b2e7041e32df6ef7b` | 11869 | `G5H_EPISODE_GUARDED_STEP_SHA256` ✓ |
+| 20 | `0020_cordis_cleanup_debt` | `ac291b90913a7572d3a352f121a9e015dcfcf8e309a76d132075071ef3e66949` | 8837 | `G5H_CLEANUP_DEBT_GUARDED_STEP_SHA256` ✓ |
+| 21 | `0021_cordis_harness_event_bindings` | `01db89aa11d6714bdc876d7229aee65add62772fa5cb5a26f21cb603432dae9c` | 6155 | `G5H_BINDING_GUARDED_STEP_*` ✓ |
+| 22 | `0022_cordis_runtime_prerequisites` | `ce171a6799bf7c6a056444eede5f569371862eb3c8ec50273ef0875dbc2fa333` | 6150 | `G5H_R2_GUARDED_STEP_*` ✓ |
+| 23 | `0023_cordis_install_artifact_binding` | `0f8fdd9dd9865626f4c2011caa32472bf87872d336c326aecf7a728db69241d7` | 8151 | `G5H_INSTALL_BINDING_STEP_*` ✓ |
+| 25 | `0025_wasm_parser_v2` | `f00865090d5024295f91c8e55282a1c983be00b88751f0495efc2446cffba04e` | 26134 | `PARSER_V2_GUARDED_STEP_*` ✓ |
+| 26 | `0026_wasm_host_import` | `d36ce7363bde09f31f3cf419bea23276ced5c38b06cdd365d6e88d4582dade2e` | 47960 | `HOST_IMPORT_GUARDED_STEP_*` ✓ |
+| 27 | `0027_wasm_host_admission` | `665d137a090ebf3d913cf008cec062e7354b76a16701112ecad9888a1569c827` | 35989 | token guard（无 sha 常量） |
+| 28 | `0028_wasm_host_identity` | `a86f6595403b75991c80dd57aa441bf140be1bf18112bd284c97a08090e00e49` | 5489 | token guard（无 sha 常量） |
+| 29 | `0029_cordis_model_text` | `4df7fa8ac355cbbc8674a06d0f71821eb1ba2fe3187b2f602f36400c5b62c7b5` | 17742 | `G8S_MODEL_TEXT_STEP_*` ✓ |
+| 30 | `0030_cordis_terminal_seal` | `53f7adc00ed49b58267cff183c566c4182cd609229ff2ac0209af9ec2a5c7408` | 5308 | `G8S_TERMINAL_SEAL_STEP_*` ✓ |
+| 31 | `0031_cordis_native_service_v1` | `505ec736b804b39bc70f31e0899bfecee12c04ea1e5afe025fd336fb177bd842` | 79536 | `G8S_NATIVE_SERVICE_STEP_*` ✓ |
+
+编号真值（实测）：`max(MIGRATION_CATALOG)=33`、probe `34`；`g8s-next = 1..25,29,30,32,33`；`g8-local-agent = g8s-next ∪ {31}`；保留洞仍为 `{6}`。G8-F 不新增 migration、不改 probe。
+
+### 1.6.4 §1.4 复用面实测（本机、当前 HEAD、真实 scratch PG）
+
+| gate | argv（前缀 `uv run --frozen python`） | exit | cases |
+|---|---|---:|---:|
+| `test_g3_process_security.py` | `v29/tests/test_g3_process_security.py` | 0 | 13 |
+| `test_cordis_concurrency.py` | `v29/tests/test_cordis_concurrency.py` | 0 | 493 |
+| `test_cordis_role_audit.py` | `v29/tests/test_cordis_role_audit.py` | 0 | 4565 |
+| `test_harness_crash.py` | `v29/tests/test_harness_crash.py` | 0 | 115 |
+| `test_harness_dispatch_live.py` | `v29/tests/test_harness_dispatch_live.py` | 0 | 18 live cases（`pass=18 fail=0 blocked=0`） |
+| `test_settlement_projection.py` | `v29/tests/test_settlement_projection.py` | 0 | 206 |
+| `test_native_service_live.py` | `v29/tests/test_native_service_live.py` | 0 | 118（static=10 live=108） |
+| `test_g8_joint.py` | `v29/tests/test_g8_joint.py` | 0 | 209 |
+| `test_g8_read_http.py` | `v29/tests/test_g8_read_http.py` | 0 | 300（`live=false`，先例） |
+| `test_g8_model_adapter.py` | `v29/tests/test_g8_model_adapter.py` | 0 | 684（`not_run=0`） |
+| `test_cleanup_debt.py` | `v29/tests/test_cleanup_debt.py` | 0 | 924 |
+| `test_contracts.py` | `v29/tests/test_contracts.py` | 0 | 400 |
+| `test_g5_executor_budget.py` | `v29/tests/test_g5_executor_budget.py` | 0 | 264 |
+| `test_g5_executor_firewall.py` | `v29/tests/test_g5_executor_firewall.py` | 0 | 221 |
+| `test_g5_executor_trust_chain.py` | `v29/tests/test_g5_executor_trust_chain.py` | 0 | 133 |
+| `test_g5_trust_chain_matrix.py` | `v29/tests/test_g5_trust_chain_matrix.py --live` | 0 | 92 |
+| `test_g5_role_audit.py` | `v29/tests/test_g5_role_audit.py --live` | 0 | 542 |
+| `test_g5_executor_role_audit.py` | `v29/tests/test_g5_executor_role_audit.py` | 0 | 114 |
+
+**F0-4 判据**：18/18 exit 0，无 real-failure。A3 记录的 `test_g5_executor_trust_chain.py` R11 环境性失败在本 HEAD 未复现。
+
+### 1.6.5 环境前置修复（env_restore，非仓库改动）
+
+2026-12-31 旧里程碑 scratch 清理（`v29/.scratch/_archive/2026-12-31/manifest-2026-12-31.json`）删除了三个 gate 依赖的预构建工件，导致首轮 F0-4 出现 5 个非 0：
+
+| 工件 | 原缺失症状 | 恢复来源 | 恢复后校验 |
+|---|---|---|---|
+| `v29/.scratch/g5-spikes/dig-surface/corpus/**` | `trust-chain fixtures are present` / `surface fixtures are present` | sibling worktree `rp-agent-dabb46de-agent`（同仓，非本任务分支） | `v29_core_impl_b.embedded.wasm`=`e70f6a8b9f280ff95a63ffd8d61b4fb6516309fbaa245e74716690e4cc9ec9cc`（=`test_g5_resolver_pin.PINNED_SAMPLE_ARTIFACT`）、`v29_core_impl_b.wasm`=`24daf9b2…`；1.3 MB |
+| `v29/.scratch/g5-resolver-pin/gate-build/target/release/v29-dig-surface-resolver` | `resolver_build_failed`（offline vendor 仅 `anyhow 1.0.105`，Cargo.lock 锁 `=1.0.103`） | 同上 sibling worktree | sha256 `b9cb58e09fae4a82d3fc7dbcb1e496cd1916da7c484b42bfdda17c28545fa507` / 2627568 B，与 `resolver_manifest.json` 完全一致（`verify_binary` 通过） |
+| `v29/.scratch/h5-moonbit/toolchain/moon-home/**` | `test_harness_dispatch_live` R1-18 `moonbit-normal:toolchain_drift`（moon/moonc 观测为 `None`，因 `DEFAULT_MOON_HOME` 指向被删目录） | 同上 sibling worktree | `bin/moon`=`b9c71abae789c31d9695b2ae7ccf6bf8e0e1a2469ac5edbe889b18268d4f654f`、`bin/moonc`=`153a10bf6f8c45f17b539d3ae830e2dcd487c429d787854280e3c31fbcf08bf3`，与 `v29/tests/fixtures/harness_dispatch/manifest.json` 的 `toolchain.locked` 完全一致；374 MB |
+
+**声明**：三个工件都落在 gitignored scratch，未改任何仓库跟踪文件；恢复只证明工件身份（digest/manifest 一致），不证明离线可重建性。Oracle 裁决（`prompt-exports/oracle-chat-2026-12-31-164639-untitled-chat-f118b3-6d71.md`，sha256 `799e3781…`）认可“digest-verified scratch 工件可作为环境前提写入证据”，但要求 required gate 仍必须实际 exit 0——恢复后 18/18 绿即按此执行。
+
+### 1.6.6 path delta 与 F0 裁决
+
+| 项 | 结论 | 依据 |
+|---|---|---|
+| path delta | **零新增文件**：不采用 `v29/tests/fault_child.py`，崩溃子进程内联为 `multiprocessing.Process` | Oracle 裁决第 3 条：§13.4 G8 硬清单未授权新增该文件，deviation ledger 只能披露偏差、不能自行授权突破硬清单；内联形态已由 `test_harness_dispatch_live.py:2789`/`:3484` 证明可行 |
+| F2-SEC-002 TOCTOU | 整行 `NOT_RUN: use_point_not_observable`，`cases=0`；Python 侧“每次调用重新判定”作补充证据但**不计 PASS** | Oracle 裁决第 1 条：`v29_process_admit` 只导出一次性 `admit()`（无 open/inode）；`open_admitted` 无调用者；生产启动路径 `admit_launch_path`（`process_executor.rs:189-193`）的 dev/ino 比对无 Python 观测面；dev/ino 也不能检测同 inode 内容改写 |
+| 冻结 step hash/bytes | 15/15 与 pin 相等，无 STOP | §1.6.3 |
+| 是否必须新增 migration | 否 | 本波只写测试与证据 |
+| F0 停止条件触发 | 无 | 无冻结面变化、无 G8-S 文书/代码冲突、无 real-failure、无新增 migration |
 
 ---
 
