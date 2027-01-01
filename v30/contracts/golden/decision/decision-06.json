@@ -1,0 +1,39 @@
+{
+  "input": {
+    "decision": {
+      "binding": "153d373aad2a77a84072e5fe7729fc246fabe0d077ebd9e7e781cdc4c2326f2e",
+      "point_no": "6",
+      "revision": "12"
+    },
+    "facts": [
+      {
+        "kind": "known-failure",
+        "reference": 9,
+        "summary": "",
+        "truncated": false
+      }
+    ],
+    "offers": [
+      {
+        "id": 41,
+        "min_steps": 1,
+        "operation": {
+          "arg": 9,
+          "op": "publish"
+        }
+      },
+      {
+        "id": 73,
+        "min_steps": 1,
+        "operation": {
+          "arg": "review-only",
+          "op": "ask"
+        }
+      }
+    ],
+    "state": [],
+    "steps_left": 8,
+    "time_left_ms": "60000",
+    "tokens_left": "100000"
+  }
+}

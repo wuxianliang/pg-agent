@@ -1,0 +1,38 @@
+namespace decision
+priv const REVIEW: bool = true
+
+@component_export
+pub layer Logic: probe.wit.Policy {
+    fn decide(snapshot: probe.wit.Input) -> Result<probe.wit.Selection, probe.wit.Fault> {
+        if snapshot.decision.binding.len() != 32 || snapshot.facts.len() != 1 {
+            return .Err(.InvalidInput)
+        }
+        if snapshot.state.len() > 1 || (snapshot.state.len() == 1 && snapshot.state[0] > 1) {
+            return .Err(.UnsupportedState)
+        }
+        let reviewed = snapshot.state.len() == 1 && snapshot.state[0] == 1
+        let fact = snapshot.facts[0]
+        for item in snapshot.offers {
+            if item.min_steps > snapshot.steps_left || snapshot.time_left_ms == 0 { continue }
+            let take = false
+            let next: Vec<u8> = []
+            match item.operation {
+                .Ask { value } => {
+                    if snapshot.steps_left == 0 || snapshot.tokens_left == 0 { continue }
+                    if (fact.kind == .Started || fact.kind == .ToolsDone) && value == .Normal { take = true }
+                    if fact.kind == .AnswerCandidate && REVIEW && !reviewed && value == .ReviewOnly {
+                        take = true
+                        next.push(1u8)
+                    }
+                }
+                .RunBatch { value } => { take = fact.kind == .ModelBatch && value == fact.reference }
+                .Publish { value } => { take = fact.kind == .AnswerCandidate && value == fact.reference && (!REVIEW || reviewed) }
+                _ => {}
+            }
+            if take {
+                return .Ok(probe.wit.Selection { decision: snapshot.decision.clone(), offer_id: item.id, next_state: move next })
+            }
+        }
+        .Err(.NoChoice)
+    }
+}

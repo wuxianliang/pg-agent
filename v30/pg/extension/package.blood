@@ -1,0 +1,1 @@
+Package { name: "nativecheck", src: ".", caps: [], deps: [Dep { name: "kernel" }], ffi: Ffi { symbols: ["k06_check_offer"] } }

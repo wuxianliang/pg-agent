@@ -1,0 +1,37 @@
+;; Original synchronous test guest. The caller substitutes one bounded behavior and
+;; optionally a core start function before embedding the unchanged WIT metadata.
+(module
+  (memory (export "cm32p2_memory") 4)
+  (global $heap (mut i32) (i32.const 131072))
+  (global $calls (mut i32) (i32.const 0))
+  (table $table 1 funcref)
+  (func (export "cm32p2_initialize"))
+  (func (export "cm32p2_realloc") (param i32 i32 i32 i32) (result i32)
+    (local $next i32)
+    ;; The test only needs fresh, aligned, bounded allocations for small inputs.
+    local.get 0
+    if unreachable end
+    global.get $heap i32.const 15 i32.add i32.const -16 i32.and local.tee $next
+    local.get 3 i32.add global.set $heap
+    local.get $next)
+  (func (export "cm32p2|pgagent:harness/policy@0.1|decide_post") (param i32))
+  (func (export "cm32p2|pgagent:harness/policy@0.1|decide")
+    (param i64 i64 i32 i32 i32 i64 i64 i32 i32 i32 i32 i32 i32) (result i32)
+    global.get $calls
+    if unreachable end
+    i32.const 1 global.set $calls
+    ;; Canonical result at address 0: tag + aligned selection record.
+    i32.const 0 i32.const 0 i32.store8
+    i32.const 8 local.get 0 i64.store
+    i32.const 16 local.get 1 i64.store
+    i32.const 24 local.get 2 i32.store
+    i32.const 28 local.get 3 i32.store
+    i32.const 32 i32.const 77 i32.store
+    i32.const 36 i32.const 4096 i32.store
+    i32.const 40 i32.const 0 i32.store
+    ;; Audit the full UTF-8 bytes of the single synthetic observation when asked.
+    ;; The fixture driver uses kind=started, summary="中文".
+    @@BEHAVIOR@@
+    i32.const 0)
+  @@START@@
+)

@@ -1,0 +1,2 @@
+// Pure point-frame package. `cbor` is a local workspace member from the locked Vigoo HEAD.
+Package { name: "kernel", src: ".", caps: [], deps: [Dep { name: "cbor" }] }

@@ -1,0 +1,31 @@
+{
+  "input": {
+    "decision": {
+      "binding": "9f796e02e1421c90c7a0b5bbb7f2a929e167791b141c28e89a40a899f6b894f3",
+      "point_no": "3",
+      "revision": "12"
+    },
+    "facts": [
+      {
+        "kind": "tools-done",
+        "reference": 9,
+        "summary": "",
+        "truncated": false
+      }
+    ],
+    "offers": [
+      {
+        "id": 23,
+        "min_steps": 1,
+        "operation": {
+          "arg": "normal",
+          "op": "ask"
+        }
+      }
+    ],
+    "state": [],
+    "steps_left": 8,
+    "time_left_ms": "60000",
+    "tokens_left": "100000"
+  }
+}

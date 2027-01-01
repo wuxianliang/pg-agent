@@ -1,0 +1,128 @@
+[contract]
+schema = "v30-k0-decision-contract-v1"
+
+[wit]
+path = "v30/contracts/wit/harness.wit"
+package = "pgagent:harness"
+version = "0.1.0"
+sha256 = "3e3d15dbc2564b2e6c5c4c6414c48a33c11c713d88cc0907d839b89a309eddb7"
+
+[build]
+lock_path = "v30/contracts/build/vigoo.lock"
+
+[semantics]
+policy_modes = ["direct", "review"]
+fact_kinds = ["started", "model-batch", "tools-done", "answer-candidate", "user-reply", "child-done", "known-failure"]
+model_modes = ["normal", "answer-only", "review-only"]
+actions = ["ask", "run-batch", "publish", "request-input", "delegate", "stop"]
+faults = ["invalid-input", "unsupported-state", "no-choice"]
+
+[expected]
+path = "v30/contracts/golden/decision/expected.json"
+sha256 = "09d0486d2877d0a6b8a3bab24d7d0c52dd830f3029a0eb17e95b4e48bb72071a"
+
+[[vectors]]
+id = "decision-01"
+path = "v30/contracts/golden/decision/decision-01.json"
+sha256 = "40dac25903c2e918a6f06fc029cb4046c7c9d6b1c1fcd9be406483831c3794ec"
+
+[[vectors]]
+id = "decision-02"
+path = "v30/contracts/golden/decision/decision-02.json"
+sha256 = "9a3ca06babc08ca40b4b0b26e934b11cb128bd1e15827dd68d6568c2ed3b8941"
+
+[[vectors]]
+id = "decision-03"
+path = "v30/contracts/golden/decision/decision-03.json"
+sha256 = "fe7c8dab10b0afe280c44568d875b939c7bdf0deb4b52fedc89d249a29625701"
+
+[[vectors]]
+id = "decision-04"
+path = "v30/contracts/golden/decision/decision-04.json"
+sha256 = "97b114e41f4bb3fe6b5494c2a36b4b54a8793ef13be80a33992df5082d320f61"
+
+[[vectors]]
+id = "decision-05"
+path = "v30/contracts/golden/decision/decision-05.json"
+sha256 = "f440744a6e62582eab861cf177517d00372eda6afb96eb81bcf62bc2ca11c9b5"
+
+[[vectors]]
+id = "decision-06"
+path = "v30/contracts/golden/decision/decision-06.json"
+sha256 = "4872f04d6e1ece8f2b240d71fe077347ec2cdef6053c01b7a507dffd33cd7357"
+
+[[vectors]]
+id = "decision-07"
+path = "v30/contracts/golden/decision/decision-07.json"
+sha256 = "f5ac2b27a6d98cbc52407014bd2a7ba2d5f75aab28bbb998720bf17dda1d0d0b"
+
+[[vectors]]
+id = "decision-08"
+path = "v30/contracts/golden/decision/decision-08.json"
+sha256 = "367873aacccb95af5ed02b64b4e3312a4df70c19f7805f037016eaab7d86d821"
+
+[[vectors]]
+id = "decision-09"
+path = "v30/contracts/golden/decision/decision-09.json"
+sha256 = "313894dad75af2dc8a804d9ff6701898469ed7ab9c1bbe7a976f37138aadde04"
+
+[[vectors]]
+id = "decision-10"
+path = "v30/contracts/golden/decision/decision-10.json"
+sha256 = "71f20ea6392900ef3308cf40489e84e2aada3502bc94b319803a60b81c298efd"
+
+[[vectors]]
+id = "decision-11"
+path = "v30/contracts/golden/decision/decision-11.json"
+sha256 = "32ec20eb399af146f468783edaba4f021e28994f0542baff9ddc6a174b6cdb62"
+
+[[vectors]]
+id = "decision-12"
+path = "v30/contracts/golden/decision/decision-12.json"
+sha256 = "140519839f821f079aed2e07af80c83df9c57798199476245092945616e65631"
+
+[[vectors]]
+id = "decision-13"
+path = "v30/contracts/golden/decision/decision-13.json"
+sha256 = "89c0359226e77100e87428f9fea0bc378b72eed779fcd5d398f830af03ee2cf3"
+
+[[vectors]]
+id = "decision-14"
+path = "v30/contracts/golden/decision/decision-14.json"
+sha256 = "96fb99d6c00d632bbedeec794397cc9731f83f3ed0ee77e0de0d8edb971fadfa"
+
+[[vectors]]
+id = "decision-15"
+path = "v30/contracts/golden/decision/decision-15.json"
+sha256 = "35ae0022e7158e35d198df5a13e539f40b5c3df1317acbbee741b83556ba60fb"
+
+[[vectors]]
+id = "decision-16"
+path = "v30/contracts/golden/decision/decision-16.json"
+sha256 = "4f81efcabe071bc7a5e40ef1b8decb089ef487b9c4064a32ac6828e19924026a"
+
+[extensions]
+
+[extensions.k0_5_pg]
+schema = "v30-k0-5-pg-ref-v1"
+path = "v30/contracts/pg/distribution.json"
+sha256 = "8e03070b3f28aea04de6beff586c714f8fc08dbceca6f9c6ef6586b444014e67"
+
+[extensions.k0_3_frames]
+schema = "v30-k0-3-frame-ref-v1"
+profile = "v30/contracts/frames/cbor.md"
+profile_sha256 = "38b01b77612aed6f681386b5076a4c9a36fe34990ad67b5dc68831af9deff2a1"
+vectors = "v30/contracts/golden/frames/vectors.json"
+vectors_sha256 = "d9fc1d9e08534b7bc280616642ac69a0f373c26cb5c3afcff1df4cf7d31d49d7"
+
+[extensions.k0_4_engine]
+schema = "v30-k0-4-engine-ref-v1"
+lock = "v30/contracts/runner/engine.lock.json"
+lock_sha256 = "98990fc3afb648d038f62457691782e4e120effc810e0a47cb6b01571c5d9f73"
+profile = "v30/contracts/runner/profile.json"
+profile_sha256 = "1140d2ec3a2ed2d77b97552b3c09e75ac1bfea29261d9a6c1fa75b563942e03b"
+
+[extensions.k0_6_extension]
+schema = "v30-k0-6-native-ref-v1"
+path = "v30/contracts/pg/native-install.json"
+sha256 = "82b1898ebb5c7f86b35a8eacb46cc08fd359df1aa04f2a4d8ead3d68c8c0f332"

@@ -1,0 +1,22 @@
+{
+  "input": {
+    "decision": {
+      "binding": "1fe4a5f91f5a4e8eb832c098cd5b4c9d794eb6b41c8fafc7de82139efb9d202d",
+      "point_no": "12",
+      "revision": "12"
+    },
+    "facts": [
+      {
+        "kind": "answer-candidate",
+        "reference": 9,
+        "summary": "",
+        "truncated": false
+      }
+    ],
+    "offers": [],
+    "state": [],
+    "steps_left": 8,
+    "time_left_ms": "60000",
+    "tokens_left": "100000"
+  }
+}

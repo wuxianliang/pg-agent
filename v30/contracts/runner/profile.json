@@ -1,0 +1,1 @@
+{"component_bytes":262144,"fuel":64000000,"input_bytes":1048576,"instances":8,"memories":1,"memory_bytes":8388608,"output_bytes":65588,"schema":"v30-k0-4-host-profile-v1","state_bytes":65536,"table_elements":4096,"tables":4,"thread_stack":2097152,"wall_ms":250,"wasm_stack":524288}

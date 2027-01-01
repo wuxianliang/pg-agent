@@ -1,0 +1,7 @@
+comment = 'Bounded validation of pg-agent V30 point frame offers'
+default_version = '0.1.0'
+module_pathname = '$libdir/pgagent_blood'
+relocatable = false
+schema = 'pgagent_native'
+superuser = true
+trusted = false

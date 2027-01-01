@@ -1,0 +1,458 @@
+namespace pgagent.frame
+
+pub const FRAME_MAX: u64 = 1048576
+pub const STATE_MAX: u64 = 65536
+pub const OFFER_MAX: u64 = 64
+
+pub enum Code {
+    EmptyFrame
+    FrameTooLarge
+    Truncated
+    InvalidHeader
+    Indefinite
+    NonShortest
+    WrongType
+    RootLength
+    UnknownKey
+    DuplicateKey
+    KeyOrder
+    UnsupportedVersion
+    InvalidUtf8
+    EmptyIdentity
+    IntegerRange
+    DigestLength
+    ArrayLength
+    InvalidDiscriminant
+    TooManyOffers
+    DuplicateOfferId
+    StateTooLarge
+    TrailingBytes
+    StateDigestMismatch
+    BindingLength
+    BindingMismatch
+}
+
+pub fn Code.label(c: Code) -> str {
+    match c {
+        .EmptyFrame => "EMPTY_FRAME",
+        .FrameTooLarge => "FRAME_TOO_LARGE",
+        .Truncated => "TRUNCATED",
+        .InvalidHeader => "INVALID_HEADER",
+        .Indefinite => "INDEFINITE",
+        .NonShortest => "NON_SHORTEST",
+        .WrongType => "WRONG_TYPE",
+        .RootLength => "ROOT_LENGTH",
+        .UnknownKey => "UNKNOWN_KEY",
+        .DuplicateKey => "DUPLICATE_KEY",
+        .KeyOrder => "KEY_ORDER",
+        .UnsupportedVersion => "UNSUPPORTED_VERSION",
+        .InvalidUtf8 => "INVALID_UTF8",
+        .EmptyIdentity => "EMPTY_IDENTITY",
+        .IntegerRange => "INTEGER_RANGE",
+        .DigestLength => "DIGEST_LENGTH",
+        .ArrayLength => "ARRAY_LENGTH",
+        .InvalidDiscriminant => "INVALID_DISCRIMINANT",
+        .TooManyOffers => "TOO_MANY_OFFERS",
+        .DuplicateOfferId => "DUPLICATE_OFFER_ID",
+        .StateTooLarge => "STATE_TOO_LARGE",
+        .TrailingBytes => "TRAILING_BYTES",
+        .StateDigestMismatch => "STATE_DIGEST_MISMATCH",
+        .BindingLength => "BINDING_LENGTH",
+        .BindingMismatch => "BINDING_MISMATCH",
+    }
+}
+
+pub struct Fact {
+    pub kind: u64
+    pub reference: u32
+    pub summary: str
+    pub truncated: bool
+}
+
+pub enum Action {
+    Ask { mode: u64 }
+    RunBatch { reference: u32 }
+    Publish { reference: u32 }
+    RequestInput { reference: u32 }
+    Delegate { reference: u32 }
+    Stop
+}
+
+pub struct Offer {
+    pub id: u32
+    pub action: Action
+    pub min_steps: u32
+}
+
+pub struct Frame {
+    pub lineage: str
+    pub principal: str
+    pub workspace: str
+    pub session: str
+    pub run: str
+    pub point_no: u64
+    pub revision: u64
+    pub pin_graph: [u8; 32]
+    pub policy_artifact: [u8; 32]
+    pub state_schema: [u8; 32]
+    pub fact_snapshot: [u8; 32]
+    pub candidate: Option<[u8; 32]>
+    pub offer_snapshot: [u8; 32]
+    pub input_snapshot: [u8; 32]
+    pub deadline_ms: u64
+    pub budget_snapshot: [u8; 32]
+    pub steps_left: u32
+    pub tokens_left: u64
+    pub time_left_ms: u64
+    pub facts: Vec<Fact>
+    pub offers: Vec<Offer>
+    pub state: Vec<u8>
+}
+
+pub struct Sealed {
+    pub canonical: Vec<u8>
+    pub binding: [u8; 32]
+}
+
+pub struct Verified {
+    priv frame: Frame
+    priv binding: [u8; 32]
+}
+
+// Trusted-side projection. It takes ownership of a Verified (only constructed by verify).
+// The returned records are not an authorization decision, nor a WIT ABI declaration.
+pub struct Projection {
+    pub point_no: u64
+    pub revision: u64
+    pub binding: [u8; 32]
+    pub steps_left: u32
+    pub tokens_left: u64
+    pub time_left_ms: u64
+    pub facts: Vec<Fact>
+    pub offers: Vec<Offer>
+    pub state: Vec<u8>
+}
+
+pub fn project(move v: Verified) -> Projection {
+    let Verified { frame, binding } = move v
+    let Frame { point_no, revision, steps_left, tokens_left, time_left_ms, facts, offers, state, .. } = move frame
+    Projection { point_no, revision, binding, steps_left, tokens_left, time_left_ms, facts: move facts, offers: move offers, state: move state }
+}
+
+priv fn hash_frame(raw: [u8]) -> [u8; 32] {
+    let h = std.crypto.Sha256.new()
+    let domain: [u8] = "pgagent:v30:point.binding:v1"
+    let sep: [u8; 1] = [0u8]
+    h.update(domain)
+    h.update(sep)
+    h.update(raw)
+    h.finish()
+}
+
+priv struct Cursor {
+    at: u64 = 0
+    seen: u64 = 0
+}
+
+priv fn octet(mut c: Cursor, raw: [u8]) -> u8 fails { Code } {
+    if c.at >= raw.len { fail Code.Truncated }
+    let b = raw[c.at]
+    c.at += 1
+    b
+}
+
+priv fn peek(c: Cursor, raw: [u8]) -> u8 fails { Code } {
+    if c.at >= raw.len { fail Code.Truncated }
+    raw[c.at]
+}
+
+priv fn token(mut c: Cursor, raw: [u8]) -> u8 fails { Code } {
+    let initial = octet(mut c, raw)?
+    let major = initial >> 5
+    let ai = initial & 31u8
+    if (ai >= 28 && ai <= 30) || (ai == 31 && (major < 2 || major > 5)) { fail Code.InvalidHeader }
+    if ai == 31 { fail Code.Indefinite }
+    initial
+}
+
+priv fn arg(mut c: Cursor, raw: [u8], want: u8) -> u64 fails { Code } {
+    let initial = token(mut c, raw)?
+    let major = initial >> 5
+    let ai = initial & 31u8
+    if major != want { fail Code.WrongType }
+    if ai < 24 { return ai.to_u64() }
+    let width = 1u64 << (ai - 24).to_u64()
+    if width > raw.len - c.at { fail Code.Truncated }
+    let result = 0u64
+    for _ in 0u64..width { result = (result << 8) | octet(mut c, raw)?.to_u64() }
+    let minimum = match ai { 24 => 24u64, 25 => 256u64, 26 => 65536u64, _ => 4294967296u64 }
+    if result < minimum { fail Code.NonShortest }
+    result
+}
+
+priv fn span(mut c: Cursor, raw: [u8], n: u64) -> [u8] from { raw } fails { Code } {
+    if n > raw.len - c.at { fail Code.Truncated }
+    let start = c.at
+    c.at += n
+    raw[start..c.at]
+}
+
+priv fn key(mut c: Cursor, raw: [u8], expected: u64) fails { Code } {
+    let k = arg(mut c, raw, 0u8)?
+    if k > 21 { fail Code.UnknownKey }
+    let bit = 1u64 << k
+    if (c.seen & bit) != 0 { fail Code.DuplicateKey }
+    if k != expected { fail Code.KeyOrder }
+    c.seen |= bit
+}
+
+priv fn text(mut c: Cursor, raw: [u8], identity: bool) -> str fails { Code } {
+    let n = arg(mut c, raw, 3u8)?
+    if n == 0 && identity { fail Code.EmptyIdentity }
+    let bytes = span(mut c, raw, n)?
+    try { std.text.from_utf8_slice(bytes)? } catch { std.Malformed { .. } => fail Code.InvalidUtf8 }
+}
+
+priv fn digest32(mut c: Cursor, raw: [u8]) -> [u8; 32] fails { Code } {
+    let n = arg(mut c, raw, 2u8)?
+    if n != 32 { fail Code.DigestLength }
+    let bytes = span(mut c, raw, n)?
+    let out: [u8; 32] = [0u8; 32]
+    for i in 0u64..32u64 { out[i] = bytes[i] }
+    out
+}
+
+priv fn uint32(mut c: Cursor, raw: [u8]) -> u32 fails { Code } {
+    let n = arg(mut c, raw, 0u8)?
+    if n > 4294967295 { fail Code.IntegerRange }
+    n.to_u32()
+}
+
+priv fn arity(mut c: Cursor, raw: [u8], n: u64) fails { Code } {
+    if arg(mut c, raw, 4u8)? != n { fail Code.ArrayLength }
+}
+
+priv fn facts(mut c: Cursor, raw: [u8]) -> Vec<Fact> fails { Code } {
+    let n = arg(mut c, raw, 4u8)?
+    if n > (raw.len - c.at) / 5 { fail Code.Truncated }
+    let out = Vec.new<Fact>()
+    for _ in 0u64..n {
+        arity(mut c, raw, 4u64)?
+        let kind = arg(mut c, raw, 0u8)?
+        if kind > 6 { fail Code.InvalidDiscriminant }
+        let reference = uint32(mut c, raw)?
+        let summary = text(mut c, raw, false)?
+        let flag = token(mut c, raw)?
+        if flag != 244 && flag != 245 { fail Code.WrongType }
+        out.push(Fact { kind, reference, summary: move summary, truncated: flag == 245 })
+    }
+    out
+}
+
+priv fn action(mut c: Cursor, raw: [u8]) -> Action fails { Code } {
+    let n = arg(mut c, raw, 4u8)?
+    if n < 1 || n > 2 { fail Code.ArrayLength }
+    let tag = arg(mut c, raw, 0u8)?
+    if tag > 5 { fail Code.InvalidDiscriminant }
+    if n != (if tag == 5 { 1u64 } else { 2u64 }) { fail Code.ArrayLength }
+    match tag {
+        0 => {
+            let mode = arg(mut c, raw, 0u8)?
+            if mode > 2 { fail Code.InvalidDiscriminant }
+            .Ask { mode }
+        },
+        1 => .RunBatch { reference: uint32(mut c, raw)? },
+        2 => .Publish { reference: uint32(mut c, raw)? },
+        3 => .RequestInput { reference: uint32(mut c, raw)? },
+        4 => .Delegate { reference: uint32(mut c, raw)? },
+        _ => .Stop,
+    }
+}
+
+priv fn offers(mut c: Cursor, raw: [u8]) -> Vec<Offer> fails { Code } {
+    let n = arg(mut c, raw, 4u8)?
+    if n > OFFER_MAX { fail Code.TooManyOffers }
+    if n > (raw.len - c.at) / 5 { fail Code.Truncated }
+    let out = Vec.new<Offer>()
+    for _ in 0u64..n {
+        arity(mut c, raw, 3u64)?
+        let id = uint32(mut c, raw)?
+        for prior in out { if prior.id == id { fail Code.DuplicateOfferId } }
+        let op = action(mut c, raw)?
+        let min_steps = uint32(mut c, raw)?
+        out.push(Offer { id, action: move op, min_steps })
+    }
+    out
+}
+
+pub fn inspect(raw: [u8]) -> Frame fails { Code } {
+    if raw.len == 0 { fail Code.EmptyFrame }
+    if raw.len > FRAME_MAX { fail Code.FrameTooLarge }
+    let c = Cursor {}
+    if arg(mut c, raw, 5u8)? != 22 { fail Code.RootLength }
+    key(mut c, raw, 0u64)?
+    if arg(mut c, raw, 0u8)? != 1 { fail Code.UnsupportedVersion }
+    key(mut c, raw, 1u64)?
+    let lineage = text(mut c, raw, true)?
+    key(mut c, raw, 2u64)?
+    let principal = text(mut c, raw, true)?
+    key(mut c, raw, 3u64)?
+    let workspace = text(mut c, raw, true)?
+    key(mut c, raw, 4u64)?
+    let session = text(mut c, raw, true)?
+    key(mut c, raw, 5u64)?
+    let run = text(mut c, raw, true)?
+    key(mut c, raw, 6u64)?
+    let point_no = arg(mut c, raw, 0u8)?
+    key(mut c, raw, 7u64)?
+    let revision = arg(mut c, raw, 0u8)?
+    key(mut c, raw, 8u64)?
+    let pin_graph = digest32(mut c, raw)?
+    key(mut c, raw, 9u64)?
+    let policy_artifact = digest32(mut c, raw)?
+    key(mut c, raw, 10u64)?
+    let state_schema = digest32(mut c, raw)?
+    key(mut c, raw, 11u64)?
+    let state_digest = digest32(mut c, raw)?
+    key(mut c, raw, 12u64)?
+    let fact_snapshot = digest32(mut c, raw)?
+    key(mut c, raw, 13u64)?
+    let candidate: Option<[u8; 32]> = if peek(c, raw)? == 246 { let _ = octet(mut c, raw)?; .None } else { .Some(digest32(mut c, raw)?) }
+    key(mut c, raw, 14u64)?
+    let offer_snapshot = digest32(mut c, raw)?
+    key(mut c, raw, 15u64)?
+    let input_snapshot = digest32(mut c, raw)?
+    key(mut c, raw, 16u64)?
+    let deadline_ms = arg(mut c, raw, 0u8)?
+    key(mut c, raw, 17u64)?
+    let budget_snapshot = digest32(mut c, raw)?
+    key(mut c, raw, 18u64)?
+    arity(mut c, raw, 3u64)?
+    let steps_left = uint32(mut c, raw)?
+    let tokens_left = arg(mut c, raw, 0u8)?
+    let time_left_ms = arg(mut c, raw, 0u8)?
+    key(mut c, raw, 19u64)?
+    let obs = facts(mut c, raw)?
+    key(mut c, raw, 20u64)?
+    let choices = offers(mut c, raw)?
+    key(mut c, raw, 21u64)?
+    let n = arg(mut c, raw, 2u8)?
+    if n > STATE_MAX { fail Code.StateTooLarge }
+    let bytes = span(mut c, raw, n)?
+    if c.at != raw.len { fail Code.TrailingBytes }
+    let measured = std.crypto.sha256(bytes)
+    if !std.bytes.eq(measured, state_digest) { fail Code.StateDigestMismatch }
+    let state = Vec.with_capacity<u8>(n)
+    state.push_bytes(bytes)
+    Frame {
+        lineage: move lineage, principal: move principal, workspace: move workspace, session: move session, run: move run,
+        point_no, revision, pin_graph, policy_artifact, state_schema, fact_snapshot, candidate, offer_snapshot,
+        input_snapshot, deadline_ms, budget_snapshot, steps_left, tokens_left, time_left_ms,
+        facts: move obs, offers: move choices, state: move state,
+    }
+}
+
+pub fn verify(raw: [u8], expected: [u8]) -> Verified fails { Code } {
+    let frame = inspect(raw)?
+    if expected.len != 32 { fail Code.BindingLength }
+    let binding = hash_frame(raw)
+    if !std.bytes.eq(binding, expected) { fail Code.BindingMismatch }
+    Verified { frame: move frame, binding }
+}
+
+priv fn head_size(n: u64) -> u64 {
+    if n < 24 { 1u64 } else if n <= 255 { 2u64 } else if n <= 65535 { 3u64 } else if n <= 4294967295 { 5u64 } else { 9u64 }
+}
+
+priv fn room(e: cbor.Encoder, header: u64, body: u64) fails { Code } {
+    let remaining = FRAME_MAX - e.len()
+    if header > remaining || body > remaining - header { fail Code.FrameTooLarge }
+}
+
+priv fn u(mut e: cbor.Encoder, v: u64) fails { Code } {
+    room(e, head_size(v), 0u64)?
+    e.u64(v)
+}
+
+priv fn array(mut e: cbor.Encoder, n: u64) fails { Code } {
+    room(e, head_size(n), 0u64)?
+    e.array(n)
+}
+
+priv fn emit_bytes(mut e: cbor.Encoder, value: [u8]) fails { Code } {
+    room(e, head_size(value.len), value.len)?
+    e.bytes(value)
+}
+
+priv fn emit_text(mut e: cbor.Encoder, value: str, identity: bool) fails { Code } {
+    if identity && value.len == 0 { fail Code.EmptyIdentity }
+    let bytes: [u8] = value
+    room(e, head_size(bytes.len), bytes.len)?
+    // Strings that originate outside the kernel must still satisfy strict UTF-8.
+    if !std.bytes.is_valid_utf8(bytes) { fail Code.InvalidUtf8 }
+    e.text(value)
+}
+
+priv fn emit_action(mut e: cbor.Encoder, a: Action) fails { Code } {
+    match a {
+        .Ask { mode } => {
+            if mode > 2 { fail Code.InvalidDiscriminant }
+            array(mut e, 2u64)?; u(mut e, 0u64)?; u(mut e, mode)?
+        },
+        .RunBatch { reference } => { array(mut e, 2u64)?; u(mut e, 1u64)?; u(mut e, reference.to_u64())? },
+        .Publish { reference } => { array(mut e, 2u64)?; u(mut e, 2u64)?; u(mut e, reference.to_u64())? },
+        .RequestInput { reference } => { array(mut e, 2u64)?; u(mut e, 3u64)?; u(mut e, reference.to_u64())? },
+        .Delegate { reference } => { array(mut e, 2u64)?; u(mut e, 4u64)?; u(mut e, reference.to_u64())? },
+        .Stop => { array(mut e, 1u64)?; u(mut e, 5u64)? },
+    }
+}
+
+pub fn seal(f: Frame) -> Sealed fails { Code } {
+    if f.state.len() > STATE_MAX { fail Code.StateTooLarge }
+    let e = cbor.Encoder.new()
+    e.map(22u64)
+    u(mut e, 0u64)?; u(mut e, 1u64)?
+    u(mut e, 1u64)?; emit_text(mut e, f.lineage, true)?
+    u(mut e, 2u64)?; emit_text(mut e, f.principal, true)?
+    u(mut e, 3u64)?; emit_text(mut e, f.workspace, true)?
+    u(mut e, 4u64)?; emit_text(mut e, f.session, true)?
+    u(mut e, 5u64)?; emit_text(mut e, f.run, true)?
+    u(mut e, 6u64)?; u(mut e, f.point_no)?
+    u(mut e, 7u64)?; u(mut e, f.revision)?
+    u(mut e, 8u64)?; emit_bytes(mut e, f.pin_graph)?
+    u(mut e, 9u64)?; emit_bytes(mut e, f.policy_artifact)?
+    u(mut e, 10u64)?; emit_bytes(mut e, f.state_schema)?
+    u(mut e, 11u64)?; emit_bytes(mut e, std.crypto.sha256(f.state.view_of()))?
+    u(mut e, 12u64)?; emit_bytes(mut e, f.fact_snapshot)?
+    u(mut e, 13u64)?
+    match f.candidate {
+        .Some(d) => emit_bytes(mut e, d)?,
+        .None => { room(e, 1u64, 0u64)?; e.null() },
+    }
+    u(mut e, 14u64)?; emit_bytes(mut e, f.offer_snapshot)?
+    u(mut e, 15u64)?; emit_bytes(mut e, f.input_snapshot)?
+    u(mut e, 16u64)?; u(mut e, f.deadline_ms)?
+    u(mut e, 17u64)?; emit_bytes(mut e, f.budget_snapshot)?
+    u(mut e, 18u64)?; array(mut e, 3u64)?
+    u(mut e, f.steps_left.to_u64())?; u(mut e, f.tokens_left)?; u(mut e, f.time_left_ms)?
+    u(mut e, 19u64)?; array(mut e, f.facts.len())?
+    for fact in f.facts {
+        if fact.kind > 6 { fail Code.InvalidDiscriminant }
+        array(mut e, 4u64)?; u(mut e, fact.kind)?; u(mut e, fact.reference.to_u64())?
+        emit_text(mut e, fact.summary, false)?
+        room(e, 1u64, 0u64)?; e.bool(fact.truncated)
+    }
+    u(mut e, 20u64)?
+    if f.offers.len() > OFFER_MAX { fail Code.TooManyOffers }
+    array(mut e, f.offers.len())?
+    let previous = Vec.new<u32>()
+    for offer in f.offers {
+        for id in previous { if id == offer.id { fail Code.DuplicateOfferId } }
+        previous.push(offer.id)
+        array(mut e, 3u64)?; u(mut e, offer.id.to_u64())?
+        emit_action(mut e, offer.action)?; u(mut e, offer.min_steps.to_u64())?
+    }
+    u(mut e, 21u64)?; emit_bytes(mut e, f.state.view_of())?
+    let binding = hash_frame(e.view_of())
+    Sealed { canonical: e.finish(), binding }
+}

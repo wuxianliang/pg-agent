@@ -1,0 +1,38 @@
+{
+  "input": {
+    "decision": {
+      "binding": "70ee03708a945e1fd5b4251e298122c6cceee20003b09f22b1f5655e90515ecd",
+      "point_no": "2",
+      "revision": "12"
+    },
+    "facts": [
+      {
+        "kind": "model-batch",
+        "reference": 9,
+        "summary": "",
+        "truncated": false
+      }
+    ],
+    "offers": [
+      {
+        "id": 90,
+        "min_steps": 1,
+        "operation": {
+          "op": "stop"
+        }
+      },
+      {
+        "id": 22,
+        "min_steps": 1,
+        "operation": {
+          "arg": 9,
+          "op": "run-batch"
+        }
+      }
+    ],
+    "state": [],
+    "steps_left": 8,
+    "time_left_ms": "60000",
+    "tokens_left": "100000"
+  }
+}

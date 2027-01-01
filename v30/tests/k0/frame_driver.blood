@@ -1,0 +1,140 @@
+// Stdio fixture driver only. No policy component or PG dependency.
+namespace frame_driver
+
+priv fn repeated(byte: u8, count: u64) -> Vec<u8> {
+    let v = Vec.with_capacity<u8>(count)
+    for _ in 0u64..count { v.push(byte) }
+    v
+}
+
+priv fn pad(count: u64) -> str fails { pgagent.frame.Code } {
+    let v = repeated(97u8, count)
+    try { std.text.from_utf8_slice(v.view_of())? } catch { std.Malformed { .. } => fail pgagent.frame.Code.InvalidUtf8 }
+}
+
+priv fn base() -> pgagent.frame.Frame {
+    pgagent.frame.Frame {
+        lineage: "l", principal: "p", workspace: "w", session: "s", run: "r", point_no: 0, revision: 0,
+        pin_graph: [8u8;32], policy_artifact: [9u8;32], state_schema: [10u8;32], fact_snapshot: [12u8;32],
+        candidate: .None, offer_snapshot: [14u8;32], input_snapshot: [15u8;32], deadline_ms: 0,
+        budget_snapshot: [17u8;32], steps_left: 0, tokens_left: 0, time_left_ms: 0,
+        facts: Vec.new<pgagent.frame.Fact>(), offers: Vec.new<pgagent.frame.Offer>(), state: Vec.new<u8>(),
+    }
+}
+
+priv fn mk_offer(id: u32, move action: pgagent.frame.Action, min_steps: u32) -> pgagent.frame.Offer {
+    pgagent.frame.Offer { id, action: move action, min_steps }
+}
+
+priv fn fixture(i: u8) -> pgagent.frame.Frame fails { pgagent.frame.Code } {
+    let f = base()
+    if i == 1 {
+        f.lineage = "谱系"; f.workspace = "工作区"
+        f.point_no = 9007199254740993; f.revision = 18446744073709551615
+        f.candidate = .Some([13u8;32]); f.deadline_ms = 9223372036854775808
+        f.steps_left = 4294967295; f.tokens_left = 18446744073709551615; f.time_left_ms = 4294967296
+        for j in 0u64..7u64 {
+            f.facts.push(pgagent.frame.Fact { kind: j, reference: if j < 2 {24u32} else {4294967295u32},
+                summary: if j == 0 {"中文é"} else if j == 1 {"中文é"} else {""}, truncated: j % 2 == 1 })
+        }
+        f.offers.push(mk_offer(4294967295u32, .Ask { mode: 0 }, 0u32))
+        f.offers.push(mk_offer(0u32, .Ask { mode: 1 }, 23u32))
+        f.offers.push(mk_offer(24u32, .Ask { mode: 2 }, 24u32))
+        f.offers.push(mk_offer(23u32, .RunBatch { reference: 255 }, 255u32))
+        f.offers.push(mk_offer(256u32, .Publish { reference: 256 }, 256u32))
+        f.offers.push(mk_offer(65535u32, .RequestInput { reference: 65535 }, 65535u32))
+        f.offers.push(mk_offer(65536u32, .Delegate { reference: 65536 }, 65536u32))
+        f.offers.push(mk_offer(255u32, .Stop, 4294967295u32))
+        f.state.push(0u8); f.state.push(255u8); f.state.push(24u8)
+    } else if i == 2 || i == 5 {
+        f.state = repeated(165u8, if i == 5 {65537u64} else {65536u64})
+    } else if i == 3 || i == 6 {
+        let count = if i == 6 {65u64} else {64u64}
+        for j in 0u64..count { f.offers.push(mk_offer(j.to_u32(), .Stop, 0u32)) }
+    } else if i == 4 || i == 7 {
+        let summary = pad(if i == 7 {1048251u64} else {1048250u64})?
+        f.facts.push(pgagent.frame.Fact { kind: 0, reference: 0, summary: move summary, truncated: false })
+    } else if i == 8 {
+        f.offers.push(mk_offer(0u32, .Stop, 0u32)); f.offers.push(mk_offer(0u32, .Stop, 0u32))
+    }
+    f
+}
+
+priv fn op(mut c: cbor.Encoder, a: pgagent.frame.Action) {
+    match a {
+        .Ask { mode } => { c.array(2u64); c.u64(0u64); c.u64(mode) },
+        .RunBatch { reference } => { c.array(2u64); c.u64(1u64); c.u64(reference.to_u64()) },
+        .Publish { reference } => { c.array(2u64); c.u64(2u64); c.u64(reference.to_u64()) },
+        .RequestInput { reference } => { c.array(2u64); c.u64(3u64); c.u64(reference.to_u64()) },
+        .Delegate { reference } => { c.array(2u64); c.u64(4u64); c.u64(reference.to_u64()) },
+        .Stop => { c.array(1u64); c.u64(5u64) },
+    }
+}
+
+// External observer encoding of the actual verified projection; not the frame schema.
+priv fn observation(p: pgagent.frame.Projection) -> Vec<u8> {
+    let c = cbor.Encoder.new()
+    c.array(9u64)
+    c.u64(p.point_no); c.u64(p.revision); c.bytes(p.binding)
+    c.u64(p.steps_left.to_u64()); c.u64(p.tokens_left); c.u64(p.time_left_ms)
+    c.array(p.facts.len())
+    for f in p.facts { c.array(4u64); c.u64(f.kind); c.u64(f.reference.to_u64()); c.text(f.summary); c.bool(f.truncated) }
+    c.array(p.offers.len())
+    for a in p.offers { c.array(3u64); c.u64(a.id.to_u64()); op(mut c, a.action); c.u64(a.min_steps.to_u64()) }
+    c.bytes(p.state.view_of())
+    c.finish()
+}
+
+priv fn sealed(s: pgagent.frame.Sealed) -> Vec<u8> {
+    let v = Vec.with_capacity<u8>(1u64 + 32u64 + s.canonical.len())
+    v.push(83u8); v.push_bytes(s.binding); v.push_bytes(s.canonical.view_of())
+    v
+}
+
+priv fn dispatch(input: [u8]) -> Vec<u8> fails { pgagent.frame.Code } {
+    if input.len == 0 { fail pgagent.frame.Code.WrongType }
+    let cmd = input[0]
+    if cmd == 0 {
+        let f = pgagent.frame.inspect(input[1u64..input.len])?
+        return sealed(pgagent.frame.seal(f)?)
+    }
+    if cmd == 1 && input.len == 2 && input[1] <= 8 {
+        return sealed(pgagent.frame.seal(fixture(input[1])?)?)
+    }
+    if cmd == 2 && input.len >= 2 {
+        let end = 2u64 + input[1].to_u64()
+        if end > input.len { fail pgagent.frame.Code.WrongType }
+        let v = pgagent.frame.verify(input[end..input.len], input[2u64..end])?
+        let p = pgagent.frame.project(move v)
+        let result = Vec.new<u8>()
+        result.push(80u8); result.push_bytes(observation(p).view_of())
+        return result
+    }
+    if cmd == 3 {
+        let h = std.crypto.sha256(input[1u64..input.len])
+        let result = Vec.new<u8>()
+        result.push(72u8); result.push_bytes(h)
+        return result
+    }
+    fail pgagent.frame.Code.WrongType
+}
+
+priv fn execute() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let raw = std.sys.Stdio.read_all_bytes(pgagent.frame.FRAME_MAX + 258u64)?
+    let reply = try { dispatch(raw.view_of())? } catch {
+        e => {
+            let message = Vec.new<u8>()
+            let label: [u8] = e.label()
+            message.push(69u8); message.push_bytes(label)
+            message
+        }
+    }
+    std.sys.Stdio.write_out(reply.view_of())?
+    0u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.SystemStdio } {
+        try { execute()? } catch { std.sys.IoError { .. } => 2u8 }
+    }
+}

@@ -1,0 +1,252 @@
+{
+  "vectors": [
+    {
+      "direct": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": "normal",
+            "op": "ask"
+          }
+        }
+      },
+      "review": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": "normal",
+            "op": "ask"
+          }
+        }
+      },
+      "vector_id": "decision-01"
+    },
+    {
+      "direct": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": 9,
+            "op": "run-batch"
+          }
+        }
+      },
+      "review": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": 9,
+            "op": "run-batch"
+          }
+        }
+      },
+      "vector_id": "decision-02"
+    },
+    {
+      "direct": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": "normal",
+            "op": "ask"
+          }
+        }
+      },
+      "review": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": "normal",
+            "op": "ask"
+          }
+        }
+      },
+      "vector_id": "decision-03"
+    },
+    {
+      "direct": {
+        "fault": "no-choice"
+      },
+      "review": {
+        "fault": "no-choice"
+      },
+      "vector_id": "decision-04"
+    },
+    {
+      "direct": {
+        "fault": "no-choice"
+      },
+      "review": {
+        "fault": "no-choice"
+      },
+      "vector_id": "decision-05"
+    },
+    {
+      "direct": {
+        "fault": "no-choice"
+      },
+      "review": {
+        "fault": "no-choice"
+      },
+      "vector_id": "decision-06"
+    },
+    {
+      "direct": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": 9,
+            "op": "publish"
+          }
+        }
+      },
+      "review": {
+        "selection": {
+          "next_state": [
+            1
+          ],
+          "operation": {
+            "arg": "review-only",
+            "op": "ask"
+          }
+        }
+      },
+      "vector_id": "decision-07"
+    },
+    {
+      "direct": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": 9,
+            "op": "publish"
+          }
+        }
+      },
+      "review": {
+        "selection": {
+          "next_state": [
+            1
+          ],
+          "operation": {
+            "arg": "review-only",
+            "op": "ask"
+          }
+        }
+      },
+      "vector_id": "decision-08"
+    },
+    {
+      "direct": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": 9,
+            "op": "publish"
+          }
+        }
+      },
+      "review": {
+        "selection": {
+          "next_state": [
+            1
+          ],
+          "operation": {
+            "arg": "review-only",
+            "op": "ask"
+          }
+        }
+      },
+      "vector_id": "decision-09"
+    },
+    {
+      "direct": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": 9,
+            "op": "publish"
+          }
+        }
+      },
+      "review": {
+        "fault": "no-choice"
+      },
+      "vector_id": "decision-10"
+    },
+    {
+      "direct": {
+        "fault": "no-choice"
+      },
+      "review": {
+        "selection": {
+          "next_state": [
+            1
+          ],
+          "operation": {
+            "arg": "review-only",
+            "op": "ask"
+          }
+        }
+      },
+      "vector_id": "decision-11"
+    },
+    {
+      "direct": {
+        "fault": "no-choice"
+      },
+      "review": {
+        "fault": "no-choice"
+      },
+      "vector_id": "decision-12"
+    },
+    {
+      "direct": {
+        "fault": "unsupported-state"
+      },
+      "review": {
+        "fault": "unsupported-state"
+      },
+      "vector_id": "decision-13"
+    },
+    {
+      "direct": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": 9,
+            "op": "publish"
+          }
+        }
+      },
+      "review": {
+        "selection": {
+          "next_state": [],
+          "operation": {
+            "arg": 9,
+            "op": "publish"
+          }
+        }
+      },
+      "vector_id": "decision-14"
+    },
+    {
+      "direct": {
+        "fault": "invalid-input"
+      },
+      "review": {
+        "fault": "invalid-input"
+      },
+      "vector_id": "decision-15"
+    },
+    {
+      "direct": {
+        "fault": "no-choice"
+      },
+      "review": {
+        "fault": "no-choice"
+      },
+      "vector_id": "decision-16"
+    }
+  ]
+}

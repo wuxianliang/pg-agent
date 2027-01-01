@@ -1,0 +1,36 @@
+namespace pgagent.nativecheck
+
+priv fn family(a: pgagent.frame.Action) -> u32 {
+    match a {
+        .Ask { .. } => 0u32,
+        .RunBatch { .. } => 1u32,
+        .Publish { .. } => 2u32,
+        .RequestInput { .. } => 3u32,
+        .Delegate { .. } => 4u32,
+        .Stop => 5u32,
+    }
+}
+
+// Scalar transport: 1=abstention, 2=match, 3=invalid input. FFI trap zero is not a result.
+@export("k06_check_offer")
+pub fn check_offer(raw: [u8], expected: [u8], id: u32, tag: u32) -> u32 {
+    if raw.len == 0 || raw.len > pgagent.frame.FRAME_MAX || expected.len != 32 || tag > 6 { return 3u32 }
+    try {
+        let checked = pgagent.frame.verify(raw, expected)?
+        let p = pgagent.frame.project(move checked)
+        if tag == 6 {
+            return if id == 0 && p.offers.len() == 0 { 1u32 } else { 3u32 }
+        }
+        for offer in p.offers {
+            if offer.id == id { return if family(offer.action) == tag { 2u32 } else { 3u32 } }
+        }
+        3u32
+    } catch {
+        err => refuse(err),
+    }
+}
+
+priv fn refuse(err: pgagent.frame.Code) -> u32 {
+    // The frame code remains internal; PostgreSQL exposes only the bounded refusal class.
+    match err { _ => 3u32 }
+}

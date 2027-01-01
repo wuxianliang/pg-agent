@@ -1,0 +1,38 @@
+{
+  "input": {
+    "decision": {
+      "binding": "7950f909e695a6933c0504cc5cc4669a3925126ecbd3a35738fb97d1fabf66f3",
+      "point_no": "1",
+      "revision": "12"
+    },
+    "facts": [
+      {
+        "kind": "started",
+        "reference": 9,
+        "summary": "",
+        "truncated": false
+      }
+    ],
+    "offers": [
+      {
+        "id": 90,
+        "min_steps": 1,
+        "operation": {
+          "op": "stop"
+        }
+      },
+      {
+        "id": 21,
+        "min_steps": 1,
+        "operation": {
+          "arg": "normal",
+          "op": "ask"
+        }
+      }
+    ],
+    "state": [],
+    "steps_left": 8,
+    "time_left_ms": "60000",
+    "tokens_left": "100000"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "input": {
+    "decision": {
+      "binding": "a7bca31cf3b5f136efecc74da3436724d038294e7c1ff30c7a4a8696ca207ed1",
+      "point_no": "14",
+      "revision": "12"
+    },
+    "facts": [
+      {
+        "kind": "answer-candidate",
+        "reference": 9,
+        "summary": "",
+        "truncated": false
+      }
+    ],
+    "offers": [
+      {
+        "id": 41,
+        "min_steps": 1,
+        "operation": {
+          "arg": 9,
+          "op": "publish"
+        }
+      }
+    ],
+    "state": [
+      1
+    ],
+    "steps_left": 8,
+    "time_left_ms": "60000",
+    "tokens_left": "100000"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "artifact_report_sha256": "965224086079fcef15e28735e79e9ff2266f6e629c19a6345a15b7581c5c260e",
+  "artifact_sha256": {
+    "direct": "ee2dffa070ed9b6d6e2db64498227013732861ccef8db55498013bac8d99f215",
+    "review": "3400921206b987df9c703670ebbd4d25ae8e56a8a87214eb1b4c572ea6167294"
+  },
+  "clang_sha256": "868307cf1f26e59a9c18a278a71fb43d4704fc157b982f30345958baa4a43f78",
+  "closure_count": 132,
+  "closure_sha256": "78f68bff4b8befc3c8588bccc628de249c0b8aa69638cc117f0adf8871769836",
+  "externs": {
+    "libserde-5e6bdf958652f2b3.rlib": "9de15ffa9623c59971dfc799cb7d244255bfc87e67202c8c8c765c6ca87d376b",
+    "libserde-99f0f348cccc9240.rlib": "f109ea386aa7d87e74b217488a41ab84891eb2e10f6a283d4700883edef987da",
+    "libserde_json-45466bf33a6cc933.rlib": "2f550eb4f2e9521f5406bdf681dda2cb37103dd7c237d22eb96e5863375f0d00",
+    "libsha2-287109d9cf268f38.rlib": "d08204cab313b9655c1599c65221ba54c0335698a25714cfbe710a0fe9d1ae53",
+    "libwasmtime-916740240d298e10.rlib": "23ebb00b12815024b90c2b6d16de2ca552bea8a2753c1ee364c38a5ae54666f5"
+  },
+  "ld_sha256": "288b43f30218de352bbd5aaa9dd1eb89d416cedb823c19ba29c137b1785e95f1",
+  "origin_cargo_lock_sha256": "012ce25e306efc98a63bc9f49643c50e076086a8b3f0285a58545109671dc667",
+  "rust_host": "aarch64-apple-darwin",
+  "rust_sysroot_members": 65,
+  "rust_sysroot_sha256": "efe2017ed9b4e9b93ed1a6dd3eb2d22ef7595ac0afe2c067d5af2ffc61e8da8f",
+  "rust_toolchain": "1.99.1",
+  "rustc_sha256": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1",
+  "schema": "v30-k0-4-engine-lock-v1",
+  "sdk_version": "26.5",
+  "wasm_tools_sha256": "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518",
+  "wasmtime_source_commit": "f2806c6e85233af950703a0b7df4a804458563ed",
+  "wasmtime_version": "52.0.1",
+  "wit_sha256": "3e3d15dbc2564b2e6c5c4c6414c48a33c11c713d88cc0907d839b89a309eddb7"
+}

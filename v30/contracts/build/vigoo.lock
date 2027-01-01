@@ -1,0 +1,71 @@
+schema = "v30-vigoo-build-lock-v1"
+
+[compiler]
+repository = "vigoo/blood"
+branch = "component-model-wasi"
+commit = "5c2edd8c3fb591af12fa96e59875c5dc6dc8fff5"
+std_commit = "45e3ef80b4d8e082e819e4ff818c0b6b2e73afa9"
+bridge_sha256 = "c2dc94a872feaf9cd525abdf409fbfa30753d1c5d810dadf6865bc034f83ba02"
+entry = "blood.drive.main"
+bootstrap_profile = "dev"
+bootstrap_jobs = 3
+bootstrap_threads = 3
+bootstrap_members = ["std", "compiler", "pkg/binfmt", "pkg/core", "pkg/diff", "pkg/verify"]
+# The Git and seed materials are remeasured at formal gate entry.
+
+[seed]
+version = "0.0.25"
+platform = "macos-arm64"
+archive_sha256 = "d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566"
+executable_sha256 = "50913458f1b8177e8a094bb49efec55f5c7d13c6fedd06feef828207a2eba1c6"
+
+[guest]
+std_rule = "head_full_std"
+std_tree_sha256 = "60156da72b6bda14456e110a2c700bc80bce8487ad4e5c731ca0c4bd580deb66"
+package_name = "decision"
+wit_namespace = "probe.wit"
+world = "agent"
+capabilities = []
+policy_modes = ["direct", "review"]
+
+[contract]
+wit_sha256 = "3e3d15dbc2564b2e6c5c4c6414c48a33c11c713d88cc0907d839b89a309eddb7"
+manifest_path = "v30/contracts/manifest.toml"
+
+[build]
+target = "wasm32-wasip2"
+package_target = "wasip2"
+emit = ["component", "wit"]
+emit_wit = true
+release = true
+opt = "z"
+offline = true
+toolchain = "local"
+jobs = 2
+threads = 2
+rounds = 2
+
+[tools]
+wasm_tools_version = "1.264.0"
+wasm_tools_sha256 = "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518"
+clang_sha256 = "868307cf1f26e59a9c18a278a71fb43d4704fc157b982f30345958baa4a43f78"
+wasm_ld_sha256 = "18f2dbb319bd35c0f70455b2fff80a492a9a47d3159a286464537dc34d3d50fa"
+
+[policies.direct]
+path = "v30/plugins/policies/direct/policy.blood"
+sha256 = "b83d02252f9264bc754149490747fb9d22d905f5b20581ab28aa4c5156f5e085"
+
+[policies.review]
+path = "v30/plugins/policies/review/policy.blood"
+sha256 = "26f24a379842929009b4e40d71928d8d115020183232a3f36b4a1cbfdff4a8c3"
+
+[resources]
+min_free_bytes = 8589934592
+max_parallel_builds = 1
+command_timeout_seconds = 300
+
+[provenance]
+change_reason = "Initial fixed Vigoo guest build inputs. Formal admission requires local Git objects and both seed files."
+
+[integrity]
+inputs_sha256 = "7a9d611030b40ab1e80d4bfcfc0ed0b3b993627b46f198e246fd3819ee38052e"

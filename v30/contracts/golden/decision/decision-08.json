@@ -1,0 +1,39 @@
+{
+  "input": {
+    "decision": {
+      "binding": "dffb86e2ecafed1326acecfc0e323cb5f753eeb7a9d193941caa168053ddd0d4",
+      "point_no": "8",
+      "revision": "12"
+    },
+    "facts": [
+      {
+        "kind": "answer-candidate",
+        "reference": 9,
+        "summary": "",
+        "truncated": false
+      }
+    ],
+    "offers": [
+      {
+        "id": 41,
+        "min_steps": 1,
+        "operation": {
+          "arg": "review-only",
+          "op": "ask"
+        }
+      },
+      {
+        "id": 73,
+        "min_steps": 1,
+        "operation": {
+          "arg": 9,
+          "op": "publish"
+        }
+      }
+    ],
+    "state": [],
+    "steps_left": 8,
+    "time_left_ms": "60000",
+    "tokens_left": "100000"
+  }
+}

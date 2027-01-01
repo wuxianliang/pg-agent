@@ -1,0 +1,208 @@
+{
+  "schema": "v30-k0-3-frame-goldens-v1",
+  "positive": {
+    "empty": {
+      "bytes": 317,
+      "sha256": "a6ba50db71e656ab2c4856692e8d66192c66b922015a284189af207b950f9814",
+      "binding": "a80e055033e82d610a2cb6df0f0780b1e3ff30a97c2595034c4f5933cae69418",
+      "wire_hex_path": "empty.hex",
+      "projection": {
+        "decision": {
+          "point_no": "0",
+          "revision": "0",
+          "binding": "a80e055033e82d610a2cb6df0f0780b1e3ff30a97c2595034c4f5933cae69418"
+        },
+        "steps_left": 0,
+        "tokens_left": "0",
+        "time_left_ms": "0",
+        "facts": [],
+        "offers": [],
+        "state": []
+      }
+    },
+    "unicode-variants": {
+      "bytes": 568,
+      "sha256": "96245d569bf09e6083dcb70c85b21da1b29e79176d10b677d0776fb8c39a43bf",
+      "binding": "f89da9ec0139e464e0185a94346c67a70bdbee96076ef3efe15f1d1381220b9d",
+      "wire_hex_path": "unicode-variants.hex",
+      "projection": {
+        "decision": {
+          "point_no": "9007199254740993",
+          "revision": "18446744073709551615",
+          "binding": "f89da9ec0139e464e0185a94346c67a70bdbee96076ef3efe15f1d1381220b9d"
+        },
+        "steps_left": 4294967295,
+        "tokens_left": "18446744073709551615",
+        "time_left_ms": "4294967296",
+        "facts": [
+          {
+            "kind": "started",
+            "reference": 24,
+            "summary": "中文é",
+            "truncated": false
+          },
+          {
+            "kind": "model-batch",
+            "reference": 24,
+            "summary": "中文é",
+            "truncated": true
+          },
+          {
+            "kind": "tools-done",
+            "reference": 4294967295,
+            "summary": "",
+            "truncated": false
+          },
+          {
+            "kind": "answer-candidate",
+            "reference": 4294967295,
+            "summary": "",
+            "truncated": true
+          },
+          {
+            "kind": "user-reply",
+            "reference": 4294967295,
+            "summary": "",
+            "truncated": false
+          },
+          {
+            "kind": "child-done",
+            "reference": 4294967295,
+            "summary": "",
+            "truncated": true
+          },
+          {
+            "kind": "known-failure",
+            "reference": 4294967295,
+            "summary": "",
+            "truncated": false
+          }
+        ],
+        "offers": [
+          {
+            "id": 4294967295,
+            "operation": {
+              "op": "ask",
+              "arg": "normal"
+            },
+            "min_steps": 0
+          },
+          {
+            "id": 0,
+            "operation": {
+              "op": "ask",
+              "arg": "answer-only"
+            },
+            "min_steps": 23
+          },
+          {
+            "id": 24,
+            "operation": {
+              "op": "ask",
+              "arg": "review-only"
+            },
+            "min_steps": 24
+          },
+          {
+            "id": 23,
+            "operation": {
+              "op": "run-batch",
+              "arg": 255
+            },
+            "min_steps": 255
+          },
+          {
+            "id": 256,
+            "operation": {
+              "op": "publish",
+              "arg": 256
+            },
+            "min_steps": 256
+          },
+          {
+            "id": 65535,
+            "operation": {
+              "op": "request-input",
+              "arg": 65535
+            },
+            "min_steps": 65535
+          },
+          {
+            "id": 65536,
+            "operation": {
+              "op": "delegate",
+              "arg": 65536
+            },
+            "min_steps": 65536
+          },
+          {
+            "id": 255,
+            "operation": {
+              "op": "stop"
+            },
+            "min_steps": 4294967295
+          }
+        ],
+        "state": [
+          0,
+          255,
+          24
+        ]
+      }
+    },
+    "state-max": {
+      "bytes": 65857,
+      "sha256": "4fa3d3ab5ab3214907efb176aa2a39809d6890c8084fae1b0fc067c976b15c55",
+      "binding": "33c6e823577620c6c9760c5ef7cc664310efcab6209129e789e5cd0c48be82b3"
+    },
+    "offers-max": {
+      "bytes": 678,
+      "sha256": "4af84b54c10925dbc110ac1de52e18c0f6186643edb94b1a1479dc34314b1f28",
+      "binding": "8330706ee3bf5c382435a2d1bd377e2bf08ab78e0af44dcf68f6b0cd4fd0a513"
+    },
+    "frame-max": {
+      "bytes": 1048576,
+      "sha256": "b5e1818b8d69e1e82e4c3aa18ca9619ba056523c0d082c615ed5525f243547f0",
+      "binding": "dd91a71458aef19c8eca53954b0e81d6b2b23bea314ae2df6a9c883c9f88f862"
+    }
+  },
+  "decode_reject": {
+    "empty-input": "EMPTY_FRAME",
+    "oversize-first": "FRAME_TOO_LARGE",
+    "duplicate-key": "DUPLICATE_KEY",
+    "unknown-key": "UNKNOWN_KEY",
+    "order": "KEY_ORDER",
+    "root-count": "ROOT_LENGTH",
+    "nonshortest-key": "NON_SHORTEST",
+    "nonshortest-u64": "NON_SHORTEST",
+    "nonshortest-length": "NON_SHORTEST",
+    "truncated": "TRUNCATED",
+    "giant-declared": "TRUNCATED",
+    "state-limit": "STATE_TOO_LARGE",
+    "offer-limit": "TOO_MANY_OFFERS",
+    "duplicate-offer": "DUPLICATE_OFFER_ID",
+    "float-u64": "WRONG_TYPE",
+    "negative-u64": "WRONG_TYPE",
+    "u32-overflow": "INTEGER_RANGE",
+    "reserved": "INVALID_HEADER",
+    "bad-utf8": "INVALID_UTF8",
+    "empty-id": "EMPTY_IDENTITY",
+    "indefinite": "INDEFINITE",
+    "indefinite-in-bool": "INDEFINITE",
+    "reserved-in-bool": "INVALID_HEADER",
+    "tag": "WRONG_TYPE",
+    "arity": "ARRAY_LENGTH",
+    "action-arity": "ARRAY_LENGTH",
+    "action-tag": "INVALID_DISCRIMINANT",
+    "digest-width": "DIGEST_LENGTH",
+    "state-digest": "STATE_DIGEST_MISMATCH",
+    "trailing-precedes-digest": "TRAILING_BYTES",
+    "version": "UNSUPPORTED_VERSION"
+  },
+  "encode_reject": {
+    "state-plus-one": "STATE_TOO_LARGE",
+    "offers-plus-one": "TOO_MANY_OFFERS",
+    "frame-plus-one": "FRAME_TOO_LARGE",
+    "offer-duplicate": "DUPLICATE_OFFER_ID"
+  }
+}

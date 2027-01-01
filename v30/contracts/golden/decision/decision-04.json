@@ -1,0 +1,31 @@
+{
+  "input": {
+    "decision": {
+      "binding": "3f2d14ec08f834979b62d01a23bb1e214ec38154a00c8add017765b62f53a8f2",
+      "point_no": "4",
+      "revision": "12"
+    },
+    "facts": [
+      {
+        "kind": "model-batch",
+        "reference": 9,
+        "summary": "",
+        "truncated": false
+      }
+    ],
+    "offers": [
+      {
+        "id": 22,
+        "min_steps": 1,
+        "operation": {
+          "arg": 123,
+          "op": "run-batch"
+        }
+      }
+    ],
+    "state": [],
+    "steps_left": 8,
+    "time_left_ms": "60000",
+    "tokens_left": "100000"
+  }
+}

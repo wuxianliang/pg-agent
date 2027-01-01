@@ -1,0 +1,44 @@
+{
+  "artifacts": {
+    "control": {
+      "pgagent_blood--0.1.0.sql": "a16d249c80f5bd4ef1e8b2141cae32fce28b09d721701d5779f63119fe4c9673",
+      "pgagent_blood.control": "aa59fee30bad594e21a48f5edab7a94456e4e21b2bbabc649a769f3a2d7e302c"
+    },
+    "exports": {
+      "pgagent_blood": [
+        "_Pg_magic_func",
+        "_pg_finfo_pgagent_check_offer",
+        "_pgagent_check_offer"
+      ]
+    },
+    "headers": {
+      "native.h": "e377f648f88b205272d0862b7340effb6398eff6a67de0ca375774de738636d3"
+    },
+    "modules": {
+      "pgagent_blood.dylib": "4b7a3a964ad358c28bef8901205ba81604e65b0433ea647aa3662a6eee7305e6"
+    }
+  },
+  "inputs": {
+    "bridge_sha256": "c2dc94a872feaf9cd525abdf409fbfa30753d1c5d810dadf6865bc034f83ba02",
+    "cbor_tree_sha256": "00a15b42d17b10a61ae6ac7df5fbd0fcaa378ba00bed8f6d4790a93666928567",
+    "clang_sha256": "868307cf1f26e59a9c18a278a71fb43d4704fc157b982f30345958baa4a43f78",
+    "compiler_commit": "5c2edd8c3fb591af12fa96e59875c5dc6dc8fff5",
+    "frame_profile_sha256": "38b01b77612aed6f681386b5076a4c9a36fe34990ad67b5dc68831af9deff2a1",
+    "pg_distribution_sha256": "8e03070b3f28aea04de6beff586c714f8fc08dbceca6f9c6ef6586b444014e67",
+    "server_headers_sha256": "fafa2a9cb886e8828e88f01a1cb234fd5182c8e34a57b5a498f22856b9a2584b",
+    "sources": {
+      "v30/kernel/codec/frame.blood": "32b3ea56870b4cb0da20baf608434395bf17d41f66c072d1d2e877aef6ae64e0",
+      "v30/kernel/codec/package.blood": "aeb08c9325ed501c271e3257c75d2a175fa8ab43cb8aa65a8528224fbebc30e0",
+      "v30/pg/extension/check.blood": "1df72f2790b5408c9be1b4f871cda5e9080eb3974ca7233afb3431f994dad4ed",
+      "v30/pg/extension/package.blood": "9158c9412642b19d5f57a70c6be29bcf22bb8cad56266a6ed08d5cfe79717f8e",
+      "v30/pg/extension/pgagent_blood--0.1.0.sql": "a16d249c80f5bd4ef1e8b2141cae32fce28b09d721701d5779f63119fe4c9673",
+      "v30/pg/extension/pgagent_blood.control": "aa59fee30bad594e21a48f5edab7a94456e4e21b2bbabc649a769f3a2d7e302c",
+      "v30/pg/extension/shim.c": "36b23445bae272f20f68020595ffa3da7593a2ddfa17c807aa587fcd1990d1e8"
+    },
+    "std_tree_sha256": "60156da72b6bda14456e110a2c700bc80bce8487ad4e5c731ca0c4bd580deb66"
+  },
+  "module_pathname": "$libdir/pgagent_blood",
+  "schema": "v30-k0-6-native-install-v1",
+  "schema_name": "pgagent_native",
+  "version": "0.1.0"
+}

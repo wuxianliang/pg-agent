@@ -1,0 +1,40 @@
+{
+  "artifacts": {
+    "bin/initdb": "1303ef182e1f93662ec5c65a575e33358709b26b868e7758476e8baa96bf169d",
+    "bin/pg_config": "d0b3a642d171afd0f162fd3a52cf19b4e0508d8812ef42f14d9456f198d731fd",
+    "bin/pg_ctl": "3ac55be6de778807d4ff5a2ce2580e6acca8f6d729af014b3d72c258014cc924",
+    "bin/postgres": "e1bc0d7014c5a39d45e0432fd22658d1582eb993335bcaf10447cd484a859808",
+    "include/libpq-fe.h": "499d984421f5490be016f7d49a8599e7f8be120f0cf80c200e872265064be7c0",
+    "lib/libpq.5.dylib": "d1d0aad5c86f5d5c6d5f3579f8c33ecfe0edd13c73aaecf8e4585939fb9f59ff",
+    "share/pgembed/build-metadata.json": "f047eb6b3168ad86d9ec31c1b60ee42b476d21e410134c1fa849167b7e3d1654",
+    "share/postgresql/pg_hba.conf.sample": "e3abfe29646ac6ece67e92d0b5255eb3b35d2878d23c7ea6bbd94f100054c168",
+    "share/postgresql/pg_ident.conf.sample": "bf8f1664dc42eeb78a71a3746afb6b6c93805bda55ff4504f796dbe339d1fa50",
+    "share/postgresql/postgres.bki": "ba43fc265c5e477644ac7c28b1771e42d020ee76520cb80bf9a82074a9e90756",
+    "share/postgresql/postgresql.conf.sample": "e3d4f068cf76efd433d966550766f7e0dc528fa284039c6f8c472186d25bb610"
+  },
+  "extensions": [
+    {
+      "binding_state": "unbound",
+      "expected_version": null,
+      "kind": "trusted-native",
+      "name": "pgagent_blood",
+      "required_for": "runtime"
+    }
+  ],
+  "platform": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_minos": "26.0",
+    "relocation_verified": false
+  },
+  "postgres": {
+    "major": 18,
+    "version": "18.4",
+    "version_num": 180004
+  },
+  "schema": "v30-k0-5-pg-distribution-v1",
+  "source": {
+    "pgembed_commit": "9df8a3775c717dcd8526f0b7b78f911271aff6d2",
+    "postgres_commit": "f5cc81719e6da4cbdb1f797c48b693e91018153a"
+  }
+}

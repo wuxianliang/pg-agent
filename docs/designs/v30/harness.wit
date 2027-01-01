@@ -1,0 +1,53 @@
+package pgagent:harness@0.1.0;
+
+/// Design contract, not the V29 tool ABI. No ambient imports or session handles.
+interface policy {
+    enum fact-kind { started, model-batch, tools-done, answer-candidate, user-reply, child-done, known-failure }
+    enum model-mode { normal, answer-only, review-only }
+    variant action {
+        ask(model-mode),
+        run-batch(u32),
+        publish(u32),
+        request-input(u32),
+        delegate(u32),
+        stop,
+    }
+    /// IDs and payload references are local to this one decision; never authority.
+    record offer {
+        id: u32,
+        operation: action,
+        min-steps: u32,
+    }
+    record observation {
+        kind: fact-kind,
+        reference: u32,
+        summary: string,
+        truncated: bool,
+    }
+    /// Opaque identity of the frozen point. The trusted host binds actual execution separately.
+    record point {
+        point-no: u64,
+        revision: u64,
+        binding: list<u8>,
+    }
+    record input {
+        decision: point,
+        steps-left: u32,
+        tokens-left: u64,
+        time-left-ms: u64,
+        facts: list<observation>,
+        offers: list<offer>,
+        state: list<u8>,
+    }
+    record selection {
+        decision: point,
+        offer-id: u32,
+        next-state: list<u8>,
+    }
+    enum fault { invalid-input, unsupported-state, no-choice }
+    decide: func(snapshot: input) -> result<selection, fault>;
+}
+
+world agent {
+    export policy;
+}
