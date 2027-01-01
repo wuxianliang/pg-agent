@@ -1439,3 +1439,25 @@ cursor/scheduler 权威。
 **非目标（仍不成立）**：G8-F 不等于 G9、G10 正式 Gate 或生产启用；不声明通用 durable execution、
 自动接管、跨版本恢复、外部 exactly-once、真实删除、签名/隔离或生产 PITR；真实 provider 不在 G8-F
 gate 内重跑（A3 已在 `9aaa0acb` 单独 PASS）。逐条 residual 见 `docs/reviews/v29-deviation-ledger.md`。
+
+## G9 异步组件准入（G9-1 集成候选）
+
+[技术补证](../docs/reviews/v29-g9-0-followup-qualification-2027-01-01.md) 已在独立 PostgreSQL 18.4 和宿主探针上完成。产品资格另见[一致性矩阵](../docs/reviews/v29-g9-conformance-matrix.md)与[偏差台账](../docs/reviews/v29-g9-deviation-ledger.md)。产品开工前冻结的 G9-S1 范围为 C17、Rust、MoonBit 全向 L1+L2；L3 受上游 B3/B5/C2 阻断。探针不是产品 PASS。
+
+本切片只做 `pgagent:fiber-async@1.0.0#fiber` 准入，**默认关闭，无异步执行入口**。独立 profile 仅允许四件已核来源的声明组件，完整字节上限 65,536 B。真实解析在数据库事务外执行。资格策略不替代原 Cordis 审批，准入鉴证不生成可执行构建。`g9` 组装 G7 的 1–5、7–28 后追加 34，保留洞 6，未知探针 35；不把 29–33 加入该链。只在本地一次性集群使用，不允许生产启用。
+
+运行前须准备与补证报告同摘要的 E3 离线构建输入、各语言测试件和原 G7 隔离安装包；这些不随 Git 发布。每轮使用新的隔离工作目录。先显式构建并校验 resolver，再运行准入和迁移测试。准入端只读取已核验的缓存，缺件时不会联网或触发构建。
+
+```bash
+umask 077
+export UV_OFFLINE=1 CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0
+# 由操作者提供资格补证包内 vendor 目录的绝对路径，不写入仓库。
+uv run --frozen python v29/wasm/pgagent_wasm/async_resolver/build.py \
+  --vendor-dir "$G9_E3_VENDOR" \
+  --builds 1 --verify-manifest v29/wasm/pgagent_wasm/async_expected_contract_manifest.json --json
+uv run --frozen python v29/tests/test_g9_async_static.py
+uv run --frozen python v29/tests/test_g9_registry.py
+uv run --frozen python -m v29.migrations accept --profile g9
+```
+
+一次构建只证明命中固定摘要；双轮须从两个空构建目录分别运行并比较实际产物。缺件、校验失败或清理不完整均不授资格。G2 旧绑定、G7 同步合同和 G8-F 历史结论不随本节重新授予。

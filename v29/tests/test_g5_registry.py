@@ -103,8 +103,8 @@ def check_catalog_and_profiles() -> None:
     check(host_step.deferred is False, "version 26 is executable")
     check(host_step.g1_required is False, "version 26 is not a G1 requirement")
     check(host_step.sparse is True, "version 26 is a sparse later-gate step")
-    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 34 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 34, "unknown probe is max(catalog)+1")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 35 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 35, "unknown probe is max(catalog)+1 == 35")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 

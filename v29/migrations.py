@@ -257,6 +257,13 @@ MIGRATION_CATALOG_ENTRIES = (
     # one SELECT-only table, one trigger function and one trigger; it stores no
     # second text, entry, producer seq or global seq.
     MigrationCatalogEntry(33, "0033_cordis_model_text_final", "cordis", "registrar_file", ("schema_v14_model_text_final.sql",), (7, 9, 13, 17, 29, 30), True, False, False),
+    # G9-1 async admission-only successor.  Version 34 depends explicitly on the
+    # G7 host identity step (28) and adds one default-closed admission surface:
+    # the exact async profile/contract pair, independent policy/approval/
+    # attestation bindings and closed admission guards.  It installs no executor,
+    # no native symbol and no extension member, inserts no policy or approval
+    # row, and leaves steps 14/25/26/27/28 and the old core/host entries intact.
+    MigrationCatalogEntry(34, "0034_wasm_async_admission", "wasm", "registrar_file", ("sql/schema_v8_async.sql",), (28,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -310,6 +317,12 @@ G8S_NEXT_REQUIRED_VERSIONS = tuple(sorted(set(G5H_REQUIRED_VERSIONS) | {29, 30, 
 # G10 N1 native_service step (31).  It deliberately excludes the G7 host-import
 # successors 26/27/28: the native lane is not the wasm host-import lane.
 G8_LOCAL_AGENT_REQUIRED_VERSIONS = tuple(sorted(set(G8S_NEXT_REQUIRED_VERSIONS) | {31}))
+# G9-1 admission-only chain: the complete G7 host-import/identity chain plus the
+# additive async admission step 34.  It deliberately excludes the later G8-S
+# steps 29/30/31/32/33: the async admission wave installs no executor and shares
+# no later successor.  required == allowed so a g9 registry can never pick up an
+# unplanned step.
+G9_REQUIRED_VERSIONS = tuple(sorted(set(G7_REQUIRED_VERSIONS) | {34}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -325,6 +338,7 @@ REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g7": G7_REQUIRED_VERSIONS,
     "g8s-next": G8S_NEXT_REQUIRED_VERSIONS,
     "g8-local-agent": G8_LOCAL_AGENT_REQUIRED_VERSIONS,
+    "g9": G9_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
@@ -340,6 +354,7 @@ REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g7": frozenset(G7_REQUIRED_VERSIONS),
     "g8s-next": frozenset(G8S_NEXT_REQUIRED_VERSIONS),
     "g8-local-agent": frozenset(G8_LOCAL_AGENT_REQUIRED_VERSIONS),
+    "g9": frozenset(G9_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -615,6 +630,7 @@ class StepRegistry:
     runtime_registrar_present: bool
     wasm_registrar_present: bool
     declarations: Mapping[int, RegisteredMigration] = field(default_factory=dict)
+    profile: str = "current"
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -1030,13 +1046,25 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         if missing:
             raise MigrationConfigurationError(f"G8-LOCAL-AGENT profile requires versions {sorted(required)}; missing {missing}")
         return
+    if profile == "g9":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        missing = sorted(set(G7_REQUIRED_VERSIONS) - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G9 profile requires the G7 chain; missing {missing}")
+        if 34 not in steps:
+            raise MigrationConfigurationError("G9 profile requires the async admission step 34")
+        if set(steps) - set(G9_REQUIRED_VERSIONS):
+            raise MigrationConfigurationError("G9 profile registers a version outside its exact required set")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h", "g7", "g8s-next", "g8-local-agent"}:
+    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2", "g4r", "g5", "g8s", "g5h", "g7", "g8s-next", "g8-local-agent", "g9"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -1133,6 +1161,7 @@ def _load_step_registry(
         runtime_registrar_present=runtime_present,
         wasm_registrar_present=wasm_present,
         declarations=declarations,
+        profile=profile,
     )
 
 
@@ -1957,6 +1986,26 @@ def _host_admission_excluded_object_functions(version: int) -> frozenset[str]:
     return frozenset()
 
 
+ASYNC_ADMISSION_REPLACEMENT_FUNCTIONS = frozenset({
+    "pgagent_wasm.classify_declaration",
+    "pgagent_wasm.record_rejection",
+    "pgagent_wasm.artifact_admit",
+    "pgagent_wasm.admission_binding",
+    "v29_cordis.wasm_artifact_approve",
+    "v29_cordis.wasm_artifact_approval_require",
+    "v29_cordis.wasm_artifact_approve_for_execution",
+    "v29_cordis.wasm_execution_share_lock",
+    "v29_cordis.wasm_artifact_approval_supersede",
+})
+
+
+def _async_admission_excluded_object_functions(version: int) -> frozenset[str]:
+    """Step 34 replaces existing step 14/15 functions; only async helpers are new."""
+    if version == 34:
+        return ASYNC_ADMISSION_REPLACEMENT_FUNCTIONS
+    return frozenset()
+
+
 def _object_names(step: ExecutableStep, exclude_functions: frozenset[str] = frozenset()) -> dict[str, tuple[str, ...]]:
     schemas: list[str] = []
     roles: list[str] = []
@@ -2223,7 +2272,8 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                     | _g4r_excluded_object_functions(version)
                     | _harness_excluded_object_functions(version)
                     | _parser_v2_excluded_object_functions(version)
-                    | _host_admission_excluded_object_functions(version),
+                    | _host_admission_excluded_object_functions(version)
+                    | _async_admission_excluded_object_functions(version),
                 ),
                 loose_function_signature=version > 5,
             )
@@ -2241,6 +2291,8 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                 _validate_terminal_seal_marked_catalog(cursor, registry.steps[version])
             if version == 31:
                 _validate_native_service_marked_catalog(cursor, registry.steps[version])
+            if version == 34:
+                _validate_async_marked_catalog(cursor, registry.steps[version])
     for version in sorted(registry.steps):
         if version not in marked:
             if _objects_present(
@@ -2251,7 +2303,8 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                     | _g4r_excluded_object_functions(version)
                     | _harness_excluded_object_functions(version)
                     | _parser_v2_excluded_object_functions(version)
-                    | _host_admission_excluded_object_functions(version),
+                    | _host_admission_excluded_object_functions(version)
+                    | _async_admission_excluded_object_functions(version),
                 ),
                 loose_function_signature=version > 5,
             ):
@@ -2464,6 +2517,11 @@ def _apply_one_step(
                     # one SELECT-only table, one same-transaction trigger and no
                     # second text/entry/sequence.
                     _validate_model_text_final_guarded_step(step)
+                elif step.version == 34:
+                    # Step 34 is the G9-1 async admission-only successor. It is
+                    # guarded against its own byte pin and never rewrites the old
+                    # approval/execution functions.
+                    _validate_async_admission_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -2477,7 +2535,16 @@ def _apply_one_step(
                     _validate_g4r_step9_predecessor(cursor, step)
                 if step.version == 18:
                     _validate_harness_predecessor(cursor, step)
+                if step.version == 34:
+                    # g9-only provisioning: verify step 28, the installed
+                    # extension version and the staged 1.0.0->1.1.0 scripts,
+                    # upgrade once in this same transaction, then run the
+                    # admission-only SQL. The SQL itself never alters the
+                    # extension. A marked step 34 never re-enters this path.
+                    _provision_async_extension(cursor, registry)
                 cursor.execute(step.buffer)
+                if step.version == 34:
+                    _validate_async_marked_catalog(cursor, step)
                 if step.version == 13:
                     _validate_g4r_marked_catalog(cursor, step)
                 if step.version == 18:
@@ -2526,6 +2593,11 @@ def _apply_registered_steps(
     before_marker_insert: Callable[[Any, ExecutableStep], None] | None = None,
 ) -> list[int]:
     applied: list[int] = []
+    if 34 in registry.steps and registry.profile != "g9":
+        raise MigrationApplyError(
+            "profile_required",
+            "step 34 is g9-only and cannot be applied or marked by the current profile",
+        )
     rows = _validate_ledger_readonly(connection, registry)
     committed = {row[0] for row in rows}
     if requested_version is not None:
@@ -2671,13 +2743,15 @@ class ScratchCluster:
     def __post_init__(self) -> None:
         self._closed = False
         self._destroyed = False
+        self.g9_cluster_name: str | None = None
 
     @classmethod
-    def create(cls, run_id: str, label: str = "main") -> "ScratchCluster":
+    def create(cls, run_id: str, label: str = "main", *, g9_qualification: bool = False) -> "ScratchCluster":
         source = PGINSTALL_SOURCE
         required = ("initdb", "postgres", "pg_ctl", "createdb")
         if not source.is_dir() or any(not (source / "bin" / name).is_file() for name in required):
             raise PostgreSQLUnavailable("relocatable PostgreSQL 18 install is absent")
+        g9_cluster_name = "g9q_" + uuid.uuid4().hex if g9_qualification else None
         root = SCRATCH_ROOT / "pg" / _scratch_root_name(run_id, label)
         if root.exists():
             raise PostgreSQLUnavailable(f"scratch path already exists for {run_id}-{label}")
@@ -2719,7 +2793,8 @@ class ScratchCluster:
                 "-l",
                 str(log_file),
                 "-o",
-                f"-k {socket_dir} -c listen_addresses='' -p {port}",
+                f"-k {socket_dir} -c listen_addresses='' -p {port}"
+                + (f" -c cluster_name={g9_cluster_name}" if g9_cluster_name else ""),
                 "-w",
                 "start",
             ], timeout=90)
@@ -2734,7 +2809,9 @@ class ScratchCluster:
                 BOOTSTRAP_USER,
                 database,
             ])
-            return cls(root=root, data_dir=data_dir, socket_dir=socket_dir, install_dir=install_dir, port=port, database=database, toolchain_proof=toolchain_proof)
+            cluster = cls(root=root, data_dir=data_dir, socket_dir=socket_dir, install_dir=install_dir, port=port, database=database, toolchain_proof=toolchain_proof)
+            cluster.g9_cluster_name = g9_cluster_name
+            return cluster
         except BaseException as original:
             cleanup_error: BaseException | None = None
             try:
@@ -11635,8 +11712,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # Versions 10-33 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
+                # Versions 10-34 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -13151,7 +13228,7 @@ def _cleanup_debt_contract_probe_request() -> bytes:
 
 
 def _accept_g7_registry() -> int:
-    """Apply the g7 chain on a scratch cluster, check probe 34, and prove cleanup.
+    """Apply the g7 chain on a scratch cluster, check probe 35, and prove cleanup.
 
     This path installs the default-closed host import catalog only.  It does not
     install a host native symbol, does not publish an enable policy, and claims
@@ -13180,7 +13257,7 @@ def _accept_g7_registry() -> int:
                 _assert_host_import_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13190,7 +13267,7 @@ def _accept_g7_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 34 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 35 was accepted")
                 connection.rollback()
             finally:
                 connection.close()
@@ -13235,7 +13312,7 @@ def _accept_g7_registry() -> int:
         print(f"g7_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g7_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
+        "g7_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13326,7 +13403,7 @@ def _assert_host_import_contract_loaded(connection, registry: StepRegistry) -> N
 
 
 def _accept_g8s_registry() -> int:
-    """Apply the g8s chain on a scratch cluster, check probe 34, and prove cleanup."""
+    """Apply the g8s chain on a scratch cluster, check probe 35, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13350,7 +13427,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13360,7 +13437,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 34 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 35 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13372,7 +13449,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13381,7 +13458,7 @@ def _accept_g8s_registry() -> int:
 
 
 def _accept_g8_local_agent_registry() -> int:
-    """Apply the g8-local-agent chain on a scratch cluster, check probe 34, and prove cleanup."""
+    """Apply the g8-local-agent chain on a scratch cluster, check probe 35, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13407,7 +13484,7 @@ def _accept_g8_local_agent_registry() -> int:
                 _assert_native_service_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13417,7 +13494,7 @@ def _accept_g8_local_agent_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8-local-agent unknown probe 34 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8-local-agent unknown probe 35 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13429,7 +13506,7 @@ def _accept_g8_local_agent_registry() -> int:
         print(f"g8_local_agent_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8_local_agent_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
+        "g8_local_agent_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13438,7 +13515,7 @@ def _accept_g8_local_agent_registry() -> int:
 
 
 def _accept_g8s_next_registry() -> int:
-    """Apply the g8s-next chain on a scratch cluster, check probe 34, and prove cleanup."""
+    """Apply the g8s-next chain on a scratch cluster, check probe 35, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13463,7 +13540,7 @@ def _accept_g8s_next_registry() -> int:
                 _assert_terminal_seal_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13473,7 +13550,7 @@ def _accept_g8s_next_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s-next unknown probe 34 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s-next unknown probe 35 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13485,7 +13562,7 @@ def _accept_g8s_next_registry() -> int:
         print(f"g8s_next_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_next_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
+        "g8s_next_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13493,8 +13570,600 @@ def _accept_g8s_next_registry() -> int:
     return 0
 
 
+ASYNC_ADMISSION_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "async_ddl_manifest.json"
+ASYNC_ADMISSION_GUARDED_SCHEMA_ID = "v29-g9-async-admission-ddl-manifest-v1"
+ASYNC_ADMISSION_GUARDED_STEP_VERSION = 34
+ASYNC_ADMISSION_GUARDED_STEP_NAME = "0034_wasm_async_admission"
+ASYNC_ADMISSION_GUARDED_DEPENDS_ON = (28,)
+ASYNC_ADMISSION_GUARDED_STEP_SHA256 = "0722878eb7add958bb4c9fe15558d97a278924602030ce9a6305e3b3289134f5"
+ASYNC_ADMISSION_GUARDED_STEP_BYTES = 144183
+ASYNC_ADMISSION_GUARDED_MANIFEST_SHA256 = "1eb59a07d60c596503b687eaff67cd3dc35013e1d33984911c2a484e015bd614"
+ASYNC_ADMISSION_GUARDED_OWNER = "v29_wasm_extension_owner"
+ASYNC_ADMISSION_PROFILE_ID = "v29-wasm-async-admission-profile-v1"
+ASYNC_ADMISSION_CONTRACT_ID = "pgagent:fiber-async@1.0.0#fiber"
+ASYNC_ADMISSION_REGISTRATION_SCHEMA_ID = "v29-wasm-async-expected-contract-v1"
+ASYNC_ADMISSION_PARSER = "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0"
+ASYNC_ADMISSION_APPROVAL_TARGET = "pg18-aarch64-apple-darwin"
+ASYNC_ADMISSION_CREATED_TABLES = (
+    "pgagent_wasm.async_admission_policy",
+    "pgagent_wasm.async_provisioning_identity",
+    "pgagent_wasm.async_admission_attestations",
+)
+ASYNC_ADMISSION_WIDENED_TABLES = (
+    "pgagent_wasm.expected_wit_contracts",
+    "v29_cordis.wasm_artifact_approvals",
+    "pgagent_wasm.artifact_admissions",
+    "pgagent_wasm.artifact_admission_rejections",
+)
+ASYNC_EXTENSION_MEMBERS = ("_execute_host_step_native", "_execute_step_native", "pgagent_wasm_smoke")
+ASYNC_EXTENSION_LEGACY_MEMBERS = ("_execute_step_native", "pgagent_wasm_smoke")
+def _stable_json_sha(payload) -> str:
+    import json as _json
+    return hashlib.sha256(_json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+
+ASYNC_ADMISSION_FORBIDDEN_TOKENS = (
+    "ALTER EXTENSION",
+    "ALTER DEFAULT PRIVILEGES",
+    "LANGUAGE c",
+    "execute_async_step",
+    "_execute_async_step_native",
+    "CREATE FUNCTION pgagent_wasm.execute_step",
+    "CREATE FUNCTION v29_cordis.wasm_artifact_approve",
+    "TO PUBLIC",
+)
+
+
+def _load_async_admission_guarded_manifest() -> dict[str, Any]:
+    path = ASYNC_ADMISSION_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("async admission DDL manifest is absent")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != ASYNC_ADMISSION_GUARDED_MANIFEST_SHA256:
+        raise MigrationConfigurationError("async admission DDL manifest file digest drifted")
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise MigrationConfigurationError("async admission DDL manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != ASYNC_ADMISSION_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("async admission DDL manifest schema is unsupported")
+    if manifest.get("version") != ASYNC_ADMISSION_GUARDED_STEP_VERSION:
+        raise MigrationConfigurationError("async admission DDL manifest version is unsupported")
+    if manifest.get("step_name") != ASYNC_ADMISSION_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("async admission DDL manifest step is unsupported")
+    if tuple(manifest.get("depends_on") or ()) != ASYNC_ADMISSION_GUARDED_DEPENDS_ON:
+        raise MigrationConfigurationError("async admission DDL manifest depends_on is unsupported")
+    if manifest.get("step_sha256") != ASYNC_ADMISSION_GUARDED_STEP_SHA256:
+        raise MigrationConfigurationError("async admission DDL manifest digest is unsupported")
+    if manifest.get("step_bytes") != ASYNC_ADMISSION_GUARDED_STEP_BYTES:
+        raise MigrationConfigurationError("async admission DDL manifest byte count is unsupported")
+    if manifest.get("owner") != ASYNC_ADMISSION_GUARDED_OWNER:
+        raise MigrationConfigurationError("async admission DDL manifest owner is unsupported")
+    if tuple(manifest.get("created_tables") or ()) != ASYNC_ADMISSION_CREATED_TABLES:
+        raise MigrationConfigurationError("async admission DDL manifest table inventory is unsupported")
+    if tuple(manifest.get("widened_tables") or ()) != ASYNC_ADMISSION_WIDENED_TABLES:
+        raise MigrationConfigurationError("async admission DDL manifest widened table inventory is unsupported")
+    functions = manifest.get("functions")
+    if not isinstance(functions, list) or not functions:
+        raise MigrationConfigurationError("async admission DDL manifest function inventory is absent")
+    for entry in functions:
+        if not isinstance(entry, dict) or not isinstance(entry.get("name"), str):
+            raise MigrationConfigurationError("async admission DDL manifest function entry is malformed")
+        if entry.get("owner") not in {ASYNC_ADMISSION_GUARDED_OWNER, "v29_cordis_executor"}:
+            raise MigrationConfigurationError("async admission DDL manifest function owner is unsupported")
+    activation = manifest.get("activation")
+    if not isinstance(activation, dict):
+        raise MigrationConfigurationError("async admission DDL manifest activation is absent")
+    for key in (
+        "migration_inserts_policy_row",
+        "migration_inserts_approval_row",
+        "migration_inserts_attestation_row",
+        "migration_inserts_admission_row",
+        "inserts_expected_contract_row",
+        "installs_native_symbol",
+        "creates_execution_entry",
+    ):
+        if activation.get(key) is not False:
+            raise MigrationConfigurationError(f"async admission DDL manifest activation.{key} is not false")
+    for key in (
+        "changes_old_approval_or_execution_functions",
+        "policy_requires_registered_expected_contract",
+        "policy_production_enable_refused",
+    ):
+        if activation.get(key) is not True:
+            raise MigrationConfigurationError(f"async admission DDL manifest activation.{key} is not true")
+    if activation.get("default_state") != "closed":
+        raise MigrationConfigurationError("async admission DDL manifest default state is not closed")
+    if activation.get("step_requires_installed_version") != "1.1.0":
+        raise MigrationConfigurationError("async admission DDL manifest installed version pin is unsupported")
+    return manifest
+
+
+def _validate_async_admission_guarded_step(step: ExecutableStep) -> None:
+    manifest = _load_async_admission_guarded_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("guard_artifact_invalid", "async admission step identity does not match the manifest")
+    if _sha256_text(step.buffer) != manifest["step_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid", "async admission step bytes differ from the manifest digest")
+    if len(step.buffer.encode("utf-8")) != manifest["step_bytes"]:
+        raise MigrationApplyError("guard_artifact_invalid", "async admission step byte count differs from the manifest")
+    for line in step.buffer.splitlines():
+        if line.startswith(("ALTER FUNCTION ", "REVOKE ALL ON FUNCTION ", "GRANT EXECUTE ON FUNCTION ")):
+            parts = line.split()
+            target = parts[2] if line.startswith("ALTER FUNCTION ") else parts[4]
+            if not target.startswith("pgagent_wasm.async_"):
+                raise MigrationApplyError("guard_artifact_invalid", f"step 34 rewrites an old function ACL: {target}")
+    declared_functions = re.findall(r"(?m)^CREATE (?:OR REPLACE )?FUNCTION\s+([^\s(]+)", step.buffer)
+    manifest_names = sorted(entry["name"] for entry in manifest["functions"])
+    if sorted(declared_functions) != manifest_names or len(set(declared_functions)) != len(declared_functions):
+        raise MigrationApplyError("guard_artifact_invalid", "step 34 function inventory differs from the manifest")
+    declared_tables = sorted(re.findall(r"(?m)^CREATE TABLE\s+(\S+)", step.buffer))
+    if declared_tables != sorted(ASYNC_ADMISSION_CREATED_TABLES):
+        raise MigrationApplyError("guard_artifact_invalid", "step 34 created table inventory differs from the manifest")
+    declared_widened = sorted(set(re.findall(r"(?m)^ALTER TABLE\s+(\S+)", step.buffer)) - set(declared_tables))
+    if declared_widened != sorted(ASYNC_ADMISSION_WIDENED_TABLES):
+        raise MigrationApplyError("guard_artifact_invalid", "step 34 widened table inventory differs from the manifest")
+    declared_triggers = sorted(re.findall(r"(?m)^CREATE TRIGGER\s+(\S+)", step.buffer))
+    manifest_triggers = sorted(entry["name"] for entry in manifest.get("triggers", []))
+    if declared_triggers != manifest_triggers:
+        raise MigrationApplyError("guard_artifact_invalid", "step 34 trigger inventory differs from the manifest")
+    for table in ASYNC_ADMISSION_CREATED_TABLES:
+        if f"CREATE TABLE {table}" not in step.buffer:
+            raise MigrationApplyError("guard_artifact_invalid", f"async admission step lacks {table}")
+    for name in sorted(ASYNC_ADMISSION_REPLACEMENT_FUNCTIONS):
+        if f"CREATE OR REPLACE FUNCTION {name}" not in step.buffer:
+            raise MigrationApplyError("guard_artifact_invalid", f"async admission step lacks the successor {name}")
+    if "DO $async_admission_version$" not in step.buffer:
+        raise MigrationApplyError("guard_artifact_invalid", "async admission step lacks the installed-version guard")
+    for token in ASYNC_ADMISSION_FORBIDDEN_TOKENS:
+        if token in step.buffer:
+            raise MigrationApplyError("guard_artifact_invalid", f"async admission step carries forbidden token {token!r}")
+    for entry in manifest["functions"]:
+        signature = f"{entry['name']}({entry.get('arguments', '')})"
+        if entry["name"] in step.buffer or entry["name"].split(".")[-1] in step.buffer:
+            continue
+        raise MigrationApplyError("guard_artifact_invalid", f"async admission step lacks declared function {signature}")
+
+
+def _extension_version(cursor) -> str | None:
+    cursor.execute("SELECT extversion FROM pg_extension WHERE extname = 'pgagent_wasm'")
+    row = cursor.fetchone()
+    return None if row is None else str(row[0])
+
+
+def _extension_member_names(cursor) -> list[str]:
+    cursor.execute(
+        """
+        SELECT p.proname
+        FROM pg_depend AS dependency
+        JOIN pg_extension AS extension ON extension.oid = dependency.refobjid
+        JOIN pg_proc AS p ON p.oid = dependency.objid
+        JOIN pg_namespace AS n ON n.oid = p.pronamespace
+        WHERE dependency.deptype = 'e'
+          AND dependency.classid = 'pg_proc'::regclass
+          AND extension.extname = 'pgagent_wasm'
+          AND n.nspname = 'pgagent_wasm'
+        ORDER BY p.proname
+        """
+    )
+    return [str(row[0]) for row in cursor.fetchall()]
+
+
+def _verify_async_extension_members(cursor) -> None:
+    if _extension_version(cursor) != "1.1.0":
+        raise MigrationApplyError("extension_version_unsupported", "async admission requires pgagent_wasm 1.1.0")
+    if _extension_member_names(cursor) != list(ASYNC_EXTENSION_MEMBERS):
+        raise MigrationApplyError("extension_invalid", "pgagent_wasm 1.1.0 member inventory drifted")
+    cursor.execute(
+        """
+        SELECT p.proname, p.oid::regprocedure::text, pg_get_userbyid(p.proowner), p.prosecdef, p.probin, p.prosrc
+        FROM pg_depend AS dependency
+        JOIN pg_extension AS extension ON extension.oid = dependency.refobjid
+        JOIN pg_proc AS p ON p.oid = dependency.objid
+        WHERE dependency.deptype = 'e'
+          AND dependency.classid = 'pg_proc'::regclass
+          AND extension.extname = 'pgagent_wasm'
+        ORDER BY p.proname
+        """
+    )
+    for name, signature, owner, secdef, probin, prosrc in cursor.fetchall():
+        if owner != ASYNC_ADMISSION_GUARDED_OWNER:
+            raise MigrationApplyError("extension_invalid", f"member {name} owner is {owner}")
+        if secdef:
+            raise MigrationApplyError("extension_invalid", f"member {name} is security definer")
+        if probin != "$libdir/pgagent_wasm":
+            raise MigrationApplyError("extension_invalid", f"member {name} library path is {probin}")
+        expected_wrapper = {
+            "_execute_host_step_native": "_execute_host_step_native_wrapper",
+            "_execute_step_native": "_execute_step_native_wrapper",
+            "pgagent_wasm_smoke": "pgagent_wasm_smoke_wrapper",
+        }.get(name)
+        if expected_wrapper is None or prosrc != expected_wrapper:
+            raise MigrationApplyError("extension_invalid", f"member {name} wrapper symbol drifted")
+        cursor.execute("SELECT has_function_privilege('public', %s, 'EXECUTE')", (signature,))
+        if cursor.fetchone()[0] is not False:
+            raise MigrationApplyError("extension_invalid", f"member {name} grants PUBLIC EXECUTE")
+
+
+def _provision_async_extension(cursor, registry: StepRegistry) -> None:
+    """G9-only provisioning: verify step 28/version/staging, upgrade once, verify."""
+    if registry.profile != "g9":
+        raise MigrationApplyError("profile_required", "async provisioning is g9-only")
+    if 28 not in registry.steps:
+        raise MigrationApplyError("missing_dependency", "g9 provisioning requires step 28 in the registry")
+    cursor.execute("SELECT digest FROM v29_migrations.schema_migrations WHERE version = 28")
+    row = cursor.fetchone()
+    if row is None or str(row[0]) != registry.steps[28].digest:
+        raise MigrationApplyError("missing_dependency", "g9 provisioning requires the committed step-28 marker")
+    installed = _extension_version(cursor)
+    if installed is None:
+        raise MigrationApplyError("extension_package_absent", "pgagent_wasm extension is absent")
+    if installed not in {"1.0.0", "1.1.0"}:
+        raise MigrationApplyError("extension_version_unsupported", f"installed pgagent_wasm version is {installed}")
+    if installed == "1.0.0":
+        cursor.execute(
+            "SELECT 1 FROM pg_available_extension_versions WHERE name = 'pgagent_wasm' AND version = '1.1.0'"
+        )
+        if cursor.fetchone() is None:
+            raise MigrationApplyError("extension_package_absent", "staged pgagent_wasm 1.1.0 install script is absent")
+        cursor.execute(
+            "SELECT 1 FROM pg_extension_update_paths('pgagent_wasm') "
+            "WHERE source = '1.0.0' AND target = '1.1.0' AND path IS NOT NULL"
+        )
+        if cursor.fetchone() is None:
+            raise MigrationApplyError("extension_package_absent", "staged pgagent_wasm 1.0.0->1.1.0 upgrade script is absent")
+        cursor.execute("ALTER EXTENSION pgagent_wasm UPDATE TO '1.1.0'")
+    _verify_async_extension_members(cursor)
+
+
+def _verify_async_catalog(cursor) -> None:
+    """Strict catalog/ACL/trigger inventory shared by apply and replay."""
+    manifest = _load_async_admission_guarded_manifest()
+    for table in ASYNC_ADMISSION_CREATED_TABLES + ASYNC_ADMISSION_WIDENED_TABLES:
+        cursor.execute("SELECT to_regclass(%s)", (table,))
+        if cursor.fetchone()[0] is None:
+            raise MigrationApplyError("object_missing", f"async admission table {table} is absent")
+    for table_entry in manifest.get("tables", []):
+        table = table_entry["name"]
+        cursor.execute("SELECT c.oid, pg_get_userbyid(c.relowner) FROM pg_class AS c WHERE c.oid = to_regclass(%s)", (table,))
+        oid, owner = cursor.fetchone()
+        cursor.execute(
+            "SELECT a.attnum, a.attname, pg_catalog.format_type(a.atttypid, a.atttypmod), a.attnotnull, "
+            "pg_get_expr(d.adbin, d.adrelid), coalesce(a.attacl::text, '') "
+            "FROM pg_attribute AS a LEFT JOIN pg_attrdef AS d ON d.adrelid = a.attrelid AND d.adnum = a.attnum "
+            "WHERE a.attrelid = %s AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum", (oid,))
+        columns = [list(r) for r in cursor.fetchall()]
+        cursor.execute("SELECT conname, contype, condeferrable, convalidated, pg_get_constraintdef(c.oid) "
+                       "FROM pg_constraint AS c WHERE c.conrelid = %s ORDER BY conname", (oid,))
+        constraints = [list(r) for r in cursor.fetchall()]
+        cursor.execute("SELECT t.tgname, pg_get_triggerdef(t.oid), t.tgenabled, p.proname "
+                       "FROM pg_trigger AS t JOIN pg_proc AS p ON p.oid = t.tgfoid "
+                       "WHERE t.tgrelid = %s AND NOT t.tgisinternal ORDER BY t.tgname", (oid,))
+        triggers = [list(r) for r in cursor.fetchall()]
+        cursor.execute(
+            "SELECT coalesce(pg_get_userbyid(a.grantee), 'PUBLIC'), a.privilege_type, a.is_grantable, "
+            "pg_get_userbyid(a.grantor) FROM pg_class AS c, "
+            "aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) AS a WHERE c.oid = %s", (oid,))
+        acl = sorted([list(r) for r in cursor.fetchall()])
+        body = {"name": table, "owner": owner, "columns": columns, "constraints": constraints,
+                "triggers": triggers, "acl": acl}
+        if owner != table_entry["owner"] or acl != table_entry["acl"]:
+            raise MigrationApplyError("object_missing", f"table {table} owner/ACL drifted")
+        if _stable_json_sha(body) != table_entry["schema_sha256"]:
+            raise MigrationApplyError("object_missing", f"table {table} schema fingerprint drifted")
+        counts = {"columns": len(columns), "constraints": len(constraints), "triggers": len(triggers)}
+        if counts != table_entry["counts"]:
+            raise MigrationApplyError("object_missing", f"table {table} counts {counts}")
+    for entry in manifest["functions"]:
+        signature = f"{entry['name']}({entry.get('arguments', '')})"
+        cursor.execute(
+            "SELECT p.prosrc, pg_get_function_result(p.oid), l.lanname, p.provolatile, p.prosecdef, "
+            "coalesce(p.proconfig, ARRAY[]::text[]), pg_get_userbyid(p.proowner) "
+            "FROM pg_proc AS p JOIN pg_language AS l ON l.oid = p.prolang "
+            "WHERE p.oid = to_regprocedure(%s)", (signature,))
+        row = cursor.fetchone()
+        if row is None:
+            raise MigrationApplyError("object_missing", f"function {signature} is absent")
+        prosrc, returns, language, volatility, secdef, config, owner = row
+        if owner != entry["owner"] or language != entry["language"] or volatility != entry["volatility"]:
+            raise MigrationApplyError("object_missing", f"{signature} owner/language/volatility drifted")
+        if bool(secdef) is not bool(entry["security_definer"]) or returns != entry["returns"]:
+            raise MigrationApplyError("object_missing", f"{signature} security/returns drifted")
+        if list(config) != list(entry["proconfig"]):
+            raise MigrationApplyError("object_missing", f"{signature} proconfig drifted")
+        if hashlib.sha256(prosrc.encode()).hexdigest() != entry["prosrc_sha256"]:
+            raise MigrationApplyError("object_missing", f"{signature} prosrc drifted")
+        cursor.execute(
+            "SELECT coalesce(pg_get_userbyid(a.grantee), 'PUBLIC'), a.privilege_type, a.is_grantable, "
+            "pg_get_userbyid(a.grantor) FROM pg_proc AS p, "
+            "aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) AS a WHERE p.oid = to_regprocedure(%s)",
+            (signature,))
+        acl = sorted([list(r) for r in cursor.fetchall()])
+        if acl != entry["acl"]:
+            raise MigrationApplyError("object_missing", f"{signature} ACL drifted")
+    cursor.execute(
+        "SELECT count(*) FROM pg_trigger WHERE tgname = 'async_approval_binding_guard' AND NOT tgisinternal"
+    )
+    if cursor.fetchone()[0] != 1:
+        raise MigrationApplyError("object_missing", "async approval binding trigger is absent")
+    cursor.execute(
+        "SELECT tgenabled FROM pg_trigger WHERE tgname = 'async_approval_binding_guard' AND NOT tgisinternal"
+    )
+    if cursor.fetchone()[0] != "O":
+        raise MigrationApplyError("object_missing", "async approval binding trigger is disabled")
+    cursor.execute(
+        "SELECT pg_get_constraintdef(c.oid) FROM pg_constraint AS c "
+        "WHERE c.conname IN ('wasm_artifact_approvals_profile','wasm_artifact_approvals_context',"
+        "'wasm_artifact_approvals_async_binding','wasm_artifact_approvals_id')"
+    )
+    definitions = {row[0] for row in cursor.fetchall()}
+    joined = "\n".join(definitions)
+    if "v29-wasm-async-admission-profile-v1" not in joined or "pg18-aarch64-apple-darwin" not in joined:
+        raise MigrationApplyError("object_missing", "approvals async constraint definitions drifted")
+    if "v29-wasm-async-approval:" in joined:
+        raise MigrationApplyError("object_missing", "approval id CHECK was widened to a second authority")
+    cursor.execute(
+        "SELECT p.proname, p.prosrc FROM pg_proc AS p JOIN pg_namespace AS n ON n.oid = p.pronamespace "
+        "WHERE (n.nspname = 'v29_cordis' AND p.proname IN "
+        "('wasm_artifact_approve','wasm_artifact_approval_require','wasm_artifact_approve_for_execution',"
+        "'wasm_execution_share_lock','wasm_artifact_approval_supersede'))"
+    )
+    for name, source in cursor.fetchall():
+        if "async_execution_not_installed" not in (source or ""):
+            raise MigrationApplyError("object_missing", f"old entry {name} lacks the async isolation branch")
+    cursor.execute("SELECT p.prosrc FROM pg_proc AS p WHERE p.oid = to_regprocedure('pgagent_wasm.admission_binding(uuid,bytea)')")
+    if "async_execution_not_installed" not in (cursor.fetchone()[0] or ""):
+        raise MigrationApplyError("object_missing", "admission_binding lacks the async isolation branch")
+    cursor.execute("SELECT p.prosrc FROM pg_proc AS p WHERE p.oid = to_regprocedure('pgagent_wasm.artifact_admit(bytea)')")
+    source = cursor.fetchone()[0] or ""
+    if "artifact_source_untrusted" not in source or "3ebdad50680c9c6fe84777a347f72af7e649e84c88bde5576097385dd9ff2973" not in source:
+        raise MigrationApplyError("object_missing", "artifact_admit lost the trusted-artifact pin")
+    manifest = _load_async_admission_guarded_manifest()
+    for entry in manifest["functions"]:
+        signature = f"{entry['name']}({entry.get('arguments', '')})"
+        cursor.execute(
+            "SELECT pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile, l.lanname, "
+            "coalesce(p.proconfig, ARRAY[]::text[]) FROM pg_proc AS p "
+            "JOIN pg_language AS l ON l.oid = p.prolang WHERE p.oid = to_regprocedure(%s)",
+            (signature,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise MigrationApplyError("object_missing", f"async admission function {signature} is absent")
+        owner, secdef, volatility, language, config = row
+        if owner != entry["owner"] or bool(secdef) is not bool(entry["security_definer"]):
+            raise MigrationApplyError("object_missing", f"{signature} owner/security drifted")
+        if volatility != entry["volatility"] or language != entry["language"]:
+            raise MigrationApplyError("object_missing", f"{signature} language/volatility drifted")
+        if f"search_path={entry['search_path']}" not in list(config):
+            raise MigrationApplyError("object_missing", f"{signature} search_path drifted")
+        cursor.execute(
+            "SELECT DISTINCT CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END "
+            "FROM pg_proc AS p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) AS a "
+            "WHERE p.oid = to_regprocedure(%s) AND a.privilege_type = 'EXECUTE' AND a.grantee <> p.proowner",
+            (signature,),
+        )
+        grantees = sorted(str(row[0]) for row in cursor.fetchall())
+        if grantees != sorted(entry.get("execute_grantees") or []):
+            raise MigrationApplyError("object_missing", f"{signature} execute grantees {grantees}")
+    for signature in ("pgagent_wasm.execute_async_step(bytea)", "pgagent_wasm._execute_async_step_native(bytea)"):
+        cursor.execute("SELECT to_regprocedure(%s)", (signature,))
+        if cursor.fetchone()[0] is not None:
+            raise MigrationApplyError("object_missing", f"async admission installed an execution entry {signature}")
+
+
+def _validate_async_marked_catalog(cursor, step: ExecutableStep) -> None:
+    manifest = _load_async_admission_guarded_manifest()
+    if _sha256_text(step.buffer) != manifest["step_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid", "marked step 34 bytes drifted")
+    _verify_async_extension_members(cursor)
+    _verify_async_catalog(cursor)
+
+
+def _assert_async_staging_bytes(package_dir: Path | None = None) -> None:
+    """Verify the fixed private package carries the frozen 1.0.0/1.1.0 bytes."""
+    package = G5_EXECUTOR_PACKAGE_DIR if package_dir is None else Path(package_dir)
+    wanted = {
+        Path(relative).name: (digest, size)
+        for relative, digest, size in HOST_IMPORT_FROZEN_SURFACE
+        if Path(relative).name in {
+            "pgagent_wasm.control",
+            "pgagent_wasm--1.0.0.sql",
+            "pgagent_wasm--1.1.0.sql",
+            "pgagent_wasm--1.0.0--1.1.0.sql",
+        }
+    }
+    if len(wanted) != 4:
+        raise MigrationConfigurationError("frozen async staging inventory is incomplete")
+    for name, (digest, size) in sorted(wanted.items()):
+        path = package / name
+        if not path.is_file() or path.is_symlink():
+            raise MigrationApplyError("extension_package_absent", f"staged extension file {name} is absent")
+        if path.stat().st_size != size or _sha256_file(path) != digest:
+            raise MigrationApplyError("guard_artifact_invalid", f"staged extension file {name} drifted")
+    libraries = [p for p in package.rglob("*") if p.name in {"pgagent_wasm.dylib", "pgagent_wasm.so"} and p.is_file()]
+    if len(libraries) != 1:
+        raise MigrationApplyError("extension_package_absent", "staged extension library is absent or ambiguous")
+    library = libraries[0]
+    if library.is_symlink() or library.stat().st_size <= 0:
+        raise MigrationApplyError("guard_artifact_invalid", "staged extension library is empty or a symlink")
+    symbols = _native_export_symbols(library)
+    for name in ("_execute_step_native_wrapper", "_execute_host_step_native_wrapper"):
+        if not ({name, "_" + name, "__" + name} & symbols):
+            raise MigrationApplyError("guard_artifact_invalid", f"staged extension library lacks exact export {name}")
+
+
+def _native_export_symbols(path: Path) -> set[str]:
+    """Read exact exported native symbols from the fixed private package (no network)."""
+    nm = "/usr/bin/nm" if Path("/usr/bin/nm").is_file() else shutil.which("nm")
+    if not nm:
+        raise MigrationApplyError("extension_package_absent", "nm is unavailable for staging verification")
+    for flags in (["-gU"], ["-D", "--defined-only"], ["-g"]):
+        result = subprocess.run(
+            [nm, *flags, str(path)], capture_output=True, text=True, timeout=60,
+            env=_scrubbed_environment(),
+        )
+        if result.returncode != 0 or not result.stdout.strip():
+            continue
+        symbols: set[str] = set()
+        for line in result.stdout.splitlines():
+            parts = line.split()
+            if not parts:
+                continue
+            symbol = parts[-1]
+            if symbol:
+                symbols.add(symbol)
+        if symbols:
+            return symbols
+    raise MigrationApplyError("guard_artifact_invalid", "staged extension symbol table is unreadable")
+
+
+def _assert_async_staged_target(install_dir: Path, package_dir: Path | None = None) -> None:
+    """Post-copy digest check: staged target bytes must equal the fixed source package."""
+    package = G5_EXECUTOR_PACKAGE_DIR if package_dir is None else Path(package_dir)
+    ext_dir = install_dir / "share" / "postgresql" / "extension"
+    lib_dir = install_dir / "lib" / "postgresql"
+    pairs = (
+        (package / "pgagent_wasm.control", ext_dir / "pgagent_wasm.control"),
+        (package / "pgagent_wasm--1.0.0.sql", ext_dir / "pgagent_wasm--1.0.0.sql"),
+        (package / "pgagent_wasm--1.1.0.sql", ext_dir / "pgagent_wasm--1.1.0.sql"),
+        (package / "pgagent_wasm--1.0.0--1.1.0.sql", ext_dir / "pgagent_wasm--1.0.0--1.1.0.sql"),
+    )
+    libraries = [p for p in package.rglob("*") if p.name in {"pgagent_wasm.dylib", "pgagent_wasm.so"} and p.is_file()]
+    if len(libraries) != 1:
+        raise MigrationApplyError("extension_package_absent", "source extension library is absent or ambiguous")
+    pairs = pairs + ((libraries[0], lib_dir / libraries[0].name),)
+    for source, staged in pairs:
+        if not staged.is_file() or staged.is_symlink():
+            raise MigrationApplyError("extension_package_absent", f"staged target {staged.name} is absent")
+        if _sha256_file(source) != _sha256_file(staged):
+            raise MigrationApplyError("guard_artifact_invalid", f"staged target {staged.name} differs from its source")
+
+
+def _assert_async_admission_contract_loaded(connection, registry: StepRegistry) -> None:
+    step = registry.steps.get(34)
+    if step is None:
+        raise MigrationApplyError("object_missing", "g9 registry lacks step 34")
+    _validate_async_admission_guarded_step(step)
+    manifest = _load_async_admission_guarded_manifest()
+    with connection.cursor() as cursor:
+        _verify_async_extension_members(cursor)
+        _verify_async_catalog(cursor)
+        for table in ASYNC_ADMISSION_CREATED_TABLES:
+            cursor.execute(f"SELECT count(*) FROM {table}")
+            seeded = cursor.fetchone()[0]
+            valid = seeded in (0, 1) if table.endswith("provisioning_identity") else seeded == 0
+            if not valid:
+                raise MigrationApplyError("object_without_marker", f"migration 34 seed count {table}={seeded}")
+        cursor.execute(
+            "SELECT count(*) FROM pgagent_wasm.artifact_admissions WHERE profile_id = %s",
+            (ASYNC_ADMISSION_PROFILE_ID,),
+        )
+        if cursor.fetchone()[0] != 0:
+            raise MigrationApplyError("object_without_marker", "migration 34 seeded an async admission")
+        probes = (
+            ("SELECT convert_from(pgagent_wasm.async_admission_policy_publish('{}'::bytea), 'UTF8')", "malformed_envelope"),
+            ("SELECT convert_from(pgagent_wasm.async_expected_contract_register('{}'::bytea), 'UTF8')", "malformed_envelope"),
+            ("SELECT convert_from(pgagent_wasm.artifact_admit('{}'::bytea), 'UTF8')", "malformed_envelope"),
+        )
+        for statement, reason in probes:
+            cursor.execute(statement)
+            response = json.loads(cursor.fetchone()[0])
+            if response.get("disposition") != "refused" or response.get("reason_code") != reason:
+                raise MigrationApplyError("async_contract_invalid", f"probe {statement} returned {response}")
+    connection.rollback()
+
+
+def _accept_g9_registry() -> int:
+    """Apply the g9 admission-only chain, prove upgrade/rollback/cleanup."""
+    started_at = _utc_now()
+    run_id = str(uuid.uuid4())
+    _assert_async_staging_bytes()
+    try:
+        registry = _load_step_registry(profile="g9")
+    except MigrationConfigurationError as exc:
+        print(f"g9_accept=fail reason=registry:{exc}")
+        return 1
+    expected = list(G9_REQUIRED_VERSIONS)
+    prefix = [version for version in expected if version != 34]
+    try:
+        with ScratchCluster.create(run_id, "g9-registry") as cluster:
+            _stage_g5_executor_extension(cluster.install_dir)
+            _assert_async_staged_target(cluster.install_dir)
+            connection = cluster.connect()
+            try:
+                _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != expected:
+                    raise MigrationApplyError("apply_incomplete", f"g9 applied versions were {applied}")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g9 replay applied versions")
+                _assert_async_admission_contract_loaded(connection, registry)
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                        ("0" * 64,),
+                    )
+                connection.commit()
+                try:
+                    _apply_registered_steps(connection, registry)
+                except MigrationApplyError as exc:
+                    if exc.reason != "unknown_higher_version":
+                        raise
+                else:
+                    raise MigrationApplyError("probe_not_rejected", "g9 unknown probe 35 was accepted")
+                connection.rollback()
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g9 scratch cluster cleanup proof failed")
+
+        # A legacy 1.0.0 database must upgrade once through the g9-only path.
+        registry_prefix = replace(
+            registry,
+            steps={version: step for version, step in registry.steps.items() if version != 34},
+            declarations={version: declaration for version, declaration in registry.declarations.items() if version != 34},
+        )
+        with ScratchCluster.create(run_id + "-upgrade", "g9-upgrade") as upgrade_cluster:
+            _stage_g5_executor_extension(upgrade_cluster.install_dir)
+            _assert_async_staged_target(upgrade_cluster.install_dir)
+            connection = upgrade_cluster.connect()
+            try:
+                _check_server_version(connection)
+                if _apply_registered_steps(connection, registry_prefix) != prefix:
+                    raise MigrationApplyError("apply_incomplete", "g9 upgrade did not first apply the g7 chain")
+                with connection.cursor() as cursor:
+                    if _extension_version(cursor) != "1.0.0":
+                        raise MigrationApplyError("extension_invalid", "pre-upgrade extension is not 1.0.0")
+                    if _extension_member_names(cursor) != list(ASYNC_EXTENSION_LEGACY_MEMBERS):
+                        raise MigrationApplyError("extension_invalid", "pre-upgrade member inventory drifted")
+                if _apply_registered_steps(connection, registry) != [34]:
+                    raise MigrationApplyError("apply_incomplete", "g9 upgrade did not apply exactly step 34")
+                with connection.cursor() as cursor:
+                    _verify_async_extension_members(cursor)
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "g9 upgrade replay applied versions")
+            finally:
+                connection.close()
+        if not _cleanup_proof_ok(upgrade_cluster.cleanup_proof):
+            raise MigrationApplyError("cleanup_failed", "g9 upgrade scratch cluster cleanup proof failed")
+    except PostgreSQLUnavailable as exc:
+        print(f"g9_accept=not_run reason={exc}")
+        return 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        print(f"g9_accept=fail {_failure_evidence(exc)}")
+        return 1
+    print(
+        "g9_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
+            applied=",".join(str(version) for version in expected),
+            started=started_at,
+        )
+    )
+    return 0
+
+
+
 def _accept_g5h_registry() -> int:
-    """Apply the g5h chain on a scratch cluster, check probe 34, and prove cleanup."""
+    """Apply the g5h chain on a scratch cluster, check probe 35, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13521,7 +14190,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (34, '0034_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13531,7 +14200,7 @@ def _accept_g5h_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 34 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 35 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13543,7 +14212,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=34 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13553,6 +14222,8 @@ def _accept_g5h_registry() -> int:
 
 def accept(profile: str = "g1") -> int:
     """Run the migration conformance acceptance path.  This is never invoked on import."""
+    if profile == "g9":
+        return _accept_g9_registry()
     if profile == "g8-local-agent":
         return _accept_g8_local_agent_registry()
     if profile == "g8s-next":
@@ -13568,7 +14239,7 @@ def accept(profile: str = "g1") -> int:
     if profile == "g2":
         return _accept_g2_registry()
     if profile not in {"g1", "g1-r"}:
-        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7|g8s-next|g8-local-agent]", file=sys.stderr)
+        print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7|g8s-next|g8-local-agent|g9]", file=sys.stderr)
         return 2
     started_at = _utc_now()
     try:
@@ -13772,7 +14443,9 @@ def main(argv: list[str] | None = None) -> int:
         return accept("g8s-next")
     if args == ["accept", "--profile", "g8-local-agent"] or args == ["accept", "--profile=g8-local-agent"]:
         return accept("g8-local-agent")
-    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7|g8s-next|g8-local-agent]", file=sys.stderr)
+    if args == ["accept", "--profile", "g9"] or args == ["accept", "--profile=g9"]:
+        return accept("g9")
+    print("usage: python -m v29.migrations accept [--profile g1-r|g2|g5|g8s|g5h|g7|g8s-next|g8-local-agent|g9]", file=sys.stderr)
     return 2
 
 

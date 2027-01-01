@@ -75,6 +75,17 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="wasm",
         depends_on=(27,),
     ),
+    # G9-1 async admission-only successor. It depends explicitly on the G7 host
+    # identity step (28), admits the exact async profile/contract pair and adds
+    # only default-closed policy/approval/attestation guards. It installs no
+    # executor, no native symbol and no extension member.
+    MigrationStep(
+        version=34,
+        step_name="0034_wasm_async_admission",
+        schema_filename="sql/schema_v8_async.sql",
+        domain="wasm",
+        depends_on=(28,),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

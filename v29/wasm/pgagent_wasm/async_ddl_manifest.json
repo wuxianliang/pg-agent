@@ -1,0 +1,3920 @@
+{
+  "activation": {
+    "changes_old_approval_or_execution_functions": true,
+    "creates_execution_entry": false,
+    "default_state": "closed",
+    "extension_version_action": "g9_only_provisioning_before_step_body",
+    "inserts_expected_contract_row": false,
+    "installs_native_symbol": false,
+    "migration_inserts_admission_row": false,
+    "migration_inserts_approval_row": false,
+    "migration_inserts_attestation_row": false,
+    "migration_inserts_policy_row": false,
+    "policy_production_enable_refused": true,
+    "policy_requires_registered_expected_contract": true,
+    "step_requires_installed_version": "1.1.0"
+  },
+  "approval_target": "pg18-aarch64-apple-darwin",
+  "contract_id": "pgagent:fiber-async@1.0.0#fiber",
+  "created_tables": [
+    "pgagent_wasm.async_admission_policy",
+    "pgagent_wasm.async_provisioning_identity",
+    "pgagent_wasm.async_admission_attestations"
+  ],
+  "depends_on": [
+    28
+  ],
+  "environment": "qualification",
+  "functions": [
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "text, text, integer, text, integer",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_admission_context_digest",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "7339bb91b5efdcda5bbdd4f82a98b5763f380cdc7215ab64d62b901936bf9e2e",
+      "returns": "text",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "text, bytea[]",
+      "execute_grantees": [],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_section_digest",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "7f10dfe704b32e58f546d40a726141767f1490cb72e0a3e65f8e9ec13b7eb26a",
+      "returns": "text",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "text, text, text, text, text, text",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "sql",
+      "name": "pgagent_wasm.async_policy_id",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "fc163cfc132f7eed82f01c95efb2ac6786e542836925bddbd1a9230e4fad0556",
+      "returns": "uuid",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "text, text, text, text, text, text, text, text, text, text, text, text, text",
+      "execute_grantees": [],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_candidate_digest",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "0d5782d97b495e16884384645a4b19f44a90e7e80021165275a38ae1b4e4de5e",
+      "returns": "text",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "text, integer, boolean, text, oid, text, timestamptz",
+      "execute_grantees": [],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_provisioning_digest",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "d8a9cd179ea745b71986b25eb0f0a8925a7343b2e2b46189996a01a2114a09dd",
+      "returns": "text",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_readonly",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "",
+      "execute_grantees": [
+        "v29_cordis_executor",
+        "v29_readonly"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_qualification_identity",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "54a1fcdb4d9c998885b1d927d60b20d80fda523d980a550daaa42fe1b7d4aafb",
+      "returns": "jsonb",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.classify_declaration",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "623a16658fef03b85d9bff8a24ecdffb37efa86efb1b24a6d45252ee0386837f",
+      "returns": "text",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "i"
+    },
+    {
+      "acl": [
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "text, text, text",
+      "execute_grantees": [],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.record_rejection",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "ef601ffa6786812736f830d69e1476dc85f6d521c0a99a8a87f1c7dabeb604e4",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_migration_admin",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_migration_admin"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_expected_contract_register",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "47109d41f8097b0923fd67fcf6cca018cf08878d47e2663e74603376e6f0496d",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_readonly",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "uuid",
+      "execute_grantees": [
+        "v29_cordis_executor",
+        "v29_loader_admin",
+        "v29_readonly"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_admission_policy_decision",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "8cb6db4fd1de8e727ae58b9c347d1aeaab2f25b186c2b7c16043fd34ebc9caf3",
+      "returns": "jsonb",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_admission_policy_publish",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "2a97d63de820931b4fbaf05f1de59a7028a41cec00f5759d931250f9bcf07cb0",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_admission_policy_revoke",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "175e54bafa574e5ed021ffe110f977bd7d3f7a671d3fc80ff502e47aa4703149",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.artifact_admit",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "f8e661978fd6057b6198f587edba64cce086d51609e36c6b9b804c4f58d821fa",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "uuid, bytea",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.admission_binding",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "932ab567b75126a805ac566fd16488a1a20d8f082cf6c3206e8c6a2e3acc2833",
+      "returns": "jsonb",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "",
+      "execute_grantees": [],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_approval_binding_guard",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "fba64d18de637aab6e381ded1dc70b3c9fb644abb39d7c2f48971e03002f0ce8",
+      "returns": "trigger",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "uuid, bytea",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_admission_binding",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "bac4dc1c5c972de5f2d37aba2c7d15486d7b85e11417959ef701b3661a5ad71c",
+      "returns": "jsonb",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_admission_approve",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "fa492fd4d06adee9ea9b64355332dca2bc05bcb0f85809a8a91550be285b538a",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "uuid, boolean",
+      "execute_grantees": [
+        "v29_wasm_extension_owner"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_approval_facts",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "6b8d7e64495272322019df444bcfc7482a7fd8ad28d81db48aaef51739a410f7",
+      "returns": "jsonb",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_migration_admin",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_migration_admin"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_admission_attest",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "86a882c9ab24ce3a002ab9375ad92f68a479f0288bc021cdc501da6d6efc43e1",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "uuid",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "sql",
+      "name": "pgagent_wasm.async_admission_exists",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "3bc5d47b857eb2f82c9fb6e2135ebe436f169ee103fc33be58fdb1d772caeffb",
+      "returns": "boolean",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "arguments": "uuid",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "sql",
+      "name": "pgagent_wasm.async_admission_facts",
+      "owner": "v29_wasm_extension_owner",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "b85cc9d91a60fae949cc0c32e8e25cb7c7244a26ea6a6b7f8af8b98ac37e5648",
+      "returns": "jsonb",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "s"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_readonly",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "uuid",
+      "execute_grantees": [
+        "v29_loader_admin",
+        "v29_readonly"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.async_admission_gate",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "492ad1cbd0bca1b1eaa21c2b0662d058266f19a857ebf8433fd82c664262857a",
+      "returns": "jsonb",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "language": "plpgsql",
+      "name": "v29_cordis.wasm_artifact_approve",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "e1850791b580cdab14a78cf8a21fceccf00c0af22d59fcdb00f2a2f74e001bea",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_wasm_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_wasm_executor",
+        "v29_wasm_extension_owner"
+      ],
+      "language": "plpgsql",
+      "name": "v29_cordis.wasm_artifact_approval_require",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "0f8f7216a7fad482d5d1b75c98e5b1af966fdd554f7c1809ca9bb06b34addd83",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "language": "plpgsql",
+      "name": "v29_cordis.wasm_artifact_approve_for_execution",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "896806363011646171deca64067bacc715272ce3feac08e098a6572727cb02e8",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "uuid, uuid",
+      "execute_grantees": [
+        "v29_wasm_extension_owner"
+      ],
+      "language": "plpgsql",
+      "name": "v29_cordis.wasm_execution_share_lock",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "a47cb4e002ee156ec1c71721737de642e413d84a840e81f796c0b030971abb02",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_loader_admin",
+          "EXECUTE",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "language": "plpgsql",
+      "name": "v29_cordis.wasm_artifact_approval_supersede",
+      "owner": "v29_cordis_executor",
+      "proconfig": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "prosrc_sha256": "d5d6e8ef225978bd2440646b6328d5639781faf69a6080e8407a35bb7944262c",
+      "returns": "bytea",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    }
+  ],
+  "owner": "v29_wasm_extension_owner",
+  "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+  "profile_id": "v29-wasm-async-admission-profile-v1",
+  "registration_schema_id": "v29-wasm-async-expected-contract-v1",
+  "resolver_build_target": "aarch64-apple-darwin",
+  "responses": {
+    "reason_codes": [
+      "admission_absent",
+      "admission_conflict",
+      "admission_context_digest",
+      "admission_digest_mismatch",
+      "admission_id",
+      "admission_required",
+      "approval_absent",
+      "approval_binding_mismatch",
+      "approval_binding_rejected",
+      "approval_conflict",
+      "approval_id",
+      "approval_inactive",
+      "artifact_b64",
+      "artifact_digest",
+      "artifact_digest_mismatch",
+      "artifact_source_untrusted",
+      "async_admission_disabled",
+      "async_admission_expired",
+      "async_admission_not_yet_valid",
+      "async_admission_revoked",
+      "async_approval_absent",
+      "async_approval_mismatch",
+      "async_attestation_absent",
+      "async_attestation_conflict",
+      "async_attestation_mismatch",
+      "async_execution_not_installed",
+      "async_executor_not_installed",
+      "async_policy_binding_mismatch",
+      "attestation_binding_rejected",
+      "attestation_id",
+      "attestor_not_independent",
+      "binary_size_limit",
+      "conflict",
+      "duplicate_component_declaration",
+      "duplicate_entry",
+      "duplicate_key",
+      "expected_contract_absent",
+      "expected_contract_id",
+      "expected_contract_mismatch",
+      "expected_surface_digest",
+      "expected_wit_source_digest",
+      "invalid_component_identity",
+      "invalid_string",
+      "invalid_type",
+      "invalid_utf8",
+      "malformed_component",
+      "malformed_envelope",
+      "missing_component_declaration",
+      "missing_field",
+      "not_a_component",
+      "not_after",
+      "not_before",
+      "not_yet_valid",
+      "policy_absent",
+      "policy_binding_conflict",
+      "policy_binding_rejected",
+      "policy_closed",
+      "policy_expired",
+      "policy_id",
+      "policy_not_yet_valid",
+      "policy_state",
+      "policy_version",
+      "policy_window_too_long",
+      "production",
+      "production_activation_unavailable",
+      "profile",
+      "profile_id",
+      "qualification",
+      "qualification_identity_absent",
+      "qualification_identity_drift",
+      "qualification_identity_untrusted",
+      "refused",
+      "replay",
+      "resolver_coordinate",
+      "resolver_coordinate_unsupported",
+      "resolver_digest",
+      "schema",
+      "schema_id",
+      "schema_mismatch",
+      "schema_version",
+      "schema_version_unsupported",
+      "stale_snapshot",
+      "stale_snapshot_refused",
+      "unknown_field",
+      "unsupported_environment",
+      "unsupported_parser_coordinate",
+      "unsupported_profile",
+      "unsupported_surface_model_version"
+    ]
+  },
+  "schema": "v29-g9-async-admission-ddl-manifest-v1",
+  "sqlstates": {
+    "append_only_trigger": "55000",
+    "check_violation": "23514",
+    "closed_response": "JSON disposition/reason_code",
+    "unique_violation": "23505",
+    "wrong_extension_version": "55000"
+  },
+  "step_bytes": 144183,
+  "step_name": "0034_wasm_async_admission",
+  "step_sha256": "0722878eb7add958bb4c9fe15558d97a278924602030ce9a6305e3b3289134f5",
+  "tables": [
+    {
+      "acl": [
+        [
+          "v29_readonly",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "DELETE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "INSERT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "MAINTAIN",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "REFERENCES",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRIGGER",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRUNCATE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "UPDATE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "columns": [
+        [
+          1,
+          "policy_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          2,
+          "policy_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          3,
+          "environment",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          4,
+          "profile_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          5,
+          "contract_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          6,
+          "artifact_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          7,
+          "surface_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          8,
+          "expected_wit_source_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          9,
+          "contract_document_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          10,
+          "resolver_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          11,
+          "resolver_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          12,
+          "parser_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          13,
+          "abi_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          14,
+          "candidate_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          15,
+          "provisioning_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          16,
+          "build_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          17,
+          "target",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          18,
+          "work_order_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          19,
+          "action",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          20,
+          "supersedes_policy_version",
+          "integer",
+          false,
+          null,
+          ""
+        ],
+        [
+          21,
+          "revocation_generation",
+          "bigint",
+          true,
+          null,
+          ""
+        ],
+        [
+          22,
+          "not_before",
+          "timestamp with time zone",
+          true,
+          null,
+          ""
+        ],
+        [
+          23,
+          "not_after",
+          "timestamp with time zone",
+          true,
+          null,
+          ""
+        ],
+        [
+          24,
+          "reason_digest",
+          "text",
+          false,
+          null,
+          ""
+        ],
+        [
+          25,
+          "decision_seq",
+          "bigint",
+          true,
+          null,
+          ""
+        ],
+        [
+          26,
+          "created_by",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          27,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "now()",
+          ""
+        ]
+      ],
+      "constraints": [
+        [
+          "async_admission_policy_abi_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL abi_coordinate"
+        ],
+        [
+          "async_admission_policy_action",
+          "c",
+          false,
+          true,
+          "CHECK ((action = ANY (ARRAY['enable'::text, 'revoke'::text])))"
+        ],
+        [
+          "async_admission_policy_action_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL action"
+        ],
+        [
+          "async_admission_policy_actor",
+          "c",
+          false,
+          true,
+          "CHECK ((btrim(created_by) <> ''::text))"
+        ],
+        [
+          "async_admission_policy_artifact_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL artifact_digest"
+        ],
+        [
+          "async_admission_policy_build_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL build_id"
+        ],
+        [
+          "async_admission_policy_candidate_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL candidate_digest"
+        ],
+        [
+          "async_admission_policy_contract_document_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL contract_document_digest"
+        ],
+        [
+          "async_admission_policy_contract_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL contract_id"
+        ],
+        [
+          "async_admission_policy_created_at_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL created_at"
+        ],
+        [
+          "async_admission_policy_created_by_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL created_by"
+        ],
+        [
+          "async_admission_policy_decision_seq_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL decision_seq"
+        ],
+        [
+          "async_admission_policy_environment",
+          "c",
+          false,
+          true,
+          "CHECK ((environment = ANY (ARRAY['qualification'::text, 'production'::text])))"
+        ],
+        [
+          "async_admission_policy_environment_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL environment"
+        ],
+        [
+          "async_admission_policy_expected_wit_source_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL expected_wit_source_digest"
+        ],
+        [
+          "async_admission_policy_generation",
+          "c",
+          false,
+          true,
+          "CHECK ((((action = 'enable'::text) AND (revocation_generation = 0) AND (reason_digest IS NULL)) OR ((action = 'revoke'::text) AND (revocation_generation >= 1) AND (reason_digest IS NOT NULL))))"
+        ],
+        [
+          "async_admission_policy_hex",
+          "c",
+          false,
+          true,
+          "CHECK (((artifact_digest ~ '^[0-9a-f]{64}$'::text) AND (surface_digest ~ '^[0-9a-f]{64}$'::text) AND (expected_wit_source_digest ~ '^[0-9a-f]{64}$'::text) AND (contract_document_digest ~ '^[0-9a-f]{64}$'::text) AND (resolver_digest ~ '^[0-9a-f]{64}$'::text) AND (candidate_digest ~ '^[0-9a-f]{64}$'::text) AND (provisioning_digest ~ '^[0-9a-f]{64}$'::text) AND (artifact_digest = ANY (ARRAY['3ebdad50680c9c6fe84777a347f72af7e649e84c88bde5576097385dd9ff2973'::text, '715efa46c51e469d321332d3a4bfb2d71498faa2e37663e91871b8fc8ac3e9bd'::text, 'bf893856554e3de46e81f2dab41c2ba7f3b5ff91e2dec3057a1a3596a299d9ad'::text, '581e9de061d79bdf49349b553754ba3593a9caf9bfb922f82c340f7086598d4d'::text])) AND ((reason_digest IS NULL) OR (reason_digest ~ '^[0-9a-f]{64}$'::text))))"
+        ],
+        [
+          "async_admission_policy_not_after_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL not_after"
+        ],
+        [
+          "async_admission_policy_not_before_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL not_before"
+        ],
+        [
+          "async_admission_policy_parser_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL parser_coordinate"
+        ],
+        [
+          "async_admission_policy_pkey",
+          "p",
+          false,
+          true,
+          "PRIMARY KEY (policy_id, policy_version)"
+        ],
+        [
+          "async_admission_policy_policy_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL policy_id"
+        ],
+        [
+          "async_admission_policy_policy_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL policy_version"
+        ],
+        [
+          "async_admission_policy_production",
+          "c",
+          false,
+          true,
+          "CHECK ((NOT ((action = 'enable'::text) AND (environment = 'production'::text))))"
+        ],
+        [
+          "async_admission_policy_profile",
+          "c",
+          false,
+          true,
+          "CHECK (((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (contract_id = 'pgagent:fiber-async@1.0.0#fiber'::text) AND (parser_coordinate = 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text) AND (resolver_coordinate = parser_coordinate) AND (target = 'pg18-aarch64-apple-darwin'::text)))"
+        ],
+        [
+          "async_admission_policy_profile_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL profile_id"
+        ],
+        [
+          "async_admission_policy_provisioning_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL provisioning_digest"
+        ],
+        [
+          "async_admission_policy_resolver_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL resolver_coordinate"
+        ],
+        [
+          "async_admission_policy_resolver_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL resolver_digest"
+        ],
+        [
+          "async_admission_policy_revocation_generation_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL revocation_generation"
+        ],
+        [
+          "async_admission_policy_surface_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL surface_digest"
+        ],
+        [
+          "async_admission_policy_target_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL target"
+        ],
+        [
+          "async_admission_policy_version",
+          "c",
+          false,
+          true,
+          "CHECK (((policy_version > 0) AND ((supersedes_policy_version IS NULL) OR (supersedes_policy_version = (policy_version - 1)))))"
+        ],
+        [
+          "async_admission_policy_window",
+          "c",
+          false,
+          true,
+          "CHECK ((not_after > not_before))"
+        ],
+        [
+          "async_admission_policy_work_order_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL work_order_id"
+        ]
+      ],
+      "counts": {
+        "columns": 27,
+        "constraints": 35,
+        "triggers": 3
+      },
+      "name": "pgagent_wasm.async_admission_policy",
+      "owner": "v29_wasm_extension_owner",
+      "schema_sha256": "d69c5e989548e7f76aa0cd26e7c2462a45b88c5b2e8746af104baf9e4f0d7104",
+      "triggers": [
+        [
+          "async_admission_policy_no_delete",
+          "CREATE TRIGGER async_admission_policy_no_delete BEFORE DELETE ON pgagent_wasm.async_admission_policy FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "async_admission_policy_no_truncate",
+          "CREATE TRIGGER async_admission_policy_no_truncate BEFORE TRUNCATE ON pgagent_wasm.async_admission_policy FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "async_admission_policy_no_update",
+          "CREATE TRIGGER async_admission_policy_no_update BEFORE UPDATE ON pgagent_wasm.async_admission_policy FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ]
+      ]
+    },
+    {
+      "acl": [
+        [
+          "v29_readonly",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "DELETE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "INSERT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "MAINTAIN",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "REFERENCES",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRIGGER",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRUNCATE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "UPDATE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "columns": [
+        [
+          1,
+          "singleton",
+          "boolean",
+          true,
+          "true",
+          ""
+        ],
+        [
+          2,
+          "cluster_name",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          3,
+          "server_version_num",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          4,
+          "in_recovery",
+          "boolean",
+          true,
+          null,
+          ""
+        ],
+        [
+          5,
+          "listen_addresses",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          6,
+          "database_oid",
+          "oid",
+          true,
+          null,
+          ""
+        ],
+        [
+          7,
+          "database_name",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          8,
+          "postmaster_start_time",
+          "timestamp with time zone",
+          true,
+          null,
+          ""
+        ],
+        [
+          9,
+          "identity_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          10,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "now()",
+          ""
+        ]
+      ],
+      "constraints": [
+        [
+          "async_provisioning_identity_cluster",
+          "c",
+          false,
+          true,
+          "CHECK ((cluster_name ~ '^g9q_[0-9a-f]{32}$'::text))"
+        ],
+        [
+          "async_provisioning_identity_cluster_name_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL cluster_name"
+        ],
+        [
+          "async_provisioning_identity_created_at_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL created_at"
+        ],
+        [
+          "async_provisioning_identity_database_name_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL database_name"
+        ],
+        [
+          "async_provisioning_identity_database_oid_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL database_oid"
+        ],
+        [
+          "async_provisioning_identity_digest",
+          "c",
+          false,
+          true,
+          "CHECK ((identity_digest ~ '^[0-9a-f]{64}$'::text))"
+        ],
+        [
+          "async_provisioning_identity_identity_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL identity_digest"
+        ],
+        [
+          "async_provisioning_identity_in_recovery_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL in_recovery"
+        ],
+        [
+          "async_provisioning_identity_listen_addresses_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL listen_addresses"
+        ],
+        [
+          "async_provisioning_identity_pkey",
+          "p",
+          false,
+          true,
+          "PRIMARY KEY (singleton)"
+        ],
+        [
+          "async_provisioning_identity_postmaster_start_time_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL postmaster_start_time"
+        ],
+        [
+          "async_provisioning_identity_server_version_num_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL server_version_num"
+        ],
+        [
+          "async_provisioning_identity_singleton",
+          "c",
+          false,
+          true,
+          "CHECK (singleton)"
+        ],
+        [
+          "async_provisioning_identity_singleton_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL singleton"
+        ],
+        [
+          "async_provisioning_identity_version",
+          "c",
+          false,
+          true,
+          "CHECK (((server_version_num = 180004) AND (in_recovery = false) AND (listen_addresses = ''::text)))"
+        ]
+      ],
+      "counts": {
+        "columns": 10,
+        "constraints": 15,
+        "triggers": 3
+      },
+      "name": "pgagent_wasm.async_provisioning_identity",
+      "owner": "v29_wasm_extension_owner",
+      "schema_sha256": "bbf27741145fdad8b9166e19d30a34aad2fdfbc2fe36454cee7893a87ceccbef",
+      "triggers": [
+        [
+          "async_provisioning_identity_no_delete",
+          "CREATE TRIGGER async_provisioning_identity_no_delete BEFORE DELETE ON pgagent_wasm.async_provisioning_identity FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "async_provisioning_identity_no_truncate",
+          "CREATE TRIGGER async_provisioning_identity_no_truncate BEFORE TRUNCATE ON pgagent_wasm.async_provisioning_identity FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "async_provisioning_identity_no_update",
+          "CREATE TRIGGER async_provisioning_identity_no_update BEFORE UPDATE ON pgagent_wasm.async_provisioning_identity FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ]
+      ]
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_readonly",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "DELETE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "INSERT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "MAINTAIN",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "REFERENCES",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRIGGER",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRUNCATE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "UPDATE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "columns": [
+        [
+          1,
+          "attestation_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          2,
+          "approval_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          3,
+          "admission_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          4,
+          "profile_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          5,
+          "artifact_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          6,
+          "surface_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          7,
+          "expected_wit_source_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          8,
+          "contract_document_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          9,
+          "resolver_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          10,
+          "resolver_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          11,
+          "parser_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          12,
+          "abi_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          13,
+          "build_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          14,
+          "target",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          15,
+          "environment",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          16,
+          "policy_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          17,
+          "policy_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          18,
+          "candidate_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          19,
+          "evidence_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          20,
+          "attestor_identity",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          21,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "now()",
+          ""
+        ]
+      ],
+      "constraints": [
+        [
+          "async_admission_attestation_expected_wit_source_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL expected_wit_source_digest"
+        ],
+        [
+          "async_admission_attestations_abi_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL abi_coordinate"
+        ],
+        [
+          "async_admission_attestations_admission_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL admission_id"
+        ],
+        [
+          "async_admission_attestations_approval_fk",
+          "f",
+          false,
+          true,
+          "FOREIGN KEY (approval_id) REFERENCES v29_cordis.wasm_artifact_approvals(approval_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+        ],
+        [
+          "async_admission_attestations_approval_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL approval_id"
+        ],
+        [
+          "async_admission_attestations_artifact_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL artifact_digest"
+        ],
+        [
+          "async_admission_attestations_attestation_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL attestation_id"
+        ],
+        [
+          "async_admission_attestations_attestor",
+          "c",
+          false,
+          true,
+          "CHECK ((attestor_identity ~ '^[a-z0-9][a-z0-9._:-]{0,127}$'::text))"
+        ],
+        [
+          "async_admission_attestations_attestor_identity_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL attestor_identity"
+        ],
+        [
+          "async_admission_attestations_build_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL build_id"
+        ],
+        [
+          "async_admission_attestations_candidate_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL candidate_digest"
+        ],
+        [
+          "async_admission_attestations_contract_document_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL contract_document_digest"
+        ],
+        [
+          "async_admission_attestations_created_at_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL created_at"
+        ],
+        [
+          "async_admission_attestations_environment_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL environment"
+        ],
+        [
+          "async_admission_attestations_evidence_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL evidence_digest"
+        ],
+        [
+          "async_admission_attestations_hex",
+          "c",
+          false,
+          true,
+          "CHECK (((artifact_digest ~ '^[0-9a-f]{64}$'::text) AND (surface_digest ~ '^[0-9a-f]{64}$'::text) AND (expected_wit_source_digest ~ '^[0-9a-f]{64}$'::text) AND (contract_document_digest ~ '^[0-9a-f]{64}$'::text) AND (resolver_digest ~ '^[0-9a-f]{64}$'::text) AND (candidate_digest ~ '^[0-9a-f]{64}$'::text) AND (evidence_digest ~ '^[0-9a-f]{64}$'::text)))"
+        ],
+        [
+          "async_admission_attestations_one_per_approval",
+          "u",
+          false,
+          true,
+          "UNIQUE (approval_id)"
+        ],
+        [
+          "async_admission_attestations_parser_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL parser_coordinate"
+        ],
+        [
+          "async_admission_attestations_pkey",
+          "p",
+          false,
+          true,
+          "PRIMARY KEY (attestation_id)"
+        ],
+        [
+          "async_admission_attestations_policy_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL policy_id"
+        ],
+        [
+          "async_admission_attestations_policy_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL policy_version"
+        ],
+        [
+          "async_admission_attestations_profile",
+          "c",
+          false,
+          true,
+          "CHECK (((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (abi_coordinate = 'pgagent:fiber-async@1.0.0#fiber'::text) AND (parser_coordinate = 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text) AND (resolver_coordinate = parser_coordinate) AND (target = 'pg18-aarch64-apple-darwin'::text) AND (environment = 'qualification'::text)))"
+        ],
+        [
+          "async_admission_attestations_profile_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL profile_id"
+        ],
+        [
+          "async_admission_attestations_resolver_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL resolver_coordinate"
+        ],
+        [
+          "async_admission_attestations_resolver_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL resolver_digest"
+        ],
+        [
+          "async_admission_attestations_surface_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL surface_digest"
+        ],
+        [
+          "async_admission_attestations_target_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL target"
+        ]
+      ],
+      "counts": {
+        "columns": 21,
+        "constraints": 27,
+        "triggers": 3
+      },
+      "name": "pgagent_wasm.async_admission_attestations",
+      "owner": "v29_wasm_extension_owner",
+      "schema_sha256": "a89b1c0d845ffa7cc621fa158136c37d85b5a33e7b6e31ed7535ed71cbab99bf",
+      "triggers": [
+        [
+          "async_admission_attestations_no_delete",
+          "CREATE TRIGGER async_admission_attestations_no_delete BEFORE DELETE ON pgagent_wasm.async_admission_attestations FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "async_admission_attestations_no_truncate",
+          "CREATE TRIGGER async_admission_attestations_no_truncate BEFORE TRUNCATE ON pgagent_wasm.async_admission_attestations FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "async_admission_attestations_no_update",
+          "CREATE TRIGGER async_admission_attestations_no_update BEFORE UPDATE ON pgagent_wasm.async_admission_attestations FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ]
+      ]
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_loader_admin",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_readonly",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_executor",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "DELETE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "INSERT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "MAINTAIN",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "REFERENCES",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRIGGER",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRUNCATE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "UPDATE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "columns": [
+        [
+          1,
+          "contract_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          2,
+          "expected_wit_source_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          3,
+          "expected_surface_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          4,
+          "parser_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          5,
+          "surface_model_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          6,
+          "package",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          7,
+          "version",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          8,
+          "world",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          9,
+          "contract_document_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          10,
+          "registered_at",
+          "timestamp with time zone",
+          true,
+          "now()",
+          ""
+        ],
+        [
+          11,
+          "registered_by",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          12,
+          "resolver_coordinate",
+          "text",
+          false,
+          null,
+          ""
+        ],
+        [
+          13,
+          "resolver_digest",
+          "text",
+          false,
+          null,
+          ""
+        ]
+      ],
+      "constraints": [
+        [
+          "expected_wit_contracts_contract_document_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL contract_document_digest"
+        ],
+        [
+          "expected_wit_contracts_contract_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL contract_id"
+        ],
+        [
+          "expected_wit_contracts_digest_hex",
+          "c",
+          false,
+          true,
+          "CHECK (((expected_wit_source_digest ~ '^[0-9a-f]{64}$'::text) AND (expected_surface_digest ~ '^[0-9a-f]{64}$'::text) AND (contract_document_digest ~ '^[0-9a-f]{64}$'::text)))"
+        ],
+        [
+          "expected_wit_contracts_expected_surface_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL expected_surface_digest"
+        ],
+        [
+          "expected_wit_contracts_expected_wit_source_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL expected_wit_source_digest"
+        ],
+        [
+          "expected_wit_contracts_identity",
+          "c",
+          false,
+          true,
+          "CHECK (((contract_id = ((((package || '@'::text) || version) || '#'::text) || world)) AND (package ~ '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$'::text) AND (version ~ '^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$'::text) AND (world ~ '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$'::text)))"
+        ],
+        [
+          "expected_wit_contracts_package_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL package"
+        ],
+        [
+          "expected_wit_contracts_parser",
+          "c",
+          false,
+          true,
+          "CHECK ((parser_coordinate = ANY (ARRAY['wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0'::text, 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text])))"
+        ],
+        [
+          "expected_wit_contracts_parser_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL parser_coordinate"
+        ],
+        [
+          "expected_wit_contracts_pkey",
+          "p",
+          false,
+          true,
+          "PRIMARY KEY (contract_id)"
+        ],
+        [
+          "expected_wit_contracts_registered_at_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL registered_at"
+        ],
+        [
+          "expected_wit_contracts_registered_by_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL registered_by"
+        ],
+        [
+          "expected_wit_contracts_resolver_pin",
+          "c",
+          false,
+          true,
+          "CHECK ((((contract_id <> 'pgagent:fiber-async@1.0.0#fiber'::text) AND (resolver_coordinate IS NULL) AND (resolver_digest IS NULL)) OR ((contract_id = 'pgagent:fiber-async@1.0.0#fiber'::text) AND (resolver_coordinate = 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text) AND (resolver_digest ~ '^[0-9a-f]{64}$'::text))))"
+        ],
+        [
+          "expected_wit_contracts_surface_model",
+          "c",
+          false,
+          true,
+          "CHECK ((surface_model_version = 1))"
+        ],
+        [
+          "expected_wit_contracts_surface_model_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL surface_model_version"
+        ],
+        [
+          "expected_wit_contracts_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL version"
+        ],
+        [
+          "expected_wit_contracts_world_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL world"
+        ]
+      ],
+      "counts": {
+        "columns": 13,
+        "constraints": 17,
+        "triggers": 3
+      },
+      "name": "pgagent_wasm.expected_wit_contracts",
+      "owner": "v29_wasm_extension_owner",
+      "schema_sha256": "938ce2e8a79030b68c4bacb9e44f6561bea9a481cac33179ed90c3647c42ea52",
+      "triggers": [
+        [
+          "expected_wit_contracts_no_delete",
+          "CREATE TRIGGER expected_wit_contracts_no_delete BEFORE DELETE ON pgagent_wasm.expected_wit_contracts FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "expected_wit_contracts_no_truncate",
+          "CREATE TRIGGER expected_wit_contracts_no_truncate BEFORE TRUNCATE ON pgagent_wasm.expected_wit_contracts FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "expected_wit_contracts_no_update",
+          "CREATE TRIGGER expected_wit_contracts_no_update BEFORE UPDATE ON pgagent_wasm.expected_wit_contracts FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ]
+      ]
+    },
+    {
+      "acl": [
+        [
+          "v29_cordis_executor",
+          "DELETE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_cordis_executor",
+          "INSERT",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_cordis_executor",
+          "MAINTAIN",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_cordis_executor",
+          "REFERENCES",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_cordis_executor",
+          "SELECT",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_cordis_executor",
+          "TRIGGER",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_cordis_executor",
+          "TRUNCATE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_cordis_executor",
+          "UPDATE",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_readonly",
+          "SELECT",
+          false,
+          "v29_cordis_executor"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "SELECT",
+          false,
+          "v29_cordis_executor"
+        ]
+      ],
+      "columns": [
+        [
+          1,
+          "approval_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          2,
+          "admission_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          3,
+          "grant_seq",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          4,
+          "admission_context_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          5,
+          "profile_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          6,
+          "schema_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          7,
+          "schema_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          8,
+          "parser_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          9,
+          "surface_model_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          10,
+          "artifact_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          11,
+          "expected_contract_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          12,
+          "expected_wit_source_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          13,
+          "abi_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          14,
+          "surface_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          15,
+          "section_digests",
+          "jsonb",
+          true,
+          null,
+          ""
+        ],
+        [
+          16,
+          "approved_by",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          17,
+          "approved_at",
+          "timestamp with time zone",
+          true,
+          "now()",
+          ""
+        ],
+        [
+          18,
+          "state",
+          "text",
+          true,
+          "'active'::text",
+          ""
+        ],
+        [
+          19,
+          "state_changed_at",
+          "timestamp with time zone",
+          false,
+          null,
+          ""
+        ],
+        [
+          20,
+          "state_reason",
+          "text",
+          false,
+          null,
+          ""
+        ],
+        [
+          21,
+          "superseded_by",
+          "uuid",
+          false,
+          null,
+          ""
+        ],
+        [
+          22,
+          "revoked_by",
+          "text",
+          false,
+          null,
+          ""
+        ],
+        [
+          23,
+          "build_id",
+          "uuid",
+          false,
+          null,
+          ""
+        ],
+        [
+          24,
+          "environment",
+          "text",
+          false,
+          null,
+          ""
+        ],
+        [
+          25,
+          "target",
+          "text",
+          false,
+          null,
+          ""
+        ],
+        [
+          26,
+          "policy_id",
+          "uuid",
+          false,
+          null,
+          ""
+        ],
+        [
+          27,
+          "policy_version",
+          "integer",
+          false,
+          null,
+          ""
+        ],
+        [
+          28,
+          "candidate_digest",
+          "text",
+          false,
+          null,
+          ""
+        ]
+      ],
+      "constraints": [
+        [
+          "wasm_artifact_approvals_abi_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL abi_coordinate"
+        ],
+        [
+          "wasm_artifact_approvals_admission_context_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL admission_context_digest"
+        ],
+        [
+          "wasm_artifact_approvals_admission_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL admission_id"
+        ],
+        [
+          "wasm_artifact_approvals_approval_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL approval_id"
+        ],
+        [
+          "wasm_artifact_approvals_approved_at_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL approved_at"
+        ],
+        [
+          "wasm_artifact_approvals_approved_by_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL approved_by"
+        ],
+        [
+          "wasm_artifact_approvals_artifact_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL artifact_digest"
+        ],
+        [
+          "wasm_artifact_approvals_async_binding",
+          "c",
+          false,
+          true,
+          "CHECK ((((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (build_id IS NOT NULL) AND (environment IS NOT NULL) AND (environment = 'qualification'::text) AND (target IS NOT NULL) AND (target = 'pg18-aarch64-apple-darwin'::text) AND (policy_id IS NOT NULL) AND (policy_version IS NOT NULL) AND (candidate_digest ~ '^[0-9a-f]{64}$'::text)) OR ((profile_id <> 'v29-wasm-async-admission-profile-v1'::text) AND (build_id IS NULL) AND (environment IS NULL) AND (target IS NULL) AND (policy_id IS NULL) AND (policy_version IS NULL) AND (candidate_digest IS NULL))))"
+        ],
+        [
+          "wasm_artifact_approvals_context",
+          "c",
+          false,
+          true,
+          "CHECK ((((profile_id = 'v29-wasm-admission-profile-v1'::text) AND (admission_context_digest = ANY (ARRAY['3fdd25bf1a224773603176c93c6ed80693a3fe5a6b6bcc6150a8ff08988b0700'::text, 'cf9cdfa0535c9dff5d8f4a0af2b3a13320930c12fb48bd43b86a524e3942959b'::text]))) OR ((profile_id = 'v29-wasm-host-admission-profile-v1'::text) AND (admission_context_digest = '18001ec414b8f3260549cfa41444fd560dfdb68f6d5ba4371596c5c0874c7923'::text)) OR ((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (admission_context_digest = pgagent_wasm.async_admission_context_digest(profile_id, schema_id, schema_version, parser_coordinate, surface_model_version)))))"
+        ],
+        [
+          "wasm_artifact_approvals_expected_contract_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL expected_contract_id"
+        ],
+        [
+          "wasm_artifact_approvals_expected_wit_source_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL expected_wit_source_digest"
+        ],
+        [
+          "wasm_artifact_approvals_grant_positive",
+          "c",
+          false,
+          true,
+          "CHECK ((grant_seq >= 1))"
+        ],
+        [
+          "wasm_artifact_approvals_grant_seq_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL grant_seq"
+        ],
+        [
+          "wasm_artifact_approvals_hex",
+          "c",
+          false,
+          true,
+          "CHECK (((artifact_digest ~ '^[0-9a-f]{64}$'::text) AND (expected_wit_source_digest ~ '^[0-9a-f]{64}$'::text) AND (surface_digest ~ '^[0-9a-f]{64}$'::text)))"
+        ],
+        [
+          "wasm_artifact_approvals_id",
+          "c",
+          false,
+          true,
+          "CHECK ((approval_id = v29_cordis.wasm_approval_uuid5(((('v29-wasm-approval:'::text || (admission_id)::text) || ':'::text) || (grant_seq)::text))))"
+        ],
+        [
+          "wasm_artifact_approvals_parser_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL parser_coordinate"
+        ],
+        [
+          "wasm_artifact_approvals_pkey",
+          "p",
+          false,
+          true,
+          "PRIMARY KEY (approval_id)"
+        ],
+        [
+          "wasm_artifact_approvals_profile",
+          "c",
+          false,
+          true,
+          "CHECK (((profile_id = ANY (ARRAY['v29-wasm-admission-profile-v1'::text, 'v29-wasm-host-admission-profile-v1'::text, 'v29-wasm-async-admission-profile-v1'::text])) AND (schema_id = 'v29-wasm-admission-declaration-v1'::text) AND (schema_version = 1) AND (surface_model_version = 1) AND (parser_coordinate = ANY (ARRAY['wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0'::text, 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text])) AND (((profile_id = 'v29-wasm-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-core@1.0.0#fiber'::text)) OR ((profile_id = 'v29-wasm-host-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-host@1.1.0#fiber'::text)) OR ((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-async@1.0.0#fiber'::text) AND (parser_coordinate = 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text)))))"
+        ],
+        [
+          "wasm_artifact_approvals_profile_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL profile_id"
+        ],
+        [
+          "wasm_artifact_approvals_schema_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL schema_id"
+        ],
+        [
+          "wasm_artifact_approvals_schema_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL schema_version"
+        ],
+        [
+          "wasm_artifact_approvals_section_digests_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL section_digests"
+        ],
+        [
+          "wasm_artifact_approvals_sections",
+          "c",
+          false,
+          true,
+          "CHECK (v29_cordis.wasm_approval_sections_closed(section_digests))"
+        ],
+        [
+          "wasm_artifact_approvals_state",
+          "c",
+          false,
+          true,
+          "CHECK ((((state = 'active'::text) AND (state_reason IS NULL) AND (state_changed_at IS NULL) AND (superseded_by IS NULL) AND (revoked_by IS NULL)) OR ((state = 'revoked'::text) AND (state_reason = 'revoked'::text) AND (revoked_by IS NOT NULL) AND (superseded_by IS NULL) AND (state_changed_at IS NOT NULL)) OR ((state = 'superseded'::text) AND (state_reason = 'superseded'::text) AND (superseded_by IS NOT NULL) AND (revoked_by IS NULL) AND (state_changed_at IS NOT NULL) AND (superseded_by <> approval_id))))"
+        ],
+        [
+          "wasm_artifact_approvals_state_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL state"
+        ],
+        [
+          "wasm_artifact_approvals_surface_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL surface_digest"
+        ],
+        [
+          "wasm_artifact_approvals_surface_model_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL surface_model_version"
+        ]
+      ],
+      "counts": {
+        "columns": 28,
+        "constraints": 27,
+        "triggers": 4
+      },
+      "name": "v29_cordis.wasm_artifact_approvals",
+      "owner": "v29_cordis_executor",
+      "schema_sha256": "ef8329b53f1b94e0ed909cfdc44669933bd2d3922c9f1c5f04239592e0cb3e70",
+      "triggers": [
+        [
+          "async_approval_binding_guard",
+          "CREATE TRIGGER async_approval_binding_guard BEFORE UPDATE ON v29_cordis.wasm_artifact_approvals FOR EACH ROW EXECUTE FUNCTION pgagent_wasm.async_approval_binding_guard()",
+          "O",
+          "async_approval_binding_guard"
+        ],
+        [
+          "wasm_artifact_approvals_guard",
+          "CREATE TRIGGER wasm_artifact_approvals_guard BEFORE UPDATE ON v29_cordis.wasm_artifact_approvals FOR EACH ROW EXECUTE FUNCTION v29_cordis.wasm_artifact_approval_guard()",
+          "O",
+          "wasm_artifact_approval_guard"
+        ],
+        [
+          "wasm_artifact_approvals_no_delete",
+          "CREATE TRIGGER wasm_artifact_approvals_no_delete BEFORE DELETE ON v29_cordis.wasm_artifact_approvals FOR EACH ROW EXECUTE FUNCTION v29_cordis.wasm_artifact_approval_guard()",
+          "O",
+          "wasm_artifact_approval_guard"
+        ],
+        [
+          "wasm_artifact_approvals_no_truncate",
+          "CREATE TRIGGER wasm_artifact_approvals_no_truncate BEFORE TRUNCATE ON v29_cordis.wasm_artifact_approvals FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.wasm_artifact_approval_guard()",
+          "O",
+          "wasm_artifact_approval_guard"
+        ]
+      ]
+    },
+    {
+      "acl": [
+        [
+          "v29_readonly",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "DELETE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "INSERT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "MAINTAIN",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "REFERENCES",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRIGGER",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRUNCATE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "UPDATE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "columns": [
+        [
+          1,
+          "admission_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          2,
+          "admission_context_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          3,
+          "profile_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          4,
+          "schema_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          5,
+          "schema_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          6,
+          "parser_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          7,
+          "surface_model_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          8,
+          "artifact_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          9,
+          "expected_contract_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          10,
+          "expected_wit_source_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          11,
+          "abi_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          12,
+          "component_package",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          13,
+          "component_version",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          14,
+          "component_world",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          15,
+          "surface_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          16,
+          "section_digests",
+          "jsonb",
+          true,
+          null,
+          ""
+        ],
+        [
+          17,
+          "resolver_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          18,
+          "resolver_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          19,
+          "admitted_at",
+          "timestamp with time zone",
+          true,
+          "now()",
+          ""
+        ],
+        [
+          20,
+          "admitted_by",
+          "text",
+          true,
+          null,
+          ""
+        ]
+      ],
+      "constraints": [
+        [
+          "artifact_admissions_abi",
+          "c",
+          false,
+          true,
+          "CHECK ((abi_coordinate = ((((component_package || '@'::text) || component_version) || '#'::text) || component_world)))"
+        ],
+        [
+          "artifact_admissions_abi_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL abi_coordinate"
+        ],
+        [
+          "artifact_admissions_admission_context_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL admission_context_digest"
+        ],
+        [
+          "artifact_admissions_admission_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL admission_id"
+        ],
+        [
+          "artifact_admissions_admitted_at_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL admitted_at"
+        ],
+        [
+          "artifact_admissions_admitted_by_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL admitted_by"
+        ],
+        [
+          "artifact_admissions_artifact_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL artifact_digest"
+        ],
+        [
+          "artifact_admissions_component_package_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL component_package"
+        ],
+        [
+          "artifact_admissions_component_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL component_version"
+        ],
+        [
+          "artifact_admissions_component_world_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL component_world"
+        ],
+        [
+          "artifact_admissions_context",
+          "c",
+          false,
+          true,
+          "CHECK (((admission_context_digest ~ '^[0-9a-f]{64}$'::text) AND (((profile_id = 'v29-wasm-admission-profile-v1'::text) AND (admission_context_digest = pgagent_wasm.admission_context_digest(profile_id, schema_id, schema_version, parser_coordinate, surface_model_version))) OR ((profile_id = 'v29-wasm-host-admission-profile-v1'::text) AND (admission_context_digest = pgagent_wasm.host_admission_context_digest(profile_id, schema_id, schema_version, parser_coordinate, surface_model_version))) OR ((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (admission_context_digest = pgagent_wasm.async_admission_context_digest(profile_id, schema_id, schema_version, parser_coordinate, surface_model_version))))))"
+        ],
+        [
+          "artifact_admissions_determinism",
+          "u",
+          false,
+          true,
+          "UNIQUE (admission_context_digest, artifact_digest, expected_contract_id, expected_wit_source_digest, abi_coordinate)"
+        ],
+        [
+          "artifact_admissions_expected_contract_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL expected_contract_id"
+        ],
+        [
+          "artifact_admissions_expected_wit_source_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL expected_wit_source_digest"
+        ],
+        [
+          "artifact_admissions_hex",
+          "c",
+          false,
+          true,
+          "CHECK (((artifact_digest ~ '^[0-9a-f]{64}$'::text) AND (expected_wit_source_digest ~ '^[0-9a-f]{64}$'::text) AND (surface_digest ~ '^[0-9a-f]{64}$'::text) AND (resolver_digest ~ '^[0-9a-f]{64}$'::text)))"
+        ],
+        [
+          "artifact_admissions_id",
+          "c",
+          false,
+          true,
+          "CHECK ((admission_id = pgagent_wasm.uuid5_url(((((('v29-wasm-admission:'::text || admission_context_digest) || ':'::text) || artifact_digest) || ':'::text) || expected_contract_id))))"
+        ],
+        [
+          "artifact_admissions_parser_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL parser_coordinate"
+        ],
+        [
+          "artifact_admissions_pkey",
+          "p",
+          false,
+          true,
+          "PRIMARY KEY (admission_id)"
+        ],
+        [
+          "artifact_admissions_profile",
+          "c",
+          false,
+          true,
+          "CHECK (((profile_id = ANY (ARRAY['v29-wasm-admission-profile-v1'::text, 'v29-wasm-host-admission-profile-v1'::text, 'v29-wasm-async-admission-profile-v1'::text])) AND (schema_id = 'v29-wasm-admission-declaration-v1'::text) AND (schema_version = 1) AND (surface_model_version = 1) AND (parser_coordinate = ANY (ARRAY['wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0'::text, 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text])) AND (resolver_coordinate = parser_coordinate) AND (((profile_id = 'v29-wasm-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-core@1.0.0#fiber'::text)) OR ((profile_id = 'v29-wasm-host-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-host@1.1.0#fiber'::text)) OR ((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-async@1.0.0#fiber'::text) AND (parser_coordinate = 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text)))))"
+        ],
+        [
+          "artifact_admissions_profile_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL profile_id"
+        ],
+        [
+          "artifact_admissions_resolver_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL resolver_coordinate"
+        ],
+        [
+          "artifact_admissions_resolver_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL resolver_digest"
+        ],
+        [
+          "artifact_admissions_schema_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL schema_id"
+        ],
+        [
+          "artifact_admissions_schema_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL schema_version"
+        ],
+        [
+          "artifact_admissions_section_digests_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL section_digests"
+        ],
+        [
+          "artifact_admissions_sections",
+          "c",
+          false,
+          true,
+          "CHECK (pgagent_wasm.section_digests_closed(section_digests))"
+        ],
+        [
+          "artifact_admissions_surface_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL surface_digest"
+        ],
+        [
+          "artifact_admissions_surface_model_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL surface_model_version"
+        ]
+      ],
+      "counts": {
+        "columns": 20,
+        "constraints": 28,
+        "triggers": 3
+      },
+      "name": "pgagent_wasm.artifact_admissions",
+      "owner": "v29_wasm_extension_owner",
+      "schema_sha256": "fe3f3e7c7607a9b03d5ef253fc99c0af4021c810469c1c449929ae9da387dd96",
+      "triggers": [
+        [
+          "artifact_admissions_no_delete",
+          "CREATE TRIGGER artifact_admissions_no_delete BEFORE DELETE ON pgagent_wasm.artifact_admissions FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "artifact_admissions_no_truncate",
+          "CREATE TRIGGER artifact_admissions_no_truncate BEFORE TRUNCATE ON pgagent_wasm.artifact_admissions FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "artifact_admissions_no_update",
+          "CREATE TRIGGER artifact_admissions_no_update BEFORE UPDATE ON pgagent_wasm.artifact_admissions FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ]
+      ]
+    },
+    {
+      "acl": [
+        [
+          "v29_readonly",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "DELETE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "INSERT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "MAINTAIN",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "REFERENCES",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "SELECT",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRIGGER",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "TRUNCATE",
+          false,
+          "v29_wasm_extension_owner"
+        ],
+        [
+          "v29_wasm_extension_owner",
+          "UPDATE",
+          false,
+          "v29_wasm_extension_owner"
+        ]
+      ],
+      "columns": [
+        [
+          1,
+          "rejection_id",
+          "uuid",
+          true,
+          null,
+          ""
+        ],
+        [
+          2,
+          "admission_context_digest",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          3,
+          "profile_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          4,
+          "schema_id",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          5,
+          "schema_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          6,
+          "parser_coordinate",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          7,
+          "surface_model_version",
+          "integer",
+          true,
+          null,
+          ""
+        ],
+        [
+          8,
+          "artifact_digest",
+          "text",
+          false,
+          null,
+          ""
+        ],
+        [
+          9,
+          "expected_contract_id",
+          "text",
+          false,
+          null,
+          ""
+        ],
+        [
+          10,
+          "reason_code",
+          "text",
+          true,
+          null,
+          ""
+        ],
+        [
+          11,
+          "detail",
+          "jsonb",
+          true,
+          null,
+          ""
+        ],
+        [
+          12,
+          "rejected_at",
+          "timestamp with time zone",
+          true,
+          "now()",
+          ""
+        ],
+        [
+          13,
+          "rejected_by",
+          "text",
+          true,
+          null,
+          ""
+        ]
+      ],
+      "constraints": [
+        [
+          "artifact_admission_rejections_admission_context_digest_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL admission_context_digest"
+        ],
+        [
+          "artifact_admission_rejections_context",
+          "c",
+          false,
+          true,
+          "CHECK (((admission_context_digest ~ '^[0-9a-f]{64}$'::text) AND (((profile_id = 'v29-wasm-admission-profile-v1'::text) AND (admission_context_digest = pgagent_wasm.admission_context_digest(profile_id, schema_id, schema_version, parser_coordinate, surface_model_version))) OR ((profile_id = 'v29-wasm-host-admission-profile-v1'::text) AND (admission_context_digest = pgagent_wasm.host_admission_context_digest(profile_id, schema_id, schema_version, parser_coordinate, surface_model_version))) OR ((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (admission_context_digest = pgagent_wasm.async_admission_context_digest(profile_id, schema_id, schema_version, parser_coordinate, surface_model_version))))))"
+        ],
+        [
+          "artifact_admission_rejections_detail",
+          "c",
+          false,
+          true,
+          "CHECK ((jsonb_typeof(detail) = 'object'::text))"
+        ],
+        [
+          "artifact_admission_rejections_detail_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL detail"
+        ],
+        [
+          "artifact_admission_rejections_hex",
+          "c",
+          false,
+          true,
+          "CHECK (((artifact_digest IS NULL) OR (artifact_digest ~ '^[0-9a-f]{64}$'::text)))"
+        ],
+        [
+          "artifact_admission_rejections_id",
+          "c",
+          false,
+          true,
+          "CHECK ((rejection_id = pgagent_wasm.uuid5_url(((((((('v29-wasm-rejection:'::text || admission_context_digest) || ':'::text) || COALESCE(artifact_digest, ''::text)) || ':'::text) || COALESCE(expected_contract_id, ''::text)) || ':'::text) || reason_code))))"
+        ],
+        [
+          "artifact_admission_rejections_parser_coordinate_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL parser_coordinate"
+        ],
+        [
+          "artifact_admission_rejections_pkey",
+          "p",
+          false,
+          true,
+          "PRIMARY KEY (rejection_id)"
+        ],
+        [
+          "artifact_admission_rejections_profile",
+          "c",
+          false,
+          true,
+          "CHECK (((profile_id = ANY (ARRAY['v29-wasm-admission-profile-v1'::text, 'v29-wasm-host-admission-profile-v1'::text, 'v29-wasm-async-admission-profile-v1'::text])) AND (schema_id = 'v29-wasm-admission-declaration-v1'::text) AND (schema_version = 1) AND (surface_model_version = 1) AND (parser_coordinate = ANY (ARRAY['wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0'::text, 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text])) AND (((profile_id = 'v29-wasm-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-core@1.0.0#fiber'::text)) OR ((profile_id = 'v29-wasm-host-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-host@1.1.0#fiber'::text)) OR ((profile_id = 'v29-wasm-async-admission-profile-v1'::text) AND (expected_contract_id = 'pgagent:fiber-async@1.0.0#fiber'::text) AND (parser_coordinate = 'wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0'::text)))))"
+        ],
+        [
+          "artifact_admission_rejections_profile_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL profile_id"
+        ],
+        [
+          "artifact_admission_rejections_reason",
+          "c",
+          false,
+          true,
+          "CHECK ((reason_code = ANY (ARRAY['missing_component_declaration'::text, 'duplicate_component_declaration'::text, 'noncanonical_encoding'::text, 'noncanonical_array_order'::text, 'unknown_field'::text, 'duplicate_key'::text, 'schema_version_unsupported'::text, 'unsupported_profile'::text, 'invalid_component_identity'::text, 'binary_size_limit'::text, 'declaration_size_limit'::text, 'import_count_limit'::text, 'export_count_limit'::text, 'capability_count_limit'::text, 'string_size_limit'::text, 'capabilities_not_empty'::text, 'unexpected_component_section_count'::text, 'admission_conflict'::text, 'resolver_coordinate_unsupported'::text, 'expected_contract_mismatch'::text, 'expected_contract_absent'::text, 'imports_mismatch'::text, 'exports_mismatch'::text, 'unsupported_parser_coordinate'::text, 'unsupported_surface_model_version'::text, 'missing_field'::text, 'invalid_type'::text, 'invalid_string'::text, 'schema_mismatch'::text, 'duplicate_entry'::text, 'malformed_component'::text, 'bom_not_allowed'::text, 'invalid_utf8'::text, 'leading_whitespace'::text])))"
+        ],
+        [
+          "artifact_admission_rejections_reason_code_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL reason_code"
+        ],
+        [
+          "artifact_admission_rejections_rejected_at_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL rejected_at"
+        ],
+        [
+          "artifact_admission_rejections_rejected_by_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL rejected_by"
+        ],
+        [
+          "artifact_admission_rejections_rejection_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL rejection_id"
+        ],
+        [
+          "artifact_admission_rejections_schema_id_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL schema_id"
+        ],
+        [
+          "artifact_admission_rejections_schema_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL schema_version"
+        ],
+        [
+          "artifact_admission_rejections_surface_model_version_not_null",
+          "n",
+          false,
+          true,
+          "NOT NULL surface_model_version"
+        ]
+      ],
+      "counts": {
+        "columns": 13,
+        "constraints": 18,
+        "triggers": 3
+      },
+      "name": "pgagent_wasm.artifact_admission_rejections",
+      "owner": "v29_wasm_extension_owner",
+      "schema_sha256": "b3e23c1853db300533486a7f8bf3688f092a6937be5433b77b618548ce20c1ff",
+      "triggers": [
+        [
+          "artifact_admission_rejections_no_delete",
+          "CREATE TRIGGER artifact_admission_rejections_no_delete BEFORE DELETE ON pgagent_wasm.artifact_admission_rejections FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "artifact_admission_rejections_no_truncate",
+          "CREATE TRIGGER artifact_admission_rejections_no_truncate BEFORE TRUNCATE ON pgagent_wasm.artifact_admission_rejections FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ],
+        [
+          "artifact_admission_rejections_no_update",
+          "CREATE TRIGGER artifact_admission_rejections_no_update BEFORE UPDATE ON pgagent_wasm.artifact_admission_rejections FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()",
+          "O",
+          "reject_append_only_change"
+        ]
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_admission_policy_no_update",
+      "table": "pgagent_wasm.async_admission_policy"
+    },
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_admission_policy_no_delete",
+      "table": "pgagent_wasm.async_admission_policy"
+    },
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_admission_policy_no_truncate",
+      "table": "pgagent_wasm.async_admission_policy"
+    },
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_provisioning_identity_no_update",
+      "table": "pgagent_wasm.async_provisioning_identity"
+    },
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_provisioning_identity_no_delete",
+      "table": "pgagent_wasm.async_provisioning_identity"
+    },
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_provisioning_identity_no_truncate",
+      "table": "pgagent_wasm.async_provisioning_identity"
+    },
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_admission_attestations_no_update",
+      "table": "pgagent_wasm.async_admission_attestations"
+    },
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_admission_attestations_no_delete",
+      "table": "pgagent_wasm.async_admission_attestations"
+    },
+    {
+      "function": "pgagent_wasm.reject_append_only_change",
+      "name": "async_admission_attestations_no_truncate",
+      "table": "pgagent_wasm.async_admission_attestations"
+    },
+    {
+      "function": "pgagent_wasm.async_approval_binding_guard",
+      "name": "async_approval_binding_guard",
+      "table": "v29_cordis.wasm_artifact_approvals"
+    }
+  ],
+  "trusted_artifacts": [
+    "3ebdad50680c9c6fe84777a347f72af7e649e84c88bde5576097385dd9ff2973",
+    "715efa46c51e469d321332d3a4bfb2d71498faa2e37663e91871b8fc8ac3e9bd",
+    "bf893856554e3de46e81f2dab41c2ba7f3b5ff91e2dec3057a1a3596a299d9ad",
+    "581e9de061d79bdf49349b553754ba3593a9caf9bfb922f82c340f7086598d4d"
+  ],
+  "version": 34,
+  "widened_tables": [
+    "pgagent_wasm.expected_wit_contracts",
+    "v29_cordis.wasm_artifact_approvals",
+    "pgagent_wasm.artifact_admissions",
+    "pgagent_wasm.artifact_admission_rejections"
+  ]
+}

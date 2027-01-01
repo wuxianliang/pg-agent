@@ -118,9 +118,9 @@ def check_static() -> None:
     check(entry.sparse is True, "version 30 is sparse")
     check(entry.deferred is False, "version 30 is executable")
     check(entry.g1_required is False, "version 30 is not a G1 requirement")
-    check(max(migrations.MIGRATION_CATALOG) == 33, "catalog max is 33")
-    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 34 is not registered")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 34, "unknown probe is max(catalog)+1 == 34")
+    check(max(migrations.MIGRATION_CATALOG) == 34, "catalog max is 34")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 35 is not registered")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 35, "unknown probe is max(catalog)+1 == 35")
     check(migrations.MIGRATION_CATALOG[6].deferred is True, "version 6 stays deferred")
 
     check(migrations.G8S_NEXT_REQUIRED_VERSIONS == EXPECTED_PROFILE, "g8s-next is g5h plus 29, 30, 32 and 33")

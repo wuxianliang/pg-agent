@@ -115,7 +115,7 @@ def main() -> int:
     check(22 in catalog and catalog[22].step_name == "0022_cordis_runtime_prerequisites", "catalog 22")
     check(22 in migrations.G5H_REQUIRED_VERSIONS, "g5h includes 22")
     check(catalog[22].depends_on == (7, 13, 16, 19, 21), "22 depends on 7,13,16,19,21")
-    check(max(catalog) + 1 == 34, "unknown probe is max(catalog)+1")
+    check(max(catalog) + 1 == 35, "unknown probe is max(catalog)+1 == 35")
     check_live()
     print(f"[passed] v29 g5h r2 prerequisites; cases={CASES}; live=true")
     return 0

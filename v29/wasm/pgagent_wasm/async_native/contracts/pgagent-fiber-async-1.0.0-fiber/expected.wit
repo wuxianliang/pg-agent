@@ -1,0 +1,10 @@
+package pgagent:fiber-async@1.0.0;
+world fiber {
+  import invoke: async func(handle: u64, op: u32, payload: list<u8>) -> result<list<u8>, list<u8>>;
+  import query: async func(handle: u64, params: list<u8>) -> result<list<u8>, list<u8>>;
+  export step: async func(input: list<u8>) -> result<list<u8>, list<u8>>;
+  export bounce: async func(value: future<u32>) -> future<u32>;
+  export relay: async func(value: stream<u8>) -> stream<u8>;
+  export consume-future: async func(value: future<u32>) -> u32;
+  export consume-stream: async func(value: stream<u8>, granularity: u32) -> list<u8>;
+}

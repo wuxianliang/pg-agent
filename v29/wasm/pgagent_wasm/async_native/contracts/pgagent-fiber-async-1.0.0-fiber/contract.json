@@ -1,0 +1,42 @@
+{
+  "abi_coordinate": "pgagent:fiber-async@1.0.0#fiber",
+  "capabilities": [
+    "invoke",
+    "query"
+  ],
+  "component_size_limit_bytes": 65536,
+  "contract_id": "pgagent:fiber-async@1.0.0#fiber",
+  "declaration_schema": "v29-wasm-admission-declaration-v1",
+  "declaration_size_limit_bytes": 4096,
+  "digest_domains": {
+    "admission_context": "v29-wasm-async-admission-profile-v1/admission-context",
+    "expected_wit": "v29-wasm-async-admission-profile-v1/expected-wit",
+    "section": "v29-wasm-async-admission-profile-v1/section",
+    "surface": "v29-wasm-async-admission-profile-v1/surface"
+  },
+  "expected_surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79",
+  "expected_wit_source_digest": "8f1cde6d293ed2a0b2cc7f789cd56f8c60858d21768db2d78fd74792bd5aae3f",
+  "exports": [
+    "bounce",
+    "consume-future",
+    "consume-stream",
+    "relay",
+    "step"
+  ],
+  "imports": [
+    "invoke",
+    "query"
+  ],
+  "package": "pgagent:fiber-async",
+  "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+  "profile_id": "v29-wasm-async-admission-profile-v1",
+  "resolver": {
+    "binary_name": "v29-async-dig-surface-resolver",
+    "binary_sha256_source": "async_expected_contract_manifest.json#resolver.binary.sha256",
+    "mode": "admit-async",
+    "source_dir": "v29/wasm/pgagent_wasm/async_resolver"
+  },
+  "surface_model_version": 1,
+  "version": "1.0.0",
+  "world": "fiber"
+}

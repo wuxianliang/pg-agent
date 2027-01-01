@@ -1,0 +1,435 @@
+{
+  "capabilities": [
+    "invoke",
+    "query"
+  ],
+  "contract_id": "pgagent:fiber-async@1.0.0#fiber",
+  "contracts": [
+    {
+      "capabilities": [
+        "invoke",
+        "query"
+      ],
+      "component_size_limit_bytes": 65536,
+      "contract_document_digest": "db6923b742b3c2d07fb4d3c3ffd19543fdb6f5603047bf9a5aa017d06f652f56",
+      "contract_id": "pgagent:fiber-async@1.0.0#fiber",
+      "declaration_size_limit_bytes": 4096,
+      "directory": "async_native/contracts/pgagent-fiber-async-1.0.0-fiber",
+      "expected_surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79",
+      "expected_wit_source_digest": "8f1cde6d293ed2a0b2cc7f789cd56f8c60858d21768db2d78fd74792bd5aae3f",
+      "exports": [
+        "bounce",
+        "consume-future",
+        "consume-stream",
+        "relay",
+        "step"
+      ],
+      "files": {
+        "contract.json": "db6923b742b3c2d07fb4d3c3ffd19543fdb6f5603047bf9a5aa017d06f652f56",
+        "expected.wit": "2d19b45e9cd2b5c573d8d0875fafec8605b5a0bf6bff1562de2d321493884246",
+        "provenance.md": "a1d7355ec31d41a35167e87a8fad1741715dd27725191fb5f217712708653a1b"
+      },
+      "imports": [
+        "invoke",
+        "query"
+      ],
+      "package": "pgagent:fiber-async",
+      "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+      "profile_id": "v29-wasm-async-admission-profile-v1",
+      "surface_model_version": 1,
+      "version": "1.0.0",
+      "world": "fiber"
+    }
+  ],
+  "core_manifest_unchanged": "expected_contract_manifest.json",
+  "declaration_schema": "v29-wasm-admission-declaration-v1",
+  "exports": [
+    "bounce",
+    "consume-future",
+    "consume-stream",
+    "relay",
+    "step"
+  ],
+  "host_manifest_unchanged": "host_expected_contract_manifest.json",
+  "imports": [
+    "invoke",
+    "query"
+  ],
+  "limits": {
+    "capabilities": 64,
+    "component_size_limit_bytes": 65536,
+    "declaration_size_limit_bytes": 4096,
+    "declaration_string_bytes": 256,
+    "exports": 64,
+    "imports": 64
+  },
+  "package": "pgagent:fiber-async",
+  "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+  "path_scope": {
+    "created": [
+      "v29/wasm/pgagent_wasm/async_native/contracts/pgagent-fiber-async-1.0.0-fiber/expected.wit",
+      "v29/wasm/pgagent_wasm/async_native/contracts/pgagent-fiber-async-1.0.0-fiber/contract.json",
+      "v29/wasm/pgagent_wasm/async_native/contracts/pgagent-fiber-async-1.0.0-fiber/provenance.md",
+      "v29/wasm/pgagent_wasm/async_resolver/Cargo.toml",
+      "v29/wasm/pgagent_wasm/async_resolver/Cargo.lock",
+      "v29/wasm/pgagent_wasm/async_resolver/rust-toolchain.toml",
+      "v29/wasm/pgagent_wasm/async_resolver/build.py",
+      "v29/wasm/pgagent_wasm/async_resolver/src/main.rs",
+      "v29/wasm/pgagent_wasm/async_expected_contract_manifest.json",
+      "v29/wasm/pgagent_wasm/async_admission.py"
+    ],
+    "g5_build_summary_inputs_unchanged": true,
+    "g5_build_summary_note": "the new contract lives under async_native/contracts and the resolver under async_resolver/, so g5_executor_source_inputs (crate src/**/*.rs, contracts/**, crate root manifests) does not sweep either path; verified separately by hash of the frozen inputs.",
+    "migration_and_integration_paths": [
+      "v29/migrations.py",
+      "v29/wasm/pgagent_wasm/migrations.py",
+      "v29/wasm/pgagent_wasm/async_ddl_manifest.json",
+      "v29/tests/test_g9_registry.py",
+      "v29/tests/test_g9_async_static.py"
+    ],
+    "note": "untouched lists only the frozen inputs of the N write set; v29/migrations.py and the other migration/integration paths change in this milestone by design and are never claimed as unmodified stage-wide.",
+    "untouched": [
+      "v29/wasm/pgagent_wasm/resolver/**",
+      "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-core-1.0.0-fiber/**",
+      "v29/wasm/pgagent_wasm/contracts/pgagent-fiber-host-1.1.0-fiber/**",
+      "v29/wasm/pgagent_wasm/expected_contract_manifest.json",
+      "v29/wasm/pgagent_wasm/host_expected_contract_manifest.json",
+      "v29/wasm/pgagent_wasm/resolver_manifest.json",
+      "v29/wasm/pgagent_wasm/runtime_manifest.json",
+      "v29/wasm/pgagent_wasm/host_runtime_manifest.json",
+      "v29/wasm/pgagent_wasm/pgagent_wasm.control"
+    ]
+  },
+  "profile_id": "v29-wasm-async-admission-profile-v1",
+  "qualified_artifacts": {
+    "approval": false,
+    "artifacts": [
+      {
+        "async_function_count": 7,
+        "canonical_payload_len": 582,
+        "canonical_payload_sha256": "39ee16cdaaac9a7887b4abaa898ab2a7ca45a42030bf998f070fb966a6497626",
+        "declaration_sha256": "8a3decbf3b14824ede618badf7bb7118a757966c798d6613c9c4b20d750fcb94",
+        "declared_sha256": "3ebdad50680c9c6fe84777a347f72af7e649e84c88bde5576097385dd9ff2973",
+        "declared_size_bytes": 58429,
+        "future_type_count": 3,
+        "language": "rust",
+        "raw_sha256": "fd8f35c708824389750407641b1618c0143a5d48063cff5448101696676a34f9",
+        "raw_size_bytes": 58082,
+        "role": "a",
+        "source": "e3-rust-a",
+        "stream_type_count": 3,
+        "surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79"
+      },
+      {
+        "async_function_count": 7,
+        "canonical_payload_len": 582,
+        "canonical_payload_sha256": "39ee16cdaaac9a7887b4abaa898ab2a7ca45a42030bf998f070fb966a6497626",
+        "declaration_sha256": "8a3decbf3b14824ede618badf7bb7118a757966c798d6613c9c4b20d750fcb94",
+        "declared_sha256": "715efa46c51e469d321332d3a4bfb2d71498faa2e37663e91871b8fc8ac3e9bd",
+        "declared_size_bytes": 58429,
+        "future_type_count": 3,
+        "language": "rust",
+        "raw_sha256": "712b0b67975f47d7618c20cb13910fb6a1f15381cb4a8fac5ca2bf72ff261569",
+        "raw_size_bytes": 58082,
+        "role": "b",
+        "source": "e3-rust-b",
+        "stream_type_count": 3,
+        "surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79"
+      },
+      {
+        "async_function_count": 7,
+        "canonical_payload_len": 582,
+        "canonical_payload_sha256": "39ee16cdaaac9a7887b4abaa898ab2a7ca45a42030bf998f070fb966a6497626",
+        "declaration_sha256": "8a3decbf3b14824ede618badf7bb7118a757966c798d6613c9c4b20d750fcb94",
+        "declared_sha256": "bf893856554e3de46e81f2dab41c2ba7f3b5ff91e2dec3057a1a3596a299d9ad",
+        "declared_size_bytes": 8885,
+        "future_type_count": 3,
+        "language": "c17",
+        "raw_sha256": "30143ba94a3857e13fa6a22bd0ea1d9c5fce814790bc7633aaa148c9d4fc85d0",
+        "raw_size_bytes": 8538,
+        "role": "c17",
+        "source": "c17-review-v3-query",
+        "stream_type_count": 3,
+        "surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79"
+      },
+      {
+        "async_function_count": 7,
+        "canonical_payload_len": 582,
+        "canonical_payload_sha256": "39ee16cdaaac9a7887b4abaa898ab2a7ca45a42030bf998f070fb966a6497626",
+        "declaration_sha256": "8a3decbf3b14824ede618badf7bb7118a757966c798d6613c9c4b20d750fcb94",
+        "declared_sha256": "581e9de061d79bdf49349b553754ba3593a9caf9bfb922f82c340f7086598d4d",
+        "declared_size_bytes": 16258,
+        "future_type_count": 3,
+        "language": "moonbit",
+        "raw_sha256": "bdbdd2cb6de8f753c896bb95ace905cdd86fd42e6076a54bda3039728a5538fb",
+        "raw_size_bytes": 15911,
+        "role": "moonbit",
+        "source": "moonbit-compact",
+        "stream_type_count": 3,
+        "surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79"
+      }
+    ],
+    "declaration": {
+      "bytes_sha256": "8a3decbf3b14824ede618badf7bb7118a757966c798d6613c9c4b20d750fcb94",
+      "canonical": true,
+      "component_id": "pgagent:fiber-async@1.0.0#fiber",
+      "profile_id": "v29-wasm-async-admission-profile-v1",
+      "schema_id": "v29-wasm-admission-declaration-v1",
+      "size_bytes": 347
+    },
+    "notes": [
+      "first trusted build fixes exactly these four declared artifacts; this is a source declaration, not an approval",
+      "resolve_async always parses the component first; build_async_envelope rejects any other declared digest",
+      "no G9-2 executor/native library identity is prefilled"
+    ],
+    "prefilled_future_library": null,
+    "resolver_binding": {
+      "binary_sha256": "82b8047ffed108e0595508775f2debe83cf9c486b466fef78af8c4f25a742ff9",
+      "mode": "admit-async",
+      "name": "v29-async-dig-surface-resolver",
+      "resolver_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+      "source_tree_sha256": "5ae01f1fce76fb7b925f93411457bfd6f64cf9dee237a4fbe4e16df24bd216f9",
+      "surface_model_version": 1
+    },
+    "schema": "v29-g9-1-qualified-artifacts-v1",
+    "set_sha256": "b31afb3c5af015c671af6d21130ab8b7a0780d2418d953f4ad2c78d36f6fbf70",
+    "status": "first-trusted-build-qualified",
+    "trusted_source": {
+      "crosscheck_surface": "eb60dea7af9ca9f512bfe67d47a2903da7bf718fd15f61bb43df4fd9aaf46f97",
+      "e3_lock_digest": "012ce25e306efc98a63bc9f49643c50e076086a8b3f0285a58545109671dc667",
+      "e3_manifest_schema": "g9-0e-lock-v3",
+      "e3_manifest_sha256": "5190d5616b69814582d0fba50ffef3397ac1e1ef81ec513fe748aaf95a24d47f",
+      "e3_source_tree_digest": "c03112097dc2db61cca72447c455aef0fea9da92310adef9c88ec96e7d332fe5",
+      "e3_vendor_inventory_digest": "336456168afc7d7dac5206e31d01f9f9c73307b26f4c0a7aaabba1b385c9cc8f",
+      "engine_fingerprint": "5a58a06a41e69af127c9273cc29dfa1dd2f8efd33fbbff97533948f2bca5dca0",
+      "expected_wit_sha256": "2d19b45e9cd2b5c573d8d0875fafec8605b5a0bf6bff1562de2d321493884246",
+      "review": "docs/reviews/v29-g9-0-followup-qualification-2027-01-01.md",
+      "review_status": "independently-reviewed-qualification",
+      "round_index": {
+        "c17-r1": "2b8fa96bc36e867d0df307e76f70a60611c841de15e171a7f92f4863ca8b5171",
+        "c17-r2": "c12a8074e7b8b49e7ddc6e1c6fd3700f6106317d76c5ea416cfff56f674a34d2",
+        "engine-r1": "09d77d34be010c9f5f2656bff0bc74cc0c4c3e92d9560d74e63646a893bfc189",
+        "engine-r2": "1b09f0ee736f8b3cfd7ff1210ac4a93a01777353d67030789fb367a0c881d9d2",
+        "moonbit-r1": "e88d0a0f7f77c0eb7cedf3a47f83f7f478b528caef4e7560a446e0a52ce52198",
+        "moonbit-r2": "03b197771a5847d9a6093cd1766169ead6aa780afb05bf3c49bfd43729d3b3a2",
+        "pg-r1": "ec7f60525ece1cafe142c4117ed3a27f02b3f2ddb8ef3a0d392adc1fe230e8ea",
+        "pg-r2": "db75f814ef4709e8382d4420d68f002933aac0630e060a88696b12963430a676"
+      }
+    }
+  },
+  "registration": {
+    "canonical": "sorted keys, no whitespace, registration schema id above",
+    "keys": [
+      "contract_document_digest",
+      "contract_id",
+      "expected_surface_digest",
+      "expected_wit_source_digest",
+      "package",
+      "parser_coordinate",
+      "profile_id",
+      "resolver_coordinate",
+      "resolver_digest",
+      "schema_id",
+      "surface_model_version",
+      "v",
+      "version",
+      "world"
+    ],
+    "schema_id": "v29-wasm-async-expected-contract-v1"
+  },
+  "resolver": {
+    "admission_envelope": {
+      "convention": "resolver_coordinate MUST equal parser_coordinate; resolver_digest MUST equal resolver.binary.sha256 from this manifest. A client envelope cannot introduce either value.",
+      "required_resolver_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+      "required_resolver_digest": "82b8047ffed108e0595508775f2debe83cf9c486b466fef78af8c4f25a742ff9",
+      "resolver_coordinate_field": "resolver_coordinate",
+      "resolver_digest_field": "resolver_digest",
+      "surface_model_version": 1
+    },
+    "binary": {
+      "build_command": [
+        "cargo",
+        "+1.99.1",
+        "build",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "build_env": {
+        "CARGO_NET_OFFLINE": "true",
+        "CARGO_TARGET_DIR": "<clean-build-dir>/target",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "RUSTFLAGS": "-C debuginfo=0 -C strip=symbols --remap-path-prefix=<clean-build-dir>=resolver --remap-path-prefix=<cargo-home>/registry/src=registry-src --remap-path-prefix=<vendor>=vendor",
+        "RUSTUP_TOOLCHAIN": "1.99.1"
+      },
+      "name": "v29-async-dig-surface-resolver",
+      "profile": "release",
+      "reproducibility": {
+        "binary_sha256_equal": true,
+        "claim": "two-clean-builds-equal",
+        "clean_builds": 2,
+        "digests": [
+          "82b8047ffed108e0595508775f2debe83cf9c486b466fef78af8c4f25a742ff9",
+          "82b8047ffed108e0595508775f2debe83cf9c486b466fef78af8c4f25a742ff9"
+        ],
+        "scope": "same host/toolchain, fresh build directory outside the repository, read-only E3 vendor, --locked --offline; no cross-host claim"
+      },
+      "sha256": "82b8047ffed108e0595508775f2debe83cf9c486b466fef78af8c4f25a742ff9",
+      "size_bytes": 2791840,
+      "target": "aarch64-apple-darwin"
+    },
+    "build_recipe": {
+      "path": "v29/wasm/pgagent_wasm/async_resolver/build.py",
+      "sha256": "d7d64714dbb27ea58581c87a4bb3012af6d33f6772428338090530bbe4452e82"
+    },
+    "cargo_lock_sha256": "658500fc8ddabbb649086452d165ec706f7c367bdc774313d7fbefd0af2db4f3",
+    "cargo_toml_sha256": "1cca93068d90c03035ceecab3ffc630a2d355e2bb0de6af0b43239543fa48dd4",
+    "mode": "admit-async",
+    "name": "v29-async-dig-surface-resolver",
+    "package": "v29-async-dig-surface-resolver",
+    "parser_coordinate": "wasmparser-0.264.0+wit-parser-0.264.0+wasm-tools-1.264.0",
+    "source_dir": "v29/wasm/pgagent_wasm/async_resolver",
+    "source_files": {
+      "Cargo.lock": "658500fc8ddabbb649086452d165ec706f7c367bdc774313d7fbefd0af2db4f3",
+      "Cargo.toml": "1cca93068d90c03035ceecab3ffc630a2d355e2bb0de6af0b43239543fa48dd4",
+      "build.py": "d7d64714dbb27ea58581c87a4bb3012af6d33f6772428338090530bbe4452e82",
+      "rust-toolchain.toml": "ca67e66659a82661386e5a08471c913cb8b3f7c7ce37592207d3f513589a41c2",
+      "src/main.rs": "ba899f65169e05a897168e458fcbdfbc1a757d0bc812157ad82cbe5a8557f54c"
+    },
+    "source_tree_sha256": "5ae01f1fce76fb7b925f93411457bfd6f64cf9dee237a4fbe4e16df24bd216f9",
+    "toolchain": {
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "host": "aarch64-apple-darwin",
+      "rust": "1.99.1",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "rustup_toolchain": "1.99.1-aarch64-apple-darwin",
+      "wasm_tools_sha256": "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518",
+      "wasm_tools_version": "wasm-tools 1.264.0"
+    },
+    "vendor": {
+      "count": 193,
+      "inventory_sha256": "d1a15e3a072b042f57c97bc00361a86537cab7ec3d14a840f67d973e9e5bba2d",
+      "read_only": true
+    },
+    "version": "0.1.0"
+  },
+  "schema": "v29-g9-async-expected-contract-manifest-v1",
+  "surface_model_version": 1,
+  "target_configuration": {
+    "abi": {
+      "contract_id": "pgagent:fiber-async@1.0.0#fiber",
+      "error_context": false,
+      "expected_wit_sha256": "2d19b45e9cd2b5c573d8d0875fafec8605b5a0bf6bff1562de2d321493884246",
+      "exports": [
+        "bounce",
+        "consume-future",
+        "consume-stream",
+        "relay",
+        "step"
+      ],
+      "function_kind": "async-freestanding",
+      "future": "future<u32>",
+      "imports": [
+        "invoke",
+        "query"
+      ],
+      "resource": false,
+      "stream": "stream<u8>",
+      "string": false,
+      "surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79",
+      "wasi_imports": false
+    },
+    "caps": {
+      "async_stack_bytes": 2097152,
+      "component_bytes": 65536,
+      "concurrency": true,
+      "declaration_bytes": 4096,
+      "epoch": true,
+      "fuel": true,
+      "guest_stack_switching": false,
+      "guest_stackful": false,
+      "guest_threads": false,
+      "pooling": false,
+      "shared_memory": false,
+      "wasi_io": false,
+      "wasm_stack_bytes": 524288
+    },
+    "compile_targets": {
+      "guest": "wasm32-unknown-unknown",
+      "guest_source": "0E/0P qualification report section 1 (declared; not derivable from component bytes)",
+      "host": "aarch64-apple-darwin",
+      "host_source": "resolver binary target and qualification host"
+    },
+    "engine": {
+      "async_stack_bytes": 2097152,
+      "compiler": "cranelift",
+      "concurrency": true,
+      "config_source": "b32009529bd0029694ef244777992a6d8439ffd8095d4eb75752915e78233c44",
+      "engine_fingerprint": "5a58a06a41e69af127c9273cc29dfa1dd2f8efd33fbbff97533948f2bca5dca0",
+      "epoch": true,
+      "features": [
+        "async",
+        "component-model",
+        "component-model-async",
+        "cranelift",
+        "once_cell",
+        "pulley-interpreter",
+        "runtime",
+        "std"
+      ],
+      "fuel": true,
+      "guard": "one guard page; private on-demand",
+      "guest_stack_switching": false,
+      "guest_stackful": false,
+      "guest_threads": false,
+      "host_lock": "012ce25e306efc98a63bc9f49643c50e076086a8b3f0285a58545109671dc667",
+      "mach_ports": false,
+      "measured_source": "4158f74354266ba9c8a55ab1b7c3e4da6a6ac09b9cc5db7cda498cdd332ae377",
+      "pooling": false,
+      "profile": "g9-0e-async-only",
+      "signal_traps": false,
+      "stack_zeroing": true,
+      "wasm_stack_bytes": 524288,
+      "wasmtime": "52.0.1",
+      "wasmtime_fiber": true
+    },
+    "executor_library_sha256": null,
+    "locks": {
+      "e3_lock_digest": "012ce25e306efc98a63bc9f49643c50e076086a8b3f0285a58545109671dc667",
+      "e3_source_tree_digest": "c03112097dc2db61cca72447c455aef0fea9da92310adef9c88ec96e7d332fe5",
+      "e3_vendor_inventory_digest": "336456168afc7d7dac5206e31d01f9f9c73307b26f4c0a7aaabba1b385c9cc8f",
+      "resolver_cargo_lock_sha256": "658500fc8ddabbb649086452d165ec706f7c367bdc774313d7fbefd0af2db4f3",
+      "resolver_source_tree_sha256": "5ae01f1fce76fb7b925f93411457bfd6f64cf9dee237a4fbe4e16df24bd216f9"
+    },
+    "notes": [
+      "binds the proven 0E/0P target configuration, lock graph and ABI only; no G9-2 executor/native library identity is prefilled",
+      "engine fields and the vendor inventory are declarations in this manifest; verify_pins enforces their fixed shape and the code-pinned known values (wasmtime 52.0.1, cranelift, g9-0e-async-only, feature booleans, and the code constant for the E3 bundle digest) and cross-checks the resolver lock fields; the E3 bundle itself is not read at runtime, the explicit prebuild consumes its vendor directory",
+      "wasmparser/wit-parser versions are the pinned resolver parser coordinate"
+    ],
+    "prefilled_future_library": null,
+    "provenance": {
+      "e3_manifest_schema": "g9-0e-lock-v3",
+      "e3_manifest_sha256": "5190d5616b69814582d0fba50ffef3397ac1e1ef81ec513fe748aaf95a24d47f",
+      "review": "docs/reviews/v29-g9-0-followup-qualification-2027-01-01.md",
+      "review_status": "independently-reviewed-qualification",
+      "scope": "0E host invoke+query; 0P in-PG; not product qualification"
+    },
+    "schema": "v29-g9-0-target-configuration-v1",
+    "toolchain": {
+      "guest_cargo": "1.102.0-nightly (ae8f06eb4 2026-11-21)",
+      "guest_rust": "1.102.0-nightly (c82ce1563 2026-11-27)",
+      "host_cargo": "1.99.1 (5f94df478 2026-08-27)",
+      "host_rust": "1.99.1 (58cf8f9c3 2026-10-13)",
+      "wasm_tools": "1.264.0",
+      "wasmparser": "0.264.0",
+      "wit_bindgen": "0.64.1",
+      "wit_bindgen_source": "qualification report section 1 (declared)",
+      "wit_parser": "0.264.0"
+    },
+    "wasi": "async-only",
+    "wasi_io": false
+  },
+  "version": "1.0.0",
+  "world": "fiber"
+}
