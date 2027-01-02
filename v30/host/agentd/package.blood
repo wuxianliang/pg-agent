@@ -1,0 +1,7 @@
+Package {
+    name: "agentd", src: ".", caps: [],
+    deps: [Dep { name: "scripted_model" }, Dep { name: "readonly_tools" }],
+    ffi: Ffi { symbols: ["k15_run", "k15_store_claim", "k15_store_verify", "k15_store_authorize",
+                         "k15_store_observe", "k15_store_idle", "k15_owner_kind", "k15_owner_arg",
+                         "k15_owner_window", "k15_owner_enter", "k15_owner_result"] }
+}

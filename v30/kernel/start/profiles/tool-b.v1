@@ -1,0 +1,4 @@
+schema=pgagent:v30:readonly-tool-profile:v1
+mode=synthetic-local
+slot=fixture-b
+permissions=read-fixture-only

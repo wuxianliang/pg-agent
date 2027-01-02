@@ -1,0 +1,125 @@
+{
+ "artifacts": {
+  "direct": {
+   "component_path": "v30/contracts/build/k18-rust/direct.component.wasm",
+   "component_sha256": "8a485f72f6bbdaac99013c6da5ded17661b45f6107047629c795b8f37689775c",
+   "core_path": "v30/contracts/build/k18-rust/direct.core.wasm",
+   "core_sha256": "7f4bde75c38a671607637707dee6289f5f71b58869ada5935fa28db413379273"
+  },
+  "review": {
+   "component_path": "v30/contracts/build/k18-rust/review.component.wasm",
+   "component_sha256": "b77d3a74699a544eca9bb9f4169a4ce1ba466ad7ec3fd1a84dd0163fde496b58",
+   "core_path": "v30/contracts/build/k18-rust/review.core.wasm",
+   "core_sha256": "fc758b50ca1a5d0a6ede5b4a19fcc1a58d9f873fbac46d090e09cdbbfcb334ad"
+  }
+ },
+ "build": {
+  "recipe": {
+   "cfg": {
+    "direct": "policy_direct",
+    "review": "policy_review"
+   },
+   "crate_type": "cdylib",
+   "edition": "2021",
+   "link_args": [
+    "--export-memory",
+    "-zstack-size=65536",
+    "--initial-memory=262144",
+    "--max-memory=1048576"
+   ],
+   "opt": "O",
+   "panic": "abort",
+   "remap_path_prefix": {
+    "/Users/wxl/Projects/pg-agent": "pg-agent"
+   },
+   "rustc": "1.100.0",
+   "target": "wasm32-unknown-unknown",
+   "wasm_tools": [
+    [
+     "component",
+     "embed",
+     "v30/contracts/wit/harness.wit",
+     "--world",
+     "agent",
+     "<core>",
+     "-o",
+     "<embed>"
+    ],
+    [
+     "component",
+     "new",
+     "<embed>",
+     "-o",
+     "<component>"
+    ],
+    [
+     "validate",
+     "<component>"
+    ]
+   ]
+  },
+  "recipe_sha256": "1f18050e3b24c736a0c73206f59dbf5c9aa226aa36be2ad333917e9a5c87b99c",
+  "source_path": "v30/plugins/policies/rust/guest_policy.rs",
+  "source_sha256": "ed619eec34ae6189044c4b37c5952915f26b05cf5d812e27ead3225d73e8de51"
+ },
+ "guest_rustc": {
+  "commit_hash": "0ef1bc386059596dada8fb65b50425aab2ea637a",
+  "executable_sha256": "574f8ce13814c332aa5e63445f68ce7fee7c506f802d6135194731d2ae8370ad",
+  "host": "aarch64-apple-darwin",
+  "release": "1.100.0",
+  "verbose_version_sha256": "408acb044ad9f92dcbaeb61386ef4dc1c39dd1c92d20b02c82b694a783c4b809"
+ },
+ "guest_target": "wasm32-unknown-unknown",
+ "guest_target_lib": {
+  "file_count": 54,
+  "manifest_sha256": "999f043b4417e8834a2f1584c5d0162409608ff013f7c09706baff73fea9bfc6",
+  "path": "/Users/wxl/.rustup/toolchains/1.100.0-aarch64-apple-darwin/lib/rustlib/wasm32-unknown-unknown/lib"
+ },
+ "host_rustc": {
+  "commit_hash": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+  "executable_sha256": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1",
+  "host": "aarch64-apple-darwin",
+  "release": "1.99.1",
+  "verbose_version_sha256": "e003fd3d385fcd0de16bc6b049124efb20207831dd810fd4ab39ff079bbb12a5"
+ },
+ "manifest_sha256": "228afe70a22d8d296618322e67c6dea766e46da1756e76526c699587803f6464",
+ "runner": {
+  "engine_lock_sha256": "98990fc3afb648d038f62457691782e4e120effc810e0a47cb6b01571c5d9f73",
+  "engine_schema": "v30-k0-4-engine-lock-v1",
+  "fixture_host_sha256": "cf2f22cbc8e80c5f6ec49dd566a02a61e21d19d1d4ece0c3ef15aaf67fbd8bfd",
+  "profile_sha256": "1140d2ec3a2ed2d77b97552b3c09e75ac1bfea29261d9a6c1fa75b563942e03b",
+  "wasmtime_version": "52.0.1"
+ },
+ "schema": "v30-k1-8-rust-policy-lock-v1",
+ "uniqueness": {
+  "all_distinct": true,
+  "four_component_digests": {
+   "blood_direct": "ee2dffa070ed9b6d6e2db64498227013732861ccef8db55498013bac8d99f215",
+   "blood_review": "3400921206b987df9c703670ebbd4d25ae8e56a8a87214eb1b4c572ea6167294",
+   "rust_direct": "8a485f72f6bbdaac99013c6da5ded17661b45f6107047629c795b8f37689775c",
+   "rust_review": "b77d3a74699a544eca9bb9f4169a4ce1ba466ad7ec3fd1a84dd0163fde496b58"
+  },
+  "witness_vectors": {
+   "direct": [
+    41,
+    73,
+    92
+   ],
+   "review": [
+    73,
+    41,
+    938
+   ]
+  }
+ },
+ "wasm_tools": {
+  "executable_sha256": "57c89a57d3700c58a62e9aeec210bbb374ee6b38557c9fdd6c7015867263e518",
+  "version": "1.264.0"
+ },
+ "wit": {
+  "package": "pgagent:harness",
+  "path": "v30/contracts/wit/harness.wit",
+  "sha256": "3e3d15dbc2564b2e6c5c4c6414c48a33c11c713d88cc0907d839b89a309eddb7",
+  "version": "0.1.0"
+ }
+}

@@ -1,0 +1,23 @@
+namespace pgagent.readonly_tools
+
+// Read-only, disjoint private symbol tables. An unrecognized index returns
+// the known local business error 0, not an unperformed/retryable send.
+pub fn lookup_a(index: u32) -> u32 {
+    match index {
+        0u32 => 0x41001100u32,
+        1u32 => 0x41002200u32,
+        2u32 => 0x41003300u32,
+        3u32 => 0x41004400u32,
+        _ => 0u32,
+    }
+}
+
+pub fn lookup_b(index: u32) -> u32 {
+    match index {
+        0u32 => 0x42001000u32,
+        1u32 => 0x42002000u32,
+        2u32 => 0x42003000u32,
+        3u32 => 0x42004000u32,
+        _ => 0u32,
+    }
+}

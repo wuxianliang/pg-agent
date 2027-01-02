@@ -1,0 +1,9 @@
+namespace pgagent.scripted_model
+
+// The first synthetic reply proposes both known read-only slots. No provider,
+// socket, PG connection, or filesystem capability is available to this owner.
+// A compact local result word carries plan kind 0x53, slots 3/4, and a bound
+// input byte; K1.6 will decide how to persist and interpret the result.
+pub fn first_reply(input_byte: u32) -> u32 {
+    0x53030400u32 + input_byte
+}

@@ -1,0 +1,4 @@
+schema=pgagent:v30:scripted-model-profile:v1
+mode=synthetic-local
+slot=scripted-model
+external-provider=disabled

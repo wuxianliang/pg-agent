@@ -1,0 +1,56 @@
+namespace pgagent.agentd
+
+priv extern service StorePort {
+    fn claim() -> u32 = "k15_store_claim";
+    fn verify() -> u32 = "k15_store_verify";
+    fn authorize() -> u32 = "k15_store_authorize";
+    fn observe() -> u32 = "k15_store_observe";
+    fn idle() -> u32 = "k15_store_idle";
+    fn kind() -> u32 = "k15_owner_kind";
+    fn arg() -> u32 = "k15_owner_arg";
+    fn window() -> u32 = "k15_owner_window";
+    fn enter() -> u32 = "k15_owner_enter";
+    fn result(value: u32, business_error: u32) -> u32 = "k15_owner_result";
+}
+
+// Never Copy, never returned through the C ABI, never constructed on replay.
+priv struct Permit { kind: u32, arg: u32 }
+
+priv fn consume(move p: Permit) -> u32 needs { StorePort } {
+    if StorePort.window() != 1u32 || StorePort.enter() != 1u32 { return 15u32 }
+    let value = match p.kind {
+        0u32 => pgagent.scripted_model.first_reply(p.arg),
+        3u32 => pgagent.readonly_tools.lookup_a(p.arg),
+        4u32 => pgagent.readonly_tools.lookup_b(p.arg),
+        _ => return 16u32,
+    }
+    if StorePort.result(value, if value == 0u32 { 1u32 } else { 0u32 }) != 1u32 { return 19u32 }
+    0u32
+}
+
+// Each iteration either proves one new authorization, or stops. The trusted C
+// port only observes/releases PG transactions; Blood alone controls dispatch.
+priv fn drive(limit: u32) -> u32 needs { StorePort } {
+    if limit < 1u32 || limit > 8u32 { return 17u32 }
+    for _ in 0u32..limit {
+        let claim = StorePort.claim()
+        if claim == 2u32 { return 0u32 }
+        if claim != 1u32 { return 10u32 }
+        if StorePort.verify() != 1u32 { return 11u32 }
+        if StorePort.authorize() != 1u32 { return 12u32 }
+        if StorePort.observe() != 1u32 { return 13u32 }
+        let kind = StorePort.kind()
+        let arg = StorePort.arg()
+        if (kind != 0u32 && kind != 3u32 && kind != 4u32) || arg > 255u32 { return 16u32 }
+        if StorePort.idle() != 1u32 { return 15u32 }
+        let permit = Permit { kind, arg }
+        let code = consume(move permit)
+        if code != 0u32 { return code }
+    }
+    0u32
+}
+
+@export("k15_run")
+pub fn run(limit: u32) -> u32 {
+    provide { StorePort } { drive(limit) }
+}
