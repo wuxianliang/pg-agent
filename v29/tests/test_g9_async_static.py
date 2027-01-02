@@ -1436,12 +1436,17 @@ def run_live(ev: Evidence, data: dict, envelopes: dict, registration: bytes, wor
             require(db._check_server_version(admin)[1] == 180004, 'pg_version')
             admin.rollback()
             registry = db._load_step_registry(profile='g9')
+            admission_registry = replace(
+                registry,
+                steps={version: step for version, step in registry.steps.items() if version not in {35, 36}},
+                declarations={version: declaration for version, declaration in registry.declarations.items() if version not in {35, 36}},
+            )
             ev.versions = db._apply_registered_steps(admin, db._load_step_registry(profile='g7'))
             require(ev.versions == [1, 2, 3, 4, 5, *range(7, 29)], 'predecessor_versions')
             previous = catalog_snapshot(admin)
-            ev.versions.extend(db._apply_registered_steps(admin, registry))
+            ev.versions.extend(db._apply_registered_steps(admin, admission_registry))
             require(ev.versions == [1, 2, 3, 4, 5, *range(7, 29), 34], 'admission_versions')
-            require(db._apply_registered_steps(admin, registry) == [], 'empty_replay')
+            require(db._apply_registered_steps(admin, admission_registry) == [], 'empty_replay')
             ev.stage = 'predecessor-and-ddl-trust'
             current = catalog_snapshot(admin)
             check_predecessor(ev, previous, current)

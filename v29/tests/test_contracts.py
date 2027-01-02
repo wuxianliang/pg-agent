@@ -1506,14 +1506,14 @@ def check_sparse_migration_registry_policy() -> None:
 
         # Versions 13 through 33 are real steps; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 35 rejected in current profile",
-            "unknown version 35",
-            lambda: load_with((step7._replace(version=35),) + base_cordis[1:]),
+            "unknown registrar version 37 rejected in current profile",
+            "unknown version 37",
+            lambda: load_with((step7._replace(version=37),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 35 rejected in frozen G1 profile",
-            "unknown version 35",
-            lambda: load_with((step7._replace(version=35),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 37 rejected in frozen G1 profile",
+            "unknown version 37",
+            lambda: load_with((step7._replace(version=37),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1563,11 +1563,11 @@ def check_sparse_migration_registry_policy() -> None:
         )
 
         unknown_version = max(migrations.MIGRATION_CATALOG) + 1
-        check(unknown_version == 35, "unknown version is max(catalog)+1 == 35")
+        check(unknown_version == 37, "unknown version is max(catalog)+1 == 37")
 
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(35, "0035_unknown", "0" * 64)]
+        unknown_probe.rows = [(37, "0037_unknown", "0" * 64)]
         expect_apply_rejection(
             "ledger version 27 remains unknown and rejected",
             "unknown_higher_version",
@@ -1655,7 +1655,7 @@ def check_g4r_successor_ready_policy() -> None:
             and 24 in current.steps
             and 25 in current.steps
             and tuple(sorted(current.steps))
-            == tuple(sorted(set(migrations.G7_REQUIRED_VERSIONS) | {29, 30, 31, 32, 33, 34}))
+            == tuple(sorted(set(migrations.G7_REQUIRED_VERSIONS) | {29, 30, 31, 32, 33, 34, 35, 36}))
             and current.declarations[14].domain == "wasm"
             and current.declarations[15].domain == "wasm"
             and current.declarations[15].depends_on == (14,)

@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "g9-rust-async-reference"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "g9_rust_async_reference"
+path = "src/lib.rs"
+
+[[bin]]
+name = "g9-rust-async-reference"
+path = "src/main.rs"
+
+# Zero external dependencies on purpose: offline locked build without registry
+# or vendor fetch. The pinned guest component ABI sources are the E3 A/B guests
+# (built at 0E with path-pinned wit-bindgen 0.64.1; their exact WIT and digests
+# are bound here and verified by the PG formal gate).
+[dependencies]
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = false
+strip = "symbols"

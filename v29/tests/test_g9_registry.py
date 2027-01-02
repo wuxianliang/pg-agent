@@ -11,6 +11,7 @@ import base64
 import datetime
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import time
@@ -77,6 +78,22 @@ def _component(import_payload: bytes = b"\x00") -> bytes:
         + _section(11, b"\x00")
     )
 
+
+
+
+def _stage_all(cluster, package_dir=None) -> None:
+    if package_dir is None:
+        migrations._stage_g5_executor_extension(cluster.install_dir)
+    else:
+        migrations._stage_g5_executor_extension(cluster.install_dir, package_dir=package_dir)
+    raw = os.environ.get(migrations.ASYNC_EXECUTOR_LIBRARY_ENV)
+    if not raw:
+        raise SystemExit(f"{migrations.ASYNC_EXECUTOR_LIBRARY_ENV} is not set")
+    migrations._stage_async_executor(
+        cluster.install_dir,
+        Path(raw),
+        migrations.PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "sql",
+    )
 
 
 def _fresh_dir(label: str) -> Path:
@@ -172,12 +189,12 @@ def check_static() -> None:
     check(entry.domain == "wasm" and entry.artifact_kind == "registrar_file", "step 34 domain/kind")
     check(entry.schema_filenames == ("sql/schema_v8_async.sql",), "step 34 schema file")
     check(entry.depends_on == (28,), "step 34 explicit dependency on 28")
-    check(max(migrations.MIGRATION_CATALOG) == 34, "catalog max is 34")
-    check(35 not in migrations.MIGRATION_CATALOG, "unknown probe 35 is unregistered")
+    check(max(migrations.MIGRATION_CATALOG) == 36, "catalog max is 36")
+    check(37 not in migrations.MIGRATION_CATALOG, "unknown probe 37 is unregistered")
     check(6 not in migrations.G9_REQUIRED_VERSIONS, "permanent hole 6 stays out of g9")
     check(
-        migrations.G9_REQUIRED_VERSIONS == tuple(sorted(set(migrations.G7_REQUIRED_VERSIONS) | {34})),
-        "g9 required set is exactly g7 plus 34",
+        migrations.G9_REQUIRED_VERSIONS == tuple(sorted(set(migrations.G7_REQUIRED_VERSIONS) | {34, 35, 36})),
+        "g9 required set is exactly g7 plus 34, 35 and 36",
     )
     check(
         migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g9"] == migrations.G9_REQUIRED_VERSIONS
@@ -236,7 +253,7 @@ def check_live() -> None:
     migrations._assert_async_staging_bytes()
 
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g9-registry", g9_qualification=True) as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        _stage_all(cluster)
         bootstrap = cluster.connect()
         try:
             migrations._check_server_version(bootstrap)
@@ -245,8 +262,8 @@ def check_live() -> None:
             check(migrations._apply_registered_steps(bootstrap, registry) == [], "g9 replay applied nothing")
             migrations._assert_async_admission_contract_loaded(bootstrap, registry)
             with bootstrap.cursor() as cursor:
-                check(migrations._extension_version(cursor) == "1.1.0", "g9 upgraded the extension")
-                check(migrations._extension_member_names(cursor) == list(migrations.ASYNC_EXTENSION_MEMBERS), "three members")
+                check(migrations._extension_version(cursor) == "1.2.0", "g9 upgraded the extension")
+                check(migrations._extension_member_names(cursor) == sorted(set(migrations.ASYNC_EXTENSION_MEMBERS) | {"_execute_async_step_native", "_read_async_exec_diag", "_execute_async_child_step_native", "_execute_async_vector_probe_native"}), "seven members")
                 cursor.execute("SELECT pgagent_wasm.async_qualification_identity()")
                 identity = cursor.fetchone()[0]
                 check(identity.get("status") == "qualified", f"g9 identity status {identity.get('status')}")
@@ -419,10 +436,10 @@ def check_live() -> None:
 def _prefix_registry():
     full = migrations._load_step_registry(profile="g9")
     return migrations.StepRegistry(
-        steps={v: st for v, st in full.steps.items() if v != 34},
+        steps={v: st for v, st in full.steps.items() if v not in {34, 35, 36}},
         runtime_registrar_present=full.runtime_registrar_present,
         wasm_registrar_present=full.wasm_registrar_present,
-        declarations={v: d for v, d in full.declarations.items() if v != 34},
+        declarations={v: d for v, d in full.declarations.items() if v not in {34, 35, 36}},
     )
 
 
@@ -444,7 +461,7 @@ def check_negative_variants() -> None:
     prefix = _prefix_registry()
     # 1) preinstalled 1.1.0: step 34 verifies, never re-upgrades.
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g9-preinstalled") as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        _stage_all(cluster)
         connection = cluster.connect()
         try:
             migrations._check_server_version(connection)
@@ -452,9 +469,9 @@ def check_negative_variants() -> None:
             with connection.cursor() as cursor:
                 cursor.execute("ALTER EXTENSION pgagent_wasm UPDATE TO '1.1.0'")
             connection.commit()
-            check(migrations._apply_registered_steps(connection, registry) == [34], "preinstalled 1.1.0 applies only 34")
+            check(migrations._apply_registered_steps(connection, registry) == [34, 35, 36], "preinstalled 1.1.0 applies 34, 35 and 36")
             with connection.cursor() as cursor:
-                check(migrations._extension_version(cursor) == "1.1.0", "preinstalled 1.1.0 stays")
+                check(migrations._extension_version(cursor) == "1.2.0", "preinstalled 1.1.0 upgrades to 1.2.0")
             check(migrations._apply_registered_steps(connection, registry) == [], "preinstalled replay empty")
         finally:
             connection.close()
@@ -464,7 +481,7 @@ def check_negative_variants() -> None:
     tiny = _fresh_dir("missing-package")
     _tiny_package(tiny)
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g9-missing") as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir, package_dir=tiny)
+        _stage_all(cluster, package_dir=tiny)
         connection = cluster.connect()
         try:
             migrations._check_server_version(connection)
@@ -489,7 +506,7 @@ def check_negative_variants() -> None:
 
     # 3) dirty marker: marked 34 with a missing object must fail closed on replay.
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g9-dirty") as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        _stage_all(cluster)
         connection = cluster.connect()
         try:
             migrations._check_server_version(connection)
@@ -510,7 +527,7 @@ def check_negative_variants() -> None:
 
     # 5) current registry on a real cluster: read-only refusal preserves state.
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g9-current") as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        _stage_all(cluster)
         connection = cluster.connect()
         try:
             migrations._check_server_version(connection)
@@ -526,8 +543,8 @@ def check_negative_variants() -> None:
             with connection.cursor() as cursor:
                 cursor.execute("SELECT count(*) FROM v29_migrations.schema_migrations WHERE version = 34")
                 check(cursor.fetchone()[0] == 1, "current refusal kept the single 34 marker")
-                check(migrations._extension_version(cursor) == "1.1.0", "current refusal kept extension 1.1.0")
-                check(migrations._extension_member_names(cursor) == list(migrations.ASYNC_EXTENSION_MEMBERS), "current refusal kept members")
+                check(migrations._extension_version(cursor) == "1.2.0", "current refusal kept extension 1.2.0")
+                check(migrations._extension_member_names(cursor) == sorted(set(migrations.ASYNC_EXTENSION_MEMBERS) | {"_execute_async_step_native", "_read_async_exec_diag", "_execute_async_child_step_native", "_execute_async_vector_probe_native"}), "current refusal kept members")
                 cursor.execute("SELECT pgagent_wasm.async_qualification_identity()")
                 identity = cursor.fetchone()[0]
                 check(identity.get("status") == "refused", f"unflagged cluster identity: {identity.get('status')}")
@@ -547,7 +564,7 @@ def check_negative_variants() -> None:
     # 5b) real-catalog tamper: guard passes, in-transaction drift is rejected,
     # rollback restores the exact catalog and an empty replay follows.
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g9-tamper", g9_qualification=True) as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        _stage_all(cluster)
         connection = cluster.connect()
         try:
             migrations._check_server_version(connection)
@@ -608,7 +625,7 @@ def check_negative_variants() -> None:
 
     # 6) expiry + REPEATABLE READ isolation is fail-closed.
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g9-time", g9_qualification=True) as cluster:
-        migrations._stage_g5_executor_extension(cluster.install_dir)
+        _stage_all(cluster)
         connection = cluster.connect()
         try:
             migrations._check_server_version(connection)

@@ -1,0 +1,129 @@
+{
+  "activation": {
+    "changes_old_members": false,
+    "creates_execution_entry": true,
+    "default_state": "closed",
+    "grants_execute_to_public": false,
+    "installs_native_symbol": true,
+    "requires_admission_gate": true,
+    "requires_approval_and_attestation": true
+  },
+  "created_tables": [],
+  "depends_on": [
+    34
+  ],
+  "diagnostics": {
+    "default": "off",
+    "member": "pgagent_wasm._read_async_exec_diag(integer)",
+    "principal": "v29_g9_qual_diag",
+    "recheck": "one-case-current-backend",
+    "stop": "root-first-retry",
+    "wrapper": "_read_async_exec_diag_wrapper"
+  },
+  "extension_version_required": "1.2.0",
+  "functions": [
+    {
+      "arguments": "uuid, bytea",
+      "execute_grantees": [
+        "v29_wasm_executor"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.execute_async_step",
+      "owner": "v29_cordis_executor",
+      "row_security": "on",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "bytea",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "c",
+      "name": "pgagent_wasm._execute_async_step_native",
+      "owner": "v29_wasm_extension_owner",
+      "search_path": "",
+      "security_definer": false,
+      "volatility": "v"
+    },
+    {
+      "arguments": "",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm._async_query_qualification",
+      "owner": "v29_wasm_extension_owner",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "bytea, text, bytea, bytea, integer",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm._async_record_query",
+      "owner": "v29_wasm_extension_owner",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "integer",
+      "execute_grantees": [],
+      "language": "c",
+      "name": "pgagent_wasm._read_async_exec_diag",
+      "owner": "v29_wasm_extension_owner",
+      "search_path": "",
+      "security_definer": false,
+      "volatility": "v"
+    },
+    {
+      "arguments": "integer",
+      "execute_grantees": [
+        "v29_wasm_executor"
+      ],
+      "language": "plpgsql",
+      "name": "pgagent_wasm.read_async_exec_diag",
+      "owner": "v29_wasm_extension_owner",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    }
+  ],
+  "install_scripts": {
+    "pgagent_wasm--1.1.0--1.2.0.sql": "b794217f0a813f0c055416d6ad372d79878e670a06149d536b6962916eb5a0a0",
+    "pgagent_wasm--1.2.0.sql": "756d47fb7e6374be8d612c612874529ecdfc29e6faba378e3a52a8fae9977669"
+  },
+  "internal_frame": "uuid-send16 + gate-jsonb-text-utf8-sha256-32 + original-step-frame",
+  "library": {
+    "member": "pgagent_wasm._execute_async_step_native(bytea)",
+    "name": "pgagent_async",
+    "probin": "$libdir/pgagent_async",
+    "probin_symbol": "_execute_async_step_native_wrapper"
+  },
+  "query_binding": {
+    "max_bytes": 21,
+    "max_rows": 2,
+    "param_schema_sha256": "0434cc1b55ca4a45d9c477681a08cc7d5d1908aa2b11922bdfda36d9193f9445",
+    "principal": "v29_g9_query_qual_executor",
+    "query_id": "20348cd8-435d-5b01-8dcd-188283fd77a9",
+    "query_version": 1,
+    "result_schema_sha256": "6697858bb78e439cc360fadda01ce19c4a951b0f8c601e7d76b763dd8cab824d",
+    "role": "v29_readonly",
+    "runtime_dispatch": "scoped_rows_v1_single_use",
+    "sql_sha256": "9ebfe373c4b9efa0b1be0b5d3df29e206ae7e34aae7a97fe38d749663693f8e2",
+    "timeout_ms": 80
+  },
+  "schema": "v29-g9-async-executor-ddl-manifest-v1",
+  "status": "candidate; G9-2 in progress; not a product PASS",
+  "step_bytes": 13788,
+  "step_name": "0035_wasm_async_executor",
+  "step_sha256": "75b2e4651dc8b24bf039aa2a398f0c5b46de9d1aed02e14c394a955c0ab80b27",
+  "triggers": [],
+  "version": 35,
+  "widened_tables": []
+}

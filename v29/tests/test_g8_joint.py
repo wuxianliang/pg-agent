@@ -135,7 +135,7 @@ def _static() -> None:
           "the joint world requires the frozen g8-local-agent version set")
     check(fx.REQUIRED_VERSIONS[-5:] == (29, 30, 31, 32, 33),
           "the joint chain ends with model-text, terminal-seal and native service")
-    check(35 not in fx.REQUIRED_VERSIONS, "the unknown probe 35 is not part of the profile")
+    check(37 not in fx.REQUIRED_VERSIONS, "the unknown probe 37 is not part of the profile")
     check(34 not in fx.REQUIRED_VERSIONS, "the g9 admission step 34 is not part of the old profile")
     check(dict(fx.RUN_BUDGET) == {"steps": 8}, "the joint run uses the frozen steps budget")
 

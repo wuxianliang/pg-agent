@@ -1440,24 +1440,37 @@ cursor/scheduler 权威。
 自动接管、跨版本恢复、外部 exactly-once、真实删除、签名/隔离或生产 PITR；真实 provider 不在 G8-F
 gate 内重跑（A3 已在 `9aaa0acb` 单独 PASS）。逐条 residual 见 `docs/reviews/v29-deviation-ledger.md`。
 
-## G9 异步组件准入（G9-1 集成候选）
+## G9 异步准入与默认关闭执行器 successor（G9-1 / G9-2 / G9-2.S）
 
-[技术补证](../docs/reviews/v29-g9-0-followup-qualification-2027-01-01.md) 已在独立 PostgreSQL 18.4 和宿主探针上完成。产品资格另见[一致性矩阵](../docs/reviews/v29-g9-conformance-matrix.md)与[偏差台账](../docs/reviews/v29-g9-deviation-ledger.md)。产品开工前冻结的 G9-S1 范围为 C17、Rust、MoonBit 全向 L1+L2；L3 受上游 B3/B5/C2 阻断。探针不是产品 PASS。
+[技术补证](../docs/reviews/v29-g9-0-followup-qualification-2027-01-01.md) 已在独立 PostgreSQL 18.4 和宿主探针上完成。产品资格另见[一致性矩阵](../docs/reviews/v29-g9-conformance-matrix.md)与[偏差台账](../docs/reviews/v29-g9-deviation-ledger.md)。产品开工前冻结的 G9-S1 范围为 C17、Rust、MoonBit 全向 L1+L2；L3 受上游 B3/B5/C2 阻断。
 
-本切片只做 `pgagent:fiber-async@1.0.0#fiber` 准入，**默认关闭，无异步执行入口**。独立 profile 仅允许四件已核来源的声明组件，完整字节上限 65,536 B。真实解析在数据库事务外执行。资格策略不替代原 Cordis 审批，准入鉴证不生成可执行构建。`g9` 组装 G7 的 1–5、7–28 后追加 34，保留洞 6，未知探针 35；不把 29–33 加入该链。只在本地一次性集群使用，不允许生产启用。
+**G9-2 里程碑状态（2027-01-03）**：默认关闭执行器（step 35）与 profile-v2 子调用 successor（step 36）的正式无参入口 `v29/tests/test_g9_async_live.py` 已实现并在两个全新绝对路径干净副本（r1/r2）实跑：每轮 12/12 命令成功（其中 `--preflight` 与 B06/SQL 目录/B1-B2/向量/13 项矩阵 5 个外部探针只记 `PRECHECK_ONLY`，不计正式 PASS；正式门禁为 56 项 A01–A10/B06 观测）；静态 315、注册 169、`accept --profile g9`、31 项预检、B06/SQL 目录/B1-B2/向量/13 项矩阵、Rust 参考协议双轮和隔离 R05 27/27 均通过；两轮 dylib SHA-256 均为 `dcb5706ccf98c2d1187407051ae5a3e7290e928e3d58251797e57df4b2bf9c5b`。证据见矩阵与 `prompt-exports/g9/5896e7b763f7f93f61a48b86b6195b4247d59470/r1/clean-round-42d10ec161/round-summary.json`、`.../r2/clean-round-f21dd9a070/round-summary.json`。这 **仅** 闭合 G9-2，不声称 G9-S1、三语言全向 B01–B05、L1+L2 或生产启用；原 38 向量/10 谓词分母不变。
 
-运行前须准备与补证报告同摘要的 E3 离线构建输入、各语言测试件和原 G7 隔离安装包；这些不随 Git 发布。每轮使用新的隔离工作目录。先显式构建并校验 resolver，再运行准入和迁移测试。准入端只读取已核验的缓存，缺件时不会联网或触发构建。
+**迁移链与扩展版本**：`g9` 组装 G7 的 1–5、7–28 后依次追加 `34`（`0034_wasm_async_admission` 准入）、`35`（`0035_wasm_async_executor` 执行器）和 `36`（`0036_wasm_async_child` 子调用 successor，`depends_on=(35,)`），保留洞 `6`，未知探针号统一为 **`37`**；不把 29–33 加入该链。`pgagent_wasm.control` 的 `default_version` 仍为 **`1.1.0`**；扩展 `1.2.0` 安装/升级脚本（`pgagent_wasm--1.2.0.sql`、`pgagent_wasm--1.1.0--1.2.0.sql`）通过隔离 staging 与显式 `VERSION '1.2.0'` 使用，新增 4 个 `$libdir/pgagent_async` 私有成员（`_execute_async_step_native`、`_read_async_exec_diag`、`_execute_async_child_step_native`、`_execute_async_vector_probe_native`；扩展共 7 成员），owner 均为 `v29_wasm_extension_owner`、撤销 PUBLIC、只向指定执行角色授 EXECUTE（向量探针另限 `v29_g9_qual_diag` 主体、显式事务与 SQL/C 双层校验），旧成员、符号与 ACL 不变。所有迁移仅在本地一次性资格集群使用，禁止生产启用。
+
+**v1 准入与 v1 执行不变**：准入 profile `v29-wasm-async-admission-profile-v1`、WIT（sha256 `2d19b45e…4246`）、`artifact_admissions` 约束、`async_admission_gate` 语义和 step 34 SQL 全部冻结未改。v1 入口 `pgagent_wasm.execute_async_step(uuid,bytea)` 保持原行为，即便存在打开的子 pin/edge 也不会发起子调用（op=1 仍为宿主回显）。
+
+**v2 子调用 successor（step 36）**：独立执行 profile `v29-wasm-async-admission-profile-v2`（`profile_digest` `9086a3da9024c8b1a4739c447204555763ba2d4871578b8bc4fd326b4938a1e9`，op registry digest `7d18042664abc074742b59125723ac0b3f143aca092199ac688b6d9e12679d18`；op `1` 为 `child.step` 调目标子组件 `step`，op `4` 为 `host.yield` 协作让出）。child 最大深度 2（`ChildLeaf` 内拒绝再发起 op=1 孙调用）、每根最多 4 次子调用、子帧燃料片上限 20,000,000；只有子 `Ok`（信封 tag=0）才退还未用片燃料，子 typed error（tag=1）和 trap/超时（tag=2）均不返还。父子使用同一后端根 C 调度器下的独立 Wasmtime Store/Instance，只从密封 AOT 表加载（缺镜像报 `aot_missing`，无 JIT 回退）。
+
+**授权 pin/edge 与边界重验**：4 张 append-only 表（`async_child_profile_pins`、`async_child_pin_events`、`async_child_edges`、`async_child_edge_events`）由 `v29_wasm_extension_owner` 持有，PUBLIC 无权限，触发器拒绝 UPDATE/DELETE/TRUNCATE（被外键引用的表 TRUNCATE 亦由 PG 以 `0A000` 拒绝）。pin/edge 由 `v29_loader_admin` 通过 6 个管理函数 bind/open/close，**默认无 open 事件即关闭**。子调用入口为 `pgagent_wasm.execute_async_child_step(parent_admission uuid, request bytea) RETURNS bytea`（`row_security=on`，owner `v29_cordis_executor`，EXECUTE 仅授 `v29_wasm_executor`）。C 边界只在与 Rust 隔离的 `PG_TRY` 中执行 PG/SPI 操作：入场、每次外层边界、子返回恢复前和发布前均在新快照重验父 `async_admission_gate`、父 pin 与相关 edge/子 pin；门闩全部默认关闭。SQLSTATE 首错保留（含 `22012`、`57014`、`55000`），清理二次错误触发单 backend `FATAL` 隔离而不影响 postmaster。
+
+**离线运行入口与诚实状态**：运行前须准备 E3 离线构建/vendor 与密封 AOT 输入、各语言测试件和原 G7 隔离安装包（均不随 Git 发布）。所有 cargo 命令使用 `+1.99.1`、`--offline --locked` 并设 `CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0`。无参正式门禁需 `G9_ASYNC_EXECUTOR_LIBRARY` 指向同源 sealed-AOT 构建的 `libpgagent_async_native.dylib`，并以 `G9_ROUND=r1|r2` 标识轮次；clean 构建须固定 `@rpath/libpgagent_async_native.dylib` install name 与路径 remap，跨轮比较 dylib 字节。向量期望由 `v29/wasm/languages/rust/async/build.sh` 双轮离线生成并核对 `v29/wasm/vectors/g9-async.json`（SHA-256 见矩阵）。
 
 ```bash
 umask 077
 export UV_OFFLINE=1 CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0
-# 由操作者提供资格补证包内 vendor 目录的绝对路径，不写入仓库。
-uv run --frozen python v29/wasm/pgagent_wasm/async_resolver/build.py \
+export PGRX_PG_CONFIG_PATH=/absolute/path/to/locked/pg_config
+export G9_ASYNC_EXECUTOR_LIBRARY=/absolute/path/to/clean/libpgagent_async_native.dylib
+python_bin="uv run --frozen python"  # 隔离离线环境可等价使用已安装依赖的虚拟环境 python -B
+$python_bin v29/wasm/pgagent_wasm/async_resolver/build.py \
   --vendor-dir "$G9_E3_VENDOR" \
   --builds 1 --verify-manifest v29/wasm/pgagent_wasm/async_expected_contract_manifest.json --json
-uv run --frozen python v29/tests/test_g9_async_static.py
-uv run --frozen python v29/tests/test_g9_registry.py
-uv run --frozen python -m v29.migrations accept --profile g9
+$python_bin v29/tests/test_g9_async_static.py          # admission-only lane（1..34），315 cases
+$python_bin v29/tests/test_g9_registry.py              # 169 cases
+$python_bin -m v29.migrations accept --profile g9     # applied ...34,35,36 probe=37 cleanup=pass
+$python_bin v29/tests/test_g9_async_live.py --preflight  # 31 cases PRECHECK_ONLY，非正式 PASS
+$python_bin v29/tests/test_g9_async_live.py             # 正式 A01–A10/B06（G9_ROUND=r1|r2），退出 0=PASS
+OUT_DIR="$G9_ROUND_EVIDENCE/rust_reference" bash v29/wasm/languages/rust/async/build.sh  # 两轮二进制/向量一致
 ```
 
-一次构建只证明命中固定摘要；双轮须从两个空构建目录分别运行并比较实际产物。缺件、校验失败或清理不完整均不授资格。G2 旧绑定、G7 同步合同和 G8-F 历史结论不随本节重新授予。
+**非目标与未闭合缺口**：G9-S1 其余原向量/谓词（B01–B05 三语言互调、D01–D05、C01–C08、P6 范围外项等）仍为 `NOT_RUN` / `NOT_RUN (scope-excluded)`；本次不发布三语言 parity 或 G9-S1 PASS。E3 pinned Rust A/B guest 是真实执行对象，但精确重建所用的 `rustc 1.102.0-nightly (c82ce1563 2026-11-27)` 在本机工具链不可用；本机 `1.100.0` 可编译源码却产生不同字节，因此 `L/rust/async` 交付为协议/正式向量预言机并校验 pinned sealed AOT，不宣称 Rust guest 已重编或 G9-S1 闭合。A03 重复 completion/ticket、A06 每根 4 次成功/第 5 次 child push 拒绝与 ChildLeaf 孙调用拒绝仍在 native/Rust unit 边界覆盖并登记于台账，未冒充 PG 单向量；`async_continuation.rs` 仅提供有界版本化业务材料构造函数，外部目标在 wave 5 前一律返回 `external_target_requires_commit`。旧干净轮证据（因绝对 `LC_ID_DYLIB` 路径被 supersede）原样保留、不计 PASS；G2/G7/G8-F 历史结论不随本节重新授予。

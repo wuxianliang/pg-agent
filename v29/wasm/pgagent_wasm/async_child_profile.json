@@ -1,0 +1,37 @@
+{
+  "abi_coordinate": "pgagent:fiber-async@1.0.0#fiber",
+  "base_admission_profile": "v29-wasm-async-admission-profile-v1",
+  "capabilities": [
+    "invoke.child"
+  ],
+  "contract_id": "pgagent:fiber-async@1.0.0#fiber",
+  "default_state": "closed",
+  "expected_surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79",
+  "expected_wit_file_sha256": "2d19b45e9cd2b5c573d8d0875fafec8605b5a0bf6bff1562de2d321493884246",
+  "expected_wit_source_digest": "8f1cde6d293ed2a0b2cc7f789cd56f8c60858d21768db2d78fd74792bd5aae3f",
+  "lifecycle": "single root transaction and C scheduler; fresh Store/Instance per child; append-only pin/edge revocation",
+  "limits": {
+    "handle_max": 4294967295,
+    "max_child_calls": 4,
+    "max_child_depth": 2,
+    "payload_bytes": 65536
+  },
+  "op_registry": {
+    "1": {
+      "kind": "child.step",
+      "op_code": 1,
+      "requires_capability": "invoke.child",
+      "target_export": "step"
+    },
+    "4": {
+      "kind": "host.yield",
+      "op_code": 4,
+      "requires_capability": "invoke",
+      "target_export": null
+    }
+  },
+  "op_registry_digest": "7d18042664abc074742b59125723ac0b3f143aca092199ac688b6d9e12679d18",
+  "profile_digest": "9086a3da9024c8b1a4739c447204555763ba2d4871578b8bc4fd326b4938a1e9",
+  "profile_id": "v29-wasm-async-admission-profile-v2",
+  "schema": "v29-g9-async-child-profile-v1"
+}

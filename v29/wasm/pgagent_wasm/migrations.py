@@ -86,6 +86,27 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="wasm",
         depends_on=(28,),
     ),
+    # G9-2 async executor gate. Depends explicitly on the admission successor
+    # (34); the extension is upgraded to 1.2.0 by the g9-only provisioning path
+    # before this step body runs.
+    MigrationStep(
+        version=35,
+        step_name="0035_wasm_async_executor",
+        schema_filename="sql/schema_v9_async_executor.sql",
+        domain="wasm",
+        depends_on=(34,),
+    ),
+
+    # G9-2 additive profile-v2 child execution successor. Depends explicitly on
+    # step 35; adds only append-only default-closed child pins/edges and its own
+    # entry, reusing the separate 1.2.0 library without touching v1 gate bytes.
+    MigrationStep(
+        version=36,
+        step_name="0036_wasm_async_child",
+        schema_filename="sql/schema_v10_async_child.sql",
+        domain="wasm",
+        depends_on=(35,),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

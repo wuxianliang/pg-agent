@@ -1,0 +1,28 @@
+[package]
+name = "pgagent_async_native"
+version = "1.2.0"
+edition = "2024"
+rust-version = "1.99.1"
+license = "MIT"
+description = "pgagent_wasm async execution set (G9-2): Wasmtime async component host"
+publish = false
+
+[lib]
+name = "pgagent_async_native"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+wasmtime = { version = "=52.0.1", default-features = false, features = ["std", "runtime", "cranelift", "component-model", "component-model-async"] }
+futures = "=0.3.34"
+sha2 = "=0.10.9"
+serde_json = "=1.0.157"
+
+[build-dependencies]
+cc = "=1.15.0"
+sha2 = "=0.10.9"
+
+[profile.release]
+panic = "unwind"
+lto = false
+opt-level = 2

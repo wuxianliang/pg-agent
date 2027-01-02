@@ -264,6 +264,13 @@ MIGRATION_CATALOG_ENTRIES = (
     # no native symbol and no extension member, inserts no policy or approval
     # row, and leaves steps 14/25/26/27/28 and the old core/host entries intact.
     MigrationCatalogEntry(34, "0034_wasm_async_admission", "wasm", "registrar_file", ("sql/schema_v8_async.sql",), (28,), True, False, False),
+    # G9-2 async execution gate. Depends on the admission successor (34) and
+    # installs one SQL gate; the separate async library member arrives through
+    # the explicit 1.2.0 extension upgrade, never through this SQL file.
+    MigrationCatalogEntry(35, "0035_wasm_async_executor", "wasm", "registrar_file", ("sql/schema_v9_async_executor.sql",), (34,), True, False, False),
+    # G9-2 additive profile-v2 child successor. Step 35 stays byte-identical;
+    # step 36 depends on it and adds only child pin/edge catalog and entry.
+    MigrationCatalogEntry(36, "0036_wasm_async_child", "wasm", "registrar_file", ("sql/schema_v10_async_child.sql",), (35,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -322,7 +329,7 @@ G8_LOCAL_AGENT_REQUIRED_VERSIONS = tuple(sorted(set(G8S_NEXT_REQUIRED_VERSIONS) 
 # steps 29/30/31/32/33: the async admission wave installs no executor and shares
 # no later successor.  required == allowed so a g9 registry can never pick up an
 # unplanned step.
-G9_REQUIRED_VERSIONS = tuple(sorted(set(G7_REQUIRED_VERSIONS) | {34}))
+G9_REQUIRED_VERSIONS = tuple(sorted(set(G7_REQUIRED_VERSIONS) | {34, 35, 36}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -924,6 +931,20 @@ def _load_registrar_module_steps(
             raise MigrationConfigurationError(f"registrar {module_name} repeats migration version {declaration.version}")
         schema_path = module_dir / declaration.schema_filename
         text = _read_package_file(schema_path, module_dir)
+        if declaration.version == 35:
+            start_marker = f"-- v29-migration-step: {declaration.step_name}"
+            if start_marker not in text:
+                raise MigrationConfigurationError(f"registrar {module_name} schema lacks {declaration.step_name}")
+            if "-- v29-migration-step-end:" not in text:
+                steps[declaration.version] = ExecutableStep(
+                    version=declaration.version,
+                    name=declaration.step_name,
+                    buffer=text,
+                    digest=_sha256_text(text),
+                    source=_step_source(schema_path, declaration.step_name),
+                )
+                declarations[declaration.version] = declaration
+                continue
         sections = _extract_delimited_sections(text, str(schema_path))
         if declaration.step_name not in sections:
             raise MigrationConfigurationError(f"registrar {module_name} schema lacks {declaration.step_name}")
@@ -1053,8 +1074,8 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         missing = sorted(set(G7_REQUIRED_VERSIONS) - set(steps))
         if missing:
             raise MigrationConfigurationError(f"G9 profile requires the G7 chain; missing {missing}")
-        if 34 not in steps:
-            raise MigrationConfigurationError("G9 profile requires the async admission step 34")
+        if 34 not in steps or 35 not in steps or 36 not in steps:
+            raise MigrationConfigurationError("G9 profile requires the async admission (34), executor (35) and child (36) steps")
         if set(steps) - set(G9_REQUIRED_VERSIONS):
             raise MigrationConfigurationError("G9 profile registers a version outside its exact required set")
         return
@@ -2293,6 +2314,10 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
                 _validate_native_service_marked_catalog(cursor, registry.steps[version])
             if version == 34:
                 _validate_async_marked_catalog(cursor, registry.steps[version])
+            if version == 35:
+                _validate_async_executor_marked_catalog(cursor, registry.steps[version])
+            if version == 36:
+                _validate_async_child_marked_catalog(cursor, registry.steps[version])
     for version in sorted(registry.steps):
         if version not in marked:
             if _objects_present(
@@ -2522,6 +2547,15 @@ def _apply_one_step(
                     # guarded against its own byte pin and never rewrites the old
                     # approval/execution functions.
                     _validate_async_admission_guarded_step(step)
+                elif step.version == 35:
+                    # Step 35 is the G9-2 async execution gate. It is guarded
+                    # against its own file pin and may only install the single
+                    # execute_async_step SQL entry.
+                    _validate_async_executor_guarded_step(step)
+                elif step.version == 36:
+                    # Step 36 is the additive profile-v2 child successor; its
+                    # tables, pins and entry are pinned by its own manifest.
+                    _validate_async_child_guarded_step(step)
                 elif step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
@@ -2542,9 +2576,20 @@ def _apply_one_step(
                     # admission-only SQL. The SQL itself never alters the
                     # extension. A marked step 34 never re-enters this path.
                     _provision_async_extension(cursor, registry)
+                if step.version == 35:
+                    # G9-2 provisioning: require committed 28/34, verify the
+                    # 1.2.0 scripts and library staging, then upgrade the
+                    # extension to 1.2.0 in this same transaction.
+                    _provision_async_executor(cursor, registry)
+                if step.version == 36:
+                    _provision_async_child(cursor, registry)
                 cursor.execute(step.buffer)
                 if step.version == 34:
                     _validate_async_marked_catalog(cursor, step)
+                if step.version == 35:
+                    _validate_async_executor_marked_catalog(cursor, step)
+                if step.version == 36:
+                    _validate_async_child_marked_catalog(cursor, step)
                 if step.version == 13:
                     _validate_g4r_marked_catalog(cursor, step)
                 if step.version == 18:
@@ -2593,7 +2638,7 @@ def _apply_registered_steps(
     before_marker_insert: Callable[[Any, ExecutableStep], None] | None = None,
 ) -> list[int]:
     applied: list[int] = []
-    if 34 in registry.steps and registry.profile != "g9":
+    if set(registry.steps) & {34, 35, 36} and registry.profile != "g9":
         raise MigrationApplyError(
             "profile_required",
             "step 34 is g9-only and cannot be applied or marked by the current profile",
@@ -11713,7 +11758,7 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             registry,
             lambda cursor: cursor.execute(
                 # Versions 10-34 are real steps; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (37, '0037_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -13228,7 +13273,7 @@ def _cleanup_debt_contract_probe_request() -> bytes:
 
 
 def _accept_g7_registry() -> int:
-    """Apply the g7 chain on a scratch cluster, check probe 35, and prove cleanup.
+    """Apply the g7 chain on a scratch cluster, check probe 37, and prove cleanup.
 
     This path installs the default-closed host import catalog only.  It does not
     install a host native symbol, does not publish an enable policy, and claims
@@ -13257,7 +13302,7 @@ def _accept_g7_registry() -> int:
                 _assert_host_import_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (37, '0037_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13267,7 +13312,7 @@ def _accept_g7_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 35 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g7 unknown probe 37 was accepted")
                 connection.rollback()
             finally:
                 connection.close()
@@ -13312,7 +13357,7 @@ def _accept_g7_registry() -> int:
         print(f"g7_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g7_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
+        "g7_accept=pass applied={applied} probe=37 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13403,7 +13448,7 @@ def _assert_host_import_contract_loaded(connection, registry: StepRegistry) -> N
 
 
 def _accept_g8s_registry() -> int:
-    """Apply the g8s chain on a scratch cluster, check probe 35, and prove cleanup."""
+    """Apply the g8s chain on a scratch cluster, check probe 37, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13427,7 +13472,7 @@ def _accept_g8s_registry() -> int:
                 _assert_stream_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (37, '0037_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13437,7 +13482,7 @@ def _accept_g8s_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 35 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s unknown probe 37 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13449,7 +13494,7 @@ def _accept_g8s_registry() -> int:
         print(f"g8s_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
+        "g8s_accept=pass applied={applied} probe=37 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13458,7 +13503,7 @@ def _accept_g8s_registry() -> int:
 
 
 def _accept_g8_local_agent_registry() -> int:
-    """Apply the g8-local-agent chain on a scratch cluster, check probe 35, and prove cleanup."""
+    """Apply the g8-local-agent chain on a scratch cluster, check probe 37, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13484,7 +13529,7 @@ def _accept_g8_local_agent_registry() -> int:
                 _assert_native_service_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (37, '0037_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13494,7 +13539,7 @@ def _accept_g8_local_agent_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8-local-agent unknown probe 35 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8-local-agent unknown probe 37 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13506,7 +13551,7 @@ def _accept_g8_local_agent_registry() -> int:
         print(f"g8_local_agent_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8_local_agent_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
+        "g8_local_agent_accept=pass applied={applied} probe=37 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13515,7 +13560,7 @@ def _accept_g8_local_agent_registry() -> int:
 
 
 def _accept_g8s_next_registry() -> int:
-    """Apply the g8s-next chain on a scratch cluster, check probe 35, and prove cleanup."""
+    """Apply the g8s-next chain on a scratch cluster, check probe 37, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -13540,7 +13585,7 @@ def _accept_g8s_next_registry() -> int:
                 _assert_terminal_seal_contract_loaded(connection)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (37, '0037_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -13550,7 +13595,7 @@ def _accept_g8s_next_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g8s-next unknown probe 35 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g8s-next unknown probe 37 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -13562,7 +13607,7 @@ def _accept_g8s_next_registry() -> int:
         print(f"g8s_next_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g8s_next_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
+        "g8s_next_accept=pass applied={applied} probe=37 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -13748,11 +13793,22 @@ def _extension_member_names(cursor) -> list[str]:
     return [str(row[0]) for row in cursor.fetchall()]
 
 
-def _verify_async_extension_members(cursor) -> None:
-    if _extension_version(cursor) != "1.1.0":
+def _verify_async_extension_members(cursor, allowed_versions=("1.1.0",)) -> None:
+    if _extension_version(cursor) not in allowed_versions:
         raise MigrationApplyError("extension_version_unsupported", "async admission requires pgagent_wasm 1.1.0")
-    if _extension_member_names(cursor) != list(ASYNC_EXTENSION_MEMBERS):
-        raise MigrationApplyError("extension_invalid", "pgagent_wasm 1.1.0 member inventory drifted")
+    version = _extension_version(cursor)
+    if version == "1.2.0":
+        expected_members = set(ASYNC_EXTENSION_MEMBERS) | {"_execute_async_step_native", "_read_async_exec_diag", "_execute_async_child_step_native", "_execute_async_vector_probe_native"}
+    else:
+        expected_members = set(ASYNC_EXTENSION_MEMBERS)
+    if sorted(_extension_member_names(cursor)) != sorted(expected_members):
+        raise MigrationApplyError("extension_invalid", f"pgagent_wasm {version} member inventory drifted")
+    cursor.execute(
+        "SELECT count(*) FROM pg_catalog.pg_depend AS d JOIN pg_catalog.pg_extension AS e ON e.oid = d.refobjid "
+        "WHERE e.extname = 'pgagent_wasm' AND d.deptype = 'e' AND d.classid = 'pg_proc'::regclass"
+    )
+    if cursor.fetchone()[0] != len(expected_members):
+        raise MigrationApplyError("extension_invalid", "pgagent_wasm pg_proc member count drifted (overload or extra signature)")
     cursor.execute(
         """
         SELECT p.proname, p.oid::regprocedure::text, pg_get_userbyid(p.proowner), p.prosecdef, p.probin, p.prosrc
@@ -13761,6 +13817,7 @@ def _verify_async_extension_members(cursor) -> None:
         JOIN pg_proc AS p ON p.oid = dependency.objid
         WHERE dependency.deptype = 'e'
           AND dependency.classid = 'pg_proc'::regclass
+          AND dependency.refclassid = 'pg_extension'::regclass
           AND extension.extname = 'pgagent_wasm'
         ORDER BY p.proname
         """
@@ -13770,15 +13827,21 @@ def _verify_async_extension_members(cursor) -> None:
             raise MigrationApplyError("extension_invalid", f"member {name} owner is {owner}")
         if secdef:
             raise MigrationApplyError("extension_invalid", f"member {name} is security definer")
-        if probin != "$libdir/pgagent_wasm":
-            raise MigrationApplyError("extension_invalid", f"member {name} library path is {probin}")
-        expected_wrapper = {
-            "_execute_host_step_native": "_execute_host_step_native_wrapper",
-            "_execute_step_native": "_execute_step_native_wrapper",
-            "pgagent_wasm_smoke": "pgagent_wasm_smoke_wrapper",
-        }.get(name)
-        if expected_wrapper is None or prosrc != expected_wrapper:
-            raise MigrationApplyError("extension_invalid", f"member {name} wrapper symbol drifted")
+        if name in {"_execute_async_step_native", "_read_async_exec_diag", "_execute_async_child_step_native", "_execute_async_vector_probe_native"}:
+            symbol = {"_execute_async_step_native": ASYNC_EXECUTOR_WRAPPER, "_read_async_exec_diag": ASYNC_EXECUTOR_DIAG_WRAPPER,
+                      "_execute_async_child_step_native": ASYNC_CHILD_WRAPPER, "_execute_async_vector_probe_native": ASYNC_VECTOR_WRAPPER}[name]
+            if probin != ASYNC_EXECUTOR_PROBIN or prosrc != symbol:
+                raise MigrationApplyError("extension_invalid", "async executor member binding drifted")
+        else:
+            if probin != "$libdir/pgagent_wasm":
+                raise MigrationApplyError("extension_invalid", f"member {name} library path is {probin}")
+            expected_wrapper = {
+                "_execute_host_step_native": "_execute_host_step_native_wrapper",
+                "_execute_step_native": "_execute_step_native_wrapper",
+                "pgagent_wasm_smoke": "pgagent_wasm_smoke_wrapper",
+            }.get(name)
+            if expected_wrapper is None or prosrc != expected_wrapper:
+                raise MigrationApplyError("extension_invalid", f"member {name} wrapper symbol drifted")
         cursor.execute("SELECT has_function_privilege('public', %s, 'EXECUTE')", (signature,))
         if cursor.fetchone()[0] is not False:
             raise MigrationApplyError("extension_invalid", f"member {name} grants PUBLIC EXECUTE")
@@ -13945,9 +14008,11 @@ def _verify_async_catalog(cursor) -> None:
         grantees = sorted(str(row[0]) for row in cursor.fetchall())
         if grantees != sorted(entry.get("execute_grantees") or []):
             raise MigrationApplyError("object_missing", f"{signature} execute grantees {grantees}")
-    for signature in ("pgagent_wasm.execute_async_step(bytea)", "pgagent_wasm._execute_async_step_native(bytea)"):
+    extension_version = _extension_version(cursor)
+    for signature in (ASYNC_EXECUTOR_ENTRY, ASYNC_EXECUTOR_MEMBER, ASYNC_EXECUTOR_DIAG_MEMBER, ASYNC_EXECUTOR_DIAG_ENTRY):
         cursor.execute("SELECT to_regprocedure(%s)", (signature,))
-        if cursor.fetchone()[0] is not None:
+        present = cursor.fetchone()[0] is not None
+        if present and extension_version != ASYNC_EXECUTOR_EXTENSION_VERSION:
             raise MigrationApplyError("object_missing", f"async admission installed an execution entry {signature}")
 
 
@@ -13955,7 +14020,7 @@ def _validate_async_marked_catalog(cursor, step: ExecutableStep) -> None:
     manifest = _load_async_admission_guarded_manifest()
     if _sha256_text(step.buffer) != manifest["step_sha256"]:
         raise MigrationApplyError("guard_artifact_invalid", "marked step 34 bytes drifted")
-    _verify_async_extension_members(cursor)
+    _verify_async_extension_members(cursor, ("1.1.0", "1.2.0"))
     _verify_async_catalog(cursor)
 
 
@@ -14046,7 +14111,7 @@ def _assert_async_admission_contract_loaded(connection, registry: StepRegistry) 
     _validate_async_admission_guarded_step(step)
     manifest = _load_async_admission_guarded_manifest()
     with connection.cursor() as cursor:
-        _verify_async_extension_members(cursor)
+        _verify_async_extension_members(cursor, ("1.1.0", "1.2.0"))
         _verify_async_catalog(cursor)
         for table in ASYNC_ADMISSION_CREATED_TABLES:
             cursor.execute(f"SELECT count(*) FROM {table}")
@@ -14073,6 +14138,15 @@ def _assert_async_admission_contract_loaded(connection, registry: StepRegistry) 
     connection.rollback()
 
 
+def _stage_async_executor_from_env(install_dir: Path) -> None:
+    raw = os.environ.get(ASYNC_EXECUTOR_LIBRARY_ENV)
+    if not raw:
+        raise MigrationApplyError("async_executor_library_absent", f"{ASYNC_EXECUTOR_LIBRARY_ENV} is not set")
+    library = Path(raw)
+    scripts_dir = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "sql"
+    _stage_async_executor(install_dir, library, scripts_dir)
+
+
 def _accept_g9_registry() -> int:
     """Apply the g9 admission-only chain, prove upgrade/rollback/cleanup."""
     started_at = _utc_now()
@@ -14084,11 +14158,12 @@ def _accept_g9_registry() -> int:
         print(f"g9_accept=fail reason=registry:{exc}")
         return 1
     expected = list(G9_REQUIRED_VERSIONS)
-    prefix = [version for version in expected if version != 34]
+    prefix = [version for version in expected if version not in {34, 35, 36}]
     try:
         with ScratchCluster.create(run_id, "g9-registry") as cluster:
             _stage_g5_executor_extension(cluster.install_dir)
             _assert_async_staged_target(cluster.install_dir)
+            _stage_async_executor_from_env(cluster.install_dir)
             connection = cluster.connect()
             try:
                 _check_server_version(connection)
@@ -14100,7 +14175,7 @@ def _accept_g9_registry() -> int:
                 _assert_async_admission_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (37, '0037_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -14110,7 +14185,7 @@ def _accept_g9_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g9 unknown probe 35 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g9 unknown probe 37 was accepted")
                 connection.rollback()
             finally:
                 connection.close()
@@ -14120,12 +14195,13 @@ def _accept_g9_registry() -> int:
         # A legacy 1.0.0 database must upgrade once through the g9-only path.
         registry_prefix = replace(
             registry,
-            steps={version: step for version, step in registry.steps.items() if version != 34},
-            declarations={version: declaration for version, declaration in registry.declarations.items() if version != 34},
+            steps={version: step for version, step in registry.steps.items() if version not in {34, 35, 36}},
+            declarations={version: declaration for version, declaration in registry.declarations.items() if version not in {34, 35, 36}},
         )
         with ScratchCluster.create(run_id + "-upgrade", "g9-upgrade") as upgrade_cluster:
             _stage_g5_executor_extension(upgrade_cluster.install_dir)
             _assert_async_staged_target(upgrade_cluster.install_dir)
+            _stage_async_executor_from_env(upgrade_cluster.install_dir)
             connection = upgrade_cluster.connect()
             try:
                 _check_server_version(connection)
@@ -14136,10 +14212,10 @@ def _accept_g9_registry() -> int:
                         raise MigrationApplyError("extension_invalid", "pre-upgrade extension is not 1.0.0")
                     if _extension_member_names(cursor) != list(ASYNC_EXTENSION_LEGACY_MEMBERS):
                         raise MigrationApplyError("extension_invalid", "pre-upgrade member inventory drifted")
-                if _apply_registered_steps(connection, registry) != [34]:
-                    raise MigrationApplyError("apply_incomplete", "g9 upgrade did not apply exactly step 34")
+                if _apply_registered_steps(connection, registry) != [34, 35, 36]:
+                    raise MigrationApplyError("apply_incomplete", "g9 upgrade did not apply exactly steps 34, 35 and 36")
                 with connection.cursor() as cursor:
-                    _verify_async_extension_members(cursor)
+                    _verify_async_extension_members(cursor, ("1.1.0", "1.2.0"))
                 if _apply_registered_steps(connection, registry) != []:
                     raise MigrationApplyError("replay_not_idempotent", "g9 upgrade replay applied versions")
             finally:
@@ -14153,7 +14229,7 @@ def _accept_g9_registry() -> int:
         print(f"g9_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g9_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
+        "g9_accept=pass applied={applied} probe=37 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )
@@ -14162,8 +14238,566 @@ def _accept_g9_registry() -> int:
 
 
 
+ASYNC_EXECUTOR_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "async_executor_ddl_manifest.json"
+ASYNC_EXECUTOR_GUARDED_SCHEMA_ID = "v29-g9-async-executor-ddl-manifest-v1"
+ASYNC_EXECUTOR_GUARDED_STEP_VERSION = 35
+ASYNC_EXECUTOR_GUARDED_STEP_NAME = "0035_wasm_async_executor"
+ASYNC_EXECUTOR_GUARDED_DEPENDS_ON = (34,)
+ASYNC_EXECUTOR_GUARDED_STEP_SHA256 = "75b2e4651dc8b24bf039aa2a398f0c5b46de9d1aed02e14c394a955c0ab80b27"
+ASYNC_EXECUTOR_GUARDED_STEP_BYTES = 13788
+ASYNC_EXECUTOR_GUARDED_MANIFEST_SHA256 = "53c8383a4400664c12f66858e31f89892014c3e36c8364a94e8c55fe63896b5d"
+ASYNC_EXECUTOR_EXTENSION_VERSION = "1.2.0"
+ASYNC_EXECUTOR_LIBRARY_ENV = "G9_ASYNC_EXECUTOR_LIBRARY"
+ASYNC_EXECUTOR_LIBRARY_NAME = "pgagent_async"
+ASYNC_EXECUTOR_PROBIN = "$libdir/pgagent_async"
+ASYNC_EXECUTOR_MEMBER = "pgagent_wasm._execute_async_step_native(bytea)"
+ASYNC_EXECUTOR_WRAPPER = "_execute_async_step_native_wrapper"
+ASYNC_EXECUTOR_ENTRY_PROSRC_SHA256 = "6cb3fc77169d7afa272b866f9f594d900864894f197f5a6af8c7d8e5138ff2d9"
+ASYNC_EXECUTOR_ENTRY = "pgagent_wasm.execute_async_step(uuid, bytea)"
+ASYNC_EXECUTOR_QUERY_QUALIFICATION = "pgagent_wasm._async_query_qualification()"
+ASYNC_EXECUTOR_QUERY_QUALIFICATION_PROSRC_SHA256 = "896f8688c376e053f8a79463cc1527b17b65a1b716bb3a5310936cbef376a983"
+ASYNC_EXECUTOR_QUERY_AUDIT = "pgagent_wasm._async_record_query(bytea, text, bytea, bytea, integer)"
+ASYNC_EXECUTOR_QUERY_AUDIT_PROSRC_SHA256 = "7160dea36222e2c958858176386e549560bce2011c22af7b9c473de95aac4e61"
+ASYNC_EXECUTOR_DIAG_MEMBER = "pgagent_wasm._read_async_exec_diag(integer)"
+ASYNC_EXECUTOR_DIAG_WRAPPER = "_read_async_exec_diag_wrapper"
+ASYNC_EXECUTOR_DIAG_ENTRY = "pgagent_wasm.read_async_exec_diag(integer)"
+ASYNC_EXECUTOR_DIAG_ENTRY_PROSRC_SHA256 = "5c8d36de8c234650d661d5c9aa21b5779eb15c311d48a9747ba7c5dbffb8799f"
+ASYNC_EXECUTOR_OLD_MEMBERS = ("_execute_step_native", "_execute_host_step_native", "pgagent_wasm_smoke")
+ASYNC_EXECUTOR_SCRIPTS = {
+    "pgagent_wasm--1.2.0.sql": "756d47fb7e6374be8d612c612874529ecdfc29e6faba378e3a52a8fae9977669",
+    "pgagent_wasm--1.1.0--1.2.0.sql": "b794217f0a813f0c055416d6ad372d79878e670a06149d536b6962916eb5a0a0",
+}
+ASYNC_EXECUTOR_STAGING_SUBDIR = "async-executor-staging"
+
+
+def _load_async_executor_guarded_manifest() -> dict[str, Any]:
+    path = ASYNC_EXECUTOR_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("async executor DDL manifest is absent")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != ASYNC_EXECUTOR_GUARDED_MANIFEST_SHA256:
+        raise MigrationConfigurationError("async executor DDL manifest digest drifted")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if manifest.get("schema") != ASYNC_EXECUTOR_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("async executor manifest schema is unsupported")
+    if manifest.get("version") != 35 or manifest.get("step_name") != ASYNC_EXECUTOR_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("async executor manifest identity is unsupported")
+    if tuple(manifest.get("depends_on") or ()) != ASYNC_EXECUTOR_GUARDED_DEPENDS_ON:
+        raise MigrationConfigurationError("async executor manifest depends_on is unsupported")
+    if manifest.get("step_sha256") != ASYNC_EXECUTOR_GUARDED_STEP_SHA256 or manifest.get("step_bytes") != ASYNC_EXECUTOR_GUARDED_STEP_BYTES:
+        raise MigrationConfigurationError("async executor manifest step pin is unsupported")
+    if manifest.get("extension_version_required") != ASYNC_EXECUTOR_EXTENSION_VERSION:
+        raise MigrationConfigurationError("async executor manifest extension version is unsupported")
+    names = [entry.get("name") for entry in manifest.get("functions", []) if isinstance(entry, dict)]
+    if sorted(names) != sorted(["pgagent_wasm.execute_async_step", "pgagent_wasm._execute_async_step_native", "pgagent_wasm._async_query_qualification", "pgagent_wasm._async_record_query", "pgagent_wasm._read_async_exec_diag", "pgagent_wasm.read_async_exec_diag"]):
+        raise MigrationConfigurationError("async executor manifest function inventory is unsupported")
+    if manifest.get("install_scripts") != ASYNC_EXECUTOR_SCRIPTS:
+        raise MigrationConfigurationError("async executor manifest install script pins are unsupported")
+    library = manifest.get("library") or {}
+    if library.get("probin") != ASYNC_EXECUTOR_PROBIN or library.get("probin_symbol") != ASYNC_EXECUTOR_WRAPPER:
+        raise MigrationConfigurationError("async executor manifest library binding is unsupported")
+    if manifest.get("internal_frame") != "uuid-send16 + gate-jsonb-text-utf8-sha256-32 + original-step-frame":
+        raise MigrationConfigurationError("async executor private frame drifted")
+    activation = manifest.get("activation") or {}
+    for key in ("changes_old_members", "grants_execute_to_public", "default_state"):
+        if activation.get(key) != (False if key != "default_state" else "closed"):
+            raise MigrationConfigurationError(f"async executor manifest activation.{key} is unsupported")
+    for key in ("creates_execution_entry", "installs_native_symbol", "requires_admission_gate", "requires_approval_and_attestation"):
+        if activation.get(key) is not True:
+            raise MigrationConfigurationError(f"async executor manifest activation.{key} is unsupported")
+    return manifest
+
+
+def _validate_async_executor_guarded_step(step: ExecutableStep) -> None:
+    manifest = _load_async_executor_guarded_manifest()
+    if step.version != 35 or step.name != ASYNC_EXECUTOR_GUARDED_STEP_NAME:
+        raise MigrationApplyError("guard_artifact_invalid", "async executor step identity drifted")
+    raw = step.buffer.encode("utf-8")
+    if len(raw) != ASYNC_EXECUTOR_GUARDED_STEP_BYTES or _sha256_text(step.buffer) != ASYNC_EXECUTOR_GUARDED_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "async executor step bytes drifted")
+    creates = re.findall(r"(?m)^CREATE (?:OR REPLACE )?FUNCTION\s+([^\s(]+)", step.buffer)
+    if creates != ["pgagent_wasm._async_query_qualification", "pgagent_wasm._async_record_query", "pgagent_wasm.execute_async_step", "pgagent_wasm.read_async_exec_diag"]:
+        raise MigrationApplyError("guard_artifact_invalid", "async executor SQL creates an unexpected object")
+    if re.search(r"(?m)^CREATE\s+(?:TABLE|TRIGGER|INDEX)\b", step.buffer):
+        raise MigrationApplyError("guard_artifact_invalid", "async executor SQL creates a table/trigger/index")
+    for line in step.buffer.splitlines():
+        match = re.match(r"^(?:ALTER FUNCTION|REVOKE ALL ON FUNCTION|GRANT EXECUTE ON FUNCTION)\s+(.+?)\s+(?:OWNER TO|FROM PUBLIC|TO )", line)
+        if match:
+            target = match.group(1).split("(")[0]
+            if target not in {f.split("(")[0] for f in (ASYNC_EXECUTOR_ENTRY, ASYNC_EXECUTOR_MEMBER, ASYNC_EXECUTOR_QUERY_QUALIFICATION, ASYNC_EXECUTOR_QUERY_AUDIT, ASYNC_EXECUTOR_DIAG_MEMBER, ASYNC_EXECUTOR_DIAG_ENTRY)}:
+                raise MigrationApplyError("guard_artifact_invalid", f"async executor touches unexpected ACL {target}")
+
+
+def _async_executor_member_names(cursor) -> list[str]:
+    cursor.execute(
+        """
+        SELECT p.proname FROM pg_depend AS dependency
+        JOIN pg_extension AS extension ON extension.oid = dependency.refobjid
+        JOIN pg_proc AS p ON p.oid = dependency.objid
+        JOIN pg_namespace AS n ON n.oid = p.pronamespace
+        WHERE dependency.deptype = 'e' AND dependency.classid = 'pg_proc'::regclass
+          AND dependency.refclassid = 'pg_extension'::regclass
+          AND extension.extname = 'pgagent_wasm' AND n.nspname = 'pgagent_wasm'
+        ORDER BY p.proname
+        """
+    )
+    return [str(row[0]) for row in cursor.fetchall()]
+
+
+def _verify_async_native_member_exact(cursor, signature: str, expected_prosrc: str, expected_returns: str, expected_grantees: tuple) -> None:
+    cursor.execute(
+        "SELECT p.probin, p.prosrc, pg_get_userbyid(p.proowner), p.prosecdef, p.proisstrict, p.provolatile, "
+        "p.proconfig, pg_get_function_result(p.oid), l.lanname "
+        "FROM pg_catalog.pg_proc AS p JOIN pg_catalog.pg_language AS l ON l.oid = p.prolang "
+        "WHERE p.oid = to_regprocedure(%s)", (signature,),
+    )
+    row = cursor.fetchone()
+    if row != (ASYNC_EXECUTOR_PROBIN, expected_prosrc, ASYNC_ADMISSION_GUARDED_OWNER, False, True, "v", None, expected_returns, "c"):
+        raise MigrationApplyError("object_missing", f"async native member definition drifted: {signature}")
+    cursor.execute(
+        "SELECT count(*) FROM pg_catalog.pg_depend AS d "
+        "WHERE d.objid = to_regprocedure(%s) AND d.classid = 'pg_proc'::regclass "
+        "AND d.refclassid = 'pg_extension'::regclass AND d.deptype = 'e' "
+        "AND d.refobjid = (SELECT oid FROM pg_catalog.pg_extension WHERE extname = 'pgagent_wasm')",
+        (signature,),
+    )
+    if cursor.fetchone()[0] != 1:
+        raise MigrationApplyError("object_missing", f"async native member not bound to pgagent_wasm extension: {signature}")
+    cursor.execute(
+        "SELECT coalesce(pg_get_userbyid(a.grantee), 'PUBLIC'), a.privilege_type, a.is_grantable "
+        "FROM pg_catalog.pg_proc AS p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) AS a "
+        "WHERE p.oid = to_regprocedure(%s)", (signature,),
+    )
+    acl = set(cursor.fetchall())
+    expected_acl = {(ASYNC_ADMISSION_GUARDED_OWNER, "EXECUTE", False)} | {(g, "EXECUTE", False) for g in expected_grantees}
+    if acl != expected_acl or any(r[0] == "PUBLIC" for r in acl):
+        raise MigrationApplyError("object_missing", f"async native member ACL drifted: {signature}")
+
+
+def _verify_async_executor_members(cursor, *, pre_body: bool = False) -> None:
+    if _extension_version(cursor) != ASYNC_EXECUTOR_EXTENSION_VERSION:
+        raise MigrationApplyError("extension_version_unsupported", "async executor requires extension 1.2.0")
+    step35_grants = () if pre_body else ("v29_cordis_executor",)
+    _verify_async_native_member_exact(cursor, ASYNC_EXECUTOR_MEMBER, ASYNC_EXECUTOR_WRAPPER, "bytea", step35_grants)
+    _verify_async_native_member_exact(cursor, ASYNC_CHILD_MEMBER, ASYNC_CHILD_WRAPPER, "bytea", ("v29_cordis_executor",))
+    _verify_async_native_member_exact(cursor, ASYNC_VECTOR_NATIVE_MEMBER, ASYNC_VECTOR_WRAPPER, "bytea", ("v29_cordis_executor",))
+
+
+def _verify_async_query_helper_catalog(cursor, signature: str, returns: str, prosrc_sha256: str, grantee="v29_cordis_executor") -> None:
+    cursor.execute(
+        "SELECT p.prosrc, p.provolatile, p.prosecdef, p.proconfig, pg_get_userbyid(p.proowner), "
+        "pg_get_function_result(p.oid), l.lanname "
+        "FROM pg_catalog.pg_proc AS p JOIN pg_catalog.pg_language AS l ON l.oid = p.prolang "
+        "WHERE p.oid = to_regprocedure(%s)", (signature,)
+    )
+    row = cursor.fetchone()
+    if row is None or row[1:] != (
+        "v", True, ["search_path=pg_catalog, pg_temp"], "v29_wasm_extension_owner", returns, "plpgsql"
+    ) or _sha256_text(row[0]) != prosrc_sha256:
+        raise MigrationApplyError("object_missing", "async query helper definition drifted")
+    cursor.execute(
+        "SELECT a.grantee::regrole::text, a.privilege_type, a.is_grantable "
+        "FROM pg_catalog.pg_proc AS p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) AS a "
+        "WHERE p.oid = to_regprocedure(%s)", (signature,)
+    )
+    if set(cursor.fetchall()) != {
+        ("v29_wasm_extension_owner", "EXECUTE", False), (grantee, "EXECUTE", False),
+    }:
+        raise MigrationApplyError("object_missing", "async query helper ACL drifted")
+
+
+def _verify_async_executor_catalog(cursor) -> None:
+    _verify_async_executor_members(cursor)
+    _verify_async_query_helper_catalog(cursor, ASYNC_EXECUTOR_QUERY_QUALIFICATION, "jsonb",
+                                       ASYNC_EXECUTOR_QUERY_QUALIFICATION_PROSRC_SHA256)
+    _verify_async_query_helper_catalog(cursor, ASYNC_EXECUTOR_QUERY_AUDIT, "uuid",
+                                       ASYNC_EXECUTOR_QUERY_AUDIT_PROSRC_SHA256)
+    _verify_async_query_helper_catalog(cursor, ASYNC_EXECUTOR_DIAG_ENTRY, "jsonb",
+                                       ASYNC_EXECUTOR_DIAG_ENTRY_PROSRC_SHA256,
+                                       grantee="v29_wasm_executor")
+    cursor.execute(
+        "SELECT p.probin,p.prosrc,p.prosecdef,p.proisstrict,p.provolatile,l.lanname, "
+        "pg_get_function_result(p.oid),pg_get_userbyid(p.proowner),p.proconfig "
+        "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_language l ON l.oid=p.prolang "
+        "WHERE p.oid=to_regprocedure(%s)", (ASYNC_EXECUTOR_DIAG_MEMBER,)
+    )
+    if cursor.fetchone() != (ASYNC_EXECUTOR_PROBIN, ASYNC_EXECUTOR_DIAG_WRAPPER, False, True,
+                             "v", "c", "jsonb", "v29_wasm_extension_owner", None):
+        raise MigrationApplyError("object_missing", "async diagnostic native member drifted")
+    cursor.execute(
+        "SELECT a.grantee::regrole::text,a.privilege_type,a.is_grantable "
+        "FROM pg_catalog.pg_proc p,aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a "
+        "WHERE p.oid=to_regprocedure(%s)", (ASYNC_EXECUTOR_DIAG_MEMBER,)
+    )
+    if set(cursor.fetchall()) != {("v29_wasm_extension_owner", "EXECUTE", False)}:
+        raise MigrationApplyError("object_missing", "async diagnostic native ACL drifted")
+    cursor.execute(
+        "SELECT pg_get_userbyid(p.proowner), p.prosecdef, coalesce(p.proconfig, ARRAY[]::text[]), "
+        "pg_get_function_result(p.oid), l.lanname, p.provolatile, p.prosrc "
+        "FROM pg_proc AS p JOIN pg_language AS l ON l.oid = p.prolang WHERE p.oid = to_regprocedure(%s)", (ASYNC_EXECUTOR_ENTRY,)
+    )
+    entry = cursor.fetchone()
+    if entry is None:
+        raise MigrationApplyError("object_missing", "execute_async_step is absent")
+    entry_owner, entry_secdef, entry_config, entry_returns, entry_lang, entry_vol, entry_prosrc = entry
+    if entry_owner != "v29_cordis_executor" or not entry_secdef:
+        raise MigrationApplyError("object_missing", "execute_async_step owner/security drifted")
+    if entry_returns != "bytea" or entry_lang != "plpgsql" or entry_vol != "v":
+        raise MigrationApplyError("object_missing", "execute_async_step return/language/volatility drifted")
+    if hashlib.sha256(entry_prosrc.encode()).hexdigest() != ASYNC_EXECUTOR_ENTRY_PROSRC_SHA256:
+        raise MigrationApplyError("object_missing", "execute_async_step prosrc drifted")
+    if list(entry_config) != ["search_path=pg_catalog, pg_temp", "row_security=on"]:
+        raise MigrationApplyError("object_missing", "execute_async_step search_path drifted")
+    cursor.execute(
+        "SELECT coalesce(pg_get_userbyid(a.grantee), 'PUBLIC'), a.privilege_type, a.is_grantable "
+        "FROM pg_proc AS p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) AS a "
+        "WHERE p.oid = to_regprocedure(%s)", (ASYNC_EXECUTOR_ENTRY,)
+    )
+    grants = set(cursor.fetchall())
+    if grants != {("v29_cordis_executor", "EXECUTE", False), ("v29_wasm_executor", "EXECUTE", False)}:
+        raise MigrationApplyError("object_missing", f"execute_async_step ACL drifted {sorted(grants)}")
+    members = sorted(_async_executor_member_names(cursor))
+    expected = sorted(set(ASYNC_EXECUTOR_OLD_MEMBERS) | {"_execute_async_step_native", "_read_async_exec_diag", "_execute_async_child_step_native", "_execute_async_vector_probe_native"})
+    if members != expected:
+        raise MigrationApplyError("object_missing", f"extension member inventory {sorted(members)}")
+    cursor.execute(
+        "SELECT count(*) FROM pg_catalog.pg_depend AS d JOIN pg_catalog.pg_extension AS e ON e.oid = d.refobjid "
+        "WHERE e.extname = 'pgagent_wasm' AND d.deptype = 'e' AND d.classid = 'pg_proc'::regclass"
+    )
+    if cursor.fetchone()[0] != len(expected):
+        raise MigrationApplyError("object_missing", "extension pg_proc dependency count differs from exact member set")
+    for name in ASYNC_EXECUTOR_OLD_MEMBERS:
+        cursor.execute("SELECT pg_get_userbyid(p.proowner) FROM pg_proc AS p WHERE p.oid = to_regprocedure(%s)", (f"pgagent_wasm.{name}" + ("()" if name == "pgagent_wasm_smoke" else "(bytea)"),))
+        if cursor.fetchone()[0] != ASYNC_ADMISSION_GUARDED_OWNER:
+            raise MigrationApplyError("object_missing", f"old member {name} owner drifted")
+    cursor.execute(
+        "SELECT count(*) FROM pg_proc AS p JOIN pg_namespace AS n ON n.oid = p.pronamespace "
+        "WHERE n.nspname = 'pgagent_wasm' AND p.proname LIKE 'execute\\_async\\_%' AND p.proname NOT IN ('execute_async_step', 'execute_async_child_step')"
+    )
+    if cursor.fetchone()[0] != 0:
+        raise MigrationApplyError("object_missing", "an extra async execution entry exists")
+
+
+def _validate_async_executor_marked_catalog(cursor, step: ExecutableStep) -> None:
+    _validate_async_executor_guarded_step(step)
+    _verify_async_executor_catalog(cursor)
+
+
+ASYNC_CHILD_GUARDED_MANIFEST_PATH = PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "async_child_ddl_manifest.json"
+ASYNC_CHILD_GUARDED_SCHEMA_ID = "v29-g9-async-child-ddl-manifest-v1"
+ASYNC_CHILD_GUARDED_STEP_VERSION = 36
+ASYNC_CHILD_GUARDED_STEP_NAME = "0036_wasm_async_child"
+ASYNC_CHILD_GUARDED_DEPENDS_ON = (35,)
+ASYNC_CHILD_GUARDED_STEP_SHA256 = "d0277074825da1d2af64397ab913a508f50f13b0d377129185493cc9a6591bff"
+ASYNC_CHILD_GUARDED_STEP_BYTES = 44135
+ASYNC_CHILD_GUARDED_MANIFEST_SHA256 = "767dd10135999e1e781f4f0b461d3886df894468db9faf314f14174208fe7253"
+ASYNC_CHILD_PROFILE_ID = "v29-wasm-async-admission-profile-v2"
+ASYNC_CHILD_PROFILE_SHA256 = "9086a3da9024c8b1a4739c447204555763ba2d4871578b8bc4fd326b4938a1e9"
+ASYNC_CHILD_OP_REGISTRY_SHA256 = "7d18042664abc074742b59125723ac0b3f143aca092199ac688b6d9e12679d18"
+ASYNC_CHILD_PROFILE_FILE_SHA256 = "c44dbf698833e8d5cc7b2cc0946dd60078a3f883700fb56e22613b64911ddf9d"
+ASYNC_CHILD_WRAPPER = "_execute_async_child_step_native_wrapper"
+ASYNC_CHILD_MEMBER = "pgagent_wasm._execute_async_child_step_native(bytea)"
+ASYNC_CHILD_MEMBER_PROSRC = ASYNC_CHILD_WRAPPER
+ASYNC_VECTOR_WRAPPER = "_execute_async_vector_probe_wrapper"
+ASYNC_VECTOR_NATIVE_MEMBER = "pgagent_wasm._execute_async_vector_probe_native(bytea)"
+ASYNC_CHILD_ENTRY = "pgagent_wasm.execute_async_child_step(uuid, bytea)"
+ASYNC_CHILD_CREATED_TABLES = ('pgagent_wasm.async_child_profile_pins', 'pgagent_wasm.async_child_pin_events', 'pgagent_wasm.async_child_edges', 'pgagent_wasm.async_child_edge_events')
+
+
+def _load_async_child_guarded_manifest() -> dict[str, Any]:
+    path = ASYNC_CHILD_GUARDED_MANIFEST_PATH
+    if not path.is_file() or path.is_symlink():
+        raise MigrationConfigurationError("async child DDL manifest is absent")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != ASYNC_CHILD_GUARDED_MANIFEST_SHA256:
+        raise MigrationConfigurationError("async child DDL manifest digest drifted")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if manifest.get("schema") != ASYNC_CHILD_GUARDED_SCHEMA_ID:
+        raise MigrationConfigurationError("async child DDL manifest schema is unsupported")
+    if manifest.get("version") != 36 or manifest.get("step_name") != ASYNC_CHILD_GUARDED_STEP_NAME:
+        raise MigrationConfigurationError("async child DDL manifest identity is unsupported")
+    if tuple(manifest.get("depends_on") or ()) != ASYNC_CHILD_GUARDED_DEPENDS_ON:
+        raise MigrationConfigurationError("async child DDL manifest depends_on is unsupported")
+    if manifest.get("step_sha256") != ASYNC_CHILD_GUARDED_STEP_SHA256 or manifest.get("step_bytes") != ASYNC_CHILD_GUARDED_STEP_BYTES:
+        raise MigrationConfigurationError("async child DDL manifest step pin is unsupported")
+    if manifest.get("install_scripts") != ASYNC_EXECUTOR_SCRIPTS:
+        raise MigrationConfigurationError("async child install script pin drifted")
+    profile = manifest.get("profile") or {}
+    if profile.get("profile_id") != ASYNC_CHILD_PROFILE_ID or profile.get("profile_digest") != ASYNC_CHILD_PROFILE_SHA256:
+        raise MigrationConfigurationError("async child profile digest pin drifted")
+    if profile.get("op_registry_digest") != ASYNC_CHILD_OP_REGISTRY_SHA256:
+        raise MigrationConfigurationError("async child op registry digest pin drifted")
+    if manifest.get("activation", {}).get("default_state") != "closed":
+        raise MigrationConfigurationError("async child default state must be closed")
+    profile_path = ASYNC_CHILD_GUARDED_MANIFEST_PATH.parent / "async_child_profile.json"
+    if not profile_path.is_file() or profile_path.is_symlink():
+        raise MigrationConfigurationError("async child profile JSON is absent")
+    raw_profile = profile_path.read_bytes()
+    if hashlib.sha256(raw_profile).hexdigest() != ASYNC_CHILD_PROFILE_FILE_SHA256:
+        raise MigrationConfigurationError("async child profile file digest drifted")
+    profile_doc = json.loads(raw_profile.decode("utf-8"))
+    canon = lambda obj: json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    op_digest = hashlib.sha256(b"v29-g9-child-op-registry-v1\x00" + canon(profile_doc.get("op_registry"))).hexdigest()
+    core = {k: v for k, v in profile_doc.items() if k not in ("profile_digest", "op_registry")}
+    prof_digest = hashlib.sha256(b"v29-g9-async-child-profile-v2\x00" + canon(core)).hexdigest()
+    if (op_digest != ASYNC_CHILD_OP_REGISTRY_SHA256 or prof_digest != ASYNC_CHILD_PROFILE_SHA256
+            or profile_doc.get("profile_digest") != prof_digest or profile_doc.get("op_registry_digest") != op_digest):
+        raise MigrationConfigurationError("async child profile domain-separated digest mismatch")
+    if profile != profile_doc or manifest.get("profile_file_sha256") != ASYNC_CHILD_PROFILE_FILE_SHA256:
+        raise MigrationConfigurationError("async child manifest profile block differs from profile file")
+    limits = profile_doc.get("limits") or {}
+    if (limits.get("max_child_depth") != 2 or limits.get("max_child_calls") != 4
+            or limits.get("handle_max") != 4294967295 or limits.get("payload_bytes") != 65536
+            or profile_doc.get("capabilities") != ["invoke.child"]
+            or set((profile_doc.get("op_registry") or {}).keys()) != {"1", "4"}):
+        raise MigrationConfigurationError("async child profile limits or registry drifted")
+    if manifest.get("raw_sql_sha256") != _sha256_file(PACKAGE_ROOT / "wasm" / "pgagent_wasm" / "sql" / "schema_v10_async_child.sql"):
+        raise MigrationConfigurationError("async child raw SQL file sha drifted")
+    return manifest
+
+
+def _validate_async_child_guarded_step(step: ExecutableStep) -> None:
+    manifest = _load_async_child_guarded_manifest()
+    if step.version != 36 or step.name != ASYNC_CHILD_GUARDED_STEP_NAME:
+        raise MigrationApplyError("guard_artifact_invalid", "async child step identity drifted")
+    raw = step.buffer.encode("utf-8")
+    if len(raw) != ASYNC_CHILD_GUARDED_STEP_BYTES or _sha256_text(step.buffer) != ASYNC_CHILD_GUARDED_STEP_SHA256:
+        raise MigrationApplyError("guard_artifact_invalid", "async child step bytes drifted")
+    creates = sorted(set(re.findall(r"(?m)^CREATE FUNCTION\s+([^\s(]+)", step.buffer)))
+    expected_names = sorted(entry["name"] for entry in manifest["functions"])
+    if creates != expected_names:
+        raise MigrationApplyError("guard_artifact_invalid", "async child SQL function inventory differs from manifest")
+    if any(not n.startswith("pgagent_wasm.") for n in creates):
+        raise MigrationApplyError("guard_artifact_invalid", "async child SQL must schema-qualify every function in pgagent_wasm")
+    tables = sorted(re.findall(r"(?m)^CREATE TABLE\s+(\S+)", step.buffer))
+    if tables != sorted(ASYNC_CHILD_CREATED_TABLES):
+        raise MigrationApplyError("guard_artifact_invalid", "async child SQL table inventory differs from manifest")
+    triggers = sorted(re.findall(r"(?m)^CREATE TRIGGER\s+(\S+)", step.buffer))
+    if triggers != sorted(manifest["triggers"]):
+        raise MigrationApplyError("guard_artifact_invalid", "async child SQL trigger inventory differs from manifest")
+    if "CREATE OR REPLACE FUNCTION" in step.buffer or "LANGUAGE c" in step.buffer or "GRANT ALL" in step.buffer:
+        raise MigrationApplyError("guard_artifact_invalid", "async child SQL carries forbidden replacement or native definition")
+    own_functions = {entry["name"] for entry in manifest["functions"]} | {"pgagent_wasm._execute_async_child_step_native"}
+    for line in step.buffer.splitlines():
+        match = re.match(r"^(?:ALTER FUNCTION|REVOKE ALL ON FUNCTION|GRANT EXECUTE ON FUNCTION)\s+(.+?)\s+(?:OWNER TO|FROM PUBLIC|TO )", line)
+        if match and match.group(1).split("(")[0] not in own_functions:
+            raise MigrationApplyError("guard_artifact_invalid", f"async child touches unexpected function ACL {match.group(1)}")
+        if line.startswith("ALTER TABLE ") and match is None:
+            target = line.split()[2]
+            if target not in ASYNC_CHILD_CREATED_TABLES:
+                raise MigrationApplyError("guard_artifact_invalid", f"async child touches unexpected table ACL {target}")
+        if "TO PUBLIC" in line and "REVOKE ALL" not in line:
+            raise MigrationApplyError("guard_artifact_invalid", "async child grants privilege to PUBLIC")
+
+
+def _verify_async_child_function(cursor, name: str, args: str, returns: str, owner: str, prosrc_sha: str, grantees: list, rls: bool) -> None:
+    arg_types = [part.strip().split(' ', 1)[-1] for part in args.split(',') if part.strip()]
+    if any(t not in ('uuid', 'bigint', 'text', 'integer', 'bytea') for t in arg_types):
+        raise MigrationConfigurationError("async child manifest argument type is unsupported")
+    signature = f"{name}({', '.join(arg_types)})"
+    cursor.execute(
+        "SELECT p.prosrc, p.prosecdef, p.provolatile, p.proconfig, pg_get_userbyid(p.proowner), "
+        "pg_get_function_result(p.oid), l.lanname FROM pg_catalog.pg_proc AS p "
+        "JOIN pg_catalog.pg_language AS l ON l.oid = p.prolang WHERE p.oid = to_regprocedure(%s)",
+        (signature,),
+    )
+    row = cursor.fetchone()
+    expected_config = ["search_path=pg_catalog, pg_temp"] + (["row_security=on"] if rls else [])
+    expected_returns = returns
+    if row is None or row[1:] != (True, "v", expected_config, owner, expected_returns, "plpgsql") or _sha256_text(row[0]) != prosrc_sha:
+        raise MigrationApplyError("object_missing", f"async child function definition drifted: {name}")
+    cursor.execute(
+        "SELECT coalesce(pg_get_userbyid(a.grantee), 'PUBLIC'), a.privilege_type, a.is_grantable "
+        "FROM pg_catalog.pg_proc AS p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) AS a "
+        "WHERE p.oid = to_regprocedure(%s)", (signature,),
+    )
+    acl = set(cursor.fetchall())
+    expected_acl = {(owner, "EXECUTE", False)} | {(g, "EXECUTE", False) for g in grantees}
+    if acl != expected_acl or any(r[0] == "PUBLIC" for r in acl):
+        raise MigrationApplyError("object_missing", f"async child function ACL drifted: {name}")
+
+
+def _provision_async_child(cursor, registry: StepRegistry) -> None:
+    if registry.profile != "g9":
+        raise MigrationApplyError("profile_required", "async child provisioning is g9-only")
+    for version in (28, 34, 35):
+        if version not in registry.steps:
+            raise MigrationApplyError("missing_dependency", f"async child requires step {version}")
+        cursor.execute("SELECT digest FROM v29_migrations.schema_migrations WHERE version = %s", (version,))
+        row = cursor.fetchone()
+        if row is None or str(row[0]) != registry.steps[version].digest:
+            raise MigrationApplyError("missing_dependency", f"async child requires committed step {version}")
+    if _extension_version(cursor) != ASYNC_EXECUTOR_EXTENSION_VERSION:
+        raise MigrationApplyError("extension_version_unsupported", "async child requires extension 1.2.0")
+    _verify_async_native_member_exact(cursor, ASYNC_CHILD_MEMBER, ASYNC_CHILD_WRAPPER, "bytea", ("v29_cordis_executor",))
+
+
+def _validate_async_child_marked_catalog(cursor, step: ExecutableStep) -> None:
+    _validate_async_child_guarded_step(step)
+    owner_default_privs = ("DELETE", "INSERT", "MAINTAIN", "REFERENCES", "SELECT", "TRIGGER", "TRUNCATE", "UPDATE")
+    expected_table_acl = {(ASYNC_ADMISSION_GUARDED_OWNER, p, False) for p in owner_default_privs} | {
+        ("v29_readonly", "SELECT", False), ("v29_cordis_executor", "SELECT", False),
+    }
+    for table in ASYNC_CHILD_CREATED_TABLES:
+        cursor.execute(
+            "SELECT pg_get_userbyid(c.relowner), c.relrowsecurity, c.relforcerowsecurity FROM pg_catalog.pg_class AS c "
+            "JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace "
+            "WHERE n.nspname || '.' || c.relname = %s AND c.relkind = 'r'", (table,),
+        )
+        row = cursor.fetchone()
+        if row != (ASYNC_ADMISSION_GUARDED_OWNER, False, False):
+            raise MigrationApplyError("object_missing", f"async child table owner/security drifted: {table}")
+        cursor.execute(
+            "SELECT coalesce(pg_get_userbyid(a.grantee), 'PUBLIC'), a.privilege_type, a.is_grantable "
+            "FROM pg_catalog.pg_class AS c JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace "
+            "CROSS JOIN aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) AS a "
+            "WHERE n.nspname || '.' || c.relname = %s", (table,),
+        )
+        if set(cursor.fetchall()) != expected_table_acl:
+            raise MigrationApplyError("object_missing", f"async child table ACL drifted (exact set mismatch): {table}")
+        for role_name in ('v29_loader_admin', 'v29_wasm_executor', 'v29_migration_admin', 'v29_cordis_executor', 'public'):
+            for priv_name in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'):
+                cursor.execute("SELECT has_table_privilege(%s, %s, %s)", (role_name, table, priv_name))
+                if cursor.fetchone()[0] is not False:
+                    raise MigrationApplyError("object_missing", f"async child table write grant leaked: {table} {role_name} {priv_name}")
+        for role_name in ('v29_readonly', 'v29_cordis_executor'):
+            cursor.execute("SELECT has_table_privilege(%s, %s, 'SELECT')", (role_name, table))
+            if cursor.fetchone()[0] is not True:
+                raise MigrationApplyError("object_missing", f"async child required SELECT grant missing: {table} {role_name}")
+        short = table.split('.')[1]
+        expected_triggers = []
+        for suffix, event in (('no_update', 'UPDATE'), ('no_delete', 'DELETE'), ('no_truncate', 'TRUNCATE')):
+            trg = f'{short}_{suffix}'
+            expected_triggers.append((
+                trg, 'O', False,
+                f'CREATE TRIGGER {trg} BEFORE {event} ON {table} FOR EACH STATEMENT EXECUTE FUNCTION pgagent_wasm.reject_append_only_change()',
+            ))
+        cursor.execute(
+            "SELECT t.tgname, t.tgenabled, t.tgisinternal, pg_get_triggerdef(t.oid, true) "
+            "FROM pg_catalog.pg_trigger AS t WHERE t.tgrelid = to_regclass(%s) AND t.tgisinternal = false "
+            "ORDER BY t.tgname", (table,),
+        )
+        actual_triggers = sorted(cursor.fetchall())
+        if actual_triggers != sorted(expected_triggers):
+            raise MigrationApplyError("object_missing", f"async child trigger definition or enable mode drifted: {table}")
+    child_names = [e['name'].split('.', 1)[1] for e in _load_async_child_guarded_manifest()['functions']]
+    child_names += ['_execute_async_step_native', '_read_async_exec_diag', '_execute_async_child_step_native', '_execute_async_vector_probe_native']
+    cursor.execute(
+        "SELECT count(*) FROM pg_catalog.pg_proc AS p JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace "
+        "WHERE n.nspname = 'pgagent_wasm' AND p.proname = ANY(%s::text[])", (child_names,),
+    )
+    if cursor.fetchone()[0] != len(child_names):
+        raise MigrationApplyError("object_missing", "async child or native function overload count drifted")
+    child_names = [e['name'].split('.', 1)[1] for e in _load_async_child_guarded_manifest()['functions']]
+    child_names += ['_execute_async_step_native', '_read_async_exec_diag', '_execute_async_child_step_native', '_execute_async_vector_probe_native']
+    cursor.execute(
+        "SELECT count(*) FROM pg_catalog.pg_proc AS p JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace "
+        "WHERE n.nspname = 'pgagent_wasm' AND p.proname = ANY(%s::text[])", (child_names,),
+    )
+    if cursor.fetchone()[0] != len(child_names):
+        raise MigrationApplyError("object_missing", "async child or native function overload count drifted")
+    child_names = [e['name'].split('.', 1)[1] for e in _load_async_child_guarded_manifest()['functions']]
+    child_names += ['_execute_async_step_native', '_read_async_exec_diag', '_execute_async_child_step_native', '_execute_async_vector_probe_native']
+    cursor.execute(
+        "SELECT count(*) FROM pg_catalog.pg_proc AS p JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace "
+        "WHERE n.nspname = 'pgagent_wasm' AND p.proname = ANY(%s::text[])", (child_names,),
+    )
+    if cursor.fetchone()[0] != len(child_names):
+        raise MigrationApplyError("object_missing", "async child or native function overload count drifted")
+    _verify_async_child_function(cursor, 'pgagent_wasm.async_child_profile_pin_bind', 'p_admission_id uuid, p_approval_id uuid, p_binding_generation bigint', 'uuid',
+                              'v29_wasm_extension_owner', '4176f553f9d2e33131138f72b7af6843895bb72aef1a1cb28e9ffe411c415ac9', ['v29_loader_admin'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm.async_child_profile_pin_open', 'p_pin_id uuid', 'jsonb',
+                              'v29_wasm_extension_owner', 'a95847c9727b7f46b917a7bd0a4c8d38e7746dc5ea170939f29de906f28f3ac8', ['v29_loader_admin'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm.async_child_profile_pin_close', 'p_pin_id uuid, p_event_kind text', 'jsonb',
+                              'v29_wasm_extension_owner', '5d5fcb621abe5055b7a1e5790fba8fe0ee9c37fff028ae3f089e433e70b349a7', ['v29_loader_admin'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm.async_child_edge_bind', 'p_parent_pin_id uuid, p_child_pin_id uuid, p_handle_id bigint, p_edge_generation bigint', 'uuid',
+                              'v29_wasm_extension_owner', 'b6c7f7668f78880779a9e318afc63cad9c5bde96ffef6a5ecc4a12e8c31be7de', ['v29_loader_admin'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm.async_child_edge_open', 'p_edge_id uuid', 'jsonb',
+                              'v29_wasm_extension_owner', 'ff277fe3d6ead0e8fc09143a5e107be8cc014e7dfd2620ee0983b030c1f9c7ff', ['v29_loader_admin'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm.async_child_edge_close', 'p_edge_id uuid', 'jsonb',
+                              'v29_wasm_extension_owner', '71b29700aef74cf00e2bad83cf96df7ac9bf3f76b50dfd14e2215177be68ab48', ['v29_loader_admin'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm._async_child_edge_check', 'p_parent_pin_id uuid, p_handle_id bigint, p_op_code integer', 'TABLE(child_artifact_digest text, edge_id uuid, child_pin_id uuid, edge_generation bigint)',
+                              'v29_cordis_executor', '53a04302ca54d72144ab6a7127b001cf9d42f26b32a00ef71f3d088d802a3d55', ['v29_cordis_executor'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm._async_child_parent_pin_check', 'p_admission_id uuid, p_pin_id uuid', 'boolean',
+                              'v29_cordis_executor', '6938157dee22dffabccd5e9b3cab1cf0d59b2dc875963fca839c8d4672f4e354', ['v29_cordis_executor'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm._async_child_revalidate', 'p_child_pin_id uuid, p_edge_id uuid', 'boolean',
+                              'v29_cordis_executor', '209d66c2aedd34afe529a99c7c1a0c628bd792bd6aa7f2be0f5d2b47180e4bf9', ['v29_cordis_executor'], False)
+    _verify_async_child_function(cursor, 'pgagent_wasm.execute_async_child_step', 'parent_admission uuid, request bytea', 'bytea',
+                              'v29_cordis_executor', 'd5cb2f89008ee7f25517a87cbd1024d2facf068e17e24deb0ec738ddf3b4b029', ['v29_wasm_executor'], True)
+    _verify_async_child_function(cursor, 'pgagent_wasm.run_async_vector_probe', 'admission_id uuid, probe_kind integer, grain integer, request bytea', 'bytea',
+                              'v29_cordis_executor', 'e7c9ad021b024065a316edc56fe729c2523f546f2c7261b695760881e7623c89', ['v29_wasm_executor'], True)
+    _verify_async_executor_members(cursor)
+
+
+def _assert_async_executor_staging(library: Path, scripts_dir: Path) -> None:
+    if not library.is_absolute() or library.is_symlink() or not library.is_file():
+        raise MigrationApplyError("async_executor_library_absent", "G9_ASYNC_EXECUTOR_LIBRARY is not an absolute regular file")
+    if library.stat().st_mode & 0o002:
+        raise MigrationApplyError("async_executor_library_invalid", "async executor library is world-writable")
+    symbols = _native_export_symbols(library)
+    for name in (ASYNC_EXECUTOR_WRAPPER, ASYNC_EXECUTOR_DIAG_WRAPPER, ASYNC_CHILD_WRAPPER, ASYNC_VECTOR_WRAPPER, "_Pg_magic_func"):
+        if not ({name, "_" + name, "__" + name} & symbols):
+            raise MigrationApplyError("async_executor_library_invalid", f"async executor library lacks {name}")
+    for name, digest in ASYNC_EXECUTOR_SCRIPTS.items():
+        path = scripts_dir / name
+        if not path.is_file() or path.is_symlink() or _sha256_file(path) != digest:
+            raise MigrationApplyError("async_executor_script_invalid", f"async executor script {name} drifted")
+
+
+def _stage_async_executor(install_dir: Path, library: Path, scripts_dir: Path) -> None:
+    _assert_async_executor_staging(library, scripts_dir)
+    lib_dir = install_dir / "lib" / "postgresql"
+    ext_dir = install_dir / "share" / "postgresql" / "extension"
+    install_root = install_dir.resolve()
+    if not lib_dir.is_dir() or not ext_dir.is_dir():
+        raise MigrationApplyError("async_executor_library_absent", "scratch PostgreSQL layout is incomplete")
+    target = lib_dir / f"{ASYNC_EXECUTOR_LIBRARY_NAME}.dylib"
+    if target.resolve().parent != lib_dir.resolve() or not target.resolve().parent.is_relative_to(install_root):
+        raise MigrationApplyError("async_executor_library_invalid", "async executor target escapes the scratch prefix")
+    shutil.copy2(library, target)
+    os.chmod(target, 0o600)
+    if _sha256_file(target) != _sha256_file(library):
+        raise MigrationApplyError("async_executor_library_invalid", "staged async library hash drifted")
+    for name, digest in ASYNC_EXECUTOR_SCRIPTS.items():
+        destination = ext_dir / name
+        if not destination.resolve().is_relative_to(install_root):
+            raise MigrationApplyError("async_executor_script_invalid", "async executor script escapes the scratch prefix")
+        shutil.copy2(scripts_dir / name, destination)
+        os.chmod(destination, 0o600)
+        if _sha256_file(destination) != digest:
+            raise MigrationApplyError("async_executor_script_invalid", f"staged {name} hash drifted")
+
+
+def _provision_async_executor(cursor, registry: StepRegistry) -> None:
+    if registry.profile != "g9":
+        raise MigrationApplyError("profile_required", "async executor provisioning is g9-only")
+    for version in (28, 34):
+        if version not in registry.steps:
+            raise MigrationApplyError("missing_dependency", f"async executor requires step {version}")
+        cursor.execute("SELECT digest FROM v29_migrations.schema_migrations WHERE version = %s", (version,))
+        row = cursor.fetchone()
+        if row is None or str(row[0]) != registry.steps[version].digest:
+            raise MigrationApplyError("missing_dependency", f"async executor requires committed step {version}")
+    installed = _extension_version(cursor)
+    if installed not in {"1.0.0", "1.1.0", "1.2.0"}:
+        raise MigrationApplyError("extension_version_unsupported", f"installed extension is {installed}")
+    if installed == "1.0.0":
+        cursor.execute("SELECT 1 FROM pg_available_extension_versions WHERE name = 'pgagent_wasm' AND version = '1.1.0'")
+        if cursor.fetchone() is None:
+            raise MigrationApplyError("extension_package_absent", "staged 1.1.0 install script is absent")
+        cursor.execute("ALTER EXTENSION pgagent_wasm UPDATE TO '1.1.0'")
+        installed = "1.1.0"
+    if installed == "1.1.0":
+        cursor.execute("SELECT 1 FROM pg_available_extension_versions WHERE name = 'pgagent_wasm' AND version = '1.2.0'")
+        if cursor.fetchone() is None:
+            raise MigrationApplyError("async_executor_script_invalid", "staged 1.2.0 install script is absent")
+        cursor.execute("SELECT 1 FROM pg_extension_update_paths('pgagent_wasm') WHERE source = '1.1.0' AND target = '1.2.0' AND path IS NOT NULL")
+        if cursor.fetchone() is None:
+            raise MigrationApplyError("async_executor_script_invalid", "staged 1.1.0->1.2.0 upgrade path is absent")
+        cursor.execute("ALTER EXTENSION pgagent_wasm UPDATE TO '1.2.0'")
+    _verify_async_executor_members(cursor, pre_body=True)
+
+
 def _accept_g5h_registry() -> int:
-    """Apply the g5h chain on a scratch cluster, check probe 35, and prove cleanup."""
+    """Apply the g5h chain on a scratch cluster, check probe 37, and prove cleanup."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
@@ -14190,7 +14824,7 @@ def _accept_g5h_registry() -> int:
                 _assert_cleanup_debt_contract_loaded(connection, registry)
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                        "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (37, '0037_unknown', %s)",
                         ("0" * 64,),
                     )
                 connection.commit()
@@ -14200,7 +14834,7 @@ def _accept_g5h_registry() -> int:
                     if exc.reason != "unknown_higher_version":
                         raise
                 else:
-                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 35 was accepted")
+                    raise MigrationApplyError("probe_not_rejected", "g5h unknown probe 37 was accepted")
             finally:
                 connection.close()
         if not _cleanup_proof_ok(cluster.cleanup_proof):
@@ -14212,7 +14846,7 @@ def _accept_g5h_registry() -> int:
         print(f"g5h_accept=fail {_failure_evidence(exc)}")
         return 1
     print(
-        "g5h_accept=pass applied={applied} probe=35 cleanup=pass started={started}".format(
+        "g5h_accept=pass applied={applied} probe=37 cleanup=pass started={started}".format(
             applied=",".join(str(version) for version in expected),
             started=started_at,
         )

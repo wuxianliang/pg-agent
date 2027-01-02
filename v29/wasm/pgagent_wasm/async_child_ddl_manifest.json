@@ -1,0 +1,251 @@
+{
+  "activation": {
+    "changes_old_tables_or_functions": false,
+    "changes_v1_profile": false,
+    "creates_execution_entry": true,
+    "default_state": "closed",
+    "grants_execute_to_public": false,
+    "requires_jit_fallback_absent": true,
+    "requires_parent_and_child_pins": true,
+    "revalidates_at_entry_child_return_and_publish": true
+  },
+  "created_tables": [
+    "pgagent_wasm.async_child_profile_pins",
+    "pgagent_wasm.async_child_pin_events",
+    "pgagent_wasm.async_child_edges",
+    "pgagent_wasm.async_child_edge_events"
+  ],
+  "depends_on": [
+    35
+  ],
+  "executable_step_bytes": 44135,
+  "executable_step_sha256": "d0277074825da1d2af64397ab913a508f50f13b0d377129185493cc9a6591bff",
+  "functions": [
+    {
+      "arguments": "p_admission_id uuid, p_approval_id uuid, p_binding_generation bigint",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "name": "pgagent_wasm.async_child_profile_pin_bind",
+      "owner": "v29_wasm_extension_owner",
+      "prosrc_sha256": "4176f553f9d2e33131138f72b7af6843895bb72aef1a1cb28e9ffe411c415ac9",
+      "returns": "uuid",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "p_pin_id uuid",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "name": "pgagent_wasm.async_child_profile_pin_open",
+      "owner": "v29_wasm_extension_owner",
+      "prosrc_sha256": "a95847c9727b7f46b917a7bd0a4c8d38e7746dc5ea170939f29de906f28f3ac8",
+      "returns": "jsonb",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "p_pin_id uuid, p_event_kind text",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "name": "pgagent_wasm.async_child_profile_pin_close",
+      "owner": "v29_wasm_extension_owner",
+      "prosrc_sha256": "5d5fcb621abe5055b7a1e5790fba8fe0ee9c37fff028ae3f089e433e70b349a7",
+      "returns": "jsonb",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "p_parent_pin_id uuid, p_child_pin_id uuid, p_handle_id bigint, p_edge_generation bigint",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "name": "pgagent_wasm.async_child_edge_bind",
+      "owner": "v29_wasm_extension_owner",
+      "prosrc_sha256": "b6c7f7668f78880779a9e318afc63cad9c5bde96ffef6a5ecc4a12e8c31be7de",
+      "returns": "uuid",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "p_edge_id uuid",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "name": "pgagent_wasm.async_child_edge_open",
+      "owner": "v29_wasm_extension_owner",
+      "prosrc_sha256": "ff277fe3d6ead0e8fc09143a5e107be8cc014e7dfd2620ee0983b030c1f9c7ff",
+      "returns": "jsonb",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "p_edge_id uuid",
+      "execute_grantees": [
+        "v29_loader_admin"
+      ],
+      "name": "pgagent_wasm.async_child_edge_close",
+      "owner": "v29_wasm_extension_owner",
+      "prosrc_sha256": "71b29700aef74cf00e2bad83cf96df7ac9bf3f76b50dfd14e2215177be68ab48",
+      "returns": "jsonb",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "p_parent_pin_id uuid, p_handle_id bigint, p_op_code integer",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "name": "pgagent_wasm._async_child_edge_check",
+      "owner": "v29_cordis_executor",
+      "prosrc_sha256": "53a04302ca54d72144ab6a7127b001cf9d42f26b32a00ef71f3d088d802a3d55",
+      "returns": "TABLE(child_artifact_digest text, edge_id uuid, child_pin_id uuid, edge_generation bigint)",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "p_admission_id uuid, p_pin_id uuid",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "name": "pgagent_wasm._async_child_parent_pin_check",
+      "owner": "v29_cordis_executor",
+      "prosrc_sha256": "6938157dee22dffabccd5e9b3cab1cf0d59b2dc875963fca839c8d4672f4e354",
+      "returns": "boolean",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "p_child_pin_id uuid, p_edge_id uuid",
+      "execute_grantees": [
+        "v29_cordis_executor"
+      ],
+      "name": "pgagent_wasm._async_child_revalidate",
+      "owner": "v29_cordis_executor",
+      "prosrc_sha256": "209d66c2aedd34afe529a99c7c1a0c628bd792bd6aa7f2be0f5d2b47180e4bf9",
+      "returns": "boolean",
+      "row_security": null,
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "parent_admission uuid, request bytea",
+      "execute_grantees": [
+        "v29_wasm_executor"
+      ],
+      "name": "pgagent_wasm.execute_async_child_step",
+      "owner": "v29_cordis_executor",
+      "prosrc_sha256": "d5cb2f89008ee7f25517a87cbd1024d2facf068e17e24deb0ec738ddf3b4b029",
+      "returns": "bytea",
+      "row_security": "on",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    },
+    {
+      "arguments": "admission_id uuid, probe_kind integer, grain integer, request bytea",
+      "execute_grantees": [
+        "v29_wasm_executor"
+      ],
+      "name": "pgagent_wasm.run_async_vector_probe",
+      "owner": "v29_cordis_executor",
+      "prosrc_sha256": "e7c9ad021b024065a316edc56fe729c2523f546f2c7261b695760881e7623c89",
+      "returns": "bytea",
+      "row_security": "on",
+      "search_path": "pg_catalog, pg_temp",
+      "security_definer": true,
+      "volatility": "v"
+    }
+  ],
+  "install_scripts": {
+    "pgagent_wasm--1.1.0--1.2.0.sql": "b794217f0a813f0c055416d6ad372d79878e670a06149d536b6962916eb5a0a0",
+    "pgagent_wasm--1.2.0.sql": "756d47fb7e6374be8d612c612874529ecdfc29e6faba378e3a52a8fae9977669"
+  },
+  "internal_frame": "G9C2(4) + parent_admission-uuid(16) + parent_pin-uuid(16) + parent-gate-sha256(32) + root-attempt-uuid(16) + original-step-frame",
+  "library": {
+    "member": "pgagent_wasm._execute_async_child_step_native(bytea)",
+    "name": "pgagent_async",
+    "probin": "$libdir/pgagent_async",
+    "probin_symbol": "_execute_async_child_step_native_wrapper"
+  },
+  "owner": "v29_wasm_extension_owner",
+  "profile": {
+    "abi_coordinate": "pgagent:fiber-async@1.0.0#fiber",
+    "base_admission_profile": "v29-wasm-async-admission-profile-v1",
+    "capabilities": [
+      "invoke.child"
+    ],
+    "contract_id": "pgagent:fiber-async@1.0.0#fiber",
+    "default_state": "closed",
+    "expected_surface_digest": "5dfc843bd35aca80d069143910aa447b52ff429a1f66be65d1124d38381a6f79",
+    "expected_wit_file_sha256": "2d19b45e9cd2b5c573d8d0875fafec8605b5a0bf6bff1562de2d321493884246",
+    "expected_wit_source_digest": "8f1cde6d293ed2a0b2cc7f789cd56f8c60858d21768db2d78fd74792bd5aae3f",
+    "lifecycle": "single root transaction and C scheduler; fresh Store/Instance per child; append-only pin/edge revocation",
+    "limits": {
+      "handle_max": 4294967295,
+      "max_child_calls": 4,
+      "max_child_depth": 2,
+      "payload_bytes": 65536
+    },
+    "op_registry": {
+      "1": {
+        "kind": "child.step",
+        "op_code": 1,
+        "requires_capability": "invoke.child",
+        "target_export": "step"
+      },
+      "4": {
+        "kind": "host.yield",
+        "op_code": 4,
+        "requires_capability": "invoke",
+        "target_export": null
+      }
+    },
+    "op_registry_digest": "7d18042664abc074742b59125723ac0b3f143aca092199ac688b6d9e12679d18",
+    "profile_digest": "9086a3da9024c8b1a4739c447204555763ba2d4871578b8bc4fd326b4938a1e9",
+    "profile_id": "v29-wasm-async-admission-profile-v2",
+    "schema": "v29-g9-async-child-profile-v1"
+  },
+  "profile_file_sha256": "c44dbf698833e8d5cc7b2cc0946dd60078a3f883700fb56e22613b64911ddf9d",
+  "raw_sql_bytes": 44229,
+  "raw_sql_sha256": "673425dfb7eba19b8e845e4351634a38781df9bbe3ecc9df3dc7be0543d5369c",
+  "schema": "v29-g9-async-child-ddl-manifest-v1",
+  "status": "candidate; G9-2 successor; not a product PASS",
+  "step_bytes": 44135,
+  "step_name": "0036_wasm_async_child",
+  "step_sha256": "d0277074825da1d2af64397ab913a508f50f13b0d377129185493cc9a6591bff",
+  "triggers": [
+    "async_child_edge_events_no_delete",
+    "async_child_edge_events_no_truncate",
+    "async_child_edge_events_no_update",
+    "async_child_edges_no_delete",
+    "async_child_edges_no_truncate",
+    "async_child_edges_no_update",
+    "async_child_pin_events_no_delete",
+    "async_child_pin_events_no_truncate",
+    "async_child_pin_events_no_update",
+    "async_child_profile_pins_no_delete",
+    "async_child_profile_pins_no_truncate",
+    "async_child_profile_pins_no_update"
+  ],
+  "version": 36
+}

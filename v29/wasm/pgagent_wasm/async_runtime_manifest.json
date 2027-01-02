@@ -1,0 +1,118 @@
+{
+  "contract_id": "pgagent:fiber-async@1.0.0#fiber",
+  "engine": {
+    "compiler": "cranelift",
+    "features": [
+      "component-model",
+      "component-model-async"
+    ],
+    "fixed_config": {
+      "async_stackful": false,
+      "concurrency_support": true,
+      "consume_fuel": true,
+      "epoch_interruption": true,
+      "wasm_stack_switching": false
+    },
+    "notes": "the engine fingerprint is derived from the fixed configuration; no caller-selected engine",
+    "profile": "g9-2-async-executor",
+    "wasmtime": "52.0.1"
+  },
+  "library": {
+    "cargo_lock_sha256": "191038da2b9513c2b2d9d3facd4d260721d41183d6428997aaa4198e18eaf3e2",
+    "cargo_toml_sha256": "01669a8c029efb6c1c4f085057ba5fc6acd65ed89df8366a31465ffe70b18433",
+    "crate": "v29/wasm/pgagent_wasm/async_native",
+    "member": "pgagent_wasm._execute_async_step_native(bytea)",
+    "name": "pgagent_async",
+    "probin": "$libdir/pgagent_async",
+    "probin_symbol": "_execute_async_step_native_wrapper",
+    "source_files": {
+      "Cargo.lock": "191038da2b9513c2b2d9d3facd4d260721d41183d6428997aaa4198e18eaf3e2",
+      "Cargo.toml": "01669a8c029efb6c1c4f085057ba5fc6acd65ed89df8366a31465ffe70b18433",
+      "build.rs": "a7cb416e60ebb6327ab0ed8d12041034d74c5bda2234646d36100bc8d58dbd14",
+      "contracts/pgagent-fiber-async-1.0.0-fiber/contract.json": "db6923b742b3c2d07fb4d3c3ffd19543fdb6f5603047bf9a5aa017d06f652f56",
+      "contracts/pgagent-fiber-async-1.0.0-fiber/expected.wit": "2d19b45e9cd2b5c573d8d0875fafec8605b5a0bf6bff1562de2d321493884246",
+      "contracts/pgagent-fiber-async-1.0.0-fiber/provenance.md": "a1d7355ec31d41a35167e87a8fad1741715dd27725191fb5f217712708653a1b",
+      "src/async_continuation.rs": "21d5688d1678feef5549a477642a6fbc2fc68ec07da967f38a3f9b0a4315d330",
+      "src/async_executor.rs": "51cdd4c0461b741bd8dacc6ad6f69bbb4856b94f5c991f1f84ae4565d3f42960",
+      "src/async_guard.c": "2e754cfdb2b44b4b187d825892d19ae5a1316898f61f60ed67bc97b3c0f4024a",
+      "src/async_guard.rs": "aab324901e116f7494f0a3a698d71aa893a693dc2c754b443ffa714d88f40d00",
+      "src/async_import.rs": "8e0b0fb8f468c9d56f84b9f7170308c6aa8d756017e09f919a5279fcffe13f33",
+      "src/async_reentry.rs": "379cf3f44919af2ecb226a4e4aa3d702442286f5f01690ccd72fcb4fc7cf8a92",
+      "src/async_runtime.rs": "6dddf29cdebed4cab4e6489c9a3e6213fe5467d7b7bb6fffba0ae4f42c52a8c9",
+      "src/async_trust_chain.rs": "23a73fa28f682d9dd1cd83fa0f1df03874423fa7ba2bbe92ce950074fdb473bf",
+      "src/lib.rs": "e5a89f44d662431b34dda6ffb5db912b3b8912179c4dbc6c53f4559edd4558a7"
+    },
+    "child_member": "pgagent_wasm._execute_async_child_step_native(bytea)",
+    "child_probin": "$libdir/pgagent_async",
+    "child_probin_symbol": "_execute_async_child_step_native_wrapper",
+    "vector_probe_member": "pgagent_wasm._execute_async_vector_probe_native(bytea)",
+    "vector_probe_probin": "$libdir/pgagent_async",
+    "vector_probe_probin_symbol": "_execute_async_vector_probe_wrapper"
+  },
+  "limits": {
+    "component_bytes": 65536,
+    "epoch_deadline_ticks": 1000000,
+    "fuel_per_step": 50000000,
+    "import_payload_bytes": 65536,
+    "input_bytes": 65536,
+    "output_bytes": 65536,
+    "response_bytes": 65541,
+    "child_fuel_slice": 20000000,
+    "max_child_depth": 2,
+    "max_child_calls_per_root": 4,
+    "poll_limit_per_frame": 4096
+  },
+  "policy": {
+    "default_state": "closed",
+    "gate": "pgagent_wasm.execute_async_step(uuid,bytea)",
+    "old_members_unchanged": true,
+    "public_execute": false,
+    "requires_admission_gate": true,
+    "child_entry": "pgagent_wasm.execute_async_child_step(uuid,bytea)",
+    "child_default_state": "closed",
+    "child_requires_parent_pin_and_edge": true,
+    "v1_profile_child_capability": false,
+    "aot_only_no_jit_fallback": true,
+    "vector_probe_principal": "v29_g9_qual_diag",
+    "vector_probe_requires_explicit_transaction": true
+  },
+  "profile_id": "v29-wasm-async-admission-profile-v1",
+  "schema": "v29-g9-async-runtime-v1",
+  "status": "candidate; G9-2 formal A01-A10/B06 PASS r1/r2; G9-S1 not claimed; not a product PASS",
+  "toolchain": {
+    "rust": "1.99.1",
+    "wasmtime": "52.0.1"
+  },
+  "child_profile": {
+    "profile_id": "v29-wasm-async-admission-profile-v2",
+    "profile_digest": "9086a3da9024c8b1a4739c447204555763ba2d4871578b8bc4fd326b4938a1e9",
+    "op_registry_digest": "7d18042664abc074742b59125723ac0b3f143aca092199ac688b6d9e12679d18",
+    "migration_version": 36,
+    "sql_manifest": "v29/wasm/pgagent_wasm/async_child_ddl_manifest.json",
+    "executor_sql_manifest": "v29/wasm/pgagent_wasm/async_executor_ddl_manifest.json"
+  },
+  "oracle_successor": {
+    "plan_export_sha256": "f61bf1939ecd8e0f1706cbaea803d35626ec3a439f0281269a3f6a784f9a7177",
+    "unit": "G9-2.S",
+    "frozen_surfaces": [
+      "v1 WIT/digest",
+      "artifact_admissions constraints",
+      "async_admission_gate semantics",
+      "step 34 SQL",
+      "step 35 SQL"
+    ]
+  },
+  "reference_build": {
+    "round1_build_result_sha256": "01f686acf3376f1f2c13e969506ba35e0722d4ab6b93f734b8392c3f9932629d",
+    "round1_library_sha256": "dcb5706ccf98c2d1187407051ae5a3e7290e928e3d58251797e57df4b2bf9c5b",
+    "round2_build_result_sha256": "4dd82c30c7fb37bd79cebcb63e05f7d17b917d0742e652f9d7b9b5ef82949a57",
+    "round2_library_sha256": "dcb5706ccf98c2d1187407051ae5a3e7290e928e3d58251797e57df4b2bf9c5b",
+    "dylib_byte_identical_across_clean_rounds": true,
+    "install_name": "@rpath/libpgagent_async_native.dylib",
+    "unit_tests_passed": 20,
+    "reference_tests_passed": 3,
+    "reference_vectors_sha256": "fcea28bb2051d5bac9d374eb5a02b17b36876433e7d98987806037da0c1cf4e3",
+    "reference_binary_sha256": "b0f958b3d98008e0f31ddfea9e2269a75ae7b369ab9f5e736e93aef4245b8bf2",
+    "test_file_sha256": "29845509e6a6016d3385c146f98bd7061554b43a8ab3023951cf9d4416921788"
+  }
+}

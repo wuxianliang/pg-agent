@@ -116,8 +116,8 @@ def check_catalog_and_profiles() -> None:
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
-    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 35 is not a registered version")
-    check(max(migrations.MIGRATION_CATALOG) + 1 == 35, "unknown probe is max(catalog)+1 == 35")
+    check(max(migrations.MIGRATION_CATALOG) + 1 not in migrations.MIGRATION_CATALOG, "probe 37 is not a registered version")
+    check(max(migrations.MIGRATION_CATALOG) + 1 == 37, "unknown probe is max(catalog)+1 == 35")
     check(migrations.MIGRATION_CATALOG[28].step_name == "0028_wasm_host_identity", "28 is the newest g7 step")
     check(max(migrations.G7_REQUIRED_VERSIONS) == 28, "g7 chain still ends at 28")
 
@@ -1038,12 +1038,12 @@ def check_live() -> None:
             # 7. Unknown-version probe: 30 is refused by the ledger.
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (35, '0035_unknown', %s)",
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (37, '0037_unknown', %s)",
                     (ZERO_DIGEST,),
                 )
             connection.commit()
             _expect_apply_error(
-                "the unknown probe 35 is rejected",
+                "the unknown probe 37 is rejected",
                 "unknown_higher_version",
                 lambda: migrations._apply_registered_steps(connection, base),
             )
@@ -1214,7 +1214,7 @@ def check_live() -> None:
         line = buffer.getvalue().strip()
         check(code == 0, f"accept --profile g7 exited {code}: {line}")
         check(line.startswith("g7_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28 "), f"accept g7 line {line}")
-        check("probe=35" in line, "accept g7 proves the unregistered probe above the newest step")
+        check("probe=37" in line, "accept g7 proves the unregistered probe above the newest step")
         check("cleanup=pass" in line, "accept g7 proves cleanup")
     else:
         check(extension_state.startswith("not_run"), "the extension-backed accept is recorded as not_run")
